@@ -49,26 +49,36 @@
 	abstract_type = /datum/anvil_recipe/armor/holysteel
 	req_bar = /obj/item/ingot/steelholy
 	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 160
 
 /datum/anvil_recipe/armor/blessedsilver
 	abstract_type = /datum/anvil_recipe/armor/blessedsilver
 	req_bar = /obj/item/ingot/silverblessed
 	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 160
 
 /datum/anvil_recipe/armor/blacksteel
 	abstract_type = /datum/anvil_recipe/armor/blacksteel
 	req_bar = /obj/item/ingot/blacksteel
 	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 160
 
 /datum/anvil_recipe/armor/blacksteel/modern
 	abstract_type = /datum/anvil_recipe/armor/blacksteel/modern
 	req_bar = /obj/item/ingot/blacksteel
 	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 160
 
 /datum/anvil_recipe/armor/gold
 	abstract_type = /datum/anvil_recipe/armor/gold
 	req_bar = /obj/item/ingot/gold
 	craftdiff = SKILL_LEVEL_LEGENDARY
+	hard_skill_gate = TRUE
+	max_progress = 160
 
 //For the sake of keeping the code modular with the introduction of new metals, each recipe has had it's main resource added to it's datum
 //This way, we can avoid having to name things in strange ways and can simply have iron/cuirass, stee/cuirass, blacksteel/cuirass->
@@ -108,6 +118,9 @@
 	name = "Barbute, Bronze (+1 Bronze, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/bronze, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/bronze/murmillo
@@ -134,12 +147,18 @@
 	name = "Cuirass, Bronze (+1 Bronze, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/bronze, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/bronze/halfplate
 	name = "Panoply Assembly, Halved, Bronze (+3 Bronze, +1 Cured Leather, +1 Fur)"
 	additional_items = list(/obj/item/ingot/bronze, /obj/item/ingot/bronze, /obj/item/ingot/bronze, /obj/item/natural/hide/cured, /obj/item/natural/fur)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/bronze/alt
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 170
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/bronze/fullplate
@@ -147,12 +166,17 @@
 	additional_items = list(/obj/item/ingot/bronze, /obj/item/ingot/bronze, /obj/item/ingot/bronze, /obj/item/natural/hide/cured, /obj/item/natural/fur)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/bronze
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
-	craftdiff = 3
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 185
 
 /datum/anvil_recipe/armor/bronze/gorget
 	name = "Neckguard, Bronze (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/bronze/bevor
@@ -160,18 +184,26 @@
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/bevor/bronze
 	display_category = ITEM_CAT_ARMOR_NECK
-	craftdiff = 2
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 
 /datum/anvil_recipe/armor/bronze/bracers
 	name = "Bracers, Bronze (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/wrists/roguetown/bracers/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/bronze/greaves
 	name = "Greaves, Bronze (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/armor/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
 /datum/anvil_recipe/armor/bronze/skirt
@@ -234,6 +266,9 @@
 	name = "Lamellar, Bronze (+1 Bronze, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/bronze, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/scale/bronze
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/bronze/mailleskirt
@@ -251,36 +286,54 @@
 	name = "Barbute, Ancient (+1 Gilbranze)"
 	additional_items = list(/obj/item/ingot/gilbranze)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/decrepit/barbute
 	name = "Barbute, Decrepit (+1 Alloy)"
 	additional_items = list(/obj/item/ingot/decrepit)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/ancient/savoyard
 	name = "Savoyard, Ancient (+1 Gilbranze)"
 	additional_items = list(/obj/item/ingot/gilbranze)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/guard/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/decrepit/savoyard
 	name = "Savoyard, Decrepit (+1 Alloy)"
 	additional_items = list(/obj/item/ingot/decrepit)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/guard/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/ancient/bascinet
 	name = "Bascinet, Ancient (+1 Gilbranze)"
 	additional_items = list(/obj/item/ingot/gilbranze)
 	created_item = 	/obj/item/clothing/head/roguetown/helmet/heavy/knight/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/decrepit/bascinet
 	name = "Bascinet, Decrepit (+1 Alloy)"
 	additional_items = list(/obj/item/ingot/decrepit)
 	created_item = 	/obj/item/clothing/head/roguetown/helmet/heavy/knight/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/ancient/helmetkettle
@@ -314,37 +367,57 @@
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/ancient/gorget
-	name = "Gorget, Ancient"
+	name = "Gorget, Ancient (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget/steel/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/decrepit/gorget
-	name = "Gorget, Decrepit"
+	name = "Gorget, Decrepit (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget/steel/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/ancient/cuirass
-	name = "Cuirass, Ancient (+1 Gilbranze)"
-	additional_items = list(/obj/item/ingot/gilbranze)
+	name = "Cuirass, Ancient (+1 Gilbranze, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/gilbranze, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/decrepit/cuirass
-	name = "Cuirass, Decrepit (+1 Alloy)"
-	additional_items = list(/obj/item/ingot/decrepit)
+	name = "Cuirass, Decrepit (+1 Alloy, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/decrepit, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/ancient/halfplate
 	name = "Half-Plate, Ancient (+1 Cuirass, Ancient, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/ancient, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 175
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/decrepit/halfplate
 	name = "Half-Plate, Decrepit (+1 Cuirass, Decrepit, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/ancient/decrepit, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 175
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/ancient/chainmail
@@ -370,13 +443,21 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/ancient/bracers
-	name = "Bracers, Ancient"
+	name = "Bracers, Ancient (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/wrists/roguetown/bracers/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/decrepit/bracers
-	name = "Bracers, Decrepit"
+	name = "Bracers, Decrepit (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/wrists/roguetown/bracers/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/ancient/maillebracers
@@ -402,23 +483,39 @@
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/ancient/plategaunts
-	name = "Plate Gauntlets, Ancient"
+	name = "Plate Gauntlets, Ancient (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/plate/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/decrepit/plategaunts
-	name = "Plate Gauntlets, Decrepit"
+	name = "Plate Gauntlets, Decrepit (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/plate/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/ancient/plateboots
-	name = "Plate Boots, Ancient"
+	name = "Plate Boots, Ancient (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/armor/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
 /datum/anvil_recipe/armor/decrepit/plateboots
-	name = "Plate Boots, Decrepit"
+	name = "Plate Boots, Decrepit (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/armor/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
 /datum/anvil_recipe/armor/ancient/chainkilt
@@ -432,15 +529,21 @@
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/ancient/platelegs
-	name = "Plated Chausses, Ancient (+1 Gilbranze)"
-	additional_items = list(/obj/item/ingot/gilbranze)
+	name = "Plated Chausses, Ancient (+1 Gilbranze, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/gilbranze, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/under/roguetown/platelegs/ancient
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/decrepit/platelegs
-	name = "Plated Chausses, Decrepit (+1 Alloy)"
-	additional_items = list(/obj/item/ingot/decrepit)
+	name = "Plated Chausses, Decrepit (+1 Alloy, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/decrepit, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/under/roguetown/platelegs/ancient/decrepit
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 // IRON
@@ -462,19 +565,30 @@
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/iron/gorget
-	name = "Gorget, Iron"
+	name = "Gorget, Iron (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/iron/bevor
-	name = "Bevor, Iron"
+	name = "Bevor, Iron (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/bevor/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/iron/breastplate
-	name = "Breastplate, Iron (+1 Iron)"
-	additional_items = list(/obj/item/ingot/iron)
+	name = "Breastplate, Iron (+2 Iron, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/ingot/iron, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/iron/wardenbrig
@@ -492,15 +606,21 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/iron/halfplate
-	name = "Half-Plate, Iron (+1 Iron Breastplate, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Half-Plate, Iron (+1 Iron Breastplate, +1 Iron, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron, /obj/item/ingot/iron, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 165
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/iron/fullplate
-	name = "Full-Plate, Iron (+1 Iron Half-Plate, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/iron, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Full-Plate, Iron (+1 Iron Half-Plate, +1 Iron, +3 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/iron, /obj/item/ingot/iron, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/iron/chainglove
@@ -510,8 +630,12 @@
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/iron/plategauntlets
-	name = "Plate Gauntlets, Iron"
+	name = "Plate Gauntlets, Iron (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/plate/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/iron/chainleg
@@ -528,12 +652,18 @@
 	name = "Splinted Chausses (+1 Leather Pants)"
 	additional_items = list(/obj/item/clothing/under/roguetown/trou/leather)//basically you just add a lot of iron bits to the pants
 	created_item = /obj/item/clothing/under/roguetown/splintlegs/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/iron/platelegs
-	name = "Plate Chausses, Iron (+1 Iron)"
-	additional_items = list(/obj/item/ingot/iron)
+	name = "Plate Chausses, Iron (+1 Iron, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/under/roguetown/platelegs/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/iron/mask
@@ -561,16 +691,27 @@
 	name = "Splinted Bracers (+1 Leather Bracers)" //you modify the bracers to have splints and cover the arm way more
 	additional_items = list(/obj/item/clothing/wrists/roguetown/bracers/leather)
 	created_item = /obj/item/clothing/wrists/roguetown/splintarms/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/iron/bracers
-	name = "Plate Bracers, Iron"
+	name = "Plate Bracers, Iron (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/wrists/roguetown/bracers/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/iron/boot
-	name = "Light Plated Boots, Iron"
+	name = "Light Plated Boots, Iron (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/armor/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
 /datum/anvil_recipe/armor/iron/mailleboots
@@ -597,6 +738,9 @@
 	name = "Visored Sallet, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 155
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/sallet/visor_snouted
@@ -608,36 +752,54 @@
 	name = "Roundface Bascinet, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/helmetroundface_snouted
 	name = "Roundface Bascinet, Snouted, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/iron/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/helmetarmet
 	name = "Armet, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/helmetarmet_snouted
 	name = "Armet, Snouted, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/knighthelmet
 	name = "Knight's Helmet, Iron (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/bucket
 	name = "Iron Bucket Helmet (+1 Iron)"
 	additional_items = list(/obj/item/ingot/iron)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/bucket/iron
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/studded
@@ -684,60 +846,87 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/halfplate
-	name = "Half-Plate, Steel (+1 Cuirass, Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half,/obj/item/natural/hide/cured,/obj/item/natural/hide/cured)
+	name = "Half-Plate, Steel (+1 Cuirass, Steel, +1 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 175
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/halfplate/fluted
-	name = "Fluted Half-Plate, Steel (+1 Fluted Cuirass, Steel, +1 Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fluted, /obj/item/natural/hide/cured, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
+	name = "Fluted Half-Plate, Steel (+1 Fluted Cuirass, Steel, +2 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fluted, /obj/item/natural/hide/cured, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/fluted
+	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/fullplate
-	name = "Full-Plate, Steel (+1 Half-Plate, Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Full-Plate, Steel (+1 Half-Plate, Steel, +2 Steel, +3 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/fullplate/fluted
-	name = "Fluted Full-Plate, Steel (+1 Fluted Half-Plate, Steel, +1 Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/fluted, /obj/item/natural/hide/cured, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
+	name = "Fluted Full-Plate, Steel (+1 Fluted Half-Plate, Steel, +2 Steel, +3 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/fluted, /obj/item/natural/hide/cured, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
+	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/platebikini
-	name = "Half-Plate Corslet, Steel (+1 Cuirass, Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Half-Plate Corslet, Steel (+1 Cuirass, Steel, +1 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/bikini
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/fullplatebikini
-	name = "Full-Plate Corslet, Steel (+1 Half-Plate, Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Full-Plate Corslet, Steel (+1 Half-Plate, Steel, +1 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/bikini
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/coatplates
-	name = "Coat Of Plates, Steel (+1 Steel, +1 Cured Leather)"
-	additional_items = list(/obj/item/ingot/steel,/obj/item/natural/hide/cured)
+	name = "Coat Of Plates, Steel (+2 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine/coatplates
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/lbrigandine
-	name = "Light Brigandine, Steel (+1 Cloth)"
+	name = "Light Brigandine, Steel (+1 Steel, +1 Cloth, +1 Cured Leather)"
 	req_bar = /obj/item/ingot/steel
 	req_blade = /obj/item/blade/steel_plate
-	additional_items = list(/obj/item/natural/cloth)
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine/light
 	i_type = "Armor"
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/brigandine
-	name = "Brigandine, Steel (+1 Steel, +2 Cloth)"
-	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth, /obj/item/natural/cloth)
+	name = "Brigandine, Steel (+2 Steel, +2 Cloth, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/cloth, /obj/item/natural/cloth, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/chaincoif
@@ -763,8 +952,12 @@
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/steel/plateglove
-	name = "Plate Gauntlets, Steel"
+	name = "Plate Gauntlets, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/plate
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/steel/chainlegs
@@ -783,46 +976,68 @@
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/steel/plateskirt
-	name = "Plate Tassets, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Plate Tassets, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/under/roguetown/platelegs/skirt
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/steel/platelegs
-	name = "Plated Chausses, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Plated Chausses, Steel (+2 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/under/roguetown/platelegs
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/steel/cuirass
-	name = "Cuirass, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Cuirass, Steel (+2 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/lightcuirass
-	name = "Fencing Cuirass, Steel (+1 Steel, +1 Cured Leather)"
+	name = "Fencing Cuirass, Steel (+2 Steel, +1 Cured Leather)"
 	req_bar = /obj/item/ingot/steel
 	req_blade = /obj/item/blade/steel_plate
-	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fencer
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/cuirass/fluted
-	name = "Fluted Cuirass, Steel (+2 Steel)"
-	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel)
+	name = "Fluted Cuirass, Steel (+3 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted
+	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/scalemail
-	name = "Scalemail, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Scalemail, Steel (+2 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/scale
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/steel/platebracer
-	name = "Plate Bracers, Steel"
+	name = "Plate Bracers, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/wrists/roguetown/bracers
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/steel/maillebracers
@@ -856,13 +1071,21 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/bevor
-	name = "Bevor, Steel"
+	name = "Bevor, Steel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/bevor
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/steel/sgorget
-	name = "Gorget, Steel"
+	name = "Gorget, Steel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget/steel
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/iron/cursed_collar
@@ -871,121 +1094,184 @@
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/armor/steel/helmetsall
-	name = "Sallet, Steel"
+	name = "Sallet, Steel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetsallv
-	name = "Visored Sallet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Visored Sallet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetsallv_snouted
-	name = "Visored Sallet, Snouted, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Visored Sallet, Snouted, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetbuc
-	name = "Bucket Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Bucket Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/bucket
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetpig
-	name = "Pigface Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Pigface Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmethounskull
-	name = "Hounskull Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Hounskull Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/hounskull
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetroundface
-	name = "Roundface Bascinet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Roundface Bascinet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetroundface_snouted
-	name = "Roundface Bascinet, Snouted, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Roundface Bascinet, Snouted, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/bascinet
-	name = "Bascinet Helmet, Steel"
+	name = "Bascinet Helmet, Steel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/etruscanbascinet
-	name = "Etruscan Bascinet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Etruscan Bascinet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/etruscan
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetknight
-	name = "Knight's Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Knight's Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetarmet
-	name = "Armet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Armet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetarmet_snouted
-	name = "Armet, Snouted, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Armet, Snouted, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/slittedkettle
-	name = "Slitted Kettle, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Slitted Kettle, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/skettle
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/savoyard
-	name = "Savoyard Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Savoyard Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/guard
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/bogman
-	name = "Bogman Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Bogman Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/guard/bogman
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/barredhelm
-	name = "Barred Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Barred Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/sheriff
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/beakhelm
-	name = "Beak Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Beak Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/beakhelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetvolf
-	name = "Volf Face Helmet, Steel (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Volf Face Helmet, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate
 	i_type = "Armor"
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/plateboot
-	name = "Plated Boots, Steel"
+	name = "Plated Boots, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/armor
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
 /datum/anvil_recipe/armor/steel/mailleboots
@@ -1010,39 +1296,57 @@
 	display_category = ITEM_CAT_ARMOR_MASKS
 
 /datum/anvil_recipe/armor/steel/astratahelm
-	name = "Astratan Helmet (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Astratan Helmet (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/abyssorhelm
-	name = "Abyssorite Helmet (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Abyssorite Helmet (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/abyssorgreathelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/necrahelm
-	name = "Necran Helmet (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Necran Helmet (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/necrahelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/nochelm
-	name = "Noccian Helmet (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Noccian Helmet (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/nochelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/dendorhelm
-	name = "Dendorite Helmet (+1 Steel)"
-	additional_items = list(/obj/item/ingot/steel)
+	name = "Dendorite Helmet (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/dendorhelm
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/frogmouth
-	name = "Froggemund Helmet, Steel (+2 Steel)"
-	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel)
+	name = "Froggemund Helmet, Steel (+2 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth
+	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/belt
@@ -1050,19 +1354,29 @@
 	created_item = /obj/item/storage/belt/rogue/leather/steel
 
 /datum/anvil_recipe/armor/steel/belt/tasset
-	name = "Tasseted Plate Belt, Steel"
+	name = "Tasseted Plate Belt, Steel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/storage/belt/rogue/leather/steel/tasset
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 
 /datum/anvil_recipe/armor/steel/splintarms
-	name = "Brigandine Bracers (+1 Leather Bracers)"
-	additional_items = list(/obj/item/clothing/wrists/roguetown/bracers/leather)
+	name = "Brigandine Bracers (+1 Leather Bracers, +1 Steel)"
+	additional_items = list(/obj/item/clothing/wrists/roguetown/bracers/leather, /obj/item/ingot/steel)
 	created_item = /obj/item/clothing/wrists/roguetown/splintarms
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_BRACERS
 
 /datum/anvil_recipe/armor/steel/splintlegs
-	name = "Brigandine Chausses (+1 Leather Pants)"
-	additional_items = list(/obj/item/clothing/under/roguetown/trou/leather)//basically you just add a lot of iron bits to the pants
+	name = "Brigandine Chausses (+1 Leather Pants, +1 Steel)"
+	additional_items = list(/obj/item/clothing/under/roguetown/trou/leather, /obj/item/ingot/steel)//basically you just add a lot of iron bits to the pants
 	created_item = /obj/item/clothing/under/roguetown/splintlegs
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/steel/barding
@@ -1188,27 +1502,32 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blessedsilver/armetpsy
-	name = "Psydonic Armet"
+	name = "Psydonic Armet (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/psydonhelm
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/blessedsilver/greatplumearmetpsy
-	name = "Psydonic Greatplumed Armet"
+	name = "Psydonic Greatplumed Armet (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	category = "Blessed Silver"
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/psy/greatplume
 
 /datum/anvil_recipe/armor/blessedsilver/helmsallpsy
-	name = "Psydonic Sallet (+1 Blessed Silver)"
+	name = "Psydonic Sallet (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/psysallet
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/blessedsilver/helmbucketpsy
-	name = "Psydonic Bucket Helm (+1 Blessed Silver)"
+	name = "Psydonic Bucket Helm (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/psybucket
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/blessedsilver/helmvolfpsy
-	name = "Psydonic Volfskulle Bascinet"
+	name = "Psydonic Volfskulle Bascinet (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	category = "Blessed Silver"
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/psydonic
 
@@ -1222,18 +1541,21 @@
 	name = "Psydonic Half-Plate (+Psydonic Cuirass, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fluted/ornate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/fluted/ornate
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blessedsilver/psyfullplate
 	name = "Psydonic Full-Plate (+Psydonic Half-Plate, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/fluted/ornate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/ornate
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blessedsilver/psyfullplatealt
 	name = "Psydonic Full-Plate, Hauberked (+Psydonic Hauberk, +2 Blessed Silver, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/ornate, /obj/item/ingot/silverblessed, /obj/item/ingot/silverblessed, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/ornate
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 // BLESSED SILVER BULLION
@@ -1350,22 +1672,26 @@
 	name = "Full-Plate, Blacksteel (+1 Half-Plate, Blacksteel, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/blacksteel_halfplate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/modern/blacksteel_full_plate
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blacksteel/halfplatechest
 	name = "Half-Plate, Blacksteel (+1 Cuirass, Blacksteel, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/blacksteel_half_plate, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/blacksteel_halfplate
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blacksteel/ancienthalfplatechest
 	name = "Ancient Blacksteel Half Plate Armor (+2 Blacksteel, +1 Cured Hide)"
 	additional_items = list(/obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/blacksteel_halfplate/ancient
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blacksteel/modern/plategloves
-	name = "Plate Gauntlets, Blacksteel"
+	name = "Plate Gauntlets, Blacksteel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/blacksteel/modern/plategloves
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
@@ -1382,7 +1708,8 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/blacksteel/modern/plateboots
-	name = "Plate Boots, Blacksteel"
+	name = "Plate Boots, Blacksteel (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/blacksteel/modern/plateboots
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
@@ -1392,6 +1719,7 @@
 	name = "Ancient Blacksteel Plate Armor (+3 Blacksteel)"
 	additional_items = list(/obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel, /obj/item/ingot/blacksteel)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/blacksteel_full_plate
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blacksteel/platelegs
@@ -1407,11 +1735,13 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/blacksteel/plategloves
-	name = "Ancient Blacksteel Plate Gauntlets"
+	name = "Ancient Blacksteel Plate Gauntlets (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/blacksteel/plategloves
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/blacksteel/plateboots
-	name = "Ancient Blacksteel Plate Boots"
+	name = "Ancient Blacksteel Plate Boots (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/blacksteel/plateboots
 	display_category = ITEM_CAT_ARMOR_BOOTS

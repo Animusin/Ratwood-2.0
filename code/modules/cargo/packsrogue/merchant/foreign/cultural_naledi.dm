@@ -7,7 +7,7 @@
 /datum/supply_pack/rogue/naledi/hierophant_kit
 	name = "Naledi Hierophant Vestments"
 	no_name_quantity = TRUE
-	cost = 290
+	cost = 405
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/hierophant,
 		/obj/item/clothing/suit/roguetown/shirt/robe/hierophant,
@@ -24,7 +24,7 @@
 /datum/supply_pack/rogue/naledi/pontifex_kit
 	name = "Naledi Pontifex Vestments"
 	no_name_quantity = TRUE
-	cost = 200
+	cost = 280
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/pontifex,
 		/obj/item/clothing/suit/roguetown/shirt/robe/pointfex,
@@ -40,49 +40,49 @@
 
 /datum/supply_pack/rogue/naledi/psicross
 	name = "Naledi Psicross"
-	cost = 80
+	cost = 112
 	contains = list(/obj/item/clothing/neck/roguetown/psicross/naledi)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/lordmask
 	name = "Naledi Lordmask"
-	cost = 70
+	cost = 98
 	contains = list(/obj/item/clothing/mask/rogue/lordmask/naledi)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/pashmina
 	name = "Hierophant's Pashmina"
-	cost = 45
+	cost = 63
 	contains = list(/obj/item/clothing/head/roguetown/roguehood/hierophant)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/naledi/hierophantshawl
 	name = "Hierophant Shawl"
-	cost = 60
+	cost = 84
 	contains = list(/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/hierophant)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/naleditrou
 	name = "Pontifex's Chaqchur"
-	cost = 40 
+	cost = 56 
 	contains = list (/obj/item/clothing/under/roguetown/trou/leather/pontifex)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/naledigamba
 	name = "Pontifex's Kaftan"
-	cost = 60 // Base sellprice of 30
+	cost = 84 // Base sellprice of 30
 	contains = list (/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/pontifex)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/sandals
 	name = "Naledi Sandals"
-	cost = 25
+	cost = 35
 	contains = list(
 		/obj/item/clothing/shoes/roguetown/sandals,
 		/obj/item/clothing/shoes/roguetown/sandals,
@@ -92,7 +92,7 @@
 
 /datum/supply_pack/rogue/naledi/treatise
 	name = "Path of the War Scholar Treatise"
-	cost = 60
+	cost = 84
 	contains = list(
 		/obj/item/book/rogue/naledi1,
 		/obj/item/book/rogue/naledi2,
@@ -104,7 +104,7 @@
 
 /datum/supply_pack/rogue/naledi/glassen_decanters
 	name = "Glassen Decanter Set"
-	cost = 30
+	cost = 42
 	contains = list(
 		/obj/item/reagent_containers/glass/bottle/rogue,
 		/obj/item/reagent_containers/glass/bottle/rogue,
@@ -116,14 +116,14 @@
 
 /datum/supply_pack/rogue/naledi/glass_statue
 	name = "Glassen Masterwork Statue"
-	cost = 110
+	cost = 155
 	contains = list(/obj/item/roguestatue/glass)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/naledi/gold_finery
 	name = "Veralun Gold Finery"
-	cost = 180
+	cost = 250
 	contains = list(
 		/obj/item/clothing/ring/gold,
 		/obj/item/clothing/ring/gold,

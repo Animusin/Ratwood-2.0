@@ -18,6 +18,10 @@ type Recipe = {
   req_blade: string;
   ref: string;
   icon: string;
+  craftdiff?: number;
+  hard_skill_gate?: boolean;
+  locked?: boolean;
+  req_skill_name?: string | null;
 };
 
 type Data = {
@@ -109,6 +113,7 @@ export const RecipeDisplay = (props) => {
         <Button
           key={recipe.ref}
           fluid
+          disabled={recipe.locked}
           onClick={() => act('choose_recipe', { ref: recipe.ref })}
         >
           <Stack align="center">
@@ -117,6 +122,9 @@ export const RecipeDisplay = (props) => {
             </Stack.Item>
             <Stack.Item>
               {recipe.category} - {recipe.name}
+              {recipe.locked && recipe.req_skill_name
+                ? ` [Requires ${recipe.req_skill_name}]`
+                : ''}
             </Stack.Item>
           </Stack>
         </Button>

@@ -69,7 +69,13 @@
 
 /datum/component/forging/proc/on_hammered_on_anvil(datum/source, obj/machinery/anvil/anvil, mob/user, obj/item/hammer, breakthrough = FALSE)
 	SIGNAL_HANDLER
-	if(forging_stage != FORGING_STAGE_ACTIVE || !current_recipe)
+	if(forging_stage != FORGING_STAGE_ACTIVE || !current_recipe || !user)
+		return
+	if(current_recipe.req_trait && !HAS_TRAIT(user, current_recipe.req_trait))
+		to_chat(user, span_warning("You lack the specialized training to forge [current_recipe.name]."))
+		return
+	if(current_recipe.hard_skill_gate && user.get_skill_level(current_recipe.appro_skill) < current_recipe.craftdiff)
+		to_chat(user, span_warning("You lack the skill required to forge [current_recipe.name]."))
 		return
 
 	var/success = advance_recipe(user, breakthrough)
@@ -97,9 +103,16 @@
 	return TRUE
 
 /datum/component/forging/proc/advance_recipe(mob/living/user, breakthrough = FALSE)
+	if(!user || !current_recipe)
+		return FALSE
+	if(current_recipe.req_trait && !HAS_TRAIT(user, current_recipe.req_trait))
+		return FALSE
+	var/skill_level = user.get_skill_level(current_recipe.appro_skill)
+	if(current_recipe.hard_skill_gate && skill_level < current_recipe.craftdiff)
+		return FALSE
+
 	var/moveup = 1
 	var/proab = 0 // Probability to not spoil the bar
-	var/skill_level = user.get_skill_level(current_recipe.appro_skill)
 	if(skill_level > current_recipe.smith_skill_level)
 		current_recipe.smith_skill_level = skill_level
 

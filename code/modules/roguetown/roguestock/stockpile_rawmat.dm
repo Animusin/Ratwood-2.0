@@ -1,6 +1,6 @@
 /datum/roguestock/stockpile/wood
 	passive_generation = 5 // Ratwood passive import
-	generation_price = 4 // Ratwood passive import
+	generation_price = 6 // Ratwood passive import
 	remote_limit = 20 // Ratwood passive import
 	name = "Wood"
 	desc = "Wooden logs cut short for transport."
@@ -12,7 +12,7 @@
 
 /datum/roguestock/stockpile/coal
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 5 // Ratwood passive import
+	generation_price = 7 // Ratwood passive import
 	name = "Coal"
 	desc = "Chunks of coal used for fuel and alloying."
 	item_type = /obj/item/rogueore/coal
@@ -23,7 +23,7 @@
 
 /datum/roguestock/stockpile/stone
 	passive_generation = 10 // Ratwood passive import
-	generation_price = 1 // Ratwood passive import
+	generation_price = 2 // Ratwood passive import
 	remote_limit = 25 // Ratwood passive import
 	name = "Stone"
 	desc = "Stones. Used for construction"
@@ -38,7 +38,7 @@
 // match to hit glass batches first (same reason hide/cured precedes hide below).
 /datum/roguestock/stockpile/glass
 	passive_generation = 3 // Ratwood passive import
-	generation_price = 4 // Ratwood passive import
+	generation_price = 6 // Ratwood passive import
 	name = "Glass Batch"	//'Raw' glass
 	desc = "A mixture of finely ground materials that is used to make glass."
 	item_type = /obj/item/natural/clay/glassbatch
@@ -67,7 +67,7 @@
 
 /datum/roguestock/stockpile/iron
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 8 // Ratwood passive import
+	generation_price = 11 // Ratwood passive import
 	name = "Raw Iron"
 	desc = "Chunks of iron used for smithing."
 	item_type = /obj/item/rogueore/iron
@@ -78,7 +78,7 @@
 
 /datum/roguestock/stockpile/copper
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 4 // Ratwood passive import
+	generation_price = 6 // Ratwood passive import
 	name = "Raw Copper"
 	desc = "Chunks of copper used for smithing and alloying."
 	item_type = /obj/item/rogueore/copper
@@ -89,7 +89,7 @@
 
 /datum/roguestock/stockpile/tin
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 4 // Ratwood passive import
+	generation_price = 6 // Ratwood passive import
 	name = "Raw Tin"
 	desc = "Chunks of tin used for smithing and alloying."
 	item_type = /obj/item/rogueore/tin
@@ -99,7 +99,7 @@
 	stockpile_limit = 50
 
 /datum/roguestock/stockpile/gold
-	generation_price = 80 // Ratwood passive import
+	generation_price = 110 // Ratwood passive import
 	name = "Raw Gold"
 	desc = "Chunks of unrefined gold."
 	item_type = /obj/item/rogueore/gold
@@ -120,7 +120,7 @@
 
 /datum/roguestock/stockpile/cinnabar
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 8 // Ratwood passive import
+	generation_price = 11 // Ratwood passive import
 	name = "Cinnabar"
 	desc = "A red mineral used to make quicksilver."
 	item_type = /obj/item/rogueore/cinnabar
@@ -131,7 +131,7 @@
 
 /datum/roguestock/stockpile/cloth
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 3 // Ratwood passive import
+	generation_price = 4 // Ratwood passive import
 	remote_limit = 15 // Ratwood passive import
 	name = "Cloth"
 	desc = "Lengths of cloth for sewing and tailoring."
@@ -143,7 +143,7 @@
 
 /datum/roguestock/stockpile/fibers
 	passive_generation = 4 // Ratwood passive import
-	generation_price = 1 // Ratwood passive import
+	generation_price = 2 // Ratwood passive import
 	remote_limit = 20 // Ratwood passive import
 	name = "Fibers"
 	desc = "Strands used to make cloth and other items."
@@ -155,7 +155,7 @@
 
 /datum/roguestock/stockpile/silk
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Silk"
 	desc = "Strands of spider silk used to make exotic clothes."
 	item_type = /obj/item/natural/silk
@@ -166,7 +166,7 @@
 //natural/hide/cured must be defined/populated in sstreasury before natural/hide, for istype stockpile check to work
 /datum/roguestock/stockpile/cured
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 6 // Ratwood passive import
+	generation_price = 8 // Ratwood passive import
 	remote_limit = 12 // Ratwood passive import
 	name = "Cured Leather"
 	desc = "Cured Leather ready to be worked."
@@ -178,7 +178,7 @@
 
 /datum/roguestock/stockpile/hide
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 10 // Ratwood passive import
+	generation_price = 14 // Ratwood passive import
 	name = "Hide"
 	desc = "Stripped hide from animals."
 	item_type = /obj/item/natural/hide
@@ -188,7 +188,7 @@
 	stockpile_limit = 50
 
 /datum/roguestock/stockpile/fur
-	generation_price = 12 // Ratwood passive import
+	generation_price = 16 // Ratwood passive import
 	name = "Fur"
 	desc = "Hide with a long winter coat from animals."
 	item_type = /obj/item/natural/fur

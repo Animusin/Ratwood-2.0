@@ -7,7 +7,7 @@
 /datum/supply_pack/rogue/zybantine/janissary_kit
 	name = "Zybantine Janissary Harness"
 	no_name_quantity = TRUE
-	cost = 440
+	cost = 1100
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/zyb,
 		/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/janissary,
@@ -27,7 +27,7 @@
 /datum/supply_pack/rogue/zybantine/desert_rider_kit
 	name = "Desert Rider's Garb"
 	no_name_quantity = TRUE
-	cost = 300
+	cost = 420
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy,
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat,
@@ -45,159 +45,159 @@
 
 /datum/supply_pack/rogue/zybantine/megarmach_coat
 	name = "Megarmach Scale Coat"
-	cost = 140
+	cost = 195
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/zyb)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/zybantine/paddedgambeson
 	name = "Padded Desert Gambeson"
-	cost = 80
+	cost = 112
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/zyb)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/zybantine/gambeson
 	name = "Desert Gambeson"
-	cost = 45 // Base sellprice of 20
+	cost = 63 // Base sellprice of 20
 	contains = list (/obj/item/clothing/suit/roguetown/armor/gambeson/zyb)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/zybantine/zybtrou
 	name = "Baggy Hardened Leather Desert Pants"
-	cost = 60 // Base sellprice of 20
+	cost = 84 // Base sellprice of 20
 	contains = list (/obj/item/clothing/under/roguetown/trou/leather/pontifex/zyb)
 
 /datum/supply_pack/rogue/zybantine/tower_shield
 	name = "Shalal Tower Shield"
-	cost = 80
+	cost = 112
 	contains = list(/obj/item/rogueweapon/shield/tower)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/zybantine/shamshir
 	name = "Shamshir"
-	cost = 95
+	cost = 215
 	contains = list(/obj/item/rogueweapon/sword/sabre/shamshir)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/shalal_saber
 	name = "Shalal Saber"
-	cost = 130
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/long/marlin)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/zybantine/navaja
 	name = "Navaja"
-	cost = 35
+	cost = 50
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/navaja)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/grand_mace
 	name = "Steel Grand Mace"
-	cost = 110
+	cost = 275
 	contains = list(/obj/item/rogueweapon/mace/goden/steel)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/zybantine/spear
 	name = "Janissary Bardiche"
-	cost = 60
+	cost = 84
 	contains = list(/obj/item/rogueweapon/halberd/bardiche)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/whip
 	name = "Zeybek Whip"
-	cost = 70
+	cost = 98
 	contains = list(/obj/item/rogueweapon/whip)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/zybantine/recurve_bow
 	name = "Recurve Bow"
-	cost = 40
+	cost = 56
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/zybantine/javelins
 	name = "Quiver of Javelins"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/quiver/javelin/iron)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/headscarf
 	name = "Padded Headscarf"
-	cost = 30
+	cost = 42
 	contains = list(/obj/item/clothing/head/roguetown/roguehood/shalal/hijab)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/shalal_hood
 	name = "Shalal Hood"
-	cost = 25
+	cost = 35
 	contains = list(/obj/item/clothing/head/roguetown/roguehood/shalal)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/shalal_scarf
 	name = "Shalal Scarf"
-	cost = 20
+	cost = 28
 	contains = list(/obj/item/clothing/neck/roguetown/shalal)
 	ship_qty_min = 2
 	ship_qty_max = 5
 
 /datum/supply_pack/rogue/zybantine/copper_gorget
 	name = "Copper Gorget"
-	cost = 55
+	cost = 77
 	contains = list(/obj/item/clothing/neck/roguetown/gorget/copper)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/copper_facemask
 	name = "Copper Facemask"
-	cost = 45
+	cost = 63
 	contains = list(/obj/item/clothing/mask/rogue/facemask/copper)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/copper_bracers
 	name = "Copper Bracers"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/copper)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/shalal_slippers
 	name = "Shalal Slippers"
-	cost = 25
+	cost = 35
 	contains = list(/obj/item/clothing/shoes/roguetown/shalal)
 	ship_qty_min = 2
 	ship_qty_max = 5
 
 /datum/supply_pack/rogue/zybantine/shalal_belt
 	name = "Shalal Belt"
-	cost = 30
+	cost = 42
 	contains = list(/obj/item/storage/belt/rogue/leather/shalal)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/gladius
 	name = "Gladius"
-	cost = 70
+	cost = 98
 	contains = list(/obj/item/rogueweapon/sword/short/gladius)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/makhaira
 	name = "Makhaira"
-	cost = 75
+	cost = 170
 	contains = list(/obj/item/rogueweapon/sword/short/messer)
 	ship_qty_min = 2
 	ship_qty_max = 3

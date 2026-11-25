@@ -98,6 +98,15 @@
 			ui_interact(user)
 			return
 
+		if(forging_comp.current_recipe)
+			if(forging_comp.current_recipe.req_trait && !HAS_TRAIT(user, forging_comp.current_recipe.req_trait))
+				to_chat(user, span_warning("You lack the specialized training to work on [current_workpiece]."))
+				return
+			if(forging_comp.current_recipe.hard_skill_gate && user.get_skill_level(forging_comp.current_recipe.appro_skill) < forging_comp.current_recipe.craftdiff)
+				var/req_name = (forging_comp.current_recipe.craftdiff > 0 && forging_comp.current_recipe.craftdiff <= length(SSskills.level_names_plain)) ? SSskills.level_names_plain[forging_comp.current_recipe.craftdiff] : "sufficient"
+				to_chat(user, span_warning("You need [req_name] skill to forge [forging_comp.current_recipe.name]."))
+				return
+
 		advance_multiplier = 1
 		user.doing = FALSE
 		addtimer(CALLBACK(src, PROC_REF(forging_loop), user, hammer, forging_comp), 1)
@@ -129,6 +138,14 @@
 
 /obj/machinery/anvil/proc/forging_loop(mob/living/user, obj/item/rogueweapon/hammer/hammer, datum/component/forging/forging_comp)
 	while(current_workpiece && forging_comp?.forging_stage == FORGING_STAGE_ACTIVE)
+		if(forging_comp.current_recipe)
+			if(forging_comp.current_recipe.req_trait && !HAS_TRAIT(user, forging_comp.current_recipe.req_trait))
+				to_chat(user, span_warning("You lack the specialized training to work on [current_workpiece]."))
+				return
+			if(forging_comp.current_recipe.hard_skill_gate && user.get_skill_level(forging_comp.current_recipe.appro_skill) < forging_comp.current_recipe.craftdiff)
+				var/req_name = (forging_comp.current_recipe.craftdiff > 0 && forging_comp.current_recipe.craftdiff <= length(SSskills.level_names_plain)) ? SSskills.level_names_plain[forging_comp.current_recipe.craftdiff] : "sufficient"
+				to_chat(user, span_warning("You need [req_name] skill to forge [forging_comp.current_recipe.name]."))
+				return
 		// Blades don't need to be hot, only check for ingots
 		if(!hott && istype(current_workpiece, /obj/item/ingot))
 			to_chat(user, span_warning("It's too cold."))
@@ -187,7 +204,7 @@
 	var/datum/asset/spritesheet/spritesheet = get_asset_datum(/datum/asset/spritesheet/anvil_recipes)
 
 	for(var/datum/anvil_recipe/R in GLOB.anvil_recipes)
-		if(R.req_trait && !HAS_TRAIT(user, R.req_trait))
+		if(R.req_trait && (!user || !HAS_TRAIT(user, R.req_trait)))
 			continue
 		var/valid_recipe = FALSE
 
@@ -195,13 +212,19 @@
 			if((R.req_bar && istype(current_workpiece, R.req_bar)) || (R.req_blade && istype(current_workpiece, R.req_blade)))
 				valid_recipe = TRUE
 		if(!current_workpiece || valid_recipe || (!R.req_bar && !R.req_blade))
+			var/locked = (R.hard_skill_gate && (!user || user.get_skill_level(R.appro_skill) < R.craftdiff))
+			var/req_skill_name = (R.craftdiff > 0 && R.craftdiff <= length(SSskills.level_names_plain)) ? SSskills.level_names_plain[R.craftdiff] : null
 			UNTYPED_LIST_ADD(recipes, list(
 				"name" = R.name,
 				"category" = R.i_type,
 				"req_bar" = R.req_bar,
 				"req_blade" = R.req_blade,
 				"ref" = REF(R),
-				"icon" = spritesheet.icon_class_name(sanitize_css_class_name("recipe_[REF(R)]"))
+				"icon" = spritesheet.icon_class_name(sanitize_css_class_name("recipe_[REF(R)]")),
+				"craftdiff" = R.craftdiff,
+				"hard_skill_gate" = R.hard_skill_gate,
+				"locked" = locked,
+				"req_skill_name" = req_skill_name,
 			))
 	data["recipes"] = recipes
 	return data
@@ -212,6 +235,8 @@
 		return
 
 	var/mob/user = ui.user
+	if(!user)
+		return TRUE
 
 	switch(action)
 		if("choose_recipe")
@@ -234,6 +259,10 @@
 
 			var/smith_exp = user.get_skill_level(recipe.appro_skill)
 			if(smith_exp < recipe.craftdiff)
+				if(recipe.hard_skill_gate)
+					var/req_name = (recipe.craftdiff > 0 && recipe.craftdiff <= length(SSskills.level_names_plain)) ? SSskills.level_names_plain[recipe.craftdiff] : "sufficient"
+					to_chat(user, span_warning("You lack the [req_name] skill required to forge [recipe.name]."))
+					return TRUE
 				if(alert(user, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.","IT'S TOO DIFFICULT!","CONFIRM","CANCEL") != "CONFIRM")
 					return TRUE
 
@@ -276,7 +305,7 @@
 			ui.close()
 
 			// if we have a hammer in our hand, start working immediately
-			var/obj/item/rogueweapon/hammer/hammer = usr.get_active_held_item()
+			var/obj/item/rogueweapon/hammer/hammer = user?.get_active_held_item()
 			if(istype(hammer))
 				attackby(hammer, user)
 

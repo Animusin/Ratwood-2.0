@@ -29,6 +29,7 @@
 	// Whether this recipe will be hidden from recipe books
 	var/hides_from_books = FALSE
 	var/req_trait = null
+	var/hard_skill_gate = FALSE
 	var/rotations_required = 1
 
 /datum/anvil_recipe/New(datum/P, using_blade = FALSE, ...)
@@ -157,7 +158,7 @@
 
 
 	if(craftdiff > 0)
-		html += "<h1></h1>For those of [SSskills.level_names_plain[craftdiff]] skills<br>"
+		html += "<h1></h1>For those of [SSskills.level_names_plain[craftdiff]] skills[hard_skill_gate ? " (Hard Skill Requirement)" : ""]<br>"
 	else
 		html += "<h1></h1>Suitable for all skills<br>"
 

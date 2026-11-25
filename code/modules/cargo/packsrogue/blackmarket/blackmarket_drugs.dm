@@ -5,30 +5,30 @@
 
 /datum/supply_pack/rogue/blackmarket_drugs/ozium
 	name = "Ozium"
-	cost = 25
+	cost = 35
 	contains = list(/obj/item/reagent_containers/powder/ozium)
 
 /datum/supply_pack/rogue/blackmarket_drugs/moondust
 	name = "Moon Dust"
-	cost = 40
+	cost = 56
 	contains = list(/obj/item/reagent_containers/powder/moondust)
 
 /datum/supply_pack/rogue/blackmarket_drugs/spice
 	name = "Spice"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/powder/spice)
 
 /datum/supply_pack/rogue/blackmarket_drugs/swampzig
 	name = "Zigarette, Swampweed"
-	cost = 10
+	cost = 14
 	contains = list(/obj/item/clothing/mask/cigarette/rollie/cannabis)
 
 /datum/supply_pack/rogue/blackmarket_drugs/pipezig
 	name = "Zigarette, Pipeweed"
-	cost = 5
+	cost = 7
 	contains = list(/obj/item/clothing/mask/cigarette/rollie/nicotine)
 
 /datum/supply_pack/rogue/blackmarket_drugs/soap
 	name = "Bar of Soap"
-	cost = 15
+	cost = 21
 	contains = list(/obj/item/soap)

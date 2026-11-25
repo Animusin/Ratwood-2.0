@@ -8,35 +8,35 @@
 
 /datum/supply_pack/rogue/rosawood/woad_helm
 	name = "Woad Elven Helm"
-	cost = 95
+	cost = 210
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/woad_plate
 	name = "Woad Elven Plate"
-	cost = 160
+	cost = 400
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/elven_plate)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/rosawood/elven_gloves
 	name = "Woad Elven Gloves"
-	cost = 30
+	cost = 42
 	contains = list(/obj/item/clothing/gloves/roguetown/elven_gloves)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/forrester_cloak
 	name = "Forrester Cloak"
-	cost = 45
+	cost = 63
 	contains = list(/obj/item/clothing/cloak/forrestercloak)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/rosawood/woad_furcloak
 	name = "Warden's Fur Cloak"
-	cost = 55
+	cost = 77
 	contains = list(/obj/item/clothing/cloak/raincloak/furcloak/woad)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -45,35 +45,35 @@
 
 /datum/supply_pack/rogue/rosawood/recurve_bow
 	name = "Recurve Bow"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/yew_longbow
 	name = "Yew Longbow"
-	cost = 75
+	cost = 105
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/bow/longbow)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/arrows
 	name = "Quiver of Arrows"
-	cost = 35
+	cost = 50
 	contains = list(/obj/item/quiver/arrows)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/rosawood/bodkins
 	name = "Quiver of Bodkin Arrows"
-	cost = 60
+	cost = 180
 	contains = list(/obj/item/quiver/bodkin)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/rosawood/honey
 	name = "Jars of Honey"
-	cost = 40
+	cost = 56
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/honey,
 		/obj/item/reagent_containers/food/snacks/rogue/honey,
@@ -84,7 +84,7 @@
 
 /datum/supply_pack/rogue/rosawood/raisin_loaf
 	name = "Raisin Loaves"
-	cost = 40
+	cost = 56
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/raisinbread,
 		/obj/item/reagent_containers/food/snacks/rogue/raisinbread,
@@ -95,7 +95,7 @@
 
 /datum/supply_pack/rogue/rosawood/apples
 	name = "Rosawood Apples"
-	cost = 20
+	cost = 28
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/grown/apple,
 		/obj/item/reagent_containers/food/snacks/grown/apple,
@@ -109,7 +109,7 @@
 
 /datum/supply_pack/rogue/rosawood/pears
 	name = "Rosawood Pears"
-	cost = 20
+	cost = 28
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/grown/fruit/pear,
 		/obj/item/reagent_containers/food/snacks/grown/fruit/pear,
@@ -122,7 +122,7 @@
 
 /datum/supply_pack/rogue/rosawood/berries
 	name = "Rosawood Jacksberries"
-	cost = 20
+	cost = 28
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/grown/berries/rogue,
 		/obj/item/reagent_containers/food/snacks/grown/berries/rogue,
@@ -135,7 +135,7 @@
 
 /datum/supply_pack/rogue/rosawood/butter
 	name = "Butter"
-	cost = 30
+	cost = 42
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/butter,
 		/obj/item/reagent_containers/food/snacks/butter,
@@ -147,28 +147,28 @@
 //// Elven Blades
 /datum/supply_pack/rogue/rosawood/elfsword
 	name = "Elven Shortsword"
-	cost = 60
+	cost = 150
 	contains = list(/obj/item/rogueweapon/sword/short/elf)
 	ship_qty_min = 2
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/rosawood/elflongsword
 	name = "Elven Longsword"
-	cost = 80
+	cost = 200
 	contains = list(/obj/item/rogueweapon/sword/long/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/elfswordspear
 	name = "Elven Swordspear"
-	cost = 100
+	cost = 250
 	contains = list(/obj/item/rogueweapon/spear/naginata/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/elfcurveblade
 	name = "Elven Curveblade"
-	cost = 120
+	cost = 300
 	contains = list(/obj/item/rogueweapon/greatsword/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2

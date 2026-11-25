@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/food/meat
 	name = "Dry Meat"
-	cost = 28
+	cost = 40
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/rogue/meat/coppiette,
 					/obj/item/reagent_containers/food/snacks/rogue/meat/coppiette,
@@ -16,7 +16,7 @@
 
 /datum/supply_pack/rogue/food/hardtack
 	name = "Hardtacks"
-	cost = 22
+	cost = 31
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 					/obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
@@ -28,7 +28,7 @@
 
 /datum/supply_pack/rogue/food/raisinbreads
 	name = "Raisin Bread"
-	cost = 30
+	cost = 42
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/rogue/raisinbread,
 					/obj/item/reagent_containers/food/snacks/rogue/raisinbread,
@@ -37,7 +37,7 @@
 
 /datum/supply_pack/rogue/food/eggs
 	name = "Egg"
-	cost = 20
+	cost = 28
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/egg,
 					/obj/item/reagent_containers/food/snacks/egg,
@@ -51,7 +51,7 @@
 
 /datum/supply_pack/rogue/food/coffee
 	name = "Coffee Beans"
-	cost = 25
+	cost = 35
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/coffeebeans,
 					/obj/item/reagent_containers/food/snacks/grown/coffeebeans,
@@ -65,7 +65,7 @@
 
 /datum/supply_pack/rogue/food/tea
 	name = "Tea Leaves"
-	cost = 25
+	cost = 35
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/rogue/tealeaves_dry,
 					/obj/item/reagent_containers/food/snacks/grown/rogue/tealeaves_dry,
@@ -79,7 +79,7 @@
 
 /datum/supply_pack/rogue/food/rosa
 	name = "Dried Rosa Petals"
-	cost = 20
+	cost = 28
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried,
 					/obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals_dried,
@@ -93,7 +93,7 @@
 
 /datum/supply_pack/rogue/food/poppies
 	name = "Poppies"
-	cost = 20
+	cost = 28
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/rogue/poppy,
 					/obj/item/reagent_containers/food/snacks/grown/rogue/poppy,
@@ -102,7 +102,7 @@
 
 /datum/supply_pack/rogue/food/sugarcane
 	name = "Sugarcane"
-	cost = 15
+	cost = 21
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/sugarcane,
 					/obj/item/reagent_containers/food/snacks/grown/sugarcane,
@@ -112,14 +112,14 @@
 
 /datum/supply_pack/rogue/food/rocknut
 	name = "Rocknut"
-	cost = 15
+	cost = 21
 	contains = list(/obj/item/reagent_containers/food/snacks/grown/nut,
 					/obj/item/reagent_containers/food/snacks/grown/nut,
 					/obj/item/reagent_containers/food/snacks/grown/nut,)
 
 /datum/supply_pack/rogue/food/rare_veggies
 	name = "Sorted Imported Vegetables"
-	cost = 40
+	cost = 56
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/garlick/rogue,
 					/obj/item/reagent_containers/food/snacks/grown/vegetable/turnip,
@@ -135,7 +135,7 @@
 
 /datum/supply_pack/rogue/food/rare_grain
 	name = "Sorted Imported Grains"
-	cost = 25
+	cost = 35
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/oat,
 					/obj/item/reagent_containers/food/snacks/grown/oat,
@@ -147,7 +147,7 @@
 
 /datum/supply_pack/rogue/food/rare_fruit
 	name = "Sorted Imported Fruits"
-	cost = 45
+	cost = 63
 	contains = list(/obj/item/reagent_containers/food/snacks/grown/fruit/pear,
 					/obj/item/reagent_containers/food/snacks/grown/fruit/pear,
 					/obj/item/reagent_containers/food/snacks/grown/fruit/lemon,
@@ -163,7 +163,7 @@
 
 /datum/supply_pack/rogue/food/rare_berry
 	name = "Sorted Imported Berries"
-	cost = 35
+	cost = 50
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/fruit/strawberry,
 					/obj/item/reagent_containers/food/snacks/grown/fruit/strawberry,
@@ -178,12 +178,12 @@
 
 /datum/supply_pack/rogue/food/pepper
 	name = "Pepper"
-	cost = 30
+	cost = 42
 	contains = list(/obj/item/reagent_containers/peppermill)
 
 /datum/supply_pack/rogue/food/butter
 	name = "Butter"
-	cost = 35
+	cost = 50
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/butter,
 					/obj/item/reagent_containers/food/snacks/butter,
@@ -192,7 +192,7 @@
 
 /datum/supply_pack/rogue/food/honey
 	name = "Honey"
-	cost = 30
+	cost = 42
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/rogue/honey,
 					/obj/item/reagent_containers/food/snacks/rogue/honey,
@@ -201,7 +201,7 @@
 
 /datum/supply_pack/rogue/food/spiderhoney
 	name = "Spider Honey"
-	cost = 40
+	cost = 56
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/rogue/honey/spider,
 					/obj/item/reagent_containers/food/snacks/rogue/honey/spider,
@@ -210,7 +210,7 @@
 
 /datum/supply_pack/rogue/food/Pepperberries
 	name = "Pepperberries"
-	cost = 45
+	cost = 63
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/grown/pepperseed, 
 					/obj/item/reagent_containers/food/snacks/grown/pepperseed,
@@ -221,7 +221,7 @@
 
 /datum/supply_pack/rogue/food/sugar
 	name = "Sugar"
-	cost = 45
+	cost = 63
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/sugar,
 					/obj/item/reagent_containers/food/snacks/sugar,
@@ -232,14 +232,14 @@
 
 /datum/supply_pack/rogue/food/allspice
 	name = "Allspice"
-	cost = 50 //about double the price of its crafting ingredients
+	cost = 70 //about double the price of its crafting ingredients
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/allspice,
 				)
 
 /datum/supply_pack/rogue/food/chocolate
 	name = "Chocolate"
-	cost = 30
+	cost = 42
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/chocolate,
 					/obj/item/reagent_containers/food/snacks/chocolate,
@@ -247,7 +247,7 @@
 
 /datum/supply_pack/rogue/food/eel
 	name = "Eel"
-	cost = 20
+	cost = 28
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/fish/eel,
 					/obj/item/reagent_containers/food/snacks/fish/eel,
@@ -256,7 +256,7 @@
 
 /datum/supply_pack/rogue/food/carp
 	name = "Carp"
-	cost = 40
+	cost = 56
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/fish/carp,
 					/obj/item/reagent_containers/food/snacks/fish/carp,
@@ -265,7 +265,7 @@
 
 /datum/supply_pack/rogue/food/angler
 	name = "Anglerfish"
-	cost = 60
+	cost = 84
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/fish/angler,
 					/obj/item/reagent_containers/food/snacks/fish/angler,
@@ -274,7 +274,7 @@
 
 /datum/supply_pack/rogue/food/clownfish
 	name = "Clownfish"
-	cost = 120
+	cost = 170
 	contains = list(
 					/obj/item/reagent_containers/food/snacks/fish/clownfish,
 					/obj/item/reagent_containers/food/snacks/fish/clownfish,

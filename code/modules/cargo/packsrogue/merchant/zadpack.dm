@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/zadpack/cheap_bombs
 	name = "Bottle Bomb (Bulk)"
-	cost = 35
+	cost = 50
 	contains = list(
 		/obj/item/bomb,
 		/obj/item/bomb,

@@ -102,6 +102,7 @@
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
 #include "realistic_combat_config.dm"
+#include "realistic_craft_economy.dm"
 #include "rural_income.dm"
 #include "spawn_humans.dm"
 #include "species_whitelists.dm"

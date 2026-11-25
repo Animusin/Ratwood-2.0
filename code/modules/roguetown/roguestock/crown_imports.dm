@@ -2,7 +2,7 @@
 	name = "Bin of Rations"
 	desc = "Low moisture bread that keeps well."
 	item_type = /obj/item/roguebin/crackers
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -28,7 +28,7 @@
 	name = "Crate of Health Potions"
 	desc = "Red that keeps men alive."
 	item_type = /obj/structure/closet/crate/chest/steward/redpotion
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_ROCKHILL
 	import_amt = 1
 
@@ -44,7 +44,7 @@
 	name = "Crate of Rot Cure Potions"
 	desc = "A sought-after crate of rare potions of rot-curing."
 	item_type = /obj/structure/closet/crate/chest/steward/rotpotion
-	base_cost = 400		//Expensive, 200 each roughly. Four uses total, as only 5u needed to reverse rot. Each bottle is 10u.
+	base_cost = 540		//Expensive, 270 each roughly. Four uses total, as only 5u needed to reverse rot. Each bottle is 10u.
 	source_region_id = TRADE_REGION_ROCKHILL
 	import_amt = 1
 
@@ -57,7 +57,7 @@
 	name = "Knight Equipment Crate"
 	desc = "Starting kit for a new knight."
 	item_type = /obj/structure/closet/crate/chest/steward/knight
-	base_cost = 500
+	base_cost = 1500
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/knight/Initialize(mapload)
@@ -78,7 +78,7 @@
 	name = "Warden Equipment Crate"
 	desc = "Starting kit for a new warden."
 	item_type = /obj/structure/closet/crate/chest/steward/warden
-	base_cost = 250
+	base_cost = 340
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/warden/Initialize(mapload)
@@ -94,7 +94,7 @@
 	name = "Man at Arms Equipment Crate"
 	desc = "Starting kit for a man at arms."
 	item_type = /obj/structure/closet/crate/chest/steward/manatarms
-	base_cost = 250
+	base_cost = 750
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/manatarms/Initialize(mapload)
@@ -115,7 +115,7 @@
 	name = "Crossbows Crate"
 	desc = "A crate with 3 crossbows with 3 full quivers."
 	item_type = /obj/structure/closet/crate/chest/steward/crossbow
-	base_cost = 300
+	base_cost = 420
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/crossbow/Initialize(mapload)
@@ -131,7 +131,7 @@
 	name = "Saigabuck"
 	desc = "One Saigabuck tamed with a saddle from a far away land."
 	item_type = /obj/structure/closet/crate/chest/steward/saigabuck
-	base_cost = 100
+	base_cost = 140
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/saigabuck/Initialize(mapload)
@@ -142,7 +142,7 @@
 	name = "Volf Crate"
 	desc = "An angry, feral volf has been stuffed inside this crate. By the time it arrives, it'll likely be starving."
 	item_type = /obj/structure/closet/crate/chest/steward/volfcrate
-	base_cost = 300
+	base_cost = 400
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/volfcrate/Initialize(mapload)
@@ -153,7 +153,7 @@
 	name = "Direbear Crate"
 	desc = "A pack of lunatic fools claim to have crammed an entire, full-sized bear inside this crate. Their assurance is that it'll be angry."
 	item_type = /obj/structure/closet/crate/chest/steward/bearcrate
-	base_cost = 1000
+	base_cost = 1350
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/bearcrate/Initialize(mapload)
@@ -164,7 +164,7 @@
 	name = "Horse Crate"
 	desc = "A strange and unfamiliar mount in Ferentia. Horses, unlike saigas, have uniquely uncloven, single-toed hooves."
 	item_type = /obj/structure/closet/crate/chest/steward/horsecrate
-	base_cost = 500
+	base_cost = 680
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/horsecrate/Initialize(mapload)
@@ -181,7 +181,7 @@
 	name = "Miniature Pony Crate"
 	desc = "This novelty pony has been bred to be quaint of size, but more than makes up for it as a valiant steed."
 	item_type = /obj/structure/closet/crate/chest/steward/ponycrate
-	base_cost = 1500
+	base_cost = 2000
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/ponycrate/Initialize(mapload)
@@ -200,7 +200,7 @@
 	name = "Cow"
 	desc = "Farmer's best friend, reliable provider of milk and meat."
 	item_type = /obj/structure/closet/crate/chest/steward/cow
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -212,7 +212,7 @@
 	name = "Bull"
 	desc = "Horned and aggressive, required to start a herd."
 	item_type = /obj/structure/closet/crate/chest/steward/bull
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -224,7 +224,7 @@
 	name = "Doe Goat"
 	desc = "An all-purpose source of milk, hide and fat."
 	item_type = /obj/structure/closet/crate/chest/steward/goat
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -236,7 +236,7 @@
 	name = "Billy Goat"
 	desc = "Bearded, male goat capable of saddling."
 	item_type = /obj/structure/closet/crate/chest/steward/goatmale
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -248,7 +248,7 @@
 	name = "Chicken"
 	desc = "A reliable source of egg and meat."
 	item_type = /obj/structure/closet/crate/chest/steward/chicken
-	base_cost = 50
+	base_cost = 70
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -260,7 +260,7 @@
 	name = "Farm Equipment Crate"
 	desc = "A crate with a pitchfork, sickle, hoe and some seeds."
 	item_type = /obj/structure/closet/crate/chest/steward/farmequip
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -277,7 +277,7 @@
 	name = "Smith Crate"
 	desc = "Stone, coal , iron ingot, wood bin, bucket with hammer and tongs."
 	item_type = /obj/structure/closet/crate/chest/steward/blacksmith
-	base_cost = 100
+	base_cost = 140
 	source_region_id = TRADE_REGION_DAFTSMARCH
 	import_amt = 1
 
@@ -303,7 +303,7 @@
 	name = "Houndstone Gem Crate"
 	desc = "Gems needed for Houndstones."
 	item_type = /obj/structure/closet/crate/chest/steward/houndstonegem
-	export_price = 100
+	export_price = 140
 	importexport_amt = 1
 
 /obj/structure/closet/crate/chest/steward/houndstonegem/Initialize(mapload)
@@ -318,7 +318,7 @@
 	name = "Craftsman Crate"
 	desc = "Handsaw, chisel, hammer."
 	item_type = /obj/structure/closet/crate/chest/steward/craftsman
-	base_cost = 60
+	base_cost = 85
 	source_region_id = TRADE_REGION_ROSAWOOD
 	import_amt = 1
 
@@ -332,7 +332,7 @@
 	name = "Glass Crate"
 	desc = "A crate full of glass for windows, repairs, and works of art.."
 	item_type = /obj/structure/closet/crate/chest/steward/glasscrate
-	base_cost = 150
+	base_cost = 210
 	source_region_id = TRADE_REGION_DAFTSMARCH
 	import_amt = 1
 
@@ -348,7 +348,7 @@
 	name = "Tailor Crate"
 	desc = "A crate with basic tailoring tools."
 	item_type = /obj/structure/closet/crate/chest/steward/tailor
-	base_cost = 150
+	base_cost = 210
 	source_region_id = TRADE_REGION_ROSAWOOD
 	import_amt = 1
 
@@ -366,7 +366,7 @@
 	name = "Man-At-Arms Keyring Set Crate"
 	desc = "A set of keys for new hires."
 	item_type = /obj/structure/closet/crate/chest/steward/keyringsset
-	base_cost = 100
+	base_cost = 140
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/keyringsset/Initialize(mapload)
@@ -380,7 +380,7 @@
 	name = "Alcohol Crate"
 	desc = "A crate with a selection of beers and liquors, fit for a party."
 	item_type = /obj/structure/closet/crate/chest/steward/alcoholset
-	base_cost = 800
+	base_cost = 1100
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/alcoholset/Initialize(mapload)
@@ -403,7 +403,7 @@
 	name = "Minecart Tracks"
 	desc = "A crate with One hundred minecart tracks and four break tracks"
 	item_type = /obj/structure/closet/crate/chest/steward/minecarttracks
-	base_cost = 310
+	base_cost = 435
 	source_region_id = TRADE_REGION_DAFTSMARCH
 	import_amt = 1
 
@@ -418,7 +418,7 @@
 	name = "Rotational Network"
 	desc = "A crate of ten large gears, sixteen small gears, three gearboxes, three verticle gearboxes, and twenty shafts"
 	item_type = /obj/structure/closet/crate/chest/steward/rotationalnetwork
-	base_cost = 362
+	base_cost = 510
 	source_region_id = TRADE_REGION_DAFTSMARCH
 	import_amt = 1
 
@@ -439,7 +439,7 @@
 	name = "Waterwheels"
 	desc = "A crate of five waterwheels"
 	item_type = /obj/structure/closet/crate/chest/steward/waterwheels
-	base_cost = 75
+	base_cost = 105
 	source_region_id = TRADE_REGION_ROSAWOOD
 	import_amt = 1
 
@@ -452,7 +452,7 @@
 	name = "Stoneblocks"
 	desc = "A crate of twenty Stoneblocks, useful in building"
 	item_type = /obj/structure/closet/crate/chest/steward/stoneblocks
-	base_cost = 40
+	base_cost = 55
 	source_region_id = TRADE_REGION_DAFTSMARCH
 	import_amt = 1
 
@@ -465,7 +465,7 @@
 	name = "Planks"
 	desc = "A crate of twenty planks, useful in building"
 	item_type = /obj/structure/closet/crate/chest/steward/planks
-	base_cost = 60
+	base_cost = 85
 	source_region_id = TRADE_REGION_ROSAWOOD
 	import_amt = 1
 

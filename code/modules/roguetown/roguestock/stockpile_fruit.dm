@@ -1,6 +1,6 @@
 /datum/roguestock/stockpile/apple
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Apple"
 	desc = "Harvested produce."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/apple
@@ -11,7 +11,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/pear
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Pear"
 	desc = "Too sweet for many, a favored treat for little ones. Dwarves do love them."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/pear
@@ -23,7 +23,7 @@
 
 /datum/roguestock/stockpile/jacksberry
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Jacksberries"
 	desc = "Sweet berries, prime for winemaking."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/berries/rogue
@@ -34,7 +34,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/blackberry
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Blackberry"
 	desc = "A small, dark fruit with a sweet and slightly tart taste. It is often used in desserts."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/blackberry
@@ -45,7 +45,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/raspberry
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Raspberry"
 	desc = "A small, red fruit with a sweet and slightly tart taste. It is often used in desserts."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/raspberry
@@ -57,7 +57,7 @@
 
 /datum/roguestock/stockpile/strawberry
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Strawberry"
 	desc = "A small, red fruit with a sweet taste. It is often used in desserts."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/strawberry
@@ -68,7 +68,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/lemon
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Lemon"
 	desc = "Too sweet for many, a favored treat for little ones. Dwarves do love them."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/lemon
@@ -79,7 +79,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/lime
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Lime"
 	desc = "Too sweet for many, a favored treat for little ones. Dwarves do love them."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/lime
@@ -90,7 +90,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/tangerine
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Tangerine"
 	desc = "Too sweet for many, a favored treat for little ones. Dwarves do love them."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/tangerine
@@ -101,7 +101,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/plum
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Plum"
 	desc = "Too sweet for many, a favored treat for little ones. Dwarves do love them."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/plum
@@ -112,7 +112,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/tomato
-	generation_price = 2 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	name = "Tomato"
 	desc = "A red fruit that is often mistaken for a vegetable. It is commonly used in salads and sauces."
 	item_type = /obj/item/reagent_containers/food/snacks/grown/fruit/tomato
@@ -123,7 +123,7 @@
 	category = "Fruit"
 
 /datum/roguestock/stockpile/pumpkin
-	generation_price = 3 // Ratwood passive import
+	generation_price = 4 // Ratwood passive import
 	name = "Pumpkin"
 	desc = "The thick pumpkin rind shields a surprisingly dense fleshy interior."
 	item_type = /obj/item/natural/shellplant/pumpkin

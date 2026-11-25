@@ -536,3 +536,7 @@ DEFAULT_VIEW_SQUARE 15x15
 ## 1 Puts Border Control into 'learning mode' and will have it automatically whitelist new connections
 ## 2 Puts Border Control into 'enforcing mode' and will have it deny connections that are not already whitelisted.
 BORDER_CONTROL 0
+
+## Uncomment to enable realistic combat mechanics (layered armor, armor gaps, aimed strikes, visor penalties, contextual crits, 4-stage paincrit).
+#REALISTIC_COMBAT
+

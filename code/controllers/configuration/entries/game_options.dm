@@ -369,3 +369,7 @@
 	min_val = 0
 
 /datum/config_entry/flag/dynamic_config_enabled
+
+/// Enables the realistic combat overhaul (layered armor, gaps, aimed strikes, visor penalties, contextual crits, 4-stage paincrit).
+/datum/config_entry/flag/realistic_combat
+

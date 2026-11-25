@@ -215,6 +215,7 @@
 #include "code\__DEFINES\roguetown\armor_defines.dm"
 #include "code\__DEFINES\roguetown\chastity.dm"
 #include "code\__DEFINES\roguetown\combat.dm"
+#include "code\__DEFINES\roguetown\realism_combat.dm"
 #include "code\__DEFINES\roguetown\rebel.dm"
 #include "code\__DEFINES\roguetown\scomm.dm"
 #include "code\__DEFINES\roguetown\werewolf.dm"

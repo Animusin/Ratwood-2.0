@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/blackmarket_diplomacy/crossbow
 	name = "Crossbow"
-	cost = 105
+	cost = 180
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
 
 /datum/supply_pack/rogue/blackmarket_diplomacy/quiver

@@ -7,7 +7,7 @@
 /datum/supply_pack/rogue/zybantine/janissary_kit
 	name = "Zybantine Janissary Harness"
 	no_name_quantity = TRUE
-	cost = 1100
+	cost = 1250
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/zyb,
 		/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/janissary,
@@ -197,7 +197,7 @@
 
 /datum/supply_pack/rogue/zybantine/makhaira
 	name = "Makhaira"
-	cost = 170
+	cost = 195
 	contains = list(/obj/item/rogueweapon/sword/short/messer)
 	ship_qty_min = 2
 	ship_qty_max = 3

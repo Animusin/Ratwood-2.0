@@ -21,6 +21,10 @@
 	var/datum/anvil_recipe/fluted_recipe = locate(/datum/anvil_recipe/armor/steel/cuirass/fluted) in GLOB.anvil_recipes
 	var/datum/anvil_recipe/haubergeon_recipe = locate(/datum/anvil_recipe/armor/steel/haubergeon) in GLOB.anvil_recipes
 	var/datum/anvil_recipe/dwarven_recipe = locate(/datum/anvil_recipe/armor/dwarven/plate) in GLOB.anvil_recipes
+	var/datum/anvil_recipe/visor_snouted_recipe = locate(/datum/anvil_recipe/armor/iron/sallet/visor_snouted) in GLOB.anvil_recipes
+	var/datum/anvil_recipe/kabuto_recipe = locate(/datum/anvil_recipe/kazengunite/kabuto) in GLOB.anvil_recipes
+	var/datum/anvil_recipe/jingasa_recipe = locate(/datum/anvil_recipe/kazengunite/jingasa) in GLOB.anvil_recipes
+	var/datum/anvil_recipe/plateglove_recipe = locate(/datum/anvil_recipe/armor/steel/plateglove) in GLOB.anvil_recipes
 
 	TEST_ASSERT(cuirass_recipe, "Steel cuirass recipe must exist in GLOB.anvil_recipes.")
 	TEST_ASSERT(fullplate_recipe, "Steel fullplate recipe must exist in GLOB.anvil_recipes.")
@@ -28,6 +32,10 @@
 	TEST_ASSERT(fluted_recipe, "Fluted steel cuirass recipe must exist in GLOB.anvil_recipes.")
 	TEST_ASSERT(haubergeon_recipe, "Steel haubergeon recipe must exist in GLOB.anvil_recipes.")
 	TEST_ASSERT(dwarven_recipe, "Dwarven plate recipe must exist in GLOB.anvil_recipes.")
+	TEST_ASSERT(visor_snouted_recipe, "Iron snouted visored sallet recipe must exist in GLOB.anvil_recipes.")
+	TEST_ASSERT(kabuto_recipe, "Kazengunite kabuto recipe must exist in GLOB.anvil_recipes (not shadowed by jingasa).")
+	TEST_ASSERT(jingasa_recipe, "Kazengunite jingasa recipe must exist separately in GLOB.anvil_recipes.")
+	TEST_ASSERT(plateglove_recipe, "Steel plate gauntlets recipe must exist in GLOB.anvil_recipes.")
 
 	// Verify plate recipe complexity & gating configuration.
 	TEST_ASSERT_EQUAL(cuirass_recipe.hard_skill_gate, TRUE, "Steel cuirass must have hard_skill_gate = TRUE.")
@@ -48,6 +56,19 @@
 	TEST_ASSERT_EQUAL(fluted_recipe.craftdiff, SKILL_LEVEL_MASTER, "Fluted steel cuirass must require Master armorsmithing.")
 
 	TEST_ASSERT_EQUAL(haubergeon_recipe.hard_skill_gate, FALSE, "Steel haubergeon chainmail must remain ungated.")
+
+	// Verify iron/sallet/visor_snouted & kazengunite/kabuto gating & complexity.
+	TEST_ASSERT_EQUAL(visor_snouted_recipe.hard_skill_gate, TRUE, "Iron snouted visored sallet must have hard_skill_gate = TRUE.")
+	TEST_ASSERT_EQUAL(visor_snouted_recipe.craftdiff, SKILL_LEVEL_EXPERT, "Iron snouted visored sallet must require Expert armorsmithing.")
+	TEST_ASSERT_EQUAL(visor_snouted_recipe.max_progress, 155, "Iron snouted visored sallet max_progress must be 155.")
+	TEST_ASSERT(/obj/item/ingot/iron in visor_snouted_recipe.additional_items, "Iron snouted visored sallet must require extra iron ingot.")
+	TEST_ASSERT(/obj/item/natural/hide/cured in visor_snouted_recipe.additional_items, "Iron snouted visored sallet must require cured leather.")
+
+	TEST_ASSERT_EQUAL(kabuto_recipe.created_item, /obj/item/clothing/head/roguetown/helmet/heavy/kabuto, "Kabuto recipe must create kabuto helmet.")
+	TEST_ASSERT_EQUAL(kabuto_recipe.hard_skill_gate, TRUE, "Kabuto recipe must have hard_skill_gate = TRUE.")
+	TEST_ASSERT_EQUAL(kabuto_recipe.craftdiff, SKILL_LEVEL_MASTER, "Kabuto recipe must require Master armorsmithing.")
+	TEST_ASSERT_EQUAL(kabuto_recipe.req_trait, TRAIT_KAZENGUNITE_SMITH, "Kabuto recipe must require TRAIT_KAZENGUNITE_SMITH.")
+	TEST_ASSERT_EQUAL(jingasa_recipe.created_item, /obj/item/clothing/head/roguetown/helmet/kettle/jingasa, "Jingasa recipe must create jingasa helmet.")
 
 	// Spawn anvil and steel ingot workpiece.
 	var/obj/machinery/anvil/anvil = allocate(/obj/machinery/anvil)
@@ -107,11 +128,13 @@
 	TEST_ASSERT(forging_comp, "Expert smith MUST be able to start Expert-gated steel cuirass.")
 	TEST_ASSERT_EQUAL(forging_comp.current_recipe.type, /datum/anvil_recipe/armor/steel/cuirass, "Forging component must track steel cuirass recipe.")
 
-	// Case 4: Non-expert cannot hammer an already-started hard_skill_gate plate workpiece.
+	// Case 4: Non-expert cannot hammer an already-started hard_skill_gate plate workpiece via attackby/forging_loop/component.
 	var/obj/item/rogueweapon/hammer/hammer = allocate(/obj/item/rogueweapon/hammer)
 	var/health_before = forging_comp.bar_health
 	smith.adjust_skillrank_down_to(/datum/skill/craft/armorsmithing, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	REMOVE_TRAIT(smith, TRAIT_SMITHING_EXPERT, TRAIT_SOURCE_UNIT_TESTS)
+	anvil.attackby(hammer, smith)
+	anvil.forging_loop(smith, hammer, forging_comp)
 	SEND_SIGNAL(ingot, COMSIG_ITEM_HAMMERED_ON_ANVIL, anvil, smith, hammer, FALSE)
 	TEST_ASSERT_EQUAL(forging_comp.advance_recipe(smith, FALSE), FALSE, "Journeyman must be blocked from hammering an already-started plate workpiece.")
 	TEST_ASSERT_EQUAL(forging_comp.progress, 0, "Blocked hammer strike must not advance forging progress.")
@@ -157,6 +180,49 @@
 	allocated += auto_ui
 	auto.ui_act("add_recipe", list("ref" = cuirass_ref, "amount" = 1), auto_ui)
 	TEST_ASSERT_EQUAL(length(auto.anvil_recipes_to_craft), 0, "Autosmither ui_act(add_recipe) must reject hard_skill_gate plate recipes.")
+
+	// Case 8: iron/sallet/visor_snouted is gated on iron anvil workpiece for non-Expert.
+	var/obj/machinery/anvil/iron_anvil = allocate(/obj/machinery/anvil)
+	var/obj/item/ingot/iron/iron_ingot = allocate(/obj/item/ingot/iron)
+	iron_ingot.forceMove(iron_anvil)
+	iron_anvil.current_workpiece = iron_ingot
+	iron_anvil.hott = TRUE
+	var/datum/tgui/iron_ui = new(smith, iron_anvil, "Anvil")
+	allocated += iron_ui
+	var/visor_snouted_ref = REF(visor_snouted_recipe)
+	var/found_snouted = FALSE
+	for(var/list/entry as anything in iron_anvil.ui_static_data(smith)["recipes"])
+		if(entry["ref"] == visor_snouted_ref)
+			found_snouted = TRUE
+			TEST_ASSERT_EQUAL(entry["locked"], TRUE, "Anvil UI must mark iron/sallet/visor_snouted locked for Journeyman.")
+	TEST_ASSERT(found_snouted, "iron/sallet/visor_snouted must appear in anvil ui_static_data for iron ingot.")
+	iron_anvil.ui_act("choose_recipe", list("ref" = visor_snouted_ref), iron_ui)
+	TEST_ASSERT(!iron_ingot.GetComponent(/datum/component/forging), "Journeyman must NOT be able to start iron/sallet/visor_snouted.")
+
+	// Case 9: req_blade (/obj/item/blade/steel_plate) gating & mold/plate 1-ingot cost preservation.
+	var/obj/machinery/anvil/plate_anvil = allocate(/obj/machinery/anvil)
+	var/obj/item/blade/steel_plate/cast_plate = allocate(/obj/item/blade/steel_plate)
+	cast_plate.forceMove(plate_anvil)
+	plate_anvil.current_workpiece = cast_plate
+	var/datum/tgui/plate_ui = new(smith, plate_anvil, "Anvil")
+	allocated += plate_ui
+	var/plateglove_ref = REF(plateglove_recipe)
+	var/found_plateglove = FALSE
+	for(var/list/entry as anything in plate_anvil.ui_static_data(smith)["recipes"])
+		if(entry["ref"] == plateglove_ref)
+			found_plateglove = TRUE
+			TEST_ASSERT_EQUAL(entry["locked"], TRUE, "Anvil UI must mark steel/plateglove locked on cast steel_plate for Journeyman.")
+	TEST_ASSERT(found_plateglove, "steel/plateglove must appear in anvil ui_static_data for cast steel_plate.")
+	plate_anvil.ui_act("choose_recipe", list("ref" = plateglove_ref), plate_ui)
+	TEST_ASSERT(!cast_plate.GetComponent(/datum/component/forging), "Journeyman must NOT be able to start steel/plateglove from cast steel_plate.")
+
+	ADD_TRAIT(smith, TRAIT_SMITHING_EXPERT, TRAIT_SOURCE_UNIT_TESTS)
+	smith.adjust_skillrank_up_to(/datum/skill/craft/armorsmithing, SKILL_LEVEL_EXPERT, TRUE)
+	plate_anvil.ui_act("choose_recipe", list("ref" = plateglove_ref), plate_ui)
+	var/datum/component/forging/plate_comp = cast_plate.GetComponent(/datum/component/forging)
+	TEST_ASSERT(plate_comp, "Expert smith MUST be able to start steel/plateglove from cast steel_plate.")
+	TEST_ASSERT_EQUAL(plate_comp.current_recipe.using_blade, TRUE, "Cast steel_plate recipe must set using_blade = TRUE.")
+	TEST_ASSERT(/obj/item/ingot/steel in plate_comp.current_recipe.additional_items, "1-ingot mold/plate cast must NOT strip the additional steel ingot from steel/plateglove.")
 	return TRUE
 
 /datum/unit_test/realistic_economy_pricing
@@ -194,4 +260,68 @@
 	TEST_ASSERT(initial(/obj/item/ingot/iron::sellprice) >= 20, "/obj/item/ingot/iron::sellprice must be >= 20.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/chainmail_iron::cost) >= 35, "Iron chainmail merchant pack must cost >= 35.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/hauberk_iron::cost) >= 55, "Iron hauberk merchant pack must cost >= 55.")
+
+	// No crossbow -> steel ingot / steel statue arbitrage across merchant, cultural, or blackmarket packs.
+	var/steel_ingot_sell = initial(/obj/item/ingot/steel::sellprice)
+	var/steel_statue_sell = initial(/obj/item/roguestatue/steel::sellprice)
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/ranged_weapons/crossbow::cost) >= steel_ingot_sell, "Merchant crossbow pack must cost >= steel ingot sellprice.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/ranged_weapons/crossbow::cost) >= steel_statue_sell, "Merchant crossbow pack must cost >= steel statue sellprice.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_diplomacy/crossbow::cost) >= steel_statue_sell, "Blackmarket crossbow pack must cost >= steel statue sellprice.")
+	var/etrusca_xbow_eff = round(round(initial(/datum/supply_pack/rogue/etrusca/crossbow::cost) * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
+	TEST_ASSERT(etrusca_xbow_eff >= steel_statue_sell, "Etruscan crossbow discounted cost ([etrusca_xbow_eff]) must exceed steel statue sellprice ([steel_statue_sell]).")
+
+	// Copperface blackmarket pricing & atc_sealed anti-arbitrage enforcement.
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_tools/prlegl::cost) >= initial(/obj/item/bodypart/l_leg/prosthetic::sellprice), "Blackmarket prosthetic left leg must cost >= sellprice.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_tools/prlegr::cost) >= initial(/obj/item/bodypart/r_leg/prosthetic::sellprice), "Blackmarket prosthetic right leg must cost >= sellprice.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_tools/chain::cost) >= initial(/obj/item/roguestatue/iron::sellprice), "Blackmarket chain must cost >= iron statue sellprice.")
+
+	var/mob/living/carbon/human/buyer = allocate(/mob/living/carbon/human/consistent)
+	var/obj/structure/roguemachine/blackmarket/copperface = allocate(/obj/structure/roguemachine/blackmarket)
+	copperface.budget = 500
+	var/bought_ok = copperface.buy_pack(buyer, /datum/supply_pack/rogue/blackmarket_tools/prlegl)
+	TEST_ASSERT_EQUAL(bought_ok, TRUE, "Copperface buy_pack must succeed with sufficient budget.")
+	var/obj/item/bodypart/l_leg/prosthetic/spawned_leg = locate(/obj/item/bodypart/l_leg/prosthetic) in get_turf(buyer)
+	TEST_ASSERT(spawned_leg, "Copperface buy_pack must spawn purchased prosthetic leg.")
+	allocated += spawned_leg
+	TEST_ASSERT_EQUAL(spawned_leg.atc_sealed, TRUE, "Copperface-purchased items must be marked atc_sealed = TRUE.")
+
+	// Missed cultural & bandit steel pack scaling checks.
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/hammerhold/slayer_axe::cost) >= 1500, "Hammerhold slayer_axe must scale to steel tier (>= 1500).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/hammerhold/slayer_greataxe::cost) >= 1875, "Hammerhold slayer_greataxe must scale to steel tier (>= 1875).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/aavnr/freifechter_kit::cost) >= 850, "Aavnr freifechter_kit must scale to steel tier (>= 850).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/aavnr/druzhina_kit::cost) >= 650, "Aavnr druzhina_kit must scale to steel tier (>= 650).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/etrusca/vaquero_kit::cost) >= 550, "Etrusca vaquero_kit must scale to steel tier (>= 550).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knave/gorget::cost) >= 45, "Knave/gorget must scale to >= 45.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knave/coif/steel::cost) >= 60, "Knave/coif/steel must scale to >= 60.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/Fullplate::cost) >= 280, "Knight/Fullplate must scale to >= 280.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/FlutedFullplate::cost) >= 450, "Knight/FlutedFullplate must scale to >= 450.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/Zweihandersword::cost) >= 100, "Knight/Zweihandersword must scale to >= 100.")
+
+	// Catalog-wide invariant:
+	// - Public & blackmarket packs must not undercut steel statue sellprice (120 per smeltable steel item).
+	// - Cultural Stock packs (with 50% ship discount + 10% kinship = 0.45x) must not undercut raw steel ingot sellprice (60 per smeltable steel item).
+	var/list/non_mammon_groups = list(
+		"Knave", "Knight", "Brigand", "Sellsword", "Sawbones", "Mage", "Iconoclast", "Pioneer",
+		"Supplies", "Medicaments", "Clothing",
+		"Exotic Apparel", "Perfumes", "Roguery", "Toys", "Drugs",
+	)
+	for(var/pack_path in SSmerchant.supply_packs)
+		var/datum/supply_pack/SP = SSmerchant.supply_packs[pack_path]
+		if(!SP || (SP.group in non_mammon_groups))
+			continue
+		var/steel_items = 0
+		for(var/item_path in SP.contains)
+			// Pre-existing upstream wrists.dm omits smeltresult = /obj/item/ingot/bronze on bracers/chain/bronze.
+			if(item_path == /obj/item/clothing/wrists/roguetown/bracers/chain/bronze)
+				continue
+			var/obj/item/I_proto = item_path
+			if(initial(I_proto.smeltresult) == /obj/item/ingot/steel)
+				steel_items++
+		if(steel_items > 0)
+			if(SP.group == "Cultural Stock")
+				var/cultural_eff = round(round(initial(SP.cost) * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
+				TEST_ASSERT(cultural_eff >= steel_items * steel_ingot_sell, "Cultural pack [SP.type] (eff_cost=[cultural_eff]) must not undercut [steel_items]x smelted steel ingot value ([steel_items * steel_ingot_sell]).")
+			else
+				TEST_ASSERT(initial(SP.cost) >= steel_items * steel_statue_sell, "Supply pack [SP.type] (initial cost=[initial(SP.cost)]) must not undercut [steel_items]x smelted steel statue value ([steel_items * steel_statue_sell]).")
+				TEST_ASSERT(SP.cost >= steel_items * steel_ingot_sell, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut [steel_items]x smelted steel ingot value ([steel_items * steel_ingot_sell]).")
 	return TRUE

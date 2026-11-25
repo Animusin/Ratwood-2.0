@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/blackmarket_tools/chain
 	name = "Length of Chain"
-	cost = 7
+	cost = 28
 	contains = list(/obj/item/rope/chain)
 
 /datum/supply_pack/rogue/blackmarket_tools/needle
@@ -60,12 +60,12 @@
 
 /datum/supply_pack/rogue/blackmarket_tools/prlegl
 	name = "Prosthetic Wood Leg (L)"
-	cost = 21
+	cost = 50
 	contains = list(/obj/item/bodypart/l_leg/prosthetic)
 
 /datum/supply_pack/rogue/blackmarket_tools/prlegr
 	name = "Prosthetic Wood Leg (R)"
-	cost = 21
+	cost = 50
 	contains = list(/obj/item/bodypart/r_leg/prosthetic)
 
 /datum/supply_pack/rogue/blackmarket_tools/prarmlbrz

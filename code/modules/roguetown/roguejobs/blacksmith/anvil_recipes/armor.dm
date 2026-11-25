@@ -735,8 +735,8 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/sallet/visor
-	name = "Visored Sallet, Iron (+1 Iron)"
-	additional_items = list(/obj/item/ingot/iron)
+	name = "Visored Sallet, Iron (+1 Iron, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored/iron
 	craftdiff = SKILL_LEVEL_EXPERT
 	hard_skill_gate = TRUE
@@ -744,9 +744,13 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/sallet/visor_snouted
-	name = "Visored Sallet, Snouted, Iron (+1 Iron)"
-	additional_items = list(/obj/item/ingot/iron)
+	name = "Visored Sallet, Snouted, Iron (+1 Iron, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/iron, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored/iron/snouted
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 155
+	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/helmetroundface
 	name = "Roundface Bascinet, Iron (+1 Iron)"

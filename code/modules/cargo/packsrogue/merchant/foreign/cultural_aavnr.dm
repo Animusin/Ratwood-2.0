@@ -41,7 +41,7 @@
 
 /datum/supply_pack/rogue/aavnr/shishak
 	name = "Shishak Helmet"
-	cost = 155
+	cost = 195
 	contains = list(/obj/item/clothing/head/roguetown/helmet/sallet/shishak)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -55,7 +55,7 @@
 
 /datum/supply_pack/rogue/aavnr/ironmask
 	name = "Ironmask Warmasks"
-	cost = 210
+	cost = 390
 	contains = list(
 		/obj/item/clothing/mask/rogue/facemask/steel/steppesman,
 		/obj/item/clothing/mask/rogue/facemask/steel/steppesman/anthro,
@@ -87,7 +87,7 @@
 /datum/supply_pack/rogue/aavnr/szabrista_kit
 	name = "Aavnic Szabrista Harness"
 	no_name_quantity = TRUE
-	cost = 1050
+	cost = 1250
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/chargah,
 		/obj/item/clothing/suit/roguetown/armor/plate/scale/steppe,
@@ -108,7 +108,7 @@
 /datum/supply_pack/rogue/aavnr/druzhina_kit
 	name = "Aavnic Druzhina Hunter Kit"
 	no_name_quantity = TRUE
-	cost = 365
+	cost = 650
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/chargah,
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/steppe,
@@ -162,7 +162,7 @@
 /datum/supply_pack/rogue/aavnr/freifechter_kit
 	name = "Freifechter Sabrist Wares"
 	no_name_quantity = TRUE
-	cost = 550
+	cost = 850
 	contains = list(
 		/obj/item/clothing/suit/roguetown/shirt/freifechter,
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/freifechter,

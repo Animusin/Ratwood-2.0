@@ -13,7 +13,7 @@
 
 /datum/supply_pack/rogue/etrusca/crossbow
 	name = "Etruscan Crossbow"
-	cost = 70
+	cost = 280
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -57,7 +57,7 @@
 /datum/supply_pack/rogue/etrusca/vaquero_kit
 	name = "Vaquero Outrider Kit"
 	no_name_quantity = TRUE
-	cost = 350
+	cost = 550
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/leather/studded,
 		/obj/item/clothing/head/roguetown/helmet/skullcap,

@@ -123,12 +123,12 @@
 
 /datum/supply_pack/rogue/Knight/Fullplate
 	name = "Steel Full plate"
-	cost = 180
+	cost = 280
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full)
 
-/datum/supply_pack/rogue/Knight/Fullplate
+/datum/supply_pack/rogue/Knight/FlutedFullplate
 	name = "Fluted Full plate"
-	cost = 300
+	cost = 450
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/fluted)
 
 /datum/supply_pack/rogue/Knight/mblacksteelfullplate
@@ -220,7 +220,7 @@
 
 /datum/supply_pack/rogue/Knight/Zweihandersword
 	name = "Zweihander"
-	cost = 60
+	cost = 100
 	contains = list(/obj/item/rogueweapon/greatsword/zwei)
 
 /datum/supply_pack/rogue/Knight/SZweihandersword

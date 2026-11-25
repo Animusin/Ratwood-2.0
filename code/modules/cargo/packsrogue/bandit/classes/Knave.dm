@@ -34,12 +34,12 @@
 
 /datum/supply_pack/rogue/Knave/gorget
 	name = "Gorget"
-	cost = 30
+	cost = 45
 	contains = list(/obj/item/clothing/neck/roguetown/gorget)
 
-/datum/supply_pack/rogue/Knave/gorget
+/datum/supply_pack/rogue/Knave/coif/steel
 	name = "Steel Coif"
-	cost = 40
+	cost = 60
 	contains = list(/obj/item/clothing/neck/roguetown/chaincoif)
 
 /datum/supply_pack/rogue/Knave/coif/hpcoif

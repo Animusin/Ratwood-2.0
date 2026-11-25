@@ -34,14 +34,14 @@
 
 /datum/supply_pack/rogue/grenzelhoft/seax
 	name = "Grenzelhoftian Seax"
-	cost = 98
+	cost = 200
 	contains = list(/obj/item/rogueweapon/huntingknife/combat)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/grenzelhoft/kampfmesser
 	name = "Kampfmesser"
-	cost = 98
+	cost = 200
 	contains = list(/obj/item/rogueweapon/huntingknife/combat)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -112,7 +112,7 @@
 /datum/supply_pack/rogue/grenzelhoft/almain_rivet
 	name = "Almain Rivet Harness"
 	no_name_quantity = TRUE
-	cost = 500
+	cost = 1050
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson,
 		/obj/item/clothing/suit/roguetown/armor/brigandine/light,

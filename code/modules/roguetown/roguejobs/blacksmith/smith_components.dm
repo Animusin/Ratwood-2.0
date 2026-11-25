@@ -44,7 +44,9 @@
 	if(current_recipe)
 		if(istype(parent, /obj/item/blade))
 			current_recipe.using_blade = TRUE
-			if(current_recipe.additional_items.len > 0)
+			// mold/plate casts from 1 ingot (replacing req_bar 1:1), so only weapon blades
+			// strip an extra ingot from additional_items to avoid undercutting plate ingot costs.
+			if(!istype(parent, /obj/item/blade/iron_plate) && !istype(parent, /obj/item/blade/steel_plate) && current_recipe.additional_items.len > 0)
 				for(var/i in 1 to current_recipe.additional_items.len)
 					var/path = current_recipe.additional_items[i]
 					// Make sure we're ONLY removing ingots, nothing else

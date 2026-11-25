@@ -30,7 +30,7 @@
 
 /datum/supply_pack/rogue/ranged_weapons/crossbow
 	name = "Crossbow"
-	cost = 42
+	cost = 150 // Matches steel-tier pricing (smelts to steel ingot)
 	contains = list(
 					/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow,
 				)

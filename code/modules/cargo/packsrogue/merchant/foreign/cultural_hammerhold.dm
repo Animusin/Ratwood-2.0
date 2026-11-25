@@ -80,14 +80,14 @@
 
 /datum/supply_pack/rogue/hammerhold/slayer_axe
 	name = "Slayer Axe"
-	cost = 900
+	cost = 1500
 	contains = list(/obj/item/rogueweapon/stoneaxe/woodcut/steel)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/hammerhold/slayer_greataxe
 	name = "Slayer Greataxe"
-	cost = 1125
+	cost = 1875
 	contains = list(/obj/item/rogueweapon/stoneaxe/battle)
 	ship_qty_min = 1
 	ship_qty_max = 1

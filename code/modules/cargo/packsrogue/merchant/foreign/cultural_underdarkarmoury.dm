@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/underdark/spiderurumi
 	name = "Drow Urumi"
-	cost = 135
+	cost = 210
 	contains = list(/obj/item/rogueweapon/whip/urumi/spider)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -111,7 +111,7 @@
 
 /datum/supply_pack/rogue/underdark/darkplate_gauntlets
 	name = "Darkplate Gauntlets"
-	cost = 160
+	cost = 195
 	contains = list(/obj/item/clothing/gloves/roguetown/plate/shadowgauntlets)
 	ship_qty_min = 2
 	ship_qty_max = 3

@@ -49,7 +49,7 @@
 /datum/supply_pack/rogue/vakra/forlorn_hope_regalia
 	name = "Vakran Forlorn Hope Regalia"
 	no_name_quantity = TRUE
-	cost = 520
+	cost = 900
 	contains = list(
 		/obj/item/clothing/neck/roguetown/gorget/forlorncollar,
 		/obj/item/clothing/wrists/roguetown/splintarms,

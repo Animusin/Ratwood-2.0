@@ -1352,7 +1352,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		if(!target.lying_attack_check(user))
 			return 0
 
-		var/armor_block = target.run_armor_check(selzone, "blunt", armor_penetration = BLUNT_DEFAULT_PENFACTOR, blade_dulling = user.used_intent.blade_class, damage = damage, intdamfactor = user.used_intent?.intent_intdamage_factor)
+		target.next_attack_msg.Cut()
+		var/armor_block = target.run_armor_check(selzone, "blunt", armor_penetration = BLUNT_DEFAULT_PENFACTOR, blade_dulling = user.used_intent.blade_class, damage = damage, intdamfactor = user.used_intent?.intent_intdamage_factor, attacker = user, used_intent = user.used_intent)
 
 		target.lastattacker = user.real_name
 		if(target.mind)
@@ -1361,15 +1362,17 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		target.lastattacker_weakref = WEAKREF(user)
 		user.dna.species.spec_unarmedattacked(user, target)
 
-		target.next_attack_msg.Cut()
+		if(!REALISTIC_COMBAT_ENABLED)
+			target.next_attack_msg.Cut()
 
 		var/nodmg = FALSE
 
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 			nodmg = TRUE
-			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+			if(!target.active_hit_context?.feedback_msg)
+				target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
-			affecting.bodypart_attacked_by(user.used_intent.blade_class, damage, user, selzone, crit_message = TRUE)
+			affecting.bodypart_attacked_by(user.used_intent.blade_class, REALISTIC_COMBAT_ENABLED ? max(damage - armor_block, 0) : damage, user, selzone, crit_message = TRUE)
 			SEND_SIGNAL(target, COMSIG_ATOM_ATTACK_HAND, user)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
 				SEND_SIGNAL(user, COMSIG_HEAD_PUNCHED, target)
@@ -1421,6 +1424,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			target.forcesay(GLOB.hit_appends)
 		if(!nodmg)
 			playsound(target.loc, user.used_intent.hitsound, 100, FALSE)
+		target.clear_active_hit_context()
 
 
 /datum/species/proc/spec_unarmedattacked(mob/living/carbon/human/user, mob/living/carbon/human/target)
@@ -1633,15 +1637,18 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			var/selzone = user.zone_selected
 			var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 			var/damage = user.get_punch_dmg() * 1.4
-			var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT, damage = damage)
 			target.next_attack_msg.Cut()
+			var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT, damage = damage, attacker = user)
+			if(!REALISTIC_COMBAT_ENABLED)
+				target.next_attack_msg.Cut()
 			var/nodmg = FALSE
 			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 				nodmg = TRUE
-				target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+				if(!target.active_hit_context?.feedback_msg)
+					target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			else
 				if(affecting)
-					affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, selzone, crit_message = TRUE)
+					affecting.bodypart_attacked_by(BCLASS_BLUNT, REALISTIC_COMBAT_ENABLED ? max(damage - armor_block, 0) : damage, user, selzone, crit_message = TRUE)
 					if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						target.visible_message(span_danger("[user] stomps [target]![target.next_attack_msg.Join()]"), \
 						span_danger("I'm stomped by [user]![target.next_attack_msg.Join()]"), span_hear("I hear a sickening kick!"), COMBAT_MESSAGE_RANGE, user)
@@ -1651,6 +1658,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						span_danger("[user] crushes me underneath them![target.next_attack_msg.Join()]"), span_hear("I hear a sickening kick!"), COMBAT_MESSAGE_RANGE, user)
 						to_chat(user, span_danger("I crush [target] underneath myself![target.next_attack_msg.Join()]"))
 			target.next_attack_msg.Cut()
+			target.clear_active_hit_context()
 			log_combat(user, target, "kicked", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 
 			if(ishuman(user) && user.mind)
@@ -1934,7 +1942,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		else
 			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
 
-	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I)
+	H.next_attack_msg.Cut()
+	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I, attacker = user, used_intent = user.used_intent)
+	var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? H.active_hit_context : null
 
 	var/nodmg = FALSE
 
@@ -1942,20 +1952,31 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		H.retaliate(user)
 
 		var/weakness = H.check_weakness(I, user)
-		H.next_attack_msg.Cut()
+		if(!REALISTIC_COMBAT_ENABLED)
+			H.next_attack_msg.Cut()
 		if(!apply_damage(Iforce * weakness, I.damtype, def_zone, armor_block, H))
 			nodmg = TRUE
-			H.next_attack_msg += " <span class='warning'>The armor yet remains...</span>"
+			if(!hit_ctx?.feedback_msg)
+				H.next_attack_msg += " <span class='warning'>The armor yet remains...</span>"
 			if(I)
 				I.remove_bintegrity(1)
 				I.take_damage(1, BRUTE, I.d_type)
 				//Blunt chipping, no matter what. Assuming it has damage. This is done after armour damage.
-				if(user.used_intent.blunt_chipping)//We won't check for blunt. Just that it's able. For funny reasons.
+				if(user.used_intent.blunt_chipping && !REALISTIC_COMBAT_ENABLED)//We won't check for blunt. Just that it's able. For funny reasons.
 					var/blunt_chip_block = H.run_armor_check(selzone, "blunt", armor_penetration = 80)//I hate this. So much.
 					H.apply_damage(Iforce * user.used_intent.blunt_chip_strength, BRUTE, def_zone, blunt_chip_block)//, spread_damage = TRUE)
 					H.next_attack_msg += " <span class='warning'>and yet the force punches through!</span>"//But sometimes it lies!
+			if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, def_zone, 0, H))
+					affecting.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, user, selzone, crit_message = TRUE, weapon = I, armor_penetration = 0)
 		if(!nodmg)
-			var/datum/wound/crit_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, (Iforce * weakness) * ((100-(armor_block+armor))/100), user, selzone, crit_message = TRUE, weapon = I, armor_penetration = pen)
+			var/wound_bclass = user.used_intent.blade_class
+			var/wound_dam = (Iforce * weakness) * ((100-(armor_block+armor))/100)
+			if(REALISTIC_COMBAT_ENABLED)
+				wound_dam = max(((Iforce * weakness) - armor_block) * (1 - armor / 100), 0)
+				if(hit_ctx?.effective_d_type == "blunt" && hit_ctx.damage_type == "blunt")
+					wound_bclass = BCLASS_BLUNT
+			var/datum/wound/crit_wound = affecting.bodypart_attacked_by(wound_bclass, wound_dam, user, selzone, crit_message = TRUE, weapon = I, armor_penetration = pen)
 			if(should_embed_weapon(crit_wound, I))
 				var/can_impale = TRUE
 				if(!affecting)
@@ -1983,6 +2004,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.send_item_attack_message(I, user, selzone, affecting, bladec)
 
 	if(nodmg)
+		H.clear_active_hit_context()
 		return FALSE //dont play a sound
 
 	//dismemberment
@@ -2058,6 +2080,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 		if(Iforce > 10 || Iforce >= 5 && prob(Iforce))
 			H.forcesay(GLOB.hit_appends)	//forcesay checks stat already.
+	H.clear_active_hit_context()
 	return TRUE
 
 /datum/species/proc/apply_damage(damage, damagetype = BRUTE, def_zone = null, blocked, mob/living/carbon/human/H, forced = FALSE, spread_damage = FALSE)

@@ -220,6 +220,7 @@
 	icon_state = "ancientsandals"
 	max_integrity = 200
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	anvilrepair = /datum/skill/craft/armorsmithing
 	nudist_approved = TRUE
 
@@ -262,6 +263,7 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_TWIST)	//Same as gloves
 	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	armor = ARMOR_LEATHER_GOOD	//Better than regular leather.
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	color = null
 	cold_protection = FOOT_LEFT | FOOT_RIGHT
 	min_cold_protection_temperature = 50
@@ -282,6 +284,7 @@
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	salvage_amount = 1
 	salvage_result = /obj/item/natural/hide/cured
@@ -296,6 +299,7 @@
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/stonekeep_merc.dmi'
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	salvage_amount = 1
 	salvage_result = /obj/item/natural/hide/cured
 
@@ -313,6 +317,7 @@
 	name = "woad elven boots"
 	desc = "The living trunks still blossom in the spring. They let water through, but it is never cold."
 	armor = ARMOR_BLACKOAK //Resistant to blunt and stab, but very weak to slash.
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_TWIST, BCLASS_PICK)
 	max_integrity = ARMOR_INT_SIDE_IRON
 	resistance_flags = FIRE_PROOF
@@ -363,6 +368,7 @@
 	resistance_flags = FIRE_PROOF
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	pickup_sound = 'sound/foley/equip/equip_armor_plate.ogg'
 	equip_sound = 'sound/foley/equip/equip_armor_plate.ogg'
 	sewrepair = FALSE
@@ -502,6 +508,7 @@
 	color = null
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	armor = ARMOR_MAILLE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	resistance_flags = FIRE_PROOF
 	blocksound = CHAINHIT
 	break_sound = 'sound/foley/breaksound.ogg'
@@ -545,6 +552,7 @@
 	item_state = "kazengunboots"
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	detail_tag = "_detail"
 	color = "#FFFFFF"
 	detail_color = "#FFFFFF"
@@ -741,6 +749,7 @@
 	name = "padded cloth footwraps"
 	desc = "Thickly-woven padded bandages wrapped about one's ankles to maintain mobility for climbing and kicking."
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 
 /obj/item/clothing/shoes/roguetown/boots/footwraps/hleather
@@ -749,4 +758,5 @@
 	icon_state = "footwraps_hleather"
 	salvage_result = /obj/item/natural/hide/cured
 	armor = ARMOR_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	max_integrity = ARMOR_INT_SIDE_HARDLEATHER

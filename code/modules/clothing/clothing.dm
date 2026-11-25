@@ -56,6 +56,8 @@
 	var/list/allowed_race = CLOTHED_RACES_TYPES
 	var/immune_to_genderswap = FALSE
 	var/armor_class = ARMOR_CLASS_NONE
+	/// Material rigidity tier (ARMOR_RIGIDITY_*). Nullable so subtypes without explicit assignment auto-derive once.
+	var/armor_rigidity = null
 
 	var/naledicolor = FALSE
 
@@ -304,6 +306,33 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(isnull(armor_rigidity))
+		armor_rigidity = derive_armor_rigidity()
+
+/obj/item/clothing/proc/get_armor_rigidity()
+	if(!isnull(armor_rigidity))
+		return armor_rigidity
+	armor_rigidity = derive_armor_rigidity()
+	return armor_rigidity
+
+/obj/item/clothing/proc/derive_armor_rigidity()
+	if(!armor)
+		return ARMOR_RIGIDITY_NONE
+	var/blunt_r = armor.getRating("blunt")
+	var/slash_r = armor.getRating("slash")
+	var/stab_r = armor.getRating("stab")
+	var/max_phys = max(blunt_r, slash_r, stab_r)
+	if(max_phys <= 20 && slash_r <= 15 && stab_r <= 20)
+		return ARMOR_RIGIDITY_NONE
+	if(blocksound == PLATEHIT)
+		return ARMOR_RIGIDITY_PLATE
+	if(blocksound == CHAINHIT)
+		return ARMOR_RIGIDITY_MAILLE
+	if(slash_r >= 85 && stab_r >= 40)
+		return ARMOR_RIGIDITY_PLATE
+	if(blunt_r >= 50 && slash_r <= 50 && stab_r <= 50)
+		return ARMOR_RIGIDITY_GAMBESON
+	return ARMOR_RIGIDITY_CLOTH_LEATHER
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()

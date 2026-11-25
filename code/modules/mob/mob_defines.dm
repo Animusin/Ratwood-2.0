@@ -287,6 +287,11 @@
 	/// Tracker for amount of turfs we sprinted over, for things like bumping and charging
 	var/sprinted_tiles = 0
 	var/sprint_dir = 1
+	/// Timestamp of the last sprint step (prevents stale standing charge bonuses).
+	var/last_sprint_move = 0
+	/// Counterattack / riposte window expiration world.time and target weakref (M2).
+	var/tmp/counterattack_window_until = 0
+	var/tmp/datum/weakref/counterattack_target_ref = null
 
 	/// Whether the mob is pixel shifted or not
 	var/is_shifted = FALSE

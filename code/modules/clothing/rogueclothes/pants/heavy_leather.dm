@@ -8,6 +8,7 @@
 	sewrepair = TRUE
 	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	sellprice = 18
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_LEG_HARDLEATHER
@@ -153,6 +154,7 @@
 	name = "silk-wreathed maille tights"
 	desc = "Form-fitting silk tights layered over fine drowsmithed maille."
 	armor = ARMOR_MAILLE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	armor_class = ARMOR_CLASS_MEDIUM
 	max_integrity = ARMOR_INT_LEG_HARDLEATHER + 25//slight boost cause it's maille or something
 	blocksound = CHAINHIT
@@ -175,6 +177,7 @@
 	anvilrepair = /datum/skill/craft/armorsmithing
 	smeltresult = /obj/item/ingot/bronze
 	armor = ARMOR_BRONZE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	max_integrity = ARMOR_INT_LEG_BRONZE
 	cold_protection = null
 	min_cold_protection_temperature = BODYTEMP_NORMAL_MIN

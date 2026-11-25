@@ -109,7 +109,7 @@
 	..()
 
 /obj/item/rogueweapon/rmb_self(mob/user)
-	if(length(alt_intents))
+	if(length(get_effective_alt_intents()))
 		if(altgripped)
 			ungrip(user)
 			return

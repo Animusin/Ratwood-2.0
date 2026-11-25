@@ -304,6 +304,7 @@
 			weapon.take_damage(INTEG_PARRY_DECAY, BRUTE, "slash")
 		else
 			weapon.take_damage(INTEG_PARRY_DECAY_NOSHARP, BRUTE, "slash")
+	grant_counterattack_window(attacker)
 	return TRUE
 
 /mob/living/proc/do_unarmed_parry(parrydrain as num, mob/living/attacker)
@@ -315,6 +316,7 @@
 			if(client)
 				record_round_statistic(STATS_PARRIES)
 				log_combat(src, attacker, "parried", null, defense_log_note(attacker))
+			grant_counterattack_window(attacker)
 			return TRUE
 		else
 			to_chat(src, span_boldwarning("I'm too tired to parry!"))
@@ -324,4 +326,5 @@
 			record_round_statistic(STATS_PARRIES)
 			log_combat(src, attacker, "parried", null, defense_log_note(attacker))
 		playsound(get_turf(src), pick(parry_sound), 100, FALSE)
+		grant_counterattack_window(attacker)
 		return TRUE

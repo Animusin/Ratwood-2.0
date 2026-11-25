@@ -95,6 +95,7 @@
 	blocksound = SOFTHIT
 	body_parts_covered = NECK|HAIR|EARS|HEAD
 	armor = ARMOR_PADDED_BAD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	max_integrity = ARMOR_INT_CHEST_LIGHT_BASE
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 	adjustable = CAN_CADJUST
@@ -137,12 +138,14 @@
 
 /obj/item/clothing/neck/roguetown/coif/heavypadding/AdjustClothes(mob/user)
 	if(loc == user)
+		var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
 				icon_state = "fullpadded_down"
 			flags_inv = HIDEHAIR
 			body_parts_covered = NECK|HAIR|EARS|HEAD
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
 				H.update_inv_neck()
@@ -153,6 +156,7 @@
 				icon_state = "fullpadded_neck"
 			flags_inv = null
 			body_parts_covered = NECK
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
 				H.update_inv_neck()
@@ -177,6 +181,7 @@
 	body_parts_covered = NECK
 	body_parts_inherent = NECK
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST, BCLASS_SMASH)
 	sewrepair = TRUE
 	sellprice = 10
@@ -195,6 +200,7 @@
 	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'
 	flags_inv = HIDEHAIR
 	armor = ARMOR_MAILLE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HEAD
@@ -266,12 +272,14 @@
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
 	if(loc == user)
+		var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
 				icon_state = "chaincoif"
 			flags_inv = HIDEHAIR
 			body_parts_covered = NECK|HAIR|EARS|HEAD
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
 				H.update_inv_neck()
@@ -282,6 +290,7 @@
 				icon_state = "chaincoif_t"
 			flags_inv = null
 			body_parts_covered = NECK
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
 				H.update_inv_neck()
@@ -301,6 +310,7 @@
 	desc = "A series of steel plates designed to protect the neck."
 	icon_state = "bevor"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	anvilrepair = /datum/skill/craft/armorsmithing
 	smeltresult = /obj/item/ingot/steel
 	equip_sound = 'sound/foley/equip/equip_armor.ogg'
@@ -353,6 +363,7 @@
 	desc = "A series of iron plates designed to protect the neck."
 	icon_state = "gorget"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	smeltresult = /obj/item/ingot/iron
 	anvilrepair = /datum/skill/craft/armorsmithing
 	equip_sound = 'sound/foley/equip/equip_armor.ogg'
@@ -426,6 +437,7 @@
 	name = "fencing guard"
 	icon_state = "fencercollar"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	smeltresult = /obj/item/ingot/steel
 	anvilrepair = /datum/skill/craft/armorsmithing
 	max_integrity = ARMOR_INT_SIDE_STEEL
@@ -488,6 +500,7 @@
 	icon_state = "cursed_collar"
 	item_state = "cursed_collar"
 	armor = ARMOR_CLOTHING
+	armor_rigidity = ARMOR_RIGIDITY_NONE
 	smeltresult = /obj/item/ingot/iron
 	anvilrepair = /datum/skill/craft/armorsmithing
 	max_integrity = ARMOR_INT_SIDE_DECREPIT

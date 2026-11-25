@@ -32,6 +32,7 @@
 	icon_state = "bracers"
 	item_state = "bracers"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	blocksound = PLATEHIT
 	resistance_flags = FIRE_PROOF
@@ -128,6 +129,7 @@
 	item_state = "lbracers"
 	max_integrity = ARMOR_INT_SIDE_LEATHER
 	armor = ARMOR_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_TWIST)
 	blocksound = SOFTHIT
 	blade_dulling = DULLING_BASHCHOP
@@ -199,6 +201,7 @@
 	desc = "This shouldn't be used in code."
 	smeltresult = null
 	armor = ARMOR_PADDED_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	blade_dulling = DULLING_BASHCHOP
 	icon_state = "nocwrappings"
 	item_state = "nocwrappings"
@@ -268,6 +271,7 @@
 	icon_state = "splintarms"
 	item_state = "splintarms"
 	armor = ARMOR_BRIGANDINE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_SIDE_STEEL
@@ -300,6 +304,7 @@
 	icon_state = "ironsplintarms"
 	item_state = "ironsplintarms"
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	max_integrity = ARMOR_INT_SIDE_IRON
 	smeltresult = /obj/item/ingot/iron
 
@@ -487,6 +492,7 @@
 	item_state = "chainsleevesalt"
 	blocksound = CHAINHIT
 	armor = ARMOR_MAILLE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	pickup_sound = 'sound/foley/equip/equip_armor_chain.ogg'
 	equip_sound = 'sound/foley/equip/equip_armor_chain.ogg'

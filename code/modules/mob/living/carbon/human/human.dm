@@ -174,6 +174,7 @@
 		if(levels >= 1)
 			//absurd damage to guarantee a crit
 			affecting.try_crit(BCLASS_TWIST, 300)
+	clear_active_hit_context()
 
 	if(chat_message)
 		to_chat(src, chat_message)
@@ -198,6 +199,8 @@
 	STOP_PROCESSING(SShumannpc, src)
 	QDEL_NULL(physiology)
 	QDEL_NULL(sunder_light_obj)
+	active_hit_context = null
+	QDEL_NULL(last_hit_context)
 	GLOB.human_list -= src
 	if(current_fellowship)
 		current_fellowship.remove_member(src, reason = FELLOWSHIP_REASON_DESTROYED)

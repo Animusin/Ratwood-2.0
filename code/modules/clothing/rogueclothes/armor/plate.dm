@@ -7,6 +7,7 @@
 	icon_state = "halfplate"
 	item_state = "halfplate"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	nodismemsleeves = TRUE
 	max_integrity = ARMOR_INT_CHEST_PLATE_STEEL
@@ -369,6 +370,7 @@ and crackling with insidious energies."
 	icon_state = "heartfelt"
 	item_state = "heartfelt"
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	allowed_sex = list(MALE, FEMALE)
 	nodismemsleeves = TRUE
@@ -387,6 +389,7 @@ and crackling with insidious energies."
 	name = "otavan half-plate"
 	desc = "Half-plate armor with pauldrons. Recommended to layer with the otavan gambeson."
 	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	body_parts_covered = COVERAGE_TORSO
 	icon_state = "corsethalfplate"
 	item_state = "corsethalfplate"
@@ -412,7 +415,9 @@ and crackling with insidious energies."
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			icon_state = "fancyhalfplate"
+			var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
 			body_parts_covered = CHEST|GROIN|VITALS
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			flags_cover = null
 			emote_environment = 0
 			swapped_color = detail_color
@@ -627,6 +632,7 @@ and crackling with insidious energies."
 	equip_delay_self = 4 SECONDS
 	armor_class = ARMOR_CLASS_LIGHT
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	blocksound = SOFTHIT
 	cold_protection = CHEST | ARM_LEFT | ARM_RIGHT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
@@ -664,6 +670,7 @@ and crackling with insidious energies."
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE
 	armor_class = ARMOR_CLASS_MEDIUM
 	armor = ARMOR_CUIRASS
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	smelt_bar_num = 2
 	smeltresult = /obj/item/ingot/steel
 	blocksound = PLATEHIT

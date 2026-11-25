@@ -4,6 +4,7 @@
 	icon_state = "roguearmor"
 	body_parts_covered = COVERAGE_TORSO
 	armor = ARMOR_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	prevent_crits = list(BCLASS_CUT,BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	blade_dulling = DULLING_BASHCHOP
@@ -66,6 +67,7 @@
 	detail_color = CLOTHING_BLACK
 	slot_flags = ITEM_SLOT_ARMOR
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket
 	name = "artificer jacket"
@@ -103,6 +105,7 @@
 	desc = "A hardened leather harness with a large pauldron worn over a tasseted brigandine, imbued with Dendor's essence."
 	icon_state = "forestbrig"
 	armor = ARMOR_BRIGANDINE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + 50
 	equip_delay_self = 4 SECONDS
 	smeltresult = /obj/item/ingot/iron
@@ -111,6 +114,7 @@
 	name = "forester's cuirass"
 	desc = "A hardened leather harness with a reinforced pauldron worn over a maille coat. Imbued with Dendor's essence, it is built sturdier for front-line fighting."
 	armor = ARMOR_CUIRASS
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	armor_class = ARMOR_CLASS_MEDIUM
 	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL + 30
 
@@ -119,6 +123,7 @@
 	desc = "A forester's cuirass reinforced with plates and maille rings, the result of careful smithwork."
 	icon_state = "forestbrig"
 	armor = ARMOR_CUIRASS
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + 20
 	equip_delay_self = 4 SECONDS
 	smeltresult = /obj/item/ingot/steel
@@ -446,6 +451,7 @@
 	item_state = "steward"
 	body_parts_covered = COVERAGE_ALL_BUT_LEGS
 	armor = ARMOR_PADDED_BAD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/head/roguetown/duchess_hood
 	name = "duchess hood"
@@ -456,6 +462,7 @@
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
 	armor = ARMOR_PADDED_BAD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/armor/gambeson/fur
 	name = "fur underarmor"

@@ -1,10 +1,10 @@
 
-/mob/living/proc/run_armor_check(def_zone = null, attack_flag = "blunt", absorb_text = null, soften_text = null, armor_penetration, penetrated_text, damage, blade_dulling, peeldivisor, intdamfactor, used_weapon = null)
+/mob/living/proc/run_armor_check(def_zone = null, attack_flag = "blunt", absorb_text = null, soften_text = null, armor_penetration, penetrated_text, damage, blade_dulling, peeldivisor, intdamfactor, used_weapon = null, mob/living/attacker = null, datum/intent/used_intent = null, is_aimed_override = FALSE)
 	SEND_SIGNAL(src, COMSIG_LIVING_ARMOR_CHECKED)
-	var/armor = getarmor(def_zone, attack_flag, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon)
+	var/armor = getarmor(def_zone, attack_flag, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon, attacker, used_intent, is_aimed_override)
 	src.mob_timers[MT_SNEAKATTACK] = world.time //Stops sneaking after being hit. No more bullshit where you can just run away into fullstealth. Lose your tail first!
 	//the if "armor" check is because this is used for everything on /living, including humans
-	if(armor > 0 && armor_penetration)
+	if(armor > 0 && armor_penetration && !(REALISTIC_COMBAT_ENABLED && damage > 0 && ishuman(src)))
 		armor = max(0, armor - armor_penetration)
 		if(penetrated_text)
 			to_chat(src, span_danger("[penetrated_text]"))
@@ -29,8 +29,14 @@
 	return armor
 
 
-/mob/living/proc/getarmor(def_zone, type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon)
+/mob/living/proc/getarmor(def_zone, type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon, mob/living/attacker = null, datum/intent/used_intent = null, is_aimed_override = FALSE)
 	return 0
+
+/mob/proc/grant_counterattack_window(mob/living/attacker, duration = 2.5 SECONDS)
+	if(!attacker)
+		return
+	counterattack_window_until = world.time + duration
+	counterattack_target_ref = WEAKREF(attacker)
 
 //this returns the mob's protection against eye damage (number between -1 and 2) from bright lights
 /mob/living/proc/get_eye_protection()
@@ -55,16 +61,21 @@
 		return
 	def_zone = bullet_hit_accuracy_check(P.accuracy + P.bonus_accuracy, def_zone)
 	var/ap = (P.flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : P.armor_penetration
-	var/armor = run_armor_check(def_zone, P.flag, "", "",armor_penetration = ap, damage = P.damage, used_weapon = P)
-
 	next_attack_msg.Cut()
+	var/armor = run_armor_check(def_zone, P.flag, "", "", armor_penetration = ap, damage = P.damage, blade_dulling = P.woundclass, used_weapon = P, attacker = P.firer)
+	var/mob/living/carbon/human/H_target = ishuman(src) ? src : null
+	var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? H_target?.active_hit_context : null
+
+	if(!REALISTIC_COMBAT_ENABLED)
+		next_attack_msg.Cut()
 
 	var/on_hit_state = P.on_hit(src, armor)
 	var/nodmg = FALSE
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
 		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
 			nodmg = TRUE
-			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+			if(!hit_ctx?.feedback_msg)
+				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -97,6 +108,7 @@
 	visible_message(span_danger("[src] is hit by \a [P][organ_hit_text]![next_attack_msg.Join()]"), \
 			span_danger("I'm hit by \a [P][organ_hit_text]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 	next_attack_msg.Cut()
+	H_target?.clear_active_hit_context()
 
 
 	return on_hit_state ? BULLET_ACT_HIT : BULLET_ACT_BLOCK
@@ -343,10 +355,11 @@
 	playsound(get_turf(M), pick(M.attack_sound), 100, FALSE)
 
 	var/cached_intent = M.used_intent
+	var/swing_delay = REALISTIC_COMBAT_ENABLED ? (M.used_intent ? M.used_intent.swingdelay : (istype(M.a_intent) ? M.a_intent.swingdelay : 0)) : M.used_intent.swingdelay
 
-	sleep(M.used_intent.swingdelay)
+	sleep(swing_delay)
 	M.swinging = FALSE
-	if(M.a_intent != cached_intent)
+	if((!REALISTIC_COMBAT_ENABLED || cached_intent) && M.a_intent != cached_intent)
 		return FALSE
 	if(QDELETED(src) || QDELETED(M))
 		return FALSE

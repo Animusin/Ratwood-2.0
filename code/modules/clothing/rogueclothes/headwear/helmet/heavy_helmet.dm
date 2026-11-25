@@ -929,6 +929,7 @@
 	desc = "An assembly of woven trunk, kept alive by ancient song, now twisted and warped for battle and scorn."
 	body_parts_covered = FULL_HEAD | NECK
 	armor = ARMOR_BLACKOAK //Resistant to blunt & stab, but very weak to slash.
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	prevent_crits = list(BCLASS_BLUNT, BCLASS_SMASH, BCLASS_TWIST, BCLASS_PICK)
 	icon = 'icons/roguetown/clothing/special/race_armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/race_armor.dmi'
@@ -1195,6 +1196,7 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/mimichead.dmi'
 	icon_state = "mimichead"
 	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0)//druid helmet stats, seems fitting cause it's magic wood
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	max_integrity = ARMOR_INT_HELMET_HEAVY_IRON
 	flags_inv = HIDEEARS|HIDEFACE|HIDESNOUT|HIDEHAIR|HIDEFACIALHAIR
 	blocksound = list('sound/vo/mobs/mimic/mimic_attack1.ogg','sound/vo/mobs/mimic/mimic_attack2.ogg','sound/vo/mobs/mimic/mimic_attack3.ogg')
@@ -1228,6 +1230,7 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/jar.dmi'
 	icon_state = "jar"
 	armor = list("blunt" = 10, "slash" = 80, "stab" = 100, "piercing" = 100, "fire" = 100, "acid" = 0)//UNBREAKABLE ALEXANDER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	blocksound = list('sound/combat/hits/onstone/wallhit.ogg')
 	break_sound = 'sound/foley/glassbreak.ogg'
 	max_integrity = ARMOR_INT_HELMET_CLOTH//actually very breakable

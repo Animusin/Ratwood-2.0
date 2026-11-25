@@ -48,7 +48,7 @@
 
 /datum/element/tipped_item/proc/can_inject_with_attack(obj/item/source, mob/living/user, thrown)
 	var/blade_class = thrown ? source.thrown_bclass : user?.used_intent?.blade_class
-	return blade_class == BCLASS_STAB || blade_class == BCLASS_PICK
+	return blade_class == BCLASS_STAB || blade_class == BCLASS_PICK || blade_class == BCLASS_HALFSWORD
 
 /datum/element/tipped_item/proc/on_examine(atom/movable/source, mob/user, list/examine_list)
 	if(source.reagents.total_volume)

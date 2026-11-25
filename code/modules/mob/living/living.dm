@@ -1198,6 +1198,7 @@
 	if(m_intent == MOVE_INTENT_RUN)
 		sprinted_tiles++
 		sprint_dir = dir
+		last_sprint_move = world.time
 
 	if(wallpressed)
 		update_wallpress(T, newloc, direct)

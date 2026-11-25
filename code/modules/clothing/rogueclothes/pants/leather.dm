@@ -8,6 +8,7 @@
 //	adjustable = CAN_CADJUST
 	sewrepair = TRUE
 	armor = ARMOR_PADDED_BAD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	prevent_crits = list(BCLASS_CUT)
 	blocksound = SOFTHIT
 	blade_dulling = DULLING_BASHCHOP
@@ -21,6 +22,7 @@
 /obj/item/clothing/under/roguetown/trou/leather
 	name = "leather trousers"
 	armor = ARMOR_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	icon_state = "leathertrou"
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
 	max_integrity = ARMOR_INT_LEG_LEATHER

@@ -107,6 +107,8 @@
 
 	/// Cleave pattern for hitting secondary targets on normal attacks. Null = no cleave.
 	var/datum/cleave_pattern/cleave
+	/// Additive gap_chance bonus for stabbing attacks targeting armor gaps (M2).
+	var/gap_bonus = 0
 
 	var/static/list/bonk_animation_types = list(
 		BCLASS_BLUNT,
@@ -119,6 +121,7 @@
 	var/static/list/thrust_animation_types = list(
 		BCLASS_STAB,
 		BCLASS_PICK,
+		BCLASS_HALFSWORD,
 	)
 
 /datum/intent/Destroy()

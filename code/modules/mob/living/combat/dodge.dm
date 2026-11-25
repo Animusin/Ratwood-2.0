@@ -57,6 +57,7 @@
 	if(do_dodge(attacker, turfy))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
+		grant_counterattack_window(attacker)
 		return TRUE
 	if(HAS_TRAIT(src, TRAIT_MAGEARMOR))
 		if(magearmor == 0)

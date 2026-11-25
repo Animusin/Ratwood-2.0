@@ -150,6 +150,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/list/alt_intents //these replace main intents
 	var/list/gripped_intents //intents while gripped, replacing main intents
 	var/isaltgripsharp = FALSE //In the edge case an alt gripped weapon should remain sharp, then change this to true
+	/// Additive gap_chance bonus for stabbing attacks targeting armor gaps (M2).
+	var/gap_bonus = 0
 	var/force_wielded = 0
 	var/gripsprite = FALSE //use alternate grip sprite for inhand
 	var/wieldsound = FALSE
@@ -958,8 +960,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			pixel_y = pixel_y+5
 			animate(src, pixel_y = oldy, time = 0.5)
 	if(altgripped)
-		if(isaltgripsharp == FALSE)
-			sharpness = IS_SHARP
+		if(!is_altgrip_sharp())
+			sharpness = initial(sharpness)
 		ungrip(user,FALSE)
 	else if(wielded)
 		ungrip(user, FALSE)
@@ -1020,8 +1022,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	if(!user.is_holding(src))
 		if(altgripped)
-			if(isaltgripsharp == FALSE)
-				sharpness = IS_SHARP
+			if(!is_altgrip_sharp())
+				sharpness = initial(sharpness)
 			ungrip(user,FALSE)
 		else if(wielded)
 			ungrip(user, FALSE)
@@ -1604,8 +1606,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(altgripped)
 		altgripped = FALSE
 		wielded = FALSE
-		if(isaltgripsharp == FALSE)
-			sharpness = IS_SHARP
+		if(!is_altgrip_sharp())
+			sharpness = initial(sharpness)
 		if(force_wielded)
 			update_force_dynamic()
 		wdefense_dynamic = wdefense
@@ -1620,6 +1622,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		user.update_a_intents()
 	icon_angle = initial(icon_angle)
 	return
+
+/obj/item/proc/get_effective_alt_intents()
+	return alt_intents
+
+/obj/item/proc/is_altgrip_sharp()
+	return isaltgripsharp
 
 /obj/item/proc/altgrip(mob/living/carbon/user)
 	if(altgripped)
@@ -1637,15 +1645,16 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	update_transform()
 	to_chat(user, span_notice("I wield [src] with an alternate grip."))
 	playsound(loc, pick('sound/combat/weaponr1.ogg','sound/combat/weaponr2.ogg'), 100, TRUE)
+	var/list/effective_alt = get_effective_alt_intents()
 	if(user.get_active_held_item() == src)
-		if(alt_intents)
+		if(length(effective_alt))
 			user.update_a_intents()
 			wielded = TRUE
 			if(force_wielded)
 				update_force_dynamic()
 			wdefense_dynamic = (wdefense + wdefense_wbonus)
 			user.update_inv_hands()
-			if(isaltgripsharp == TRUE)
+			if(is_altgrip_sharp())
 				return
 			sharpness = IS_BLUNT
 
@@ -1685,7 +1694,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(wielded) //Trying to unwield it. Ratwood edit. Original: (altgripped || wielded)
 		ungrip(user)
 		return
-	if(alt_intents && !gripped_intents)
+	if(length(get_effective_alt_intents()) && !gripped_intents)
 		altgrip(user)
 	if(gripped_intents)
 		wield(user)

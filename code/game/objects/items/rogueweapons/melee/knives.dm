@@ -55,6 +55,7 @@
 	swingdelay = 12
 	damfactor = 1.1
 	blade_class = BCLASS_PICK
+	gap_bonus = 5
 
 /datum/intent/dagger/sucker_punch
 	name = "unevadable punch"
@@ -128,6 +129,7 @@
 	inv_storage_delay = 1 SECONDS
 	edelay_type = 1
 	is_tool = TRUE
+	gap_bonus = 10
 
 	//flipping knives has a cooldown on to_chat to reduce chatspam
 	COOLDOWN_DECLARE(flip_cooldown)
@@ -382,6 +384,7 @@
 	possible_item_intents = list(/datum/intent/dagger/thrust/quick, /datum/intent/dagger/thrust/pick, /datum/intent/dagger/sucker_punch, /datum/intent/dagger/cut)
 	wdefense = 4 //Slightly more defense than a regular dagger. Intended to function as a tool for countering grapplers or finishing off armored opponents with broken pieces.
 	smeltresult = /obj/item/ingot/steel
+	gap_bonus = 18
 
 /datum/intent/dagger/thrust/quick
 	name = "quick thrust"

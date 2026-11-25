@@ -418,6 +418,7 @@
 	walking_stick = TRUE
 	wdefense = 5
 	thrown_bclass = BCLASS_STAB
+	gap_bonus = 8
 	throwforce = 25
 	resistance_flags = FLAMMABLE
 	special = /datum/special_intent/polearm_backstep
@@ -708,6 +709,7 @@
 	w_class = WEIGHT_CLASS_BULKY
 	minstr = 8
 	max_blade_int = 200
+	gap_bonus = 8
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	smeltresult = /obj/item/ingot/steel
 	associated_skill = /datum/skill/combat/polearms
@@ -873,6 +875,7 @@
 	wlength = WLENGTH_GREAT
 	w_class = WEIGHT_CLASS_BULKY
 	minstr = 9
+	gap_bonus = 8
 	max_blade_int = 200
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	smeltresult = /obj/item/ingot/steel
@@ -1344,6 +1347,25 @@
 	wdefense = 5
 	smelt_bar_num = 3
 	special = /datum/special_intent/greatsword_swing
+	var/can_halfsword = TRUE
+	var/can_mordhau = TRUE
+
+/obj/item/rogueweapon/greatsword/get_effective_alt_intents()
+	if(!REALISTIC_COMBAT_ENABLED || (!can_halfsword && !can_mordhau))
+		return alt_intents
+	var/list/result = islist(alt_intents) ? alt_intents.Copy() : list()
+	if(can_halfsword && !(/datum/intent/sword/thrust/long/halfsword in result))
+		result.Insert(1, /datum/intent/sword/thrust/long/halfsword)
+	if(can_mordhau)
+		result -= /datum/intent/sword/strike
+		if(!(/datum/intent/sword/strike/mordhau in result))
+			result += /datum/intent/sword/strike/mordhau
+	return result
+
+/obj/item/rogueweapon/greatsword/is_altgrip_sharp()
+	if(REALISTIC_COMBAT_ENABLED && can_halfsword)
+		return TRUE
+	return ..()
 
 /obj/item/rogueweapon/greatsword/getonmobprop(tag)
 	. = ..()
@@ -1374,6 +1396,8 @@
 	color = "#bb9696"
 	anvilrepair = null
 	randomize_blade_int_on_init = TRUE
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/greatsword/iron
 	name = "iron greatsword"
@@ -1607,6 +1631,7 @@
 	wdefense = 3
 	wdefense_wbonus = 6
 	smelt_bar_num = 2
+	gap_bonus = 15
 
 /obj/item/rogueweapon/estoc/getonmobprop(tag)
 	. = ..()

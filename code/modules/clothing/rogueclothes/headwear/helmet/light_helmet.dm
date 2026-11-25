@@ -8,6 +8,7 @@
 	body_parts_covered = HEAD|HAIR|EARS
 	slot_flags = ITEM_SLOT_MASK|ITEM_SLOT_NECK|ITEM_SLOT_HEAD
 	armor = ARMOR_PADDED_BAD
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_HELMET_CLOTH
@@ -27,6 +28,7 @@
 	body_parts_covered = HEAD|HAIR|EARS|NOSE
 	icon_state = "leatherhelm"
 	armor = ARMOR_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	sellprice = 10
 	prevent_crits = list(BCLASS_BLUNT, BCLASS_TWIST)
 	sewrepair = TRUE
@@ -268,7 +270,9 @@
 			if(toggle_icon_state)
 				icon_state = "[initial(icon_state)]_t"
 			flags_inv = null
+			var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
 			body_parts_covered = NECK
+			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			block2add = null
 			if(ishuman(user))
 				var/mob/living/carbon/H = user

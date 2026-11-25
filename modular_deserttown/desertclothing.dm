@@ -203,6 +203,7 @@
 	name = "guild bisht"
 	desc = "An open robe, made from luxurious silks."
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	icon_state = "merbisht"
 	item_state = "merbisht"
 	color = null
@@ -301,6 +302,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/shirt/sultana
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -317,6 +319,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/shirt/jafar
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR
@@ -333,6 +336,7 @@
 	r_sleeve_status = SLEEVE_NORMAL
 	l_sleeve_status = SLEEVE_NORMAL
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 
 //Eastern Clothing by Infrared Baron

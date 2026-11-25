@@ -13,6 +13,7 @@ GLOBAL_LIST_INIT(artery_bclasses, list(
 	BCLASS_PICK,
 	BCLASS_BITE,
 	BCLASS_PIERCE,
+	BCLASS_HALFSWORD,
 ))
 
 GLOBAL_LIST_INIT(artery_strong_bclasses, list(
@@ -41,6 +42,7 @@ GLOBAL_LIST_INIT(stab_bclasses, list(
 	BCLASS_STAB,
 	BCLASS_PICK,
 	BCLASS_PIERCE,
+	BCLASS_HALFSWORD,
 ))
 
 GLOBAL_LIST_INIT(charring_bclasses, list(

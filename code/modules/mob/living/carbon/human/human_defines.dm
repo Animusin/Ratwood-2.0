@@ -213,3 +213,8 @@
 	var/hypothermia_timer_id
 
 	var/branded = FALSE // Saves time during examine if character hasn't been branded at all
+
+	/// Last realistic combat hit context (M2-M4). Zero strong refs to items/mobs.
+	var/datum/realistic_hit_context/last_hit_context = null
+	/// Transient scoped hit context active only during an attack resolution (cleared on exit).
+	var/tmp/datum/realistic_hit_context/active_hit_context = null

@@ -169,6 +169,20 @@
 	dodgeable_intent = FALSE
 	intent_effect = /datum/status_effect/debuff/dazed/swipe
 
+/datum/intent/sword/thrust/halfsword
+	name = "half-sword"
+	icon_state = "inimpale"
+	desc = "Grip the blade with your free hand to guide the point precisely into gaps between armor plates."
+	attack_verb = list("half-swords and thrusts at", "guides the point into")
+	hitsound = list('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
+	penfactor = 60
+	clickcd = 12
+	swingdelay = 8
+	damfactor = 0.95
+	blade_class = BCLASS_HALFSWORD
+	item_d_type = "stab"
+	gap_bonus = 15
+
 /datum/intent/sword/thrust/long/halfsword
 	name = "mezza spada"
 	icon_state = "inimpale"
@@ -179,7 +193,8 @@
 	clickcd = 12
 	swingdelay = 16
 	damfactor = 0.9
-	blade_class = BCLASS_PICK
+	blade_class = BCLASS_HALFSWORD
+	gap_bonus = 15
 
 /datum/intent/sword/thrust/long/halfsword/lesser
 	name = "halbschwert"
@@ -229,6 +244,20 @@
 	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
 	blunt_chipping = TRUE
 	blunt_chip_strength = BLUNT_CHIP_MINUSCULE
+
+/datum/intent/sword/strike/mordhau
+	name = "mordhau"
+	desc = "Grip the blade in both hands and strike with the pommel and crossguard like a warhammer."
+	attack_verb = list("pummels", "hammers", "bashes")
+	blade_class = BCLASS_BLUNT
+	item_d_type = "blunt"
+	penfactor = BLUNT_DEFAULT_PENFACTOR
+	damfactor = 1.0
+	clickcd = 14
+	swingdelay = 4
+	intent_intdamage_factor = BLUNT_DEFAULT_INT_DAMAGEFACTOR
+	blunt_chipping = TRUE
+	blunt_chip_strength = BLUNT_CHIP_WEAK
 
 // A weaker strike for sword with high damage so that it don't end up becoming better than mace
 
@@ -352,6 +381,29 @@
 	inv_storage_delay = 1.5 SECONDS
 	edelay_type = 1
 	special = /datum/special_intent/shin_swipe
+	/// Enables half-sword alternate grip intent when REALISTIC_COMBAT_ENABLED.
+	var/can_halfsword = TRUE
+	/// Enables mordhau alternate grip intent when REALISTIC_COMBAT_ENABLED.
+	var/can_mordhau = TRUE
+
+/obj/item/rogueweapon/sword/get_effective_alt_intents()
+	if(!REALISTIC_COMBAT_ENABLED || (!can_halfsword && !can_mordhau))
+		return alt_intents
+	var/list/result = islist(alt_intents) ? alt_intents.Copy() : list()
+	if(can_halfsword)
+		var/half_type = bigboy ? /datum/intent/sword/thrust/long/halfsword : /datum/intent/sword/thrust/halfsword
+		if(!(half_type in result))
+			result.Insert(1, half_type)
+	if(can_mordhau)
+		result -= /datum/intent/sword/strike
+		if(!(/datum/intent/sword/strike/mordhau in result))
+			result += /datum/intent/sword/strike/mordhau
+	return result
+
+/obj/item/rogueweapon/sword/is_altgrip_sharp()
+	if(REALISTIC_COMBAT_ENABLED && can_halfsword)
+		return TRUE
+	return ..()
 
 /obj/item/rogueweapon/sword/Initialize(mapload)
 	. = ..()
@@ -392,6 +444,8 @@
 	gripped_intents = null
 	minstr = 4
 	wdefense = 6
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/decorated
 	no_loot_taint = TRUE
@@ -431,6 +485,8 @@
 	smeltresult = null
 	minstr = 4
 	wdefense = 4
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long
 	name = "longsword"
@@ -571,6 +627,8 @@
 	icon_state = "feder"
 	throwforce = 5
 	thrown_bclass = BCLASS_BLUNT
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long/blacksteel
 	name = "blacksteel longsword"
@@ -1042,6 +1100,8 @@
 	possible_item_intents = list(/datum/intent/sword/cut, /datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/exe, /datum/intent/sword/peel)
 	gripped_intents = list(/datum/intent/sword/chop/heavy, /datum/intent/sword/cut/exe/cleave, /datum/intent/sword/cut/exe/sweep, /datum/intent/rend)
 	alt_intents = null
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "exe"
 	minstr = 12
@@ -1358,6 +1418,8 @@
 	icon_state = "bronzegreatkhopesh"
 	item_state = "bronzegreatkhopesh"
 	smeltresult = /obj/item/ingot/bronze
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long/greatkhopesh/getonmobprop(tag)
 	. = ..()
@@ -1387,6 +1449,8 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	grid_width = 32
 	grid_height = 96
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/short/ancient
 	name = "ancient shortsword"
@@ -1630,6 +1694,8 @@
 	minstr = 5
 	wdefense = 7		//Same as rapier
 	wbalance = WBALANCE_SWIFT
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /datum/intent/sword/cut/sabre
 	clickcd = 8		//Faster than sword by 4
@@ -1798,6 +1864,8 @@
 	possible_item_intents = list(/datum/intent/sword/thrust/rapier, /datum/intent/sword/cut/rapier, /datum/intent/sword/peel)
 	special = /datum/special_intent/piercing_lunge
 	gripped_intents = null
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 	parrysound = list(
 		'sound/combat/parry/bladed/bladedthin (1).ogg',
 		'sound/combat/parry/bladed/bladedthin (2).ogg',
@@ -2094,6 +2162,8 @@
 	wdefense = 6
 	wbalance = WBALANCE_SWIFT
 	sheathe_icon = "cutlass"
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 
 /obj/item/rogueweapon/sword/silver
@@ -2256,6 +2326,8 @@
 	icon_state = "rhomphaia"
 	smeltresult = /obj/item/ingot/steel
 	max_integrity = 125
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long/rhomphaia/getonmobprop(tag)
 	. = ..()
@@ -2513,6 +2585,8 @@
 	gripped_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/thrust/krieg, /datum/intent/rend/krieg, /datum/intent/sword/strike)
 	alt_intents = null // Can't mordhau this
 	smeltresult = /obj/item/ingot/steel
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long/kriegmesser/zizo
 	name = "avantyne kriegmesser"
@@ -2861,6 +2935,8 @@
 	dropshrink = 0.8
 	max_integrity = 150 //Sword with two tile reach but very low integrity.
 	max_blade_int = 150
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/long/shotel/getonmobprop(tag)
 	. = ..()
@@ -3015,6 +3091,8 @@
 	alt_intents = null // you wouldn't dare dent that gilded crossguard with a mordhau, would you?
 	bigboy = TRUE
 	special = /datum/special_intent/piercing_lunge
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 //Elven weapons sprited and added by Jam
 /obj/item/rogueweapon/sword/short/elf

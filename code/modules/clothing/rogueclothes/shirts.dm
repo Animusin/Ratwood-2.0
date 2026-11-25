@@ -136,6 +136,7 @@
 	body_parts_covered = COVERAGE_ALL_BUT_ARMS
 	max_integrity = ARMOR_INT_CHEST_LIGHT_BASE
 	armor = ARMOR_PADDED
+	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/shirt/apothshirt
 	name = "apothecary shirt"

@@ -168,7 +168,7 @@
 			acheck_dflag = "blunt"
 		if(BCLASS_CHOP, BCLASS_CUT, BCLASS_LASHING, BCLASS_PUNISH)
 			acheck_dflag = "slash"
-		if(BCLASS_PICK, BCLASS_STAB)
+		if(BCLASS_PICK, BCLASS_STAB, BCLASS_HALFSWORD)
 			acheck_dflag = "stab"
 		//More AP means the less effective bleed clamping is.
 	armor = owner.run_armor_check(zone_precise, acheck_dflag, damage = 0, armor_penetration = armor_penetration)
@@ -221,7 +221,7 @@
 				woundtype = /datum/wound/dynamic/bite
 			if(BCLASS_CHOP, BCLASS_CUT)
 				woundtype = /datum/wound/dynamic/slash
-			if(BCLASS_STAB)
+			if(BCLASS_STAB, BCLASS_HALFSWORD)
 				woundtype = /datum/wound/dynamic/puncture
 			if(BCLASS_PICK, BCLASS_PIERCE)
 				woundtype = /datum/wound/dynamic/gouge

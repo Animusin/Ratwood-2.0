@@ -12,7 +12,7 @@
 // Armor rigidity classification helpers (M2)
 #define ARMOR_IS_RIGID(rigidity) ((rigidity) >= ARMOR_RIGIDITY_PLATE)
 #define ARMOR_IS_METALLIC(rigidity) ((rigidity) >= ARMOR_RIGIDITY_MAILLE)
-#define ARMOR_IS_SOFT(rigidity) ((rigidity) <= ARMOR_RIGIDITY_GAMBESON)
+#define ARMOR_IS_SOFT(rigidity) ((rigidity) > ARMOR_RIGIDITY_NONE && (rigidity) <= ARMOR_RIGIDITY_GAMBESON)
 
 // Zone difficulty penalties for melee accuracy & scatter/deflection (R2 / M3)
 #define ZONE_DIFFICULTY_CHEST 0

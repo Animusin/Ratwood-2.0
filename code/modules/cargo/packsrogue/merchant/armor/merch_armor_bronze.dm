@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/armor_bronze/chainmail_bronze
 	name = "Haubergeon"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/hauberkbronze
@@ -15,17 +15,17 @@
 
 /datum/supply_pack/rogue/armor_bronze/chaincoifbronze
 	name = "Chain Coif"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/neck/roguetown/chaincoif/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/gorgetbronze
 	name = "Neckguard"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/neck/roguetown/gorget/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/bevorbronze
 	name = "Gorgette"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/neck/roguetown/bevor/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/lightplatebronze
@@ -55,7 +55,7 @@
 
 /datum/supply_pack/rogue/armor_bronze/bracers
 	name = "Bracers, Plate"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/jackchains
@@ -65,12 +65,12 @@
 
 /datum/supply_pack/rogue/armor_bronze/chainglovesbronze
 	name = "Gauntlets, Chain"
-	cost = 28
+	cost = 40
 	contains = list(/obj/item/clothing/gloves/roguetown/chain/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/kilt
 	name = "Chainmaille Kilt, Bronze"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/under/roguetown/chainlegs/kilt/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/skirt
@@ -80,22 +80,22 @@
 
 /datum/supply_pack/rogue/armor_bronze/chainkilt
 	name = "Chain Kilt"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/under/roguetown/chainlegs/kilt/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/maskbronze
 	name = "Mask"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/mask/rogue/facemask/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/mask_wildguard
 	name = "Mask, Alt"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/mask/rogue/facemask/bronze/classic)
 
 /datum/supply_pack/rogue/armor_bronze/bootsbronze
 	name = "Bronze Greaves"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/shoes/roguetown/boots/armor/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/skullcap_helmet
@@ -105,10 +105,10 @@
 
 /datum/supply_pack/rogue/armor_bronze/horned
 	name = "Helmet, Murmillo-Style"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bronzegladiator)
 
 /datum/supply_pack/rogue/armor_bronze/kettle
 	name = "Helmet, Illyria"
-	cost = 35
+	cost = 40
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bronze)

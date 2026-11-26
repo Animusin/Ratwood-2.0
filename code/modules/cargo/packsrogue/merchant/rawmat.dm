@@ -14,7 +14,7 @@
 
 /datum/supply_pack/rogue/rawmats/copper
 	name = "Copper Ore"
-	cost = 78
+	cost = 80
 	contains = list(/obj/item/rogueore/copper,
 	/obj/item/rogueore/copper,
 	/obj/item/rogueore/copper,
@@ -23,7 +23,7 @@
 
 /datum/supply_pack/rogue/rawmats/tin
 	name = "Tin Ore"
-	cost = 104
+	cost = 115
 	contains = list(/obj/item/rogueore/tin,
 	/obj/item/rogueore/tin,
 	/obj/item/rogueore/tin,

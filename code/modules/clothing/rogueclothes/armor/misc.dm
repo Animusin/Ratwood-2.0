@@ -5,6 +5,7 @@
 	desc = "A leather binding to constrict one's figure... and lungs."
 	icon_state = "corset"
 	armor_class = ARMOR_CLASS_LIGHT
+	blocksound = SOFTHIT
 	body_parts_covered = CHEST
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
@@ -16,6 +17,7 @@
 	icon_state = "longcoat"
 	color = CLOTHING_BLACK
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_CLOAK
+	blocksound = SOFTHIT
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sewrepair = TRUE

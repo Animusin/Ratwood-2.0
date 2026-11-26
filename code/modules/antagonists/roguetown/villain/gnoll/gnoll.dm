@@ -8,6 +8,7 @@
 	body_parts_covered = FULL_BODY
 	body_parts_inherent = FULL_BODY
 	armor = ARMOR_GNOLL_STANDARD
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	blocksound = SOFTHIT
 	blade_dulling = DULLING_BASHCHOP
 	sewrepair = FALSE

@@ -328,8 +328,6 @@
 		return ARMOR_RIGIDITY_PLATE
 	if(blocksound == CHAINHIT)
 		return ARMOR_RIGIDITY_MAILLE
-	if(slash_r >= 85 && stab_r >= 40)
-		return ARMOR_RIGIDITY_PLATE
 	if(blunt_r >= 50 && slash_r <= 50 && stab_r <= 50)
 		return ARMOR_RIGIDITY_GAMBESON
 	return ARMOR_RIGIDITY_CLOTH_LEATHER

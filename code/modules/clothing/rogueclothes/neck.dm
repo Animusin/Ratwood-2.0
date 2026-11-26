@@ -508,7 +508,7 @@
 	slot_flags = ITEM_SLOT_NECK
 	body_parts_covered = NECK
 	prevent_crits = list()
-	blocksound = PLATEHIT
+	blocksound = CHAINHIT
 	leashable = TRUE
 
 /obj/item/clothing/neck/roguetown/gorget/cursed_collar/Initialize(mapload)

@@ -47,6 +47,7 @@
 
 //armor parent obj
 /obj/item/clothing/suit/roguetown/armor
+	abstract_type = /obj/item/clothing/suit/roguetown/armor
 	slot_flags = ITEM_SLOT_ARMOR
 	body_parts_covered = CHEST
 	body_parts_inherent = CHEST
@@ -75,6 +76,10 @@
 	grid_height = 64
 	sewrepair = FALSE
 	var/attachment_component = /datum/component/storage/concrete/roguetown/armor
+
+/obj/item/clothing/suit/roguetown/armor/skin_armor
+	abstract_type = /obj/item/clothing/suit/roguetown/armor/skin_armor
+	blocksound = SOFTHIT
 
 /obj/item/clothing/suit/roguetown/armor/Initialize(mapload)
 	. = ..()

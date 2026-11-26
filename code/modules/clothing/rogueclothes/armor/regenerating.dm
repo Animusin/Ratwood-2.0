@@ -3,6 +3,7 @@
 #define COMBAT_TAG_DURATION 30 SECONDS
 
 /obj/item/clothing/suit/roguetown/armor/regenerating
+	abstract_type = /obj/item/clothing/suit/roguetown/armor/regenerating
 	name = "regenerating armour"
 	desc = "Abstract parent. Contact developer if you see this."
 	icon_state = null

@@ -48,7 +48,7 @@
 	flags_inv = null
 	armor_class = ARMOR_CLASS_NONE
 	blade_dulling = DULLING_BASHCHOP
-	blocksound = PLATEHIT
+	blocksound = list('modular_azurepeak/sound/spellbooks/crystal.ogg', 'modular_azurepeak/sound/spellbooks/glass.ogg')
 	armor = ARMOR_BARRIER//20 across the board, except fire and acid, get 30.
 	body_parts_covered = COVERAGE_FULL | COVERAGE_HEAD_NOSE | NECK | HANDS | FEET
 

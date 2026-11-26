@@ -90,7 +90,50 @@
 	TEST_ASSERT_EQUAL(rig_warden.blocksound, PLATEHIT, "Warden upgraded brigandine must use PLATEHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_warden_melee.blocksound, PLATEHIT, "Warden melee cuirass must use PLATEHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_collar.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Cursed collar must be ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT_EQUAL(rig_collar.blocksound, CHAINHIT, "Cursed collar must use CHAINHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_shirt.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Plain shirt must be ARMOR_RIGIDITY_NONE.")
+
+	var/obj/item/clothing/head/roguetown/helmet/bandana/rig_bandana = allocate(/obj/item/clothing/head/roguetown/helmet/bandana)
+	var/obj/item/clothing/head/roguetown/helmet/tricorn/rig_tricorn = allocate(/obj/item/clothing/head/roguetown/helmet/tricorn)
+	var/obj/item/clothing/head/roguetown/helmet/tricorn/skull/rig_tricorn_skull = allocate(/obj/item/clothing/head/roguetown/helmet/tricorn/skull)
+	var/obj/item/clothing/head/roguetown/helmet/tricorn/lucky/rig_tricorn_lucky = allocate(/obj/item/clothing/head/roguetown/helmet/tricorn/lucky)
+	var/obj/item/clothing/head/inqarticles/blackbag/rig_blackbag = allocate(/obj/item/clothing/head/inqarticles/blackbag)
+	var/obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin/rig_wwolf = allocate(/obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/rig_gnoll = allocate(/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure/rig_gnoll_imp = allocate(/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/knight/rig_gnoll_kni = allocate(/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/knight)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/shaman/rig_gnoll_sha = allocate(/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/shaman)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/templar/rig_gnoll_tem = allocate(/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/templar)
+	var/obj/item/clothing/suit/roguetown/armor/skin_armor/harpy_skin/rig_harpy = allocate(/obj/item/clothing/suit/roguetown/armor/skin_armor/harpy_skin)
+	var/obj/item/clothing/wrists/roguetown/splintarms/iron/rig_splint_iron = allocate(/obj/item/clothing/wrists/roguetown/splintarms/iron)
+	var/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/ornate/rig_hauberk_ornate = allocate(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/ornate)
+	var/obj/item/clothing/under/roguetown/chainlegs/captain/rig_chainlegs_cap = allocate(/obj/item/clothing/under/roguetown/chainlegs/captain)
+	var/obj/item/clothing/head/roguetown/helmet/coppercap/rig_coppercap = allocate(/obj/item/clothing/head/roguetown/helmet/coppercap)
+	var/obj/item/clothing/mask/rogue/skullmask/rig_skullmask = allocate(/obj/item/clothing/mask/rogue/skullmask)
+
+	TEST_ASSERT_EQUAL(rig_bandana.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Bandana must be ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT(rig_tricorn.get_armor_rigidity() <= ARMOR_RIGIDITY_CLOTH_LEATHER, "Tricorn must be <= ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_tricorn.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Tricorn must be ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT_EQUAL(rig_tricorn_skull.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Tricorn/skull must be ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT_EQUAL(rig_tricorn_lucky.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Tricorn/lucky must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT(rig_blackbag.get_armor_rigidity() < ARMOR_RIGIDITY_MAILLE, "Blackbag must be < ARMOR_RIGIDITY_MAILLE.")
+	TEST_ASSERT_EQUAL(rig_wwolf.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Werewolf skin must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_gnoll.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Gnoll armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_gnoll_imp.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Gnoll impure armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_gnoll_kni.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Gnoll knight armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_gnoll_sha.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Gnoll shaman armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_gnoll_tem.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Gnoll templar armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_harpy.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Harpy skin must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_splint_iron.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Splintarms/iron must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_splint_iron.blocksound, SOFTHIT, "Splintarms/iron must use SOFTHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_hauberk_ornate.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Hauberk/ornate must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_hauberk_ornate.blocksound, PLATEHIT, "Hauberk/ornate must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_chainlegs_cap.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Chainlegs/captain must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_chainlegs_cap.blocksound, PLATEHIT, "Chainlegs/captain must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_coppercap.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Coppercap must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_coppercap.blocksound, SOFTHIT, "Coppercap must use SOFTHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_skullmask.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Skullmask must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_skullmask.blocksound, SOFTHIT, "Skullmask must use SOFTHIT blocksound.")
 
 	// 1b. Neck metallic-inner promotion & armorhood peel preservation
 	var/mob/living/carbon/human/consistent/layer_tester = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
@@ -168,6 +211,8 @@
 	TEST_ASSERT_EQUAL(van_hblunt.armor_penetration, 50, "heavyblunt bolt must retain vanilla armor_penetration == 50.")
 	defender.bullet_act(van_hblunt, BODY_ZONE_CHEST)
 	TEST_ASSERT(isnull(defender.last_hit_context), "Vanilla bullet_act must not create last_hit_context.")
+	qdel(van_hblunt)
+	van_hblunt = null
 
 	var/obj/item/rogueweapon/sword/long/fencerguy/van_fencer = allocate(/obj/item/rogueweapon/sword/long/fencerguy)
 	TEST_ASSERT(van_fencer, "Fencer sword must allocate cleanly.")
@@ -278,12 +323,15 @@
 	TEST_ASSERT(!defender.checkcritarmor(BODY_ZONE_CHEST, BCLASS_HALFSWORD), "Gap BCLASS_HALFSWORD through plate onto gambeson must allow crit check.")
 	defender.clear_active_hit_context()
 
-	var/mob/living/simple_animal/hostile/retaliate/rogue/wolf/half_wolf = allocate(/mob/living/simple_animal/hostile/retaliate/rogue/wolf, get_step(run_loc_floor_bottom_left, SOUTH))
+	var/mob/living/simple_animal/hostile/retaliate/rogue/wolf/half_wolf = allocate(/mob/living/simple_animal/hostile/retaliate/rogue/wolf, get_step(run_loc_floor_bottom_left, NORTH))
 	if(half_wolf)
+		half_wolf.AIStatus = AI_OFF
 		half_wolf.simple_woundcritroll(BCLASS_HALFSWORD, 15, attacker, BODY_ZONE_CHEST)
 		TEST_ASSERT(half_wolf.has_wound(/datum/wound/puncture), "BCLASS_HALFSWORD simple_woundcritroll must inflict puncture wound on simple animals.")
 		for(var/datum/wound/simple_w as anything in half_wolf.get_wounds())
 			half_wolf.simple_remove_wound(simple_w)
+		qdel(half_wolf)
+		half_wolf = null
 
 	// 4. Slash vs Plate + Gambeson vs Bare Plate (0 cuts/bleed, converted blunt + stamina)
 	defender.stamina = 0
@@ -316,6 +364,31 @@
 	TEST_ASSERT_EQUAL(bare_plate_target.blood_volume, bare_plate_blood_before, "Slash vs unpadded plate must cause 0 bleeding.")
 	TEST_ASSERT(bare_plate_target.last_hit_context.converted_blunt_damage > gamb_slash_blunt, "Gambeson underlayer must damp slash->blunt conversion.")
 	TEST_ASSERT(bare_plate_target.last_hit_context.stamina_drain > gamb_slash_stam, "Gambeson underlayer must damp slash stamina drain.")
+
+	// 4b. Cloth headwear (bandana/tricorn) & monster skin_armor (werewolf_skin) must NEVER trigger is_plate_hit on live slash
+	var/mob/living/carbon/human/consistent/nonplate_target = allocate(/mob/living/carbon/human/consistent, get_step(run_loc_floor_bottom_left, NORTH))
+	nonplate_target.set_species(/datum/species/human/northern)
+	nonplate_target.cmode = FALSE
+	var/obj/item/bodypart/np_head = nonplate_target.get_bodypart(BODY_ZONE_HEAD)
+	var/obj/item/bodypart/np_chest = nonplate_target.get_bodypart(BODY_ZONE_CHEST)
+	var/obj/item/clothing/head/roguetown/helmet/bandana/live_bandana = allocate(/obj/item/clothing/head/roguetown/helmet/bandana)
+	nonplate_target.equip_to_slot_or_del(live_bandana, SLOT_HEAD)
+	nonplate_target.dna.species.spec_attacked_by(ls, attacker, np_head, cut_intent, nonplate_target, BODY_ZONE_HEAD)
+	TEST_ASSERT_EQUAL(nonplate_target.last_hit_context.is_plate_hit, FALSE, "Live steel slash vs bandana must NOT trigger is_plate_hit.")
+
+	nonplate_target.dropItemToGround(live_bandana, TRUE)
+	var/obj/item/clothing/head/roguetown/helmet/tricorn/live_tricorn = allocate(/obj/item/clothing/head/roguetown/helmet/tricorn)
+	nonplate_target.equip_to_slot_or_del(live_tricorn, SLOT_HEAD)
+	nonplate_target.dna.species.spec_attacked_by(ls, attacker, np_head, cut_intent, nonplate_target, BODY_ZONE_HEAD)
+	TEST_ASSERT_EQUAL(nonplate_target.last_hit_context.is_plate_hit, FALSE, "Live steel slash vs tricorn must NOT trigger is_plate_hit.")
+
+	var/obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin/live_wwolf = new /obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin(nonplate_target)
+	nonplate_target.skin_armor = live_wwolf
+	nonplate_target.dna.species.spec_attacked_by(ls, attacker, np_chest, cut_intent, nonplate_target, BODY_ZONE_CHEST)
+	TEST_ASSERT_EQUAL(nonplate_target.last_hit_context.is_plate_hit, FALSE, "Live steel slash vs werewolf_skin must NOT trigger is_plate_hit.")
+	nonplate_target.skin_armor = null
+	qdel(live_wwolf)
+	live_wwolf = null
 
 	// 5. Stab vs Plate: Blocked vs Genuine Gap Hit vs Heavy Crossbow & Charging Spear
 	// 5a. Normal stab blocked when force_gap = FALSE
@@ -409,6 +482,14 @@
 	bare_plate_target.clear_active_hit_context()
 	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.is_plate_penetration, TRUE, "Heavy bolt must trigger is_plate_penetration.")
 	TEST_ASSERT(bp_armor.obj_integrity < plate_hp_before_bolt, "Heavy bolt penetration must damage outer plate.")
+	qdel(hbolt)
+	qdel(bbolt)
+	qdel(hbbolt)
+	qdel(barrow)
+	hbolt = null
+	bbolt = null
+	hbbolt = null
+	barrow = null
 
 	// 5d. Charging spear penetration
 	var/obj/item/rogueweapon/spear/sp = allocate(/obj/item/rogueweapon/spear)
@@ -508,11 +589,12 @@
 	defender.setDir(old_def_dir)
 
 	// 8. PvE simple_animal attack (including non-datum a_intent) & standing kicked() vs plate
-	var/mob/living/simple_animal/hostile/retaliate/goat/test_goat = allocate(/mob/living/simple_animal/hostile/retaliate/goat, get_step(defender, SOUTH))
+	var/mob/living/simple_animal/hostile/retaliate/goat/test_goat = allocate(/mob/living/simple_animal/hostile/retaliate/goat, get_step(defender, NORTH))
 	if(test_goat)
+		test_goat.AIStatus = AI_OFF
 		defender.attack_animal(test_goat)
 		TEST_ASSERT(isnull(defender.active_hit_context), "attack_animal must clear active_hit_context.")
-		test_goat.forceMove(get_step(bare_target, SOUTH))
+		test_goat.forceMove(get_step(bare_target, NORTH))
 		test_goat.swinging = FALSE
 		test_goat.a_intent = INTENT_HARM
 		test_goat.melee_damage_lower = 5
@@ -523,6 +605,8 @@
 		bare_target.attack_animal(test_goat)
 		TEST_ASSERT(bare_target.getBruteLoss() > bare_brute_before, "Damaging animal with string INTENT_HARM must damage unarmored target without crashing.")
 		TEST_ASSERT(isnull(bare_target.active_hit_context), "attack_animal with string a_intent must clear active_hit_context.")
+		qdel(test_goat)
+		test_goat = null
 
 	defender.mobility_flags |= MOBILITY_STAND
 	defender.stamina = 0
@@ -580,5 +664,31 @@
 
 	defender.ZImpactDamage(get_turf(defender), 1)
 	TEST_ASSERT(isnull(defender.active_hit_context), "ZImpactDamage() must clear active_hit_context.")
+	TEST_ASSERT_EQUAL(length(defender.next_attack_msg), 0, "ZImpactDamage() must clear next_attack_msg.")
+
+	// 10. Exhaustive /obj/item/clothing rigidity & blocksound invariant sweep
+	var/swept_count = 0
+	for(var/T in subtypesof(/obj/item/clothing))
+		if(is_abstract(T))
+			continue
+		var/obj/item/clothing/C = new T(run_loc_floor_bottom_left)
+		if(QDELETED(C))
+			continue
+		swept_count++
+		var/rig = C.get_armor_rigidity()
+		var/max_phys = C.armor ? max(C.armor.getRating("slash"), C.armor.getRating("stab"), C.armor.getRating("blunt")) : 0
+		if(rig >= ARMOR_RIGIDITY_PLATE)
+			if(C.blocksound == SOFTHIT || C.blocksound == CHAINHIT)
+				TEST_FAIL("[T] has PLATE rigidity ([rig]) with soft/chain blocksound ([C.blocksound]).")
+			if(max_phys <= 20)
+				TEST_FAIL("[T] has PLATE rigidity ([rig]) with weak/clothing armor (max=[max_phys]).")
+		else
+			if(C.blocksound == PLATEHIT)
+				TEST_FAIL("[T] has non-PLATE rigidity ([rig]) with PLATEHIT blocksound.")
+		qdel(C, force = TRUE)
+		C = null
+		if((swept_count % 50) == 0)
+			CHECK_TICK
+	TEST_ASSERT(swept_count > 100, "Exhaustive clothing sweep must inspect > 100 subtypes (saw [swept_count]).")
 
 	return TRUE

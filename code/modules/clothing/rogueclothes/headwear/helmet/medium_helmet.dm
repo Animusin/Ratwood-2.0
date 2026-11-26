@@ -64,6 +64,7 @@
 	smeltresult = /obj/item/ingot/copper
 	armor = ARMOR_LEATHER
 	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_HELMET_LEATHER
 
 /obj/item/clothing/head/roguetown/helmet/horned

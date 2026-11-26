@@ -144,6 +144,7 @@
 	item_state = "capplateleg"
 	armor = ARMOR_CUIRASS // Unique armor, uniquely good value coverage.
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	blocksound = PLATEHIT
 	max_integrity = ARMOR_INT_LEG_STEEL_PLATE // Integrity of plate chausses.
 	armor_class = ARMOR_CLASS_HEAVY
 	icon = 'icons/roguetown/clothing/special/captain.dmi'

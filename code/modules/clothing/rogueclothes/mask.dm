@@ -602,7 +602,7 @@
 	desc = "A mask in the shape of a skull, designed to terrify."
 	icon_state = "skullmask"
 	max_integrity = ARMOR_INT_MASK_BONE
-	blocksound = PLATEHIT
+	blocksound = SOFTHIT
 	break_sound = 'sound/foley/breaksound.ogg'
 	drop_sound = 'sound/foley/dropsound/gen_drop.ogg'
 	resistance_flags = FIRE_PROOF

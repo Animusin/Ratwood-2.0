@@ -118,6 +118,8 @@
 				maneater_spit_out(victim)
 		else
 			victim.run_armor_check(zone, BCLASS_CUT, damage = 20)
+			victim.next_attack_msg.Cut()
+			victim.clear_active_hit_context()
 
 	if(victim.stat == DEAD || victim.stat == UNCONSCIOUS)
 		if(!victim.mind)

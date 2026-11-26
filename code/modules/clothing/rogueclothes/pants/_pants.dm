@@ -30,6 +30,7 @@
 			adjustable = CADJUSTED
 			icon_state = "[initial(icon_state)]_t"
 			body_parts_covered = null
+			body_parts_covered_dynamic = null
 			slowdown += 2
 			if(ishuman(user))
 				var/mob/living/carbon/H = user

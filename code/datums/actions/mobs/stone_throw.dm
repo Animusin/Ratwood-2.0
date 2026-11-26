@@ -40,6 +40,8 @@
 				var/mob/living/victim = target
 				def_zone = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_CHEST, BODY_ZONE_HEAD)
 				victim.apply_damage(rock_damage, BRUTE, def_zone, victim.run_armor_check(def_zone, "stab", damage = rock_damage))
+				victim.next_attack_msg.Cut()
+				victim.clear_active_hit_context()
 				victim.Paralyze(5)
 				to_chat(target, span_userdanger("You're hit by a big rock!"))
 				playsound(target, 'sound/foley/smash_rock.ogg', 100, TRUE)

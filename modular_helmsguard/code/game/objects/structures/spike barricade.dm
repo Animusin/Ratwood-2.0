@@ -33,7 +33,9 @@
 	can_buckle = TRUE
 	if(BP)
 		M.apply_damage(rand(5,20), BRUTE, BP, M.run_armor_check(BP, "stab", damage = rand(10,20)))
-		var/armor = M.run_armor_check(BP, "stab")
+		var/armor = M.run_armor_check(BP, "stab", damage = 0)
+		M.next_attack_msg.Cut()
+		M.clear_active_hit_context()
 		var/chance = rand(1,10)
 		if(armor < 20)
 			if(chance <= 3)
@@ -58,6 +60,8 @@
 	else
 		M.simple_add_wound(/datum/wound/puncture, silent = FALSE, crit_message = FALSE)
 		M.apply_damage(rand(10,50), BRUTE, BP, M.run_armor_check(BP, "stab", damage = rand(10,20)))
+		M.next_attack_msg.Cut()
+		M.clear_active_hit_context()
 		M.visible_message("<span class='danger'>[M] is pierced by the wooden spike!</span>")
 
 	playsound(src, pick("sound/combat/hits/bladed/genthrust (1).ogg", "sound/combat/hits/bladed/genthrust (2).ogg"),  100)
@@ -76,7 +80,9 @@
 	var/mob/living/M = user
 	if(prob(70))
 		M.apply_damage(rand(5,20), BRUTE, BP, M.run_armor_check(BP, "stab", damage = rand(10,20)))
-		var/armor = M.run_armor_check(BP, "stab")
+		var/armor = M.run_armor_check(BP, "stab", damage = 0)
+		M.next_attack_msg.Cut()
+		M.clear_active_hit_context()
 		if(armor < 20)
 			M.visible_message("<span class='danger'>[M] is violently impaled on the [BP.name] when trying to climb over the [src]!</span>")
 			M.setDir(M.dir)

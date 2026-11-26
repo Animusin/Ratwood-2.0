@@ -50,6 +50,8 @@
 					H.Immobilize(20)
 					//hurts you a little bit but doesn't immediately chestfrac  you lmao
 					H.apply_damage(20, BRUTE, "chest", H.run_armor_check("chest", "blunt", damage = 20))
+					H.next_attack_msg.Cut()
+					H.clear_active_hit_context()
 					audible_message(span_warning("\The [src] shakes under the force of a great impact!"))
 					playsound(src, "meteor", 100, TRUE)
 					addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, Knockdown), 10), 10)
@@ -57,9 +59,13 @@
 					take_damage(max_integrity)
 					H.Immobilize(5)
 					H.apply_damage(8, BRUTE, "chest", H.run_armor_check("chest", "blunt", damage = 8))
+					H.next_attack_msg.Cut()
+					H.clear_active_hit_context()
 				else	//Normal charge
 					H.Immobilize(10)
 					H.apply_damage(15, BRUTE, "head", H.run_armor_check("head", "blunt", damage = 15))
+					H.next_attack_msg.Cut()
+					H.clear_active_hit_context()
 					playsound(src, "genblunt", 100, TRUE)
 					addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, Knockdown), 10), 10)
 				H.toggle_rogmove_intent(MOVE_INTENT_WALK, TRUE)

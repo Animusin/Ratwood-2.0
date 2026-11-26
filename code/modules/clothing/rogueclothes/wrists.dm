@@ -273,7 +273,7 @@
 	armor = ARMOR_BRIGANDINE
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
-	blocksound = SOFTHIT
+	blocksound = PLATEHIT
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	anvilrepair = /datum/skill/craft/armorsmithing
 	smeltresult = /obj/item/ingot/steel

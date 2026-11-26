@@ -71,6 +71,8 @@
 	icon_state = "huus"
 	item_state = "huus"
 	armor = ARMOR_BRIGANDINE
+	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	blocksound = SOFTHIT
 	body_parts_covered = CHEST|GROIN|LEGS|VITALS|ARMS
 	sewrepair = TRUE
 	armor_class = ARMOR_CLASS_MEDIUM

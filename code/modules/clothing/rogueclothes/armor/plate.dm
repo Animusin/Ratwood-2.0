@@ -415,7 +415,7 @@ and crackling with insidious energies."
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			icon_state = "fancyhalfplate"
-			var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
+			var/removed_flags = peeled_parts | (body_parts_covered & ~body_parts_covered_dynamic)
 			body_parts_covered = CHEST|GROIN|VITALS
 			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			flags_cover = null

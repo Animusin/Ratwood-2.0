@@ -387,9 +387,11 @@
 	var/can_mordhau = TRUE
 
 /obj/item/rogueweapon/sword/get_effective_alt_intents()
+	var/list/base_alt = ..()
 	if(!REALISTIC_COMBAT_ENABLED || (!can_halfsword && !can_mordhau))
-		return alt_intents
-	var/list/result = islist(alt_intents) ? alt_intents.Copy() : list()
+		return base_alt
+	var/list/result = islist(base_alt) ? base_alt.Copy() : list()
+	result -= null
 	if(can_halfsword)
 		var/half_type = bigboy ? /datum/intent/sword/thrust/long/halfsword : /datum/intent/sword/thrust/halfsword
 		if(!(half_type in result))
@@ -398,7 +400,7 @@
 		result -= /datum/intent/sword/strike
 		if(!(/datum/intent/sword/strike/mordhau in result))
 			result += /datum/intent/sword/strike/mordhau
-	return result
+	return length(result) ? result : null
 
 /obj/item/rogueweapon/sword/is_altgrip_sharp()
 	if(REALISTIC_COMBAT_ENABLED && can_halfsword)
@@ -2304,6 +2306,8 @@
 	smelt_bar_num = 1
 	wdefense = 5
 	is_silver = TRUE
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 
 /obj/item/rogueweapon/sword/silver/decorated/ComponentInitialize()
 	AddComponent(\
@@ -3059,6 +3063,8 @@
 	possible_item_intents = list(/datum/intent/sword/cut/sabre/slow, /datum/intent/sword/thrust/sabre, /datum/intent/sword/peel, /datum/intent/dagger/sucker_punch)// better to use your fist than dent that pretty pommel
 	gripped_intents = list(/datum/intent/sword/cut/sabre/slow, /datum/intent/pick/bad, /datum/intent/sword/chop/sabre, /datum/intent/dagger/sucker_punch)//shitty pick using our spiked bit.
 	alt_intents = null // nope!
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 	bigboy = TRUE
 
 /obj/item/rogueweapon/sword/long/kriegmesser/stalker

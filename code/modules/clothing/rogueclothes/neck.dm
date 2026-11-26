@@ -138,7 +138,7 @@
 
 /obj/item/clothing/neck/roguetown/coif/heavypadding/AdjustClothes(mob/user)
 	if(loc == user)
-		var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
+		var/removed_flags = peeled_parts | (body_parts_covered & ~body_parts_covered_dynamic)
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
@@ -272,7 +272,7 @@
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
 	if(loc == user)
-		var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
+		var/removed_flags = peeled_parts | (body_parts_covered & ~body_parts_covered_dynamic)
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)

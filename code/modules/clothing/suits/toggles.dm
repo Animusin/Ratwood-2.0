@@ -20,7 +20,7 @@
 	adjustable = initial(adjustable)
 	icon_state = "[initial(icon_state)]"
 	slowdown = initial(slowdown)
-	var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
+	var/removed_flags = peeled_parts | (body_parts_covered & ~body_parts_covered_dynamic)
 	body_parts_covered = initial(body_parts_covered)
 	body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 	flags_inv = initial(flags_inv)

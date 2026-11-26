@@ -25,6 +25,7 @@
 
 	// 1. Macro & Rigidity classification checks
 	TEST_ASSERT_EQUAL(ARMOR_IS_SOFT(ARMOR_RIGIDITY_NONE), FALSE, "ARMOR_IS_SOFT(ARMOR_RIGIDITY_NONE) must be FALSE.")
+	TEST_ASSERT_EQUAL(ARMOR_IS_SOFT(0), FALSE, "ARMOR_IS_SOFT(0) must be FALSE.")
 	TEST_ASSERT_EQUAL(ARMOR_IS_SOFT(null), FALSE, "ARMOR_IS_SOFT(null) must be FALSE.")
 	TEST_ASSERT_EQUAL(ARMOR_IS_SOFT(ARMOR_RIGIDITY_CLOTH_LEATHER), TRUE, "ARMOR_IS_SOFT(CLOTH_LEATHER) must be TRUE.")
 	TEST_ASSERT_EQUAL(ARMOR_IS_SOFT(ARMOR_RIGIDITY_GAMBESON), TRUE, "ARMOR_IS_SOFT(GAMBESON) must be TRUE.")
@@ -38,23 +39,86 @@
 	var/obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat/rig_inq = allocate(/obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat)
 	var/obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat/armored/rig_inqa = allocate(/obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat/armored)
 	var/obj/item/clothing/suit/roguetown/armor/plate/elven_plate/rig_elven = allocate(/obj/item/clothing/suit/roguetown/armor/plate/elven_plate)
+	var/obj/item/clothing/suit/roguetown/armor/plate/elven_plate/light/rig_elven_light = allocate(/obj/item/clothing/suit/roguetown/armor/plate/elven_plate/light)
+	var/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/rig_elven_helm = allocate(/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm)
+	var/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic/rig_elven_druidic = allocate(/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic)
 	var/obj/item/clothing/head/roguetown/puritan/armored/rig_puritan = allocate(/obj/item/clothing/head/roguetown/puritan/armored)
 	var/obj/item/clothing/suit/roguetown/armor/leather/studded/warden/upgraded/rig_warden = allocate(/obj/item/clothing/suit/roguetown/armor/leather/studded/warden/upgraded)
+	var/obj/item/clothing/suit/roguetown/armor/leather/studded/warden/melee/rig_warden_melee = allocate(/obj/item/clothing/suit/roguetown/armor/leather/studded/warden/melee)
+	var/obj/item/clothing/suit/roguetown/armor/kurche/rig_kurche = allocate(/obj/item/clothing/suit/roguetown/armor/kurche)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt/rig_heartfelt = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/light/rig_brig_light = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/light)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/captain/rig_brig_cap = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/captain)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/gronn/rig_brig_gronn = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/gronn)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/agha/rig_brig_agha = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/agha)
+	var/obj/item/clothing/under/roguetown/splintlegs/rig_splintlegs = allocate(/obj/item/clothing/under/roguetown/splintlegs)
+	var/obj/item/clothing/wrists/roguetown/splintarms/rig_splintarms = allocate(/obj/item/clothing/wrists/roguetown/splintarms)
+	var/obj/item/clothing/gloves/roguetown/otavan/psygloves/rig_psygloves = allocate(/obj/item/clothing/gloves/roguetown/otavan/psygloves)
 	var/obj/item/clothing/neck/roguetown/gorget/cursed_collar/rig_collar = allocate(/obj/item/clothing/neck/roguetown/gorget/cursed_collar)
 	var/obj/item/clothing/suit/roguetown/shirt/rig_shirt = allocate(/obj/item/clothing/suit/roguetown/shirt)
 
 	TEST_ASSERT_EQUAL(rig_plate.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Plate must be ARMOR_RIGIDITY_PLATE.")
 	TEST_ASSERT_EQUAL(rig_brig.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Brigandine must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_brig.blocksound, PLATEHIT, "Brigandine must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_heartfelt.blocksound, PLATEHIT, "Heartfelt brigandine must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_brig_light.blocksound, PLATEHIT, "Light brigandine must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_brig_cap.blocksound, PLATEHIT, "Captain brigandine must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_splintlegs.blocksound, PLATEHIT, "Splintlegs must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_splintarms.blocksound, PLATEHIT, "Splintarms must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_kurche.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Kurche must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_kurche.blocksound, PLATEHIT, "Kurche must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_brig_gronn.get_armor_rigidity(), ARMOR_RIGIDITY_MAILLE, "Byrine hauberk (gronn) must be ARMOR_RIGIDITY_MAILLE.")
+	TEST_ASSERT_EQUAL(rig_brig_gronn.blocksound, CHAINHIT, "Byrine hauberk (gronn) must use CHAINHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_brig_agha.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Agha scale must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_brig_agha.blocksound, SOFTHIT, "Agha scale must use SOFTHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_mail.get_armor_rigidity(), ARMOR_RIGIDITY_MAILLE, "Chainmail must be ARMOR_RIGIDITY_MAILLE.")
 	TEST_ASSERT_EQUAL(rig_gamb.get_armor_rigidity(), ARMOR_RIGIDITY_GAMBESON, "Gambeson must be ARMOR_RIGIDITY_GAMBESON.")
 	TEST_ASSERT_EQUAL(rig_leath.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Leather armor must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_psygloves.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Psydonic leather gloves must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
 	TEST_ASSERT_EQUAL(rig_inq.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Unarmored inqcoat must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_inq.blocksound, SOFTHIT, "Unarmored inqcoat must use SOFTHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_inqa.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Armored inqcoat must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_inqa.blocksound, PLATEHIT, "Armored inqcoat must use PLATEHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_elven.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Wood elven_plate must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_elven_light.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Wood elven_plate/light must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_elven_helm.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Wood elven_helm must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT_EQUAL(rig_elven_druidic.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "Wood elven_helm/druidic must be ARMOR_RIGIDITY_CLOTH_LEATHER.")
+	TEST_ASSERT(islist(rig_elven.blocksound) && ('sound/combat/hits/onwood/woodimpact (1).ogg' in rig_elven.blocksound), "Wood elven_plate must use woodimpact blocksound.")
+	TEST_ASSERT(islist(rig_elven_helm.blocksound) && ('sound/combat/hits/onwood/woodimpact (1).ogg' in rig_elven_helm.blocksound), "Wood elven_helm must use woodimpact blocksound.")
 	TEST_ASSERT_EQUAL(rig_puritan.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Puritan armored hat must be ARMOR_RIGIDITY_PLATE.")
 	TEST_ASSERT_EQUAL(rig_warden.get_armor_rigidity(), ARMOR_RIGIDITY_PLATE, "Warden upgraded brigandine must be ARMOR_RIGIDITY_PLATE.")
+	TEST_ASSERT_EQUAL(rig_warden.blocksound, PLATEHIT, "Warden upgraded brigandine must use PLATEHIT blocksound.")
+	TEST_ASSERT_EQUAL(rig_warden_melee.blocksound, PLATEHIT, "Warden melee cuirass must use PLATEHIT blocksound.")
 	TEST_ASSERT_EQUAL(rig_collar.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Cursed collar must be ARMOR_RIGIDITY_NONE.")
 	TEST_ASSERT_EQUAL(rig_shirt.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "Plain shirt must be ARMOR_RIGIDITY_NONE.")
+
+	// 1b. Neck metallic-inner promotion & armorhood peel preservation
+	var/mob/living/carbon/human/consistent/layer_tester = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	layer_tester.set_species(/datum/species/human/northern)
+	var/obj/item/clothing/head/roguetown/helmet/leather/armorhood/test_hood = allocate(/obj/item/clothing/head/roguetown/helmet/leather/armorhood)
+	var/obj/item/clothing/neck/roguetown/bevor/test_bevor = allocate(/obj/item/clothing/neck/roguetown/bevor)
+	layer_tester.equip_to_slot_or_del(test_hood, SLOT_HEAD)
+	layer_tester.equip_to_slot_or_del(test_bevor, SLOT_NECK)
+	var/list/neck_layers = layer_tester.get_layered_armor(BODY_ZONE_PRECISE_NECK, "slash")
+	TEST_ASSERT_EQUAL(neck_layers["outer"], test_bevor, "Metallic bevor must promote to outer layer over soft armorhood on NECK.")
+	TEST_ASSERT_EQUAL(neck_layers["under"], test_hood, "Soft armorhood must demote to underlayer beneath bevor on NECK.")
+
+	layer_tester.equip_to_slot_or_del(rig_leath, SLOT_ARMOR)
+	layer_tester.equip_to_slot_or_del(rig_gamb, SLOT_SHIRT)
+	var/list/chest_layers = layer_tester.get_layered_armor(BODY_ZONE_CHEST, "blunt")
+	TEST_ASSERT_EQUAL(chest_layers["outer"], rig_leath, "Leather outer must NOT swap with gambeson underlayer.")
+	TEST_ASSERT_EQUAL(chest_layers["under"], rig_gamb, "Gambeson must remain underlayer beneath leather outer.")
+
+	test_hood.peel_count = test_hood.peel_threshold
+	test_hood.peel_coverage(BODY_ZONE_PRECISE_R_EYE, 1, layer_tester)
+	TEST_ASSERT(!(test_hood.body_parts_covered_dynamic & RIGHT_EYE), "Peel must remove RIGHT_EYE from armorhood dynamic coverage.")
+	TEST_ASSERT(test_hood.peeled_parts & RIGHT_EYE, "Peel must record RIGHT_EYE in peeled_parts.")
+	test_hood.attack_right(layer_tester) // open
+	test_hood.attack_right(layer_tester) // close
+	TEST_ASSERT(!(test_hood.body_parts_covered_dynamic & RIGHT_EYE), "AdjustClothes open->close must preserve peeled RIGHT_EYE coverage.")
+	test_hood.repair_coverage()
+	TEST_ASSERT(test_hood.body_parts_covered_dynamic & RIGHT_EYE, "repair_coverage() must restore peeled RIGHT_EYE coverage.")
+	TEST_ASSERT_EQUAL(test_hood.peeled_parts, NONE, "repair_coverage() must clear peeled_parts.")
 
 	// 2. Vanilla preservation when REALISTIC_COMBAT is FALSE
 	TEST_ASSERT(CONFIG_SET(flag/realistic_combat, FALSE), "Must disable realistic_combat for vanilla test.")
@@ -81,9 +145,38 @@
 	var/datum/intent/vanilla_cut = select_intent_type(attacker, /datum/intent/sword/cut)
 	TEST_ASSERT(vanilla_cut, "Longsword must have cut intent.")
 	var/obj/item/bodypart/chest_bp = defender.get_bodypart(BODY_ZONE_CHEST)
+	defender.stamina = 0
 	defender.dna.species.spec_attacked_by(ls, attacker, chest_bp, vanilla_cut, defender, BODY_ZONE_CHEST)
-	TEST_ASSERT(isnull(defender.last_hit_context), "last_hit_context must remain null when REALISTIC_COMBAT is FALSE.")
-	TEST_ASSERT(isnull(defender.active_hit_context), "active_hit_context must remain null when REALISTIC_COMBAT is FALSE.")
+	TEST_ASSERT(isnull(defender.last_hit_context), "last_hit_context must remain null when REALISTIC_COMBAT is FALSE (slash).")
+	TEST_ASSERT(isnull(defender.active_hit_context), "active_hit_context must remain null when REALISTIC_COMBAT is FALSE (slash).")
+	TEST_ASSERT_EQUAL(defender.stamina, 0, "Vanilla slash must not add realistic armor stamina drain.")
+
+	var/datum/intent/vanilla_stab = select_intent_type(attacker, /datum/intent/sword/thrust)
+	TEST_ASSERT(vanilla_stab, "Longsword must have thrust intent.")
+	defender.dna.species.spec_attacked_by(ls, attacker, chest_bp, vanilla_stab, defender, BODY_ZONE_CHEST)
+	TEST_ASSERT(isnull(defender.last_hit_context), "last_hit_context must remain null when REALISTIC_COMBAT is FALSE (stab).")
+	TEST_ASSERT(isnull(defender.active_hit_context), "active_hit_context must remain null when REALISTIC_COMBAT is FALSE (stab).")
+
+	var/datum/intent/vanilla_blunt = select_intent_type(attacker, /datum/intent/sword/strike)
+	TEST_ASSERT(vanilla_blunt, "Longsword must have strike intent.")
+	defender.dna.species.spec_attacked_by(ls, attacker, chest_bp, vanilla_blunt, defender, BODY_ZONE_CHEST)
+	TEST_ASSERT(isnull(defender.last_hit_context), "last_hit_context must remain null when REALISTIC_COMBAT is FALSE (blunt).")
+	TEST_ASSERT_EQUAL(defender.stamina, 0, "Vanilla blunt must not add realistic stamina drain.")
+
+	var/obj/projectile/bullet/reusable/bolt/heavyblunt/van_hblunt = allocate(/obj/projectile/bullet/reusable/bolt/heavyblunt)
+	TEST_ASSERT_EQUAL(van_hblunt.flag, "piercing", "heavyblunt bolt must retain vanilla flag == piercing.")
+	TEST_ASSERT_EQUAL(van_hblunt.armor_penetration, 50, "heavyblunt bolt must retain vanilla armor_penetration == 50.")
+	defender.bullet_act(van_hblunt, BODY_ZONE_CHEST)
+	TEST_ASSERT(isnull(defender.last_hit_context), "Vanilla bullet_act must not create last_hit_context.")
+
+	var/obj/item/rogueweapon/sword/long/fencerguy/van_fencer = allocate(/obj/item/rogueweapon/sword/long/fencerguy)
+	TEST_ASSERT(van_fencer, "Fencer sword must allocate cleanly.")
+	var/mob/living/carbon/human/consistent/mail_crit_tester = allocate(/mob/living/carbon/human/consistent, get_step(run_loc_floor_bottom_left, WEST))
+	mail_crit_tester.set_species(/datum/species/human/northern)
+	mail_crit_tester.equip_to_slot_or_del(rig_mail, SLOT_ARMOR)
+	TEST_ASSERT(mail_crit_tester.checkcritarmor(BODY_ZONE_CHEST, BCLASS_HALFSWORD), "Vanilla checkcritarmor must treat BCLASS_HALFSWORD as blocked by BCLASS_STAB in chainmail prevent_crits.")
+	attacker.dna.species.kicked(attacker, defender)
+	TEST_ASSERT(isnull(defender.last_hit_context), "Vanilla kicked must not create last_hit_context.")
 
 	// 3. Enable REALISTIC_COMBAT = TRUE
 	TEST_ASSERT(CONFIG_SET(flag/realistic_combat, TRUE), "Must enable realistic_combat for realism tests.")
@@ -145,7 +238,52 @@
 	TEST_ASSERT(select_intent_type(attacker, /datum/intent/sword/strike/mordhau), "Arming sword must expose mordhau intent.")
 	arming.ungrip(attacker, FALSE)
 	attacker.dropItemToGround(arming, TRUE)
+
+	// No-alt-grip outliers must not crash or gain half-sword/mordhau
+	var/obj/item/rogueweapon/greatsword/elf/elf_gs = allocate(/obj/item/rogueweapon/greatsword/elf)
+	TEST_ASSERT(!(null in elf_gs.get_effective_alt_intents()), "greatsword/elf must never emit null in get_effective_alt_intents().")
+	TEST_ASSERT_EQUAL(elf_gs.can_halfsword, FALSE, "greatsword/elf must have can_halfsword == FALSE.")
+	TEST_ASSERT_EQUAL(elf_gs.can_mordhau, FALSE, "greatsword/elf must have can_mordhau == FALSE.")
+	TEST_ASSERT(!length(elf_gs.get_effective_alt_intents()), "greatsword/elf must have empty effective alt intents.")
+	attacker.put_in_hands(elf_gs)
+	elf_gs.rmb_self(attacker)
+	attacker.update_a_intents()
+	TEST_ASSERT_EQUAL(elf_gs.altgripped, FALSE, "greatsword/elf must not enter altgripped.")
+	attacker.dropItemToGround(elf_gs, TRUE)
+
+	var/obj/item/rogueweapon/sword/long/elf/stalker/drow_sabre = allocate(/obj/item/rogueweapon/sword/long/elf/stalker)
+	TEST_ASSERT_EQUAL(drow_sabre.can_halfsword, FALSE, "drow greatsabre must have can_halfsword == FALSE.")
+	TEST_ASSERT_EQUAL(drow_sabre.can_mordhau, FALSE, "drow greatsabre must have can_mordhau == FALSE.")
+	TEST_ASSERT(!length(drow_sabre.get_effective_alt_intents()), "drow greatsabre must have empty effective alt intents.")
+	attacker.put_in_hands(drow_sabre)
+	drow_sabre.rmb_self(attacker)
+	attacker.update_a_intents()
+	TEST_ASSERT_EQUAL(drow_sabre.altgripped, FALSE, "drow greatsabre must not enter altgripped.")
+	attacker.dropItemToGround(drow_sabre, TRUE)
+
+	var/obj/item/rogueweapon/sword/silver/decorated/khadga = allocate(/obj/item/rogueweapon/sword/silver/decorated)
+	TEST_ASSERT_EQUAL(khadga.can_halfsword, FALSE, "decorated silver khadga must have can_halfsword == FALSE.")
+	TEST_ASSERT_EQUAL(khadga.can_mordhau, FALSE, "decorated silver khadga must have can_mordhau == FALSE.")
+
+	var/obj/item/rogueweapon/sword/silver/silver_sw = allocate(/obj/item/rogueweapon/sword/silver)
+	TEST_ASSERT_EQUAL(silver_sw.can_halfsword, TRUE, "Standard silver arming sword must keep can_halfsword == TRUE.")
+	TEST_ASSERT_EQUAL(silver_sw.can_mordhau, TRUE, "Standard silver arming sword must keep can_mordhau == TRUE.")
+
 	attacker.put_in_hands(ls)
+
+	// 3c. BCLASS_HALFSWORD checkcritarmor (non-gap blocked vs gap bypassed) & simple_woundcritroll
+	TEST_ASSERT(mail_crit_tester.checkcritarmor(BODY_ZONE_CHEST, BCLASS_HALFSWORD), "Non-gap BCLASS_HALFSWORD must be blocked by chainmail prevent_crits.")
+	TEST_ASSERT(defender.checkcritarmor(BODY_ZONE_CHEST, BCLASS_HALFSWORD), "Non-gap BCLASS_HALFSWORD must be blocked by plate prevent_crits.")
+	defender.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 30, 20, BCLASS_HALFSWORD, 0, 1, ls, attacker, halfsword_intent, FALSE, TRUE)
+	TEST_ASSERT(!defender.checkcritarmor(BODY_ZONE_CHEST, BCLASS_HALFSWORD), "Gap BCLASS_HALFSWORD through plate onto gambeson must allow crit check.")
+	defender.clear_active_hit_context()
+
+	var/mob/living/simple_animal/hostile/retaliate/rogue/wolf/half_wolf = allocate(/mob/living/simple_animal/hostile/retaliate/rogue/wolf, get_step(run_loc_floor_bottom_left, SOUTH))
+	if(half_wolf)
+		half_wolf.simple_woundcritroll(BCLASS_HALFSWORD, 15, attacker, BODY_ZONE_CHEST)
+		TEST_ASSERT(half_wolf.has_wound(/datum/wound/puncture), "BCLASS_HALFSWORD simple_woundcritroll must inflict puncture wound on simple animals.")
+		for(var/datum/wound/simple_w as anything in half_wolf.get_wounds())
+			half_wolf.simple_remove_wound(simple_w)
 
 	// 4. Slash vs Plate + Gambeson vs Bare Plate (0 cuts/bleed, converted blunt + stamina)
 	defender.stamina = 0
@@ -172,7 +310,10 @@
 	bare_plate_target.equip_to_slot_or_del(bp_armor, SLOT_ARMOR)
 	TEST_ASSERT_EQUAL(bare_plate_target.wear_armor, bp_armor, "bare_plate_target must equip plate armor.")
 	var/obj/item/bodypart/bp_chest = bare_plate_target.get_bodypart(BODY_ZONE_CHEST)
+	var/bare_plate_blood_before = bare_plate_target.blood_volume
 	bare_plate_target.dna.species.spec_attacked_by(ls, attacker, bp_chest, cut_intent, bare_plate_target, BODY_ZONE_CHEST)
+	TEST_ASSERT(!bp_chest.has_wound(/datum/wound/dynamic/slash), "Slash vs unpadded plate must produce 0 slash wounds.")
+	TEST_ASSERT_EQUAL(bare_plate_target.blood_volume, bare_plate_blood_before, "Slash vs unpadded plate must cause 0 bleeding.")
 	TEST_ASSERT(bare_plate_target.last_hit_context.converted_blunt_damage > gamb_slash_blunt, "Gambeson underlayer must damp slash->blunt conversion.")
 	TEST_ASSERT(bare_plate_target.last_hit_context.stamina_drain > gamb_slash_stam, "Gambeson underlayer must damp slash stamina drain.")
 
@@ -187,7 +328,53 @@
 	TEST_ASSERT_EQUAL(defender.last_hit_context.is_plate_penetration, FALSE, "Ordinary stab must not penetrate plate.")
 	TEST_ASSERT(def_plate.obj_integrity < plate_int_before, "Blocked stab wears outer plate slightly.")
 
-	// 5b. Genuine gap hit via high-gap situational stack (neck + rondel + prone + aggressive grab + exhausted + behind) OR force_gap
+	// 5b. Unforced live gap hit via spec_attacked_by (NO force_gap) + deterministic underlayer check
+	var/mob/living/carbon/human/consistent/gap_target = allocate(/mob/living/carbon/human/consistent, get_step(run_loc_floor_bottom_left, EAST))
+	gap_target.set_species(/datum/species/human/northern)
+	gap_target.cmode = FALSE
+	var/obj/item/clothing/suit/roguetown/armor/plate/gap_plate = allocate(/obj/item/clothing/suit/roguetown/armor/plate)
+	var/obj/item/clothing/suit/roguetown/armor/gambeson/gap_gamb = allocate(/obj/item/clothing/suit/roguetown/armor/gambeson)
+	gap_target.equip_to_slot_or_del(gap_plate, SLOT_ARMOR)
+	gap_target.equip_to_slot_or_del(gap_gamb, SLOT_SHIRT)
+	var/obj/item/rogueweapon/huntingknife/idagger/steel/rondel/live_rondel = allocate(/obj/item/rogueweapon/huntingknife/idagger/steel/rondel)
+	attacker.dropItemToGround(ls, TRUE)
+	attacker.put_in_hands(live_rondel)
+	var/datum/intent/rondel_thrust = select_intent_type(attacker, /datum/intent/dagger/thrust/quick)
+	TEST_ASSERT(rondel_thrust, "Rondel must have quick thrust intent.")
+	var/datum/rmb_intent/aimed/aim_rmb = new()
+	allocated += aim_rmb
+	attacker.rmb_intent = aim_rmb
+	attacker.zone_selected = BODY_ZONE_CHEST
+	attacker.forceMove(run_loc_floor_bottom_left)
+	gap_target.forceMove(get_step(run_loc_floor_bottom_left, EAST))
+	gap_target.setDir(EAST) // attacker is WEST of gap_target -> backstab
+	gap_target.mobility_flags &= ~MOBILITY_STAND
+	attacker.pulling = gap_target
+	attacker.grab_state = GRAB_AGGRESSIVE
+	var/obj/item/bodypart/gap_chest = gap_target.get_bodypart(BODY_ZONE_CHEST)
+	var/unforced_gap_hit = FALSE
+	var/live_plate_untouched = FALSE
+	var/live_gamb_damaged = FALSE
+	for(var/attempt in 1 to 20)
+		gap_target.stamina = gap_target.max_stamina
+		gap_plate.obj_integrity = gap_plate.max_integrity
+		gap_gamb.obj_integrity = gap_gamb.max_integrity
+		gap_target.dna.species.spec_attacked_by(live_rondel, attacker, gap_chest, rondel_thrust, gap_target, BODY_ZONE_CHEST)
+		if(gap_target.last_hit_context?.is_gap_hit)
+			unforced_gap_hit = TRUE
+			live_plate_untouched = (gap_plate.obj_integrity == gap_plate.max_integrity)
+			live_gamb_damaged = (gap_gamb.obj_integrity < gap_gamb.max_integrity)
+			break
+	attacker.pulling = null
+	attacker.grab_state = 0
+	attacker.rmb_intent = null
+	attacker.dropItemToGround(live_rondel, TRUE)
+	attacker.put_in_hands(ls)
+	TEST_ASSERT(unforced_gap_hit, "Unforced live spec_attacked_by with high situational gap stack must proc is_gap_hit without force_gap.")
+	TEST_ASSERT(live_plate_untouched, "Unforced live gap hit must bypass outer plate with 0 outer integrity loss.")
+	TEST_ASSERT(live_gamb_damaged, "Unforced live gap hit must damage gambeson underlayer.")
+	TEST_ASSERT(isnull(gap_target.active_hit_context), "Unforced live gap hit must clear active_hit_context.")
+
 	plate_int_before = def_plate.obj_integrity
 	gamb_int_before = def_gamb.obj_integrity
 	defender.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 30, 20, BCLASS_STAB, 0, 1, ls, attacker, cut_intent, FALSE, TRUE)
@@ -196,8 +383,22 @@
 	TEST_ASSERT_EQUAL(def_plate.obj_integrity, plate_int_before, "Gap hit must bypass outer plate with 0 outer integrity loss.")
 	TEST_ASSERT(def_gamb.obj_integrity < gamb_int_before, "Gap hit must resolve against underlayer (gambeson).")
 
-	// 5c. Heavy crossbow bolt penetration in bullet_act
+	// 5c. Heavy crossbow bolt penetration & piercing gaps vs blunt projectiles
 	var/obj/projectile/bullet/reusable/heavy_bolt/hbolt = allocate(/obj/projectile/bullet/reusable/heavy_bolt)
+	TEST_ASSERT(defender.calculate_gap_chance(BODY_ZONE_PRECISE_NECK, "piercing", ARMOR_RIGIDITY_PLATE, attacker, hbolt, null) > 0, "Piercing bolt must have > 0 gap_chance.")
+	var/obj/projectile/bullet/reusable/bolt/blunt/bbolt = allocate(/obj/projectile/bullet/reusable/bolt/blunt)
+	var/obj/projectile/bullet/reusable/bolt/heavyblunt/hbbolt = allocate(/obj/projectile/bullet/reusable/bolt/heavyblunt)
+	var/obj/projectile/bullet/reusable/arrow/blunt/barrow = allocate(/obj/projectile/bullet/reusable/arrow/blunt)
+	TEST_ASSERT_EQUAL(defender.calculate_gap_chance(BODY_ZONE_PRECISE_NECK, "piercing", ARMOR_RIGIDITY_PLATE, attacker, bbolt, null), 0, "Blunt bolt must have 0 gap_chance.")
+	TEST_ASSERT_EQUAL(defender.calculate_gap_chance(BODY_ZONE_PRECISE_NECK, "piercing", ARMOR_RIGIDITY_PLATE, attacker, hbbolt, null), 0, "Heavy blunt bolt must have 0 gap_chance.")
+	TEST_ASSERT_EQUAL(defender.calculate_gap_chance(BODY_ZONE_PRECISE_NECK, "piercing", ARMOR_RIGIDITY_PLATE, attacker, barrow, null), 0, "Blunt arrow must have 0 gap_chance.")
+
+	bare_plate_target.bullet_act(hbbolt, BODY_ZONE_CHEST)
+	TEST_ASSERT(isnull(bare_plate_target.active_hit_context), "Blunt bolt bullet_act must clear active_hit_context.")
+	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.damage_type, "blunt", "Blunt bolt must resolve as blunt damage_type under realistic combat.")
+	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.gap_chance, 0, "Blunt bolt must record 0 gap_chance.")
+	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.is_gap_hit, FALSE, "Blunt bolt must not trigger gap hit.")
+	TEST_ASSERT(bare_plate_target.last_hit_context.converted_blunt_damage > 0, "Heavy blunt bolt must transmit blunt damage through plate.")
 	var/plate_hp_before_bolt = bp_armor.obj_integrity
 	bare_plate_target.bullet_act(hbolt, BODY_ZONE_CHEST)
 	TEST_ASSERT(isnull(bare_plate_target.active_hit_context), "bullet_act must clear active_hit_context.")
@@ -222,6 +423,7 @@
 	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.is_charge, TRUE, "Sprinting spearman must record is_charge TRUE.")
 	TEST_ASSERT(bare_plate_target.last_hit_context.is_plate_penetration || bare_plate_target.last_hit_context.is_gap_hit, "Charging spear must either penetrate plate or hit a gap.")
 	// Deterministic check with force_gap = FALSE to verify charging spear plate penetration directly
+	attacker.last_sprint_move = world.time
 	bare_plate_target.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 25, spear_thrust.penfactor, BCLASS_STAB, 0, 1, sp, attacker, spear_thrust, FALSE, FALSE)
 	bare_plate_target.clear_active_hit_context()
 	TEST_ASSERT_EQUAL(bare_plate_target.last_hit_context.is_charge, TRUE, "Deterministic charging spear must record is_charge TRUE.")
@@ -257,6 +459,9 @@
 	TEST_ASSERT_EQUAL(defender.calculate_gap_chance(BODY_ZONE_CHEST, "blunt", ARMOR_RIGIDITY_PLATE, attacker, rondel, stab_int), 0, "gap_chance must be 0 for blunt.")
 	TEST_ASSERT_EQUAL(defender.calculate_gap_chance(BODY_ZONE_CHEST, "stab", ARMOR_RIGIDITY_GAMBESON, attacker, rondel, stab_int), 0, "gap_chance must be 0 for gambeson.")
 
+	attacker.forceMove(run_loc_floor_bottom_left)
+	defender.forceMove(get_step(run_loc_floor_bottom_left, EAST))
+	defender.setDir(WEST) // Facing attacker (who is WEST) so rested_gap has no backstab bonus
 	defender.stamina = 0 // Rested! Must NOT get exhausted bonus
 	defender.mobility_flags |= MOBILITY_STAND
 	var/base_chest_gap = defender.calculate_gap_chance(BODY_ZONE_CHEST, "stab", ARMOR_RIGIDITY_PLATE, attacker, null, stab_int)
@@ -302,13 +507,34 @@
 	TEST_ASSERT(backstab_gap > rested_gap, "Strike from behind must increase gap_chance.")
 	defender.setDir(old_def_dir)
 
-	// 8. PvE simple_animal attack on armored human (zero runtimes)
+	// 8. PvE simple_animal attack (including non-datum a_intent) & standing kicked() vs plate
 	var/mob/living/simple_animal/hostile/retaliate/goat/test_goat = allocate(/mob/living/simple_animal/hostile/retaliate/goat, get_step(defender, SOUTH))
 	if(test_goat)
 		defender.attack_animal(test_goat)
 		TEST_ASSERT(isnull(defender.active_hit_context), "attack_animal must clear active_hit_context.")
+		test_goat.forceMove(get_step(bare_target, SOUTH))
+		test_goat.swinging = FALSE
+		test_goat.a_intent = INTENT_HARM
+		test_goat.melee_damage_lower = 5
+		test_goat.melee_damage_upper = 5
+		test_goat.d_type = "blunt"
+		var/bare_brute_before = bare_target.getBruteLoss()
+		bare_target.cmode = FALSE
+		bare_target.attack_animal(test_goat)
+		TEST_ASSERT(bare_target.getBruteLoss() > bare_brute_before, "Damaging animal with string INTENT_HARM must damage unarmored target without crashing.")
+		TEST_ASSERT(isnull(bare_target.active_hit_context), "attack_animal with string a_intent must clear active_hit_context.")
 
-	// 9. Zero-damage bleed query safety (bodypart_wounds.dm:174)
+	defender.mobility_flags |= MOBILITY_STAND
+	defender.stamina = 0
+	attacker.forceMove(get_step(defender, WEST))
+	attacker.zone_selected = BODY_ZONE_CHEST
+	attacker.dna.species.kicked(attacker, defender)
+	TEST_ASSERT_EQUAL(defender.last_hit_context.damage_type, "blunt", "Standing kick must resolve via realistic blunt path.")
+	TEST_ASSERT(defender.last_hit_context.converted_blunt_damage > 0, "Standing kick vs plate+gambeson must transmit blunt damage.")
+	TEST_ASSERT(defender.stamina > 0, "Standing kick vs plate+gambeson must drain defender stamina.")
+	TEST_ASSERT(isnull(defender.active_hit_context), "Standing kick must clear active_hit_context.")
+
+	// 9. Zero-damage bleed query safety, bare-flesh gap bleed-clamp, & secondary context cleanups
 	defender.stamina = 0
 	var/plate_before_zero = def_plate.obj_integrity
 	var/ctx_before_zero = defender.last_hit_context
@@ -318,5 +544,41 @@
 	TEST_ASSERT_EQUAL(def_plate.obj_integrity, plate_before_zero, "Zero-damage armor query must not damage armor integrity.")
 	TEST_ASSERT_EQUAL(defender.last_hit_context, ctx_before_zero, "Zero-damage armor query must not mutate last_hit_context.")
 	TEST_ASSERT(isnull(defender.active_hit_context), "Zero-damage armor query must leave active_hit_context null.")
+
+	// getarmor(null, ...) must never invoke 6x realistic hit resolution
+	defender.stamina = 0
+	plate_before_zero = def_plate.obj_integrity
+	var/avg_prot = defender.getarmor(null, "blunt", 20)
+	TEST_ASSERT(avg_prot >= 0, "getarmor(null) must return average protection.")
+	TEST_ASSERT_EQUAL(defender.stamina, 0, "getarmor(null, dam=20) must not drain stamina.")
+	TEST_ASSERT_EQUAL(def_plate.obj_integrity, plate_before_zero, "getarmor(null, dam=20) must not wear armor.")
+	TEST_ASSERT(isnull(defender.active_hit_context), "getarmor(null, dam=20) must leave active_hit_context null.")
+
+	// damage=0 bleed-clamp query during bare-flesh gap hit & gambeson-under-plate gap hit
+	bare_plate_target.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 30, 20, BCLASS_STAB, 0, 1, ls, attacker, stab_int, FALSE, TRUE)
+	var/gap_bare_query = bare_plate_target.run_armor_check(BODY_ZONE_CHEST, "stab", damage = 0, armor_penetration = 0)
+	bare_plate_target.clear_active_hit_context()
+	TEST_ASSERT_EQUAL(gap_bare_query, bare_plate_target.physiology ? bare_plate_target.physiology.armor.getRating("stab") : 0, "damage=0 query during bare-flesh gap hit must NOT return bypassed plate rating.")
+
+	defender.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 30, 20, BCLASS_STAB, 0, 1, ls, attacker, stab_int, FALSE, TRUE)
+	var/gap_gamb_query = defender.run_armor_check(BODY_ZONE_CHEST, "stab", damage = 0, armor_penetration = 0)
+	defender.clear_active_hit_context()
+	TEST_ASSERT_EQUAL(gap_gamb_query, def_gamb.armor.getRating("stab") + (defender.physiology ? defender.physiology.armor.getRating("stab") : 0), "damage=0 query during padded gap hit must return underlayer rating, not outer plate.")
+
+	// hitby(), dismember(), and ZImpactDamage() cleanup
+	var/obj/item/rogueweapon/huntingknife/thrown_knife = allocate(/obj/item/rogueweapon/huntingknife, get_step(defender, WEST))
+	thrown_knife.throwforce = 20
+	thrown_knife.thrown_bclass = BCLASS_STAB
+	defender.hitby(thrown_knife, damage_flag = "stab")
+	TEST_ASSERT(isnull(defender.active_hit_context), "hitby() must clear active_hit_context.")
+	TEST_ASSERT(defender.last_hit_context, "hitby() must record last_hit_context.")
+
+	var/obj/item/bodypart/rarm_bp = defender.get_bodypart(BODY_ZONE_R_ARM)
+	if(rarm_bp)
+		rarm_bp.dismember(BRUTE, BCLASS_CUT, attacker, BODY_ZONE_R_ARM, damage = 20)
+		TEST_ASSERT(isnull(defender.active_hit_context), "dismember(damage=20) must clear active_hit_context.")
+
+	defender.ZImpactDamage(get_turf(defender), 1)
+	TEST_ASSERT(isnull(defender.active_hit_context), "ZImpactDamage() must clear active_hit_context.")
 
 	return TRUE

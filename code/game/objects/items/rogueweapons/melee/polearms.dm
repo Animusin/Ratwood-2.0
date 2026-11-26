@@ -1351,16 +1351,18 @@
 	var/can_mordhau = TRUE
 
 /obj/item/rogueweapon/greatsword/get_effective_alt_intents()
+	var/list/base_alt = ..()
 	if(!REALISTIC_COMBAT_ENABLED || (!can_halfsword && !can_mordhau))
-		return alt_intents
-	var/list/result = islist(alt_intents) ? alt_intents.Copy() : list()
+		return base_alt
+	var/list/result = islist(base_alt) ? base_alt.Copy() : list()
+	result -= null
 	if(can_halfsword && !(/datum/intent/sword/thrust/long/halfsword in result))
 		result.Insert(1, /datum/intent/sword/thrust/long/halfsword)
 	if(can_mordhau)
 		result -= /datum/intent/sword/strike
 		if(!(/datum/intent/sword/strike/mordhau in result))
 			result += /datum/intent/sword/strike/mordhau
-	return result
+	return length(result) ? result : null
 
 /obj/item/rogueweapon/greatsword/is_altgrip_sharp()
 	if(REALISTIC_COMBAT_ENABLED && can_halfsword)
@@ -2187,7 +2189,9 @@
 	possible_item_intents = list(/datum/intent/sword/chop,/datum/intent/sword/strike) //bash is for nonlethal takedowns, only targets limbs
 	// Design Intent: It is pretty purely a two-handed weapon. In one hand it's a bit clumsy.
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/rend, /datum/intent/sword/thrust/zwei, /datum/intent/sword/strike/bad)
-	alt_intents = list(null)//can't be alt-gripped. Sharpness is greater to compensate.
+	alt_intents = null //can't be alt-gripped. Sharpness is greater to compensate.
+	can_halfsword = FALSE
+	can_mordhau = FALSE
 	name = "elven curveblade"
 	desc = "The Elven Curveblade is a traditional weapon, its practice as much a dance as a method of death. Flowing like the water's current, let its path lead to your enemy's throat."
 	icon_state = "elfcurveblade"

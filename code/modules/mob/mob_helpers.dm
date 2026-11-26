@@ -542,6 +542,8 @@
 		intents = base_intents
 	. = list()
 	for(var/defintent in intents)
+		if(!defintent)
+			continue
 		. += new defintent(src, Masteritem)
 	
 /mob/proc/update_a_intents()

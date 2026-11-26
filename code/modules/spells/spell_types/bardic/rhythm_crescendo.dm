@@ -218,6 +218,8 @@
 	var/def_zone = user.zone_selected || BODY_ZONE_CHEST
 	var/armor_block = target.run_armor_check(def_zone, "slash", damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(RHYTHM_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
+	target.next_attack_msg.Cut()
+	target.clear_active_hit_context()
 	new /obj/effect/temp_visual/kinetic_blast(get_turf(target))
 	target.visible_message(span_danger("Rhythmic force reverberates through [target]!"), span_userdanger("Rhythmic force reverberates through my body!"))
 	playsound(target, 'sound/magic/blade_burst.ogg', 50, TRUE)
@@ -397,6 +399,8 @@
 				continue
 			var/armor_block = L.run_armor_check(def_zone, "slash", damage = CRESCENDO_RESONATING_DAMAGE)
 			L.apply_damage(CRESCENDO_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
+			L.next_attack_msg.Cut()
+			L.clear_active_hit_context()
 			L.visible_message(span_danger("A wave of rhythmic force reverberates through [L]!"))
 
 /obj/effect/proc_holder/spell/self/crescendo/proc/crescendo_concussive(mob/living/carbon/human/user)
@@ -408,6 +412,8 @@
 				continue
 			var/armor_block = L.run_armor_check(def_zone, "blunt", damage = CRESCENDO_CONCUSSIVE_DAMAGE)
 			L.apply_damage(CRESCENDO_CONCUSSIVE_DAMAGE, BRUTE, def_zone, armor_block)
+			L.next_attack_msg.Cut()
+			L.clear_active_hit_context()
 			if(!(L.anchored || L.move_resist >= MOVE_FORCE_STRONG))
 				var/push_dir = get_dir(user, L)
 				if(!push_dir)

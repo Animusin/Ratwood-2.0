@@ -261,9 +261,13 @@
 			var/playsound = FALSE
 			if(L.apply_damage(15, BRUTE, "chest", L.run_armor_check("chest", "blunt", damage = 10)))
 				playsound = TRUE
+			L.next_attack_msg.Cut()
+			L.clear_active_hit_context()
 			if(instafail)
 				if(apply_damage(15, BRUTE, "head", run_armor_check("head", "blunt", damage = 20)))
 					playsound = TRUE
+				next_attack_msg.Cut()
+				clear_active_hit_context()
 			if(playsound)
 				playsound(src, "genblunt", 100, TRUE)
 			if(instafail || clash_blocked)

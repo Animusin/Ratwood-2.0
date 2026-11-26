@@ -28,6 +28,8 @@
 				return
 			def_zone = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_CHEST, BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
 			var/hit = victim.apply_damage(swipe_damage, BRUTE, def_zone, victim.run_armor_check(def_zone, "stab", damage = swipe_damage))
+			victim.next_attack_msg.Cut()
+			victim.clear_active_hit_context()
 			if(hit)
 				victim.apply_status_effect(/datum/status_effect/debuff/staggered)
 			var/turf/target_turf = get_turf(target)

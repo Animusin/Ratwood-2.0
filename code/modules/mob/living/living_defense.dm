@@ -32,6 +32,9 @@
 /mob/living/proc/getarmor(def_zone, type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon, mob/living/attacker = null, datum/intent/used_intent = null, is_aimed_override = FALSE)
 	return 0
 
+/mob/living/proc/clear_active_hit_context()
+	return
+
 /mob/proc/grant_counterattack_window(mob/living/attacker, duration = 2.5 SECONDS)
 	if(!attacker)
 		return
@@ -60,9 +63,12 @@
 	if(SEND_SIGNAL(src, COMSIG_ATOM_BULLET_ACT, P, def_zone) & COMPONENT_ATOM_BLOCK_BULLET)
 		return
 	def_zone = bullet_hit_accuracy_check(P.accuracy + P.bonus_accuracy, def_zone)
-	var/ap = (P.flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : P.armor_penetration
+	var/effective_flag = P.flag
+	if(REALISTIC_COMBAT_ENABLED && P.woundclass == BCLASS_BLUNT && P.flag == "piercing")
+		effective_flag = "blunt"
+	var/ap = (effective_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : P.armor_penetration
 	next_attack_msg.Cut()
-	var/armor = run_armor_check(def_zone, P.flag, "", "", armor_penetration = ap, damage = P.damage, blade_dulling = P.woundclass, used_weapon = P, attacker = P.firer)
+	var/armor = run_armor_check(def_zone, effective_flag, "", "", armor_penetration = ap, damage = P.damage, blade_dulling = P.woundclass, used_weapon = P, attacker = P.firer)
 	var/mob/living/carbon/human/H_target = ishuman(src) ? src : null
 	var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? H_target?.active_hit_context : null
 
@@ -141,21 +147,32 @@
 		if(SEND_SIGNAL(src, COMSIG_LIVING_IMPACT_ZONE, I, zone) & COMPONENT_CANCEL_THROW)
 			return FALSE
 		if(!blocked)
-			var/ap = (damage_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration 
-			var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = ap, damage = effective_throwforce, used_weapon = I)
+			var/ap = (damage_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration
 			next_attack_msg.Cut()
+			var/mob/living/carbon/human/H_target = ishuman(src) ? src : null
+			var/mob/living/thrower_mob = throwingdatum ? (isliving(throwingdatum.thrower) ? throwingdatum.thrower : null) : (isliving(I.thrownby) ? I.thrownby : null)
+			var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = ap, damage = effective_throwforce, blade_dulling = I.thrown_bclass, used_weapon = I, attacker = thrower_mob)
+			var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? H_target?.active_hit_context : null
+			if(!REALISTIC_COMBAT_ENABLED)
+				next_attack_msg.Cut()
 			var/nodmg = FALSE
 			if(!apply_damage(effective_throwforce, I.damtype, zone, armor))
 				nodmg = TRUE
-				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+				if(!hit_ctx?.feedback_msg)
+					next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+				if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+					if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, zone, 0) && iscarbon(src))
+						var/obj/item/bodypart/affecting_conv = get_bodypart(zone)
+						affecting_conv?.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, thrower_mob, affecting_conv.body_zone, crit_message = TRUE, weapon = I)
 			if(!nodmg)
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)
-						var/throwee = null
-						if(throwingdatum)
-							throwee = isliving(throwingdatum.thrower) ? throwingdatum.thrower : null
-						affecting.bodypart_attacked_by(I.thrown_bclass, effective_throwforce, throwee, affecting.body_zone, crit_message = TRUE, weapon = I)
+						var/wound_bclass = I.thrown_bclass
+						var/wound_dam = REALISTIC_COMBAT_ENABLED ? max(effective_throwforce - armor, 0) : effective_throwforce
+						if(hit_ctx?.effective_d_type == "blunt" && hit_ctx.damage_type == "blunt")
+							wound_bclass = BCLASS_BLUNT
+						affecting.bodypart_attacked_by(wound_bclass, wound_dam, thrower_mob, affecting.body_zone, crit_message = TRUE, weapon = I, armor_penetration = ap)
 					I.do_special_attack_effect(I.thrownby, affecting, null, src, zone, thrown = TRUE)
 				else
 					simple_woundcritroll(I.thrown_bclass, effective_throwforce, null, zone, crit_message = TRUE)
@@ -166,6 +183,7 @@
 			visible_message("<span class='danger'>[src] is hit by [I]![next_attack_msg.Join()]</span>", \
 							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>")
 			next_attack_msg.Cut()
+			clear_active_hit_context()
 			if(I.thrownby)
 				log_combat(I.thrownby, src, "threw and hit", I)
 		else
@@ -343,19 +361,22 @@
 		return
 	M.swinging = TRUE
 	M.face_atom(src)
+	var/datum/intent/animal_intent = istype(M.a_intent) ? M.a_intent : null
 	if(M.melee_damage_upper == 0)
-		visible_message(span_notice("\The [M] [pick(M.a_intent.attack_verb)] [src]."), \
-						span_notice("\The [M] [pick(M.a_intent.attack_verb)] me!"), null, COMBAT_MESSAGE_RANGE)
+		var/verb_text = (animal_intent && length(animal_intent.attack_verb)) ? pick(animal_intent.attack_verb) : (M.attack_verb_simple || "nudges")
+		visible_message(span_notice("\The [M] [verb_text] [src]."), \
+						span_notice("\The [M] [verb_text] me!"), null, COMBAT_MESSAGE_RANGE)
 		return FALSE
 	if(HAS_TRAIT(M, TRAIT_PACIFISM))
 		to_chat(M, span_warning("I don't want to hurt anyone!"))
 		return FALSE
 
-	M.do_attack_animation(src, visual_effect_icon = M.a_intent.animname)
-	playsound(get_turf(M), pick(M.attack_sound), 100, FALSE)
+	M.do_attack_animation(src, visual_effect_icon = animal_intent?.animname)
+	if(length(M.attack_sound))
+		playsound(get_turf(M), pick(M.attack_sound), 100, FALSE)
 
 	var/cached_intent = M.used_intent
-	var/swing_delay = REALISTIC_COMBAT_ENABLED ? (M.used_intent ? M.used_intent.swingdelay : (istype(M.a_intent) ? M.a_intent.swingdelay : 0)) : M.used_intent.swingdelay
+	var/swing_delay = REALISTIC_COMBAT_ENABLED ? (M.used_intent ? M.used_intent.swingdelay : (animal_intent ? animal_intent.swingdelay : 0)) : M.used_intent.swingdelay
 
 	sleep(swing_delay)
 	M.swinging = FALSE
@@ -374,8 +395,8 @@
 	if(checkdefense(M.a_intent, M))
 		return FALSE
 
-	if(M.attack_sound)
-		playsound(loc, M.a_intent.hitsound, 100, FALSE)
+	if(M.attack_sound && animal_intent?.hitsound)
+		playsound(loc, animal_intent.hitsound, 100, FALSE)
 
 	log_combat(M, src, "attacked")
 

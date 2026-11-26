@@ -1799,12 +1799,18 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 		if(!affecting)
 			affecting = target.get_bodypart(BODY_ZONE_CHEST)
-		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT)
 		var/damage = user.get_punch_dmg()
+		target.next_attack_msg.Cut()
+		var/armor_block = target.run_armor_check(selzone, "blunt", blade_dulling = BCLASS_BLUNT, damage = damage, attacker = user)
+		if(!REALISTIC_COMBAT_ENABLED)
+			target.next_attack_msg.Cut()
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
-			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
-		else
-			affecting.bodypart_attacked_by(BCLASS_BLUNT, damage, user, selzone)
+			if(!target.active_hit_context?.feedback_msg)
+				target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+		else if(affecting)
+			affecting.bodypart_attacked_by(BCLASS_BLUNT, REALISTIC_COMBAT_ENABLED ? max(damage - armor_block, 0) : damage, user, selzone)
+		target.next_attack_msg.Cut()
+		target.clear_active_hit_context()
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 		target.lastattacker = user.real_name
 		target.lastattackerckey = user.ckey

@@ -4,7 +4,7 @@
 	name = "brigandine"
 	desc = "Composite armour made according to an Etruscan tradition. It's a high-quality arched plate cuirass sewn with dyed leather and fitted with a wide skirt at the bottom to cover the groin."
 	icon_state = "brigandine"
-	blocksound = SOFTHIT
+	blocksound = PLATEHIT
 	body_parts_covered = COVERAGE_ALL_BUT_LEGS
 	armor = ARMOR_BRIGANDINE
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
@@ -71,7 +71,7 @@
 	name = "heartfelt brigandine"
 	desc = "Composite armour made according to a Heartfelt tradition. It's a high-quality arched plate cuirass sewn with dyed leather and fitted with a wide skirt at the bottom to cover the groin."
 	icon_state = "brigandine2"
-	blocksound = SOFTHIT
+	blocksound = PLATEHIT
 	body_parts_covered = COVERAGE_FULL
 	armor = ARMOR_BRIGANDINE
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
@@ -157,7 +157,7 @@
 	name = "lightweight brigandine"
 	desc = "A light riveted coat with plates concealed inside an exterior fabric. Susceptible to daggers being shoved into your ribs."
 	icon_state = "light_brigandine"
-	blocksound = SOFTHIT
+	blocksound = PLATEHIT
 	body_parts_covered = COVERAGE_TORSO
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE - ARMOR_INT_CHEST_PLATE_BRIGANDINE_WEIGHT_MODIFIER
 	smeltresult = /obj/item/ingot/steel
@@ -220,7 +220,7 @@
 	sleeved = 'icons/roguetown/clothing/special/onmob/captain.dmi'
 	detail_tag = "_detail"
 	detail_color = "#39404d"
-	blocksound = SOFTHIT
+	blocksound = PLATEHIT
 	equip_delay_self = 4 SECONDS
 	unequip_delay_self = 4 SECONDS
 	armor = ARMOR_CUIRASS // Unique armor, uniquely good value coverage.

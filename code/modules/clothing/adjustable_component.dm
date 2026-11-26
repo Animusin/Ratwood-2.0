@@ -78,9 +78,13 @@
 /datum/component/adjustable_clothing/proc/toggle_open(obj/item/clothing/C, forced = FALSE)
 	if(!forced)	//We skip this if we're equipping or dropping the item to prevent coverage glitches.
 		if(!(C.body_parts_covered_dynamic == C.body_parts_covered))	//Our coverage does not match.
-			flags_removed = (C.body_parts_covered - C.body_parts_covered_dynamic)	//We store the difference.
+			flags_removed = C.peeled_parts | (C.body_parts_covered & ~C.body_parts_covered_dynamic)	//We store the difference.
+		else if(C.peeled_parts)
+			flags_removed = C.peeled_parts
 		else if(C.body_parts_covered_dynamic == C.body_parts_covered && C.body_parts_covered_dynamic & flags_removed)	//We match AND _dynamic has our stored flags. Means the coverage was repaired.
 			flags_removed = NONE
+	else
+		flags_removed = C.peeled_parts
 	C.body_parts_covered_dynamic = flags_open
 	if(flags_removed)
 		C.body_parts_covered_dynamic &= ~flags_removed
@@ -93,9 +97,13 @@
 /datum/component/adjustable_clothing/proc/toggle_closed(obj/item/clothing/C, forced = FALSE)
 	if(!forced)
 		if(!(C.body_parts_covered_dynamic == flags_open))
-			flags_removed = flags_open - C.body_parts_covered_dynamic
+			flags_removed = C.peeled_parts | (flags_open & ~C.body_parts_covered_dynamic)
+		else if(C.peeled_parts)
+			flags_removed = C.peeled_parts
 		else if(C.body_parts_covered_dynamic == flags_open && C.body_parts_covered_dynamic & flags_removed)
 			flags_removed = NONE
+	else
+		flags_removed = C.peeled_parts
 	C.body_parts_covered_dynamic = C.body_parts_covered
 	if(flags_removed)
 		C.body_parts_covered_dynamic &= ~flags_removed

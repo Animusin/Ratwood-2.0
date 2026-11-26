@@ -266,6 +266,8 @@
 		var/def_zone = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_CHEST)
 		var/blocked = victim.run_armor_check(def_zone, "stab", damage = slam_damage)
 		victim.apply_damage(slam_damage, BRUTE, def_zone, blocked)
+		victim.next_attack_msg.Cut()
+		victim.clear_active_hit_context()
 		if(blocked < 100)
 			victim.Knockdown(slam_knockdown_time)
 		var/turf/target_turf = get_turf(target_atom)

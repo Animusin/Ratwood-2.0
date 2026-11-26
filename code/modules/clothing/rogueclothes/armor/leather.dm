@@ -106,6 +106,7 @@
 	icon_state = "forestbrig"
 	armor = ARMOR_BRIGANDINE
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	blocksound = PLATEHIT
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + 50
 	equip_delay_self = 4 SECONDS
 	smeltresult = /obj/item/ingot/iron
@@ -115,6 +116,7 @@
 	desc = "A hardened leather harness with a reinforced pauldron worn over a maille coat. Imbued with Dendor's essence, it is built sturdier for front-line fighting."
 	armor = ARMOR_CUIRASS
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	blocksound = PLATEHIT
 	armor_class = ARMOR_CLASS_MEDIUM
 	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL + 30
 

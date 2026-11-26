@@ -321,6 +321,8 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 			affecting.bodypart_attacked_by(bclass, dam, howner, armor = armor_block, crit_message = TRUE, weapon = W)
 			msg += "<b> It pierces through to their flesh!</b>"
 			playsound(HT, pick(W.hitsound), 80, TRUE)
+		HT.next_attack_msg.Cut()
+		HT.clear_active_hit_context()
 	else
 		target.attacked_by(W, howner)
 	msg += "</font>"

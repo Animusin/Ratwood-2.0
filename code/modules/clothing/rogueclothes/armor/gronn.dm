@@ -184,6 +184,7 @@
 			adjustable = CADJUSTED
 			flags_inv = null
 			body_parts_covered = null
+			body_parts_covered_dynamic = null
 		else if(adjustable == CADJUSTED)
 			playsound(src, 'sound/foley/equip/cloak (3).ogg', 50, TRUE)
 			ResetAdjust(user)
@@ -216,6 +217,8 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/gronn.dmi'
 	icon_state = "gronnchain"
 	item_state = "gronnchain"
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
+	blocksound = CHAINHIT
 	smeltresult = /obj/item/ingot/iron
 
 /obj/item/clothing/gloves/roguetown/chain/gronn

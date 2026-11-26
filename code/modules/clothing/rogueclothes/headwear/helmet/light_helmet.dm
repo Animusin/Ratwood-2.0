@@ -59,13 +59,13 @@
 			item_state = "chapnaledalt"
 			open_wear = TRUE
 			flags_inv = HIDESNOUT|HIDEHAIR
-			body_parts_covered_dynamic = HEAD|HAIR|FACE
+			body_parts_covered_dynamic = (HEAD|HAIR|FACE) & ~peeled_parts
 		if(TRUE)
 			icon_state = "chapnaled"
 			item_state = "chapnaled"
 			open_wear = FALSE
 			flags_inv = HIDEHAIR
-			body_parts_covered_dynamic = HEAD|HAIR|EARS
+			body_parts_covered_dynamic = (HEAD|HAIR|EARS) & ~peeled_parts
 	update_icon()
 	if(user)
 		if(ishuman(user))
@@ -270,7 +270,7 @@
 			if(toggle_icon_state)
 				icon_state = "[initial(icon_state)]_t"
 			flags_inv = null
-			var/removed_flags = body_parts_covered & ~body_parts_covered_dynamic
+			var/removed_flags = peeled_parts | (body_parts_covered & ~body_parts_covered_dynamic)
 			body_parts_covered = NECK
 			body_parts_covered_dynamic = body_parts_covered & ~removed_flags
 			block2add = null

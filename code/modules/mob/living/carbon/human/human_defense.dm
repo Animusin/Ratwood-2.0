@@ -7,9 +7,10 @@
 		//If a specific bodypart is targetted, check how that bodypart is protected and return the value.
 
 	//If you don't specify a bodypart, it checks ALL my bodyparts for protection, and averages out the values
+	var/query_damage = REALISTIC_COMBAT_ENABLED ? 0 : damage
 	for(var/X in bodyparts)
 		var/obj/item/bodypart/BP = X
-		armorval += checkarmor(BP, type, damage, armor_penetration)
+		armorval += checkarmor(BP, type, query_damage, armor_penetration)
 		organnum++
 	return (armorval/max(organnum, 1))
 
@@ -23,8 +24,17 @@
 	if(REALISTIC_COMBAT_ENABLED)
 		if(damage > 0 && blade_dulling != BCLASS_PEEL)
 			return resolve_realistic_armor_hit(def_zone, d_type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor, used_weapon, attacker, used_intent, is_aimed_override)
+		if(blade_dulling == BCLASS_PEEL)
+			clear_active_hit_context()
 		if(damage <= 0)
-			var/obj/item/clothing/query_used = get_best_worn_armor(def_zone, d_type)
+			var/datum/realistic_hit_context/valid_ctx = get_valid_active_hit_context(def_zone)
+			var/obj/item/clothing/excluded_outer = null
+			if(valid_ctx)
+				if(valid_ctx.is_bare_flesh)
+					return physiology ? physiology.armor.getRating(d_type) : 0
+				if(valid_ctx.is_gap_hit || valid_ctx.is_plate_penetration)
+					excluded_outer = valid_ctx.get_outer_armor()
+			var/obj/item/clothing/query_used = get_best_worn_armor(def_zone, d_type, excluded_outer)
 			var/query_prot = query_used ? query_used.armor.getRating(d_type) : 0
 			if(physiology)
 				query_prot += physiology.armor.getRating(d_type)
@@ -99,8 +109,9 @@
 		var/obj/item/bodypart/CBP = def_zone
 		def_zone = CBP.body_zone
 	var/obj/item/clothing/bypassed_outer = null
-	if(REALISTIC_COMBAT_ENABLED && active_hit_context && (active_hit_context.is_gap_hit || active_hit_context.is_plate_penetration))
-		bypassed_outer = active_hit_context.get_outer_armor()
+	var/datum/realistic_hit_context/valid_ctx = REALISTIC_COMBAT_ENABLED ? get_valid_active_hit_context(def_zone) : null
+	if(valid_ctx && (valid_ctx.is_gap_hit || valid_ctx.is_plate_penetration))
+		bypassed_outer = valid_ctx.get_outer_armor()
 	var/list/body_parts = list(head, wear_mask, wear_wrists, wear_shirt, wear_neck, cloak, wear_armor, wear_pants, backr, backl, gloves, shoes, belt, s_store, glasses, ears, wear_ring) //Everything but pockets. Pockets are l_store and r_store. (if pockets were allowed, putting something armored, gloves or hats for example, would double up on the armor)
 	for(var/bp in body_parts)
 		if(!bp)
@@ -111,7 +122,7 @@
 				continue
 			if(zone2covered(def_zone, C.body_parts_covered_dynamic))
 				if(C.obj_integrity > 1)
-					if(d_type in C.prevent_crits)
+					if((d_type in C.prevent_crits) || (d_type == BCLASS_HALFSWORD && (BCLASS_STAB in C.prevent_crits)))
 						return TRUE
 
 /*
@@ -316,21 +327,24 @@
 	if(.)
 		var/damage = rand(M.melee_damage_lower, M.melee_damage_upper)
 		if(check_shields(M, damage, "the [M.name]", MELEE_ATTACK, M.armor_penetration))
+			clear_active_hit_context()
 			return FALSE
 		var/zones = M.zone_selected
 		if(!M.ckey)
 			zones = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_PRECISE_NECK, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
+			clear_active_hit_context()
 			return TRUE
 
 		var/obj/item/bodypart/affecting = get_bodypart(ran_zone(dam_zone))
 		if(!affecting)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
+		var/resolved_zone = (affecting && affecting.body_zone == check_zone(dam_zone)) ? dam_zone : (affecting ? affecting.body_zone : dam_zone)
 		var/ap = (M.d_type == "blunt") ? BLUNT_DEFAULT_PENFACTOR : M.armor_penetration
 		next_attack_msg.Cut()
 		var/datum/intent/animal_intent = istype(M.a_intent) ? M.a_intent : null
-		var/armor = run_armor_check(REALISTIC_COMBAT_ENABLED ? dam_zone : affecting, M.d_type, armor_penetration = ap, damage = damage, blade_dulling = animal_intent?.blade_class, attacker = M, used_intent = animal_intent)
+		var/armor = run_armor_check(REALISTIC_COMBAT_ENABLED ? resolved_zone : affecting, M.d_type, armor_penetration = ap, damage = damage, blade_dulling = animal_intent?.blade_class, attacker = M, used_intent = animal_intent)
 		var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? active_hit_context : null
 		if(!REALISTIC_COMBAT_ENABLED)
 			next_attack_msg.Cut()
@@ -342,16 +356,17 @@
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
 				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, affecting, 0))
-					affecting.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, M, dam_zone, crit_message = TRUE)
+					affecting.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, M, resolved_zone, crit_message = TRUE)
 		else
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src)
-			var/wound_bclass = M.a_intent.blade_class
+			var/wound_bclass = animal_intent ? animal_intent.blade_class : ((M.d_type == "slash") ? BCLASS_CUT : ((M.d_type == "stab" || M.d_type == "piercing") ? BCLASS_STAB : BCLASS_BLUNT))
 			var/wound_dam = REALISTIC_COMBAT_ENABLED ? max(damage - armor, 0) : (damage - armor)
 			if(hit_ctx?.effective_d_type == "blunt" && hit_ctx.damage_type == "blunt")
 				wound_bclass = BCLASS_BLUNT
-			affecting.bodypart_attacked_by(wound_bclass, wound_dam, M, dam_zone, crit_message = TRUE)
-		visible_message(span_danger("\The [M] [pick(M.a_intent.attack_verb)] [src]![next_attack_msg.Join()]"), \
-					span_danger("\The [M] [pick(M.a_intent.attack_verb)] me![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
+			affecting.bodypart_attacked_by(wound_bclass, wound_dam, M, resolved_zone, crit_message = TRUE)
+		var/verb_text = (animal_intent && length(animal_intent.attack_verb)) ? pick(animal_intent.attack_verb) : (M.attack_verb_simple || "attacks")
+		visible_message(span_danger("\The [M] [verb_text] [src]![next_attack_msg.Join()]"), \
+					span_danger("\The [M] [verb_text] me![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 		next_attack_msg.Cut()
 		clear_active_hit_context()
 		if(nodmg)
@@ -880,7 +895,7 @@
 		I.take_damage(damage_amount, damage_type, damage_flag, 0)
 
 /// Helper proc that returns the worn item ref that has the highest rating covering the def_zone (targeted zone) for the d_type (damage type)
-/mob/living/carbon/human/proc/get_best_worn_armor(def_zone, d_type)
+/mob/living/carbon/human/proc/get_best_worn_armor(def_zone, d_type, obj/item/clothing/excluded_armor = null)
 	var/protection = 0
 	var/obj/item/clothing/used
 	if(def_zone == BODY_ZONE_TAUR)
@@ -891,6 +906,8 @@
 			continue
 		if(bp && istype(bp, /obj/item/clothing))
 			var/obj/item/clothing/C = bp
+			if(excluded_armor && C == excluded_armor)
+				continue
 			if(zone2covered(def_zone, C.body_parts_covered_dynamic))
 				if(C.max_integrity)
 					if(C.obj_integrity <= 0)
@@ -902,8 +919,21 @@
 						used = C
 	return used
 
-/mob/living/carbon/human/proc/clear_active_hit_context()
+/mob/living/carbon/human/clear_active_hit_context()
 	active_hit_context = null
+
+/mob/living/carbon/human/proc/get_valid_active_hit_context(def_zone = null)
+	if(!active_hit_context)
+		return null
+	if(active_hit_context.world_time != world.time)
+		clear_active_hit_context()
+		return null
+	if(def_zone && active_hit_context.hit_zone)
+		var/norm_req = isbodypart(def_zone) ? def_zone:body_zone : check_zone(def_zone)
+		var/norm_ctx = check_zone(active_hit_context.hit_zone)
+		if(norm_req != BODY_ZONE_TAUR && norm_ctx != BODY_ZONE_TAUR && norm_req != norm_ctx)
+			return null
+	return active_hit_context
 
 /mob/living/carbon/human/proc/get_layered_armor(def_zone, d_type)
 	if(isbodypart(def_zone))
@@ -970,6 +1000,10 @@
 	if(!outer && under)
 		outer = under
 		under = second_under
+	else if(outer && under && ARMOR_IS_METALLIC(under_best_rigidity) && !ARMOR_IS_METALLIC(outer_best_rigidity))
+		var/obj/item/clothing/demoted_outer = outer
+		outer = under
+		under = (second_under && (second_best_rigidity > outer_best_rigidity || (second_best_rigidity == outer_best_rigidity && second_best_rating > outer_best_rating))) ? second_under : demoted_outer
 
 	return list("outer" = outer, "under" = under)
 
@@ -1026,8 +1060,12 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/calculate_gap_chance(def_zone, d_type, outer_rigidity, mob/living/attacker = null, obj/item/used_weapon = null, datum/intent/used_intent = null, is_aimed_override = FALSE)
-	if(d_type != "stab")
+	if(d_type != "stab" && d_type != "piercing")
 		return 0
+	if(istype(used_weapon, /obj/projectile))
+		var/obj/projectile/P = used_weapon
+		if(P.woundclass == BCLASS_BLUNT)
+			return 0
 	if(outer_rigidity < ARMOR_RIGIDITY_MAILLE)
 		return 0
 	if(isbodypart(def_zone))
@@ -1143,6 +1181,8 @@
 			blade_dulling = P.woundclass ? P.woundclass : ((d_type == "piercing") ? BCLASS_STAB : BCLASS_BLUNT)
 		else
 			blade_dulling = (d_type == "piercing") ? BCLASS_STAB : BCLASS_BLUNT
+	if(d_type == "piercing" && blade_dulling == BCLASS_BLUNT)
+		d_type = "blunt"
 
 	var/list/layers = get_layered_armor(def_zone, d_type)
 	var/obj/item/clothing/outer = layers["outer"]
@@ -1196,7 +1236,7 @@
 		return ctx.armor_block
 
 	// Case C: Stab / piercing against rigid plate or maille (gap roll & plate penetration exceptions)
-	if((d_type == "stab" || d_type == "piercing") && ARMOR_IS_METALLIC(ctx.outer_rigidity))
+	if((d_type == "stab" || d_type == "piercing") && blade_dulling != BCLASS_BLUNT && ARMOR_IS_METALLIC(ctx.outer_rigidity))
 		ctx.gap_chance = calculate_gap_chance(def_zone, d_type, ctx.outer_rigidity, attacker, used_weapon, used_intent, is_aimed_override)
 		var/gap_triggered = !isnull(force_gap) ? force_gap : (ctx.gap_chance > 0 && prob(ctx.gap_chance))
 		if(gap_triggered)

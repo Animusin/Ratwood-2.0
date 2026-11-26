@@ -101,7 +101,7 @@
 	anvilrepair = /datum/skill/craft/carpentry
 	smeltresult = /obj/item/rogueore/coal
 	smelt_bar_num = 4
-	blocksound = SOFTHIT
+	blocksound = list('sound/combat/hits/onwood/woodimpact (1).ogg', 'sound/combat/hits/onwood/woodimpact (2).ogg')
 	armor_class = ARMOR_CLASS_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/plate/elven_plate/Initialize(mapload)
@@ -137,7 +137,7 @@
 	armor = ARMOR_CUIRASS	//Essentially really good stab/slash prot, some prot against projectiles too
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_STAB)
-	blocksound = CHAINHIT
+	blocksound = PLATEHIT
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	max_integrity = 325	//Oh Lord 25 More Integrity Egads !
 	anvilrepair = /datum/skill/craft/armorsmithing

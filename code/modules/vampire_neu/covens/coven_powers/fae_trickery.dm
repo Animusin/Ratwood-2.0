@@ -101,6 +101,8 @@
 		to_chat(user, span_warning("[src] bites!"))
 		if(!C.apply_damage(5, BRUTE, used_hand_zone, C.run_armor_check(used_hand_zone, "stab", damage = 5)))
 			to_chat(user, span_warning("Armor stops the damage."))
+		C.next_attack_msg.Cut()
+		C.clear_active_hit_context()
 		playsound(get_turf(src), pick('sound/vo/mobs/gob/aggro (1).ogg','sound/vo/mobs/gob/aggro (2).ogg','sound/vo/mobs/gob/aggro (3).ogg','sound/vo/mobs/gob/aggro (4).ogg'), 100, FALSE, -1)
 		return
 	if((stat == CONSCIOUS))
@@ -231,6 +233,8 @@
 		to_chat(C, span_warning("[src] is eating your face!"))
 		if(!C.apply_damage(5, BRUTE, BODY_ZONE_HEAD, C.run_armor_check(BODY_ZONE_HEAD, "stab", damage = 5)))
 			to_chat(C, span_warning("Armor stops the damage."))
+		C.next_attack_msg.Cut()
+		C.clear_active_hit_context()
 
 /obj/fae_trickery_trap
 	name = "fae trap"

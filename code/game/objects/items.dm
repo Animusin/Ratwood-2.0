@@ -75,6 +75,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/body_parts_covered = 0 //see setup.dm for appropriate bit flags
 	var/body_parts_covered_dynamic = 0
+	var/peeled_parts = NONE
 	var/body_parts_inherent	= 0 //bodypart coverage areas you cannot peel off because it wouldn't make any sense (peeling chest off of torso armor, hands off of gloves, head off of helmets, etc)
 	var/surgery_cover = TRUE // binary, whether this item is considered covering its bodyparts in respect to surgery. Tattoos, etc. are false.
 	var/gas_transfer_coefficient = 1 // for leaking gas from turf to mask and vice-versa (for masks right now, but at some point, i'd like to include space helmets)
@@ -602,7 +603,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 					inspec += "Great"
 			inspec += " <span class='info'><a href='?src=[REF(src)];explainlength=1'>{?}</a></span>"
 
-		if(alt_intents)
+		if(length(get_effective_alt_intents()))
 			inspec += "\n<b>ALT-GRIP (RIGHT CLICK WHILE IN HAND)</b>"
 
 		var/shafttext = get_blade_dulling_text(src, verbose = TRUE)
@@ -731,7 +732,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		return TRUE
 	if(wlength != WLENGTH_NORMAL)
 		return TRUE
-	if(alt_intents || gripped_intents || twohands_required)
+	if(length(get_effective_alt_intents()) || gripped_intents || twohands_required)
 		return TRUE
 	if(can_parry || max_blade_int)
 		return TRUE
@@ -784,7 +785,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 				length_text = "Great"
 		if(length_text)
 			lines += "<b>LENGTH:</b> [length_text]"
-	if(alt_intents)
+	if(length(get_effective_alt_intents()))
 		lines += "<b>ALT-GRIP:</b> Right click while in hand"
 	var/shaft_text = get_blade_dulling_text(src, verbose = TRUE)
 	if(shaft_text)
@@ -1624,6 +1625,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	return
 
 /obj/item/proc/get_effective_alt_intents()
+	if(!islist(alt_intents))
+		return alt_intents
+	if(null in alt_intents)
+		var/list/filtered = alt_intents.Copy()
+		filtered -= null
+		return length(filtered) ? filtered : null
 	return alt_intents
 
 /obj/item/proc/is_altgrip_sharp()
@@ -1631,6 +1638,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/proc/altgrip(mob/living/carbon/user)
 	if(altgripped)
+		return
+	if(!length(get_effective_alt_intents()))
 		return
 	if(user.get_inactive_held_item())
 		to_chat(user, span_warning("I need a free hand first."))
@@ -1870,6 +1879,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 		if(peel_count >= peel_goal)
 			body_parts_covered_dynamic &= ~coveragezone
+			peeled_parts |= coveragezone
 			playsound(src, 'sound/foley/peeled_coverage.ogg', 100)
 			var/parttext
 			if(length(peeledpart))
@@ -1896,6 +1906,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 /obj/item/proc/repair_coverage()
 	body_parts_covered_dynamic = body_parts_covered
+	peeled_parts = NONE
 	reset_peel()
 
 /obj/item/proc/reset_peel(success = FALSE)

@@ -6,21 +6,21 @@
 
 /datum/supply_pack/rogue/underdark/saber
 	name = "Underdark saber"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/sabre/stalker)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/underdark/dagger
 	name = "Underdark dagger"
-	cost = 180
+	cost = 315
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/silver/elvish/drow)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/underdark/slurbow
 	name = "Underdark Slurbow"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow/stalker/lesser)
 	ship_qty_min = 1
 	ship_qty_max = 1

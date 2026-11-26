@@ -8,72 +8,72 @@
 
 /datum/supply_pack/rogue/light_armor/padded_gambeson
 	name = "Padded Gambeson"
-	cost = 56 // Base sellprice of 25
+	cost = 52 // Base sellprice of 25
 	contains = list(/obj/item/clothing/suit/roguetown/armor/gambeson/heavy)
 
 /datum/supply_pack/rogue/light_armor/leather_gorget
 	name = "Leather Gorget"
-	cost = 28 // Base sellprice of 10
+	cost = 26 // Base sellprice of 10
 	contains = list(/obj/item/clothing/neck/roguetown/leather)
 
 /datum/supply_pack/rogue/light_armor/leather_bracers
 	name = "Hardened Leather Bracers"
-	cost = 28 // Base sellprice of 10
+	cost = 26 // Base sellprice of 10
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/leather/heavy)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_pants
 	name = "Hardened Leather Pants"
-	cost = 42 // Base sellprice of 20
+	cost = 39 // Base sellprice of 20
 	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants)
 
 /datum/supply_pack/rogue/light_armor/hide_armor
 	name = "Hide Armor"
-	cost = 42 // Base sellprice of 20
+	cost = 39 // Base sellprice of 20
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/hide)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_armor
 	name = "Hardened Leather Armor"
-	cost = 42 // Base sellprice of 20
+	cost = 39 // Base sellprice of 20
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy)
 
 /datum/supply_pack/rogue/light_armor/studded_leather_armor
 	name = "Studded Leather Armor"
-	cost = 56 // I added 5 to the base sellprice of 25 because it cost 1 ingot
+	cost = 52 // I added 5 to the base sellprice of 25 because it cost 1 ingot
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/studded)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_coat
 	name = "Hardened Leather Coat"
-	cost = 50 // Base sellprice of 25
+	cost = 45 // Base sellprice of 25
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_jacket
 	name = "Hardened Leather Jacket"
-	cost = 50 // Base sellprice of 25
+	cost = 45 // Base sellprice of 25
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_gloves
 	name = "Heavy Leather Gloves"
-	cost = 28 // No one buying this lmao it costs 1 fur
+	cost = 26 // No one buying this lmao it costs 1 fur
 	contains = list(/obj/item/clothing/gloves/roguetown/angle)
 
 /datum/supply_pack/rogue/light_armor/heavy_padded_coif
 	name = "Heavy Padded Coif"
-	cost = 50 // Equivalent to a padded gambeson on the head, so pricier
+	cost = 45 // Equivalent to a padded gambeson on the head, so pricier
 	contains = list(/obj/item/clothing/neck/roguetown/coif/heavypadding)
 
 /datum/supply_pack/rogue/light_armor/reinforced_hood
 	name = "Reinforced Hood"
-	cost = 56 // The mage hood type, in a sense. This is the one that fits on the face or head but not the neck.
+	cost = 52 // The mage hood type, in a sense. This is the one that fits on the face or head but not the neck.
 	contains = list(
 					/obj/item/clothing/head/roguetown/roguehood/reinforced)
 
 /datum/supply_pack/rogue/light_armor/padded_leather_hood
 	name = "Padded Leather Hood" // The newer version of the hood that fits around the neck like a coif.
-	cost = 56
+	cost = 52
 	contains = list(
 					/obj/item/clothing/head/roguetown/helmet/leather/armorhood)
 
 /datum/supply_pack/rogue/light_armor/studded_leather_hood
 	name = "Studded Leather Hood"
-	cost = 70
+	cost = 65
 	contains = list(/obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced,)

@@ -1,6 +1,6 @@
 /datum/roguestock/stockpile/wood
 	passive_generation = 5 // Ratwood passive import
-	generation_price = 6 // Ratwood passive import
+	generation_price = 5 // Ratwood passive import
 	remote_limit = 20 // Ratwood passive import
 	name = "Wood"
 	desc = "Wooden logs cut short for transport."
@@ -178,7 +178,7 @@
 
 /datum/roguestock/stockpile/hide
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 14 // Ratwood passive import
+	generation_price = 13 // Ratwood passive import
 	name = "Hide"
 	desc = "Stripped hide from animals."
 	item_type = /obj/item/natural/hide

@@ -60,7 +60,7 @@
 
 /datum/supply_pack/rogue/armor_bronze/jackchains
 	name = "Bracers, Chainsleeves"
-	cost = 28
+	cost = 135
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/chain/bronze)
 
 /datum/supply_pack/rogue/armor_bronze/chainglovesbronze

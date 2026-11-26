@@ -10,7 +10,7 @@
 //Only two since that's 4 uses total; two sips each. You only need one sip for cure.
 /datum/supply_pack/rogue/potions/rotcure
 	name = "Rot Cure Potion"
-	cost = 420
+	cost = 390
 	contains = list(
 					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
 					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
@@ -18,22 +18,22 @@
 
 /datum/supply_pack/rogue/potions/healthpot
 	name = "Healing Potion"
-	cost = 38
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/healthpot)
 
 /datum/supply_pack/rogue/potions/manapot
 	name = "Mana Potion"
-	cost = 38
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/manapot)
 
 /datum/supply_pack/rogue/potions/stamina
 	name = "Stamina Potion"
-	cost = 38
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/stampot)
 
 /datum/supply_pack/rogue/potions/antidote
 	name = "Poison Antidote"
-	cost = 38
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/antidote)
 
 /datum/supply_pack/rogue/potions/strpot

@@ -7,49 +7,49 @@
 
 /datum/supply_pack/rogue/wardrobe/hat/witchhat
 	name = "Witch-Hunter's Hat"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/head/roguetown/puritan,
 				)
 
 /datum/supply_pack/rogue/wardrobe/hat/physicianhat
 	name = "Physician's Hat"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/head/roguetown/physician,
 				)
 
 /datum/supply_pack/rogue/wardrobe/hat/nightmanhat
 	name = "Teller's Hat"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/head/roguetown/nightman,
 				)
 
 /datum/supply_pack/rogue/wardrobe/hat/bardhat
 	name = "Minstrel's Hat"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/head/roguetown/bardhat,
 				)
 
 /datum/supply_pack/rogue/wardrobe/hat/articap
 	name = "Artificer's Cap"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/head/roguetown/articap,
 				)
 
 /datum/supply_pack/rogue/wardrobe/suits/artijacket
 	name = "Artificer Jacket"
-	cost = 42
+	cost = 39
 	contains = list(
 					/obj/item/clothing/suit/roguetown/armor/leather/jacket/artijacket,
 				)
 
 /datum/supply_pack/rogue/wardrobe/masks/specs
 	name = "Spectacles"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/clothing/mask/rogue/spectacles,
 				)
@@ -63,28 +63,28 @@
 
 /datum/supply_pack/rogue/wardrobe/cloaks/bhalfcloaks
 	name = "Half-Cloak"
-	cost = 28
+	cost = 26
 	contains = list(
 					/obj/item/clothing/cloak/half,
 				)
 
 /datum/supply_pack/rogue/wardrobe/cloaks/raincloak
 	name = "Raincloak"
-	cost = 21
+	cost = 19
 	contains = list(
 					/obj/item/clothing/cloak/raincloak/blue,
 				)
 
 /datum/supply_pack/rogue/wardrobe/suits/dressgen
 	name = "Simple Dress"
-	cost = 21
+	cost = 19
 	contains = list(
 					/obj/item/clothing/suit/roguetown/shirt/dress/gen,
 				)
 
 /datum/supply_pack/rogue/wardrobe/suits/robes
 	name = "Robes"
-	cost = 28
+	cost = 26
 	contains = list(
 					/obj/item/clothing/suit/roguetown/shirt/robe,
 				)
@@ -105,7 +105,7 @@
 
 /datum/supply_pack/rogue/wardrobe/pants/formal
 	name = "Formal Pants"
-	cost = 28
+	cost = 26
 	contains = list(
 					/obj/item/clothing/under/roguetown/tights/black,
 				)
@@ -119,7 +119,7 @@
 
 /datum/supply_pack/rogue/wardrobe/shoes/shalal
 	name = "Shalal Shoes"
-	cost = 14
+	cost = 13
 	contains = list(
 					/obj/item/clothing/shoes/roguetown/shalal,
 				)
@@ -161,35 +161,35 @@
 
 /datum/supply_pack/rogue/wardrobe/caparison/caparison
 	name = "Caparison"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/caparison,
 				)
 
 /datum/supply_pack/rogue/wardrobe/caparison/caparison_psy
 	name = "Psydonic Caparison"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/caparison/psy,
 				)
 
 /datum/supply_pack/rogue/wardrobe/caparison/caparison_astrata
 	name = "Astratan Caparison"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/caparison/astrata,
 				)
 
 /datum/supply_pack/rogue/wardrobe/caparison/caparison_eora
 	name = "Eoran Caparison"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/caparison/eora
 				)
 
 /datum/supply_pack/rogue/wardrobe/caparison/caparison_fogbeast
 	name = "Fogbeast Caparison"
-	cost = 35
+	cost = 33
 	contains = list(
 					/obj/item/caparison/fogbeast,
 				)

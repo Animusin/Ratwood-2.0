@@ -6,7 +6,7 @@
 
 /datum/supply_pack/rogue/aavnr/shashka
 	name = "Aavnic Shashka"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/sabre/steppesman)
 	ship_qty_min = 1
 	ship_qty_max = 3
@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/aavnr/steppe_axe
 	name = "Steppesman Battle Axe"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/stoneaxe/battle/steppesman)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -41,7 +41,7 @@
 
 /datum/supply_pack/rogue/aavnr/shishak
 	name = "Shishak Helmet"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/clothing/head/roguetown/helmet/sallet/shishak)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -55,7 +55,7 @@
 
 /datum/supply_pack/rogue/aavnr/ironmask
 	name = "Ironmask Warmasks"
-	cost = 580
+	cost = 600
 	contains = list(
 		/obj/item/clothing/mask/rogue/facemask/steel/steppesman,
 		/obj/item/clothing/mask/rogue/facemask/steel/steppesman/anthro,

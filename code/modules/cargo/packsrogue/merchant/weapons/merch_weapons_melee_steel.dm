@@ -7,7 +7,7 @@
 
 /datum/supply_pack/rogue/steel_weapons/dagger
 	name = "Dagger"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/huntingknife/idagger/steel,
 				)
@@ -15,49 +15,49 @@
 
 /datum/supply_pack/rogue/steel_weapons/katar
 	name = "Katar"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/katar
 				)
 
 /datum/supply_pack/rogue/steel_weapons/steelknuckle
 	name = "Steel Knuckle"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/knuckles
 				)
 
 /datum/supply_pack/rogue/steel_weapons/rapier
 	name = "Rapier"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/rapier,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/cutlass
 	name = "Cutlass"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/cutlass,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/shortsword
 	name = "Shortsword"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/short,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/falchion
 	name = "Falchion"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/short/falchion,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/messer
 	name = "Messer"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/short/messer,
 				)
@@ -66,28 +66,28 @@
 
 /datum/supply_pack/rogue/steel_weapons/sabre
 	name = "Sabre"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/sabre,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/flail
 	name = "Flail"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/flail/sflail,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/warhammer
 	name = "Warhammer"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/mace/warhammer/steel,
 				)
 
 /datum/supply_pack/rogue/steel_weapons/quarterstaff
 	name = "Reinforced Quarterstaff - Steel"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/woodstaff/quarterstaff/steel,
 				)
@@ -171,7 +171,7 @@
 
 /datum/supply_pack/rogue/steel_weapons/billhook
 	name = "Billhook"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/spear/billhook,
 				)
@@ -238,7 +238,7 @@
 
 /datum/supply_pack/rogue/steel_weapons/falx
 	name = "Falx"
-	cost = 120 // 1 Steel Ingot
+	cost = 135 // 1 Steel Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/falx,
 				)

@@ -6,7 +6,7 @@
 
 /datum/supply_pack/rogue/naledi/katar
 	name = "Naledi Katar"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/katar)
 	ship_qty_min = 1
 	ship_qty_max = 3

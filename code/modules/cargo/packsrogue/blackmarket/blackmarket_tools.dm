@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/blackmarket_tools/chain
 	name = "Length of Chain"
-	cost = 28
+	cost = 32
 	contains = list(/obj/item/rope/chain)
 
 /datum/supply_pack/rogue/blackmarket_tools/needle

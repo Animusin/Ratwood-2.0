@@ -78,28 +78,28 @@
 
 /datum/supply_pack/rogue/zybantine/shamshir
 	name = "Shamshir"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/sabre/shamshir)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/shalal_saber
 	name = "Shalal Saber"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/long/marlin)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/zybantine/navaja
 	name = "Navaja"
-	cost = 70
+	cost = 75
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/navaja)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/grand_mace
 	name = "Steel Grand Mace"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/mace/goden/steel)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -197,7 +197,7 @@
 
 /datum/supply_pack/rogue/zybantine/makhaira
 	name = "Makhaira"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/short/messer)
 	ship_qty_min = 2
 	ship_qty_max = 3

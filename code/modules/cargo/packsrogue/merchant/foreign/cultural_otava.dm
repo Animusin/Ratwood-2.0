@@ -13,14 +13,14 @@
 
 /datum/supply_pack/rogue/otava/lance
 	name = "Foot Lance"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/spear/lance)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/falchion
 	name = "Falchion"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/falchion)
 	ship_qty_min = 1
 	ship_qty_max = 3
@@ -48,7 +48,7 @@
 
 /datum/supply_pack/rogue/otava/klappvisier
 	name = "Otavan Klappvisier"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/clothing/head/roguetown/helmet/otavan)
 	ship_qty_min = 1
 	ship_qty_max = 2

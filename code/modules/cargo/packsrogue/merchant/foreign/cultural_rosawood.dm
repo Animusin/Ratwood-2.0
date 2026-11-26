@@ -147,21 +147,21 @@
 //// Elven Blades
 /datum/supply_pack/rogue/rosawood/elfsword
 	name = "Elven Shortsword"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/short/elf)
 	ship_qty_min = 2
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/rosawood/elflongsword
 	name = "Elven Longsword"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/long/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/elfswordspear
 	name = "Elven Swordspear"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/spear/naginata/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2

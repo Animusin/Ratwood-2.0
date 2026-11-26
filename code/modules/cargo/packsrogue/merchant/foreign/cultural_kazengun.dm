@@ -48,7 +48,7 @@
 
 /datum/supply_pack/rogue/kazengun/mask_half
 	name = "Hanbo Half-Mask"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/clothing/mask/rogue/facemask/steel/kazengun)
 	ship_qty_min = 1
 	ship_qty_max = 2

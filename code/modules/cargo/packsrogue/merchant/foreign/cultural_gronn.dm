@@ -6,7 +6,7 @@
 
 /datum/supply_pack/rogue/gronn/beardedaxe
 	name = "Bearded Axe"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/rogueweapon/stoneaxe/woodcut/steel/atgervi)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -40,7 +40,7 @@
 
 /datum/supply_pack/rogue/gronn/owl_helmet
 	name = "Owl Helmet"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -89,7 +89,7 @@
 
 /datum/supply_pack/rogue/gronn/beast_claws
 	name = "Beast Claws Gauntlets"
-	cost = 290
+	cost = 300
 	contains = list(/obj/item/clothing/gloves/roguetown/plate/atgervi)
 	ship_qty_min = 1
 	ship_qty_max = 2

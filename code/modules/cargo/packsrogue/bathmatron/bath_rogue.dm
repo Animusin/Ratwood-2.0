@@ -9,7 +9,7 @@
 // Same as merchant
 /datum/supply_pack/rogue/bath_rogue/chains
 	name = "Chains"
-	cost = 90
+	cost = 95
 	contains = list(
 		/obj/item/rope/chain,
 		/obj/item/rope/chain,

@@ -252,10 +252,14 @@
 	TEST_ASSERT_EQUAL(initial(/datum/crown_import/knight::base_cost), 1500, "Crown import Knight crate must cost 1500.")
 	TEST_ASSERT_EQUAL(initial(/datum/crown_import/manatarms::base_cost), 750, "Crown import Man-at-Arms crate must cost 750.")
 
-	// General economy (~1.33x-1.5x across non-steel trade goods, ingots, and packs).
+	// General economy (~1.25x-1.35x civilian/everyday goods, ~1.4x+ luxury/military).
 	TEST_ASSERT(SELLPRICE_IRON_INGOT >= 14, "SELLPRICE_IRON_INGOT must be >= 14.")
 	TEST_ASSERT(SELLPRICE_CLOTH >= 4, "SELLPRICE_CLOTH must be >= 4.")
+	TEST_ASSERT(SELLPRICE_WOOD >= 4, "SELLPRICE_WOOD must be >= 4.")
+	TEST_ASSERT(SELLPRICE_GRAIN >= 4, "SELLPRICE_GRAIN must be >= 4.")
+	TEST_ASSERT(SELLPRICE_CURED_LEATHER >= 4, "SELLPRICE_CURED_LEATHER must be >= 4.")
 	TEST_ASSERT(SELLPRICE_HEALTH_POTION >= 25, "SELLPRICE_HEALTH_POTION must be >= 25.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/potions/healthpot::cost) >= 33, "Merchant healthpot pack must cost >= 33.")
 	TEST_ASSERT(SELLPRICE_COAL >= 6, "SELLPRICE_COAL must be >= 6.")
 	TEST_ASSERT(initial(/obj/item/ingot/iron::sellprice) >= 20, "/obj/item/ingot/iron::sellprice must be >= 20.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/chainmail_iron::cost) >= 35, "Iron chainmail merchant pack must cost >= 35.")
@@ -267,8 +271,12 @@
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/ranged_weapons/crossbow::cost) >= steel_ingot_sell, "Merchant crossbow pack must cost >= steel ingot sellprice.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/ranged_weapons/crossbow::cost) >= steel_statue_sell, "Merchant crossbow pack must cost >= steel statue sellprice.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_diplomacy/crossbow::cost) >= steel_statue_sell, "Blackmarket crossbow pack must cost >= steel statue sellprice.")
-	var/etrusca_xbow_eff = round(round(initial(/datum/supply_pack/rogue/etrusca/crossbow::cost) * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
-	TEST_ASSERT(etrusca_xbow_eff >= steel_statue_sell, "Etruscan crossbow discounted cost ([etrusca_xbow_eff]) must exceed steel statue sellprice ([steel_statue_sell]).")
+	var/etrusca_xbow_init = initial(/datum/supply_pack/rogue/etrusca/crossbow::cost)
+	var/etrusca_xbow_worst = max(1, etrusca_xbow_init - round(etrusca_xbow_init * 0.1))
+	var/etrusca_xbow_eff = round(round(etrusca_xbow_worst * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
+	TEST_ASSERT(etrusca_xbow_eff >= steel_statue_sell, "Etruscan crossbow worst-case -10% discounted cost ([etrusca_xbow_eff]) must exceed steel statue sellprice ([steel_statue_sell]).")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_bronze/jackchains::cost) >= 135, "armor_bronze/jackchains (smelts to steel) must clear steel statue floor even at -10% roll.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/underdark/dagger::cost) >= 315, "underdark/dagger (smelts to silver) must clear silver statue floor even at -10% x 0.45x.")
 
 	// Copperface blackmarket pricing & atc_sealed anti-arbitrage enforcement.
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/blackmarket_tools/prlegl::cost) >= initial(/obj/item/bodypart/l_leg/prosthetic::sellprice), "Blackmarket prosthetic left leg must cost >= sellprice.")
@@ -322,9 +330,15 @@
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/Zweihandersword::cost) >= 100, "Knight/Zweihandersword must scale to >= 100.")
 
 	// Catalog-wide invariant across ALL Mammon packs (Goldface, Silverface, Copperface, Brassface, Cultural):
-	// - Public, blackmarket, & Brassface packs must not undercut steel/iron statue sellprice (120 per steel, 28 per iron).
+	// - Public, blackmarket, & Brassface packs must not undercut steel/iron/silver/gold/blacksteel statue sellprice, even at worst-case -10% (_pack.dm New()).
 	// - Cultural Stock packs AND all packs in SSmerchant_trade.realms cultural_stock_pool (with 50% ship discount + 10% kinship = 0.45x)
-	//   must not undercut steel/iron statue sellprice (120 per steel, 28 per iron).
+	//   must not undercut steel/iron/silver/gold/blacksteel statue sellprice on EITHER rolled SP.cost OR worst-case -10% (_pack.dm New()).
+	var/silver_ingot_sell = initial(/obj/item/ingot/silver::sellprice)
+	var/silver_statue_sell = initial(/obj/item/roguestatue/silver::sellprice)
+	var/gold_ingot_sell = initial(/obj/item/ingot/gold::sellprice)
+	var/gold_statue_sell = initial(/obj/item/roguestatue/gold::sellprice)
+	var/blacksteel_ingot_sell = initial(/obj/item/ingot/blacksteel::sellprice)
+	var/blacksteel_statue_sell = initial(/obj/item/roguestatue/blacksteel::sellprice)
 	var/list/non_mammon_groups = list(
 		"Knave", "Knight", "Brigand", "Sellsword", "Sawbones", "Mage", "Iconoclast", "Pioneer",
 		"Supplies", "Medicaments", "Clothing",
@@ -341,23 +355,34 @@
 			continue
 		var/steel_items = 0
 		var/iron_items = 0
+		var/silver_items = 0
+		var/gold_items = 0
+		var/blacksteel_items = 0
 		for(var/item_path in SP.contains)
-			// Pre-existing upstream wrists.dm omits smeltresult = /obj/item/ingot/bronze on bracers/chain/bronze.
-			if(item_path == /obj/item/clothing/wrists/roguetown/bracers/chain/bronze)
-				continue
 			var/obj/item/I_proto = item_path
 			var/smelt_type = initial(I_proto.smeltresult)
-			if(smelt_type == /obj/item/ingot/steel)
+			if(smelt_type == /obj/item/ingot/steel || smelt_type == /obj/item/ingot/steelholy)
 				steel_items++
 			else if(smelt_type == /obj/item/ingot/iron)
 				iron_items++
-		if(steel_items > 0 || iron_items > 0)
-			var/min_statue_floor = steel_items * steel_statue_sell + iron_items * iron_statue_sell
-			var/min_ingot_floor = steel_items * steel_ingot_sell + iron_items * iron_ingot_sell
+			else if(smelt_type == /obj/item/ingot/silver)
+				silver_items++
+			else if(smelt_type == /obj/item/ingot/gold)
+				gold_items++
+			else if(smelt_type == /obj/item/ingot/blacksteel)
+				blacksteel_items++
+		if(steel_items > 0 || iron_items > 0 || silver_items > 0 || gold_items > 0 || blacksteel_items > 0)
+			var/min_statue_floor = (steel_items * steel_statue_sell) + (iron_items * iron_statue_sell) + (silver_items * silver_statue_sell) + (gold_items * gold_statue_sell) + (blacksteel_items * blacksteel_statue_sell)
+			var/min_ingot_floor = (steel_items * steel_ingot_sell) + (iron_items * iron_ingot_sell) + (silver_items * silver_ingot_sell) + (gold_items * gold_ingot_sell) + (blacksteel_items * blacksteel_ingot_sell)
+			var/worst_cost = max(1, initial(SP.cost) - round(initial(SP.cost) * 0.1))
 			if(SP.group == "Cultural Stock" || (SP.type in cultural_pool_packs))
-				var/cultural_eff = round(round(initial(SP.cost) * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
-				TEST_ASSERT(cultural_eff >= min_statue_floor, "Cultural pack [SP.type] (initial=[initial(SP.cost)], eff_cost=[cultural_eff]) must not undercut smelted statue floor ([min_statue_floor]: [steel_items]x steel + [iron_items]x iron).")
+				var/cultural_eff_rolled = max(1, round(round(SP.cost * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT))
+				var/cultural_eff_worst = max(1, round(round(worst_cost * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT))
+				TEST_ASSERT(cultural_eff_rolled >= min_statue_floor, "Cultural pack [SP.type] (rolled=[SP.cost], eff_rolled=[cultural_eff_rolled]) must not undercut smelted statue floor ([min_statue_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
+				TEST_ASSERT(cultural_eff_worst >= min_statue_floor, "Cultural pack [SP.type] (initial=[initial(SP.cost)], worst_-10%=[worst_cost], eff_worst=[cultural_eff_worst]) must not undercut smelted statue floor ([min_statue_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
 			else
-				TEST_ASSERT(initial(SP.cost) >= min_statue_floor, "Supply pack [SP.type] (initial cost=[initial(SP.cost)]) must not undercut smelted statue floor ([min_statue_floor]: [steel_items]x steel + [iron_items]x iron).")
-				TEST_ASSERT(SP.cost >= min_ingot_floor, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut smelted ingot floor ([min_ingot_floor]: [steel_items]x steel + [iron_items]x iron).")
+				TEST_ASSERT(initial(SP.cost) >= min_statue_floor, "Supply pack [SP.type] (initial cost=[initial(SP.cost)]) must not undercut smelted statue floor ([min_statue_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
+				TEST_ASSERT(worst_cost >= min_statue_floor, "Supply pack [SP.type] (initial=[initial(SP.cost)], worst_-10%=[worst_cost]) must not undercut smelted statue floor ([min_statue_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
+				TEST_ASSERT(SP.cost >= min_ingot_floor, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut smelted ingot floor ([min_ingot_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
+				TEST_ASSERT(SP.cost >= min_statue_floor, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut smelted statue floor ([min_statue_floor]: S=[steel_items] I=[iron_items] Ag=[silver_items] Au=[gold_items] BS=[blacksteel_items]).")
 	return TRUE

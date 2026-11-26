@@ -31,7 +31,7 @@
 
 /datum/supply_pack/rogue/seeds/swampweed
 	name = "Swampweed"
-	cost = 11
+	cost = 10
 	contains = list(
 					/obj/item/seeds/swampweed,
 					/obj/item/seeds/swampweed,
@@ -257,7 +257,7 @@
 
 /datum/supply_pack/rogue/seeds/rare_veggies
 	name = "Imported Vegetable Seeds"
-	cost = 21
+	cost = 19
 	contains = list(
 					/obj/item/seeds/garlick,
 					/obj/item/seeds/turnip,
@@ -270,7 +270,7 @@
 
 /datum/supply_pack/rogue/seeds/rare_fruit
 	name = "Imported Fruit Seeds"
-	cost = 21
+	cost = 19
 	contains = list(
 					/obj/item/seeds/pear,
 					/obj/item/seeds/lemon,
@@ -283,7 +283,7 @@
 
 /datum/supply_pack/rogue/seeds/rare_berry
 	name = "Imported Berry Seeds"
-	cost = 21
+	cost = 19
 	contains = list(/obj/item/seeds/strawberry,
 					/obj/item/seeds/strawberry,
 					/obj/item/seeds/blackberry,
@@ -295,7 +295,7 @@
 
 /datum/supply_pack/rogue/seeds/rare_grain
 	name = "Imported Grain Seeds"
-	cost = 21
+	cost = 19
 	contains = list(
 					/obj/item/seeds/wheat/oat,
 					/obj/item/seeds/wheat/oat,

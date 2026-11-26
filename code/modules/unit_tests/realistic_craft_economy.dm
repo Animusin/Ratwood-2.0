@@ -285,6 +285,30 @@
 	allocated += spawned_leg
 	TEST_ASSERT_EQUAL(spawned_leg.atc_sealed, TRUE, "Copperface-purchased items must be marked atc_sealed = TRUE.")
 
+	// Brassface (bathvend) pricing & atc_sealed anti-arbitrage enforcement.
+	var/iron_ingot_sell = initial(/obj/item/ingot/iron::sellprice)
+	var/iron_statue_sell = initial(/obj/item/roguestatue/iron::sellprice)
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/chain::cost) >= 150, "Brassface chain corslet must cost >= 150.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/platehalf::cost) >= 270, "Brassface half-plate corslet must cost >= 270.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/plate::cost) >= 900, "Brassface full-plate corslet must cost >= 900.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_rogue/chains::cost) >= 3 * iron_statue_sell, "Brassface chains (3x) must cost >= 3x iron statue sellprice.")
+
+	var/obj/structure/roguemachine/bathvend/brassface = allocate(/obj/structure/roguemachine/bathvend)
+	brassface.budget = 500
+	var/bath_bought_ok = brassface.buy_pack(buyer, /datum/supply_pack/rogue/bath_clothes/corslet/chain)
+	TEST_ASSERT_EQUAL(bath_bought_ok, TRUE, "Brassface buy_pack must succeed with sufficient budget.")
+	var/obj/item/clothing/suit/roguetown/armor/chainmail/bikini/spawned_corslet = locate(/obj/item/clothing/suit/roguetown/armor/chainmail/bikini) in get_turf(buyer)
+	TEST_ASSERT(spawned_corslet, "Brassface buy_pack must spawn purchased chain corslet.")
+	allocated += spawned_corslet
+	TEST_ASSERT_EQUAL(spawned_corslet.atc_sealed, TRUE, "Brassface-purchased items must be marked atc_sealed = TRUE.")
+
+	// Distinct armor_steel/steel/belt & belt/tasset packs + cultural pool replacements.
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/armor_steel/steel/belt], "armor_steel/steel/belt must exist in SSmerchant.supply_packs.")
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/armor_steel/steel/belt/tasset], "armor_steel/steel/belt/tasset must exist separately in SSmerchant.supply_packs.")
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/naledi/katar], "naledi/katar cultural pack must exist.")
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/etrusca/saildagger], "etrusca/saildagger cultural pack must exist.")
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/gronn/beardedaxe], "gronn/beardedaxe cultural pack must exist.")
+
 	// Missed cultural & bandit steel pack scaling checks.
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/hammerhold/slayer_axe::cost) >= 1500, "Hammerhold slayer_axe must scale to steel tier (>= 1500).")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/hammerhold/slayer_greataxe::cost) >= 1875, "Hammerhold slayer_greataxe must scale to steel tier (>= 1875).")
@@ -297,31 +321,43 @@
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/FlutedFullplate::cost) >= 450, "Knight/FlutedFullplate must scale to >= 450.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/Knight/Zweihandersword::cost) >= 100, "Knight/Zweihandersword must scale to >= 100.")
 
-	// Catalog-wide invariant:
-	// - Public & blackmarket packs must not undercut steel statue sellprice (120 per smeltable steel item).
-	// - Cultural Stock packs (with 50% ship discount + 10% kinship = 0.45x) must not undercut raw steel ingot sellprice (60 per smeltable steel item).
+	// Catalog-wide invariant across ALL Mammon packs (Goldface, Silverface, Copperface, Brassface, Cultural):
+	// - Public, blackmarket, & Brassface packs must not undercut steel/iron statue sellprice (120 per steel, 28 per iron).
+	// - Cultural Stock packs AND all packs in SSmerchant_trade.realms cultural_stock_pool (with 50% ship discount + 10% kinship = 0.45x)
+	//   must not undercut steel/iron statue sellprice (120 per steel, 28 per iron).
 	var/list/non_mammon_groups = list(
 		"Knave", "Knight", "Brigand", "Sellsword", "Sawbones", "Mage", "Iconoclast", "Pioneer",
 		"Supplies", "Medicaments", "Clothing",
-		"Exotic Apparel", "Perfumes", "Roguery", "Toys", "Drugs",
 	)
+	var/list/cultural_pool_packs = list()
+	if(SSmerchant_trade)
+		for(var/rid in SSmerchant_trade.realms)
+			var/datum/foreign_realm/R = SSmerchant_trade.realms[rid]
+			if(R?.cultural_stock_pool)
+				cultural_pool_packs |= R.cultural_stock_pool
 	for(var/pack_path in SSmerchant.supply_packs)
 		var/datum/supply_pack/SP = SSmerchant.supply_packs[pack_path]
 		if(!SP || (SP.group in non_mammon_groups))
 			continue
 		var/steel_items = 0
+		var/iron_items = 0
 		for(var/item_path in SP.contains)
 			// Pre-existing upstream wrists.dm omits smeltresult = /obj/item/ingot/bronze on bracers/chain/bronze.
 			if(item_path == /obj/item/clothing/wrists/roguetown/bracers/chain/bronze)
 				continue
 			var/obj/item/I_proto = item_path
-			if(initial(I_proto.smeltresult) == /obj/item/ingot/steel)
+			var/smelt_type = initial(I_proto.smeltresult)
+			if(smelt_type == /obj/item/ingot/steel)
 				steel_items++
-		if(steel_items > 0)
-			if(SP.group == "Cultural Stock")
+			else if(smelt_type == /obj/item/ingot/iron)
+				iron_items++
+		if(steel_items > 0 || iron_items > 0)
+			var/min_statue_floor = steel_items * steel_statue_sell + iron_items * iron_statue_sell
+			var/min_ingot_floor = steel_items * steel_ingot_sell + iron_items * iron_ingot_sell
+			if(SP.group == "Cultural Stock" || (SP.type in cultural_pool_packs))
 				var/cultural_eff = round(round(initial(SP.cost) * (100 - TRADE_CULTURAL_SHIP_DISCOUNT_PERCENT) / 100) * KINSHIP_BUY_MULT)
-				TEST_ASSERT(cultural_eff >= steel_items * steel_ingot_sell, "Cultural pack [SP.type] (eff_cost=[cultural_eff]) must not undercut [steel_items]x smelted steel ingot value ([steel_items * steel_ingot_sell]).")
+				TEST_ASSERT(cultural_eff >= min_statue_floor, "Cultural pack [SP.type] (initial=[initial(SP.cost)], eff_cost=[cultural_eff]) must not undercut smelted statue floor ([min_statue_floor]: [steel_items]x steel + [iron_items]x iron).")
 			else
-				TEST_ASSERT(initial(SP.cost) >= steel_items * steel_statue_sell, "Supply pack [SP.type] (initial cost=[initial(SP.cost)]) must not undercut [steel_items]x smelted steel statue value ([steel_items * steel_statue_sell]).")
-				TEST_ASSERT(SP.cost >= steel_items * steel_ingot_sell, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut [steel_items]x smelted steel ingot value ([steel_items * steel_ingot_sell]).")
+				TEST_ASSERT(initial(SP.cost) >= min_statue_floor, "Supply pack [SP.type] (initial cost=[initial(SP.cost)]) must not undercut smelted statue floor ([min_statue_floor]: [steel_items]x steel + [iron_items]x iron).")
+				TEST_ASSERT(SP.cost >= min_ingot_floor, "Supply pack [SP.type] (rolled cost=[SP.cost]) must not undercut smelted ingot floor ([min_ingot_floor]: [steel_items]x steel + [iron_items]x iron).")
 	return TRUE

@@ -236,7 +236,7 @@
 	cost = 150 // 1 Steel
 	contains = list(/obj/item/storage/belt/rogue/leather/steel)
 
-/datum/supply_pack/rogue/armor_steel/steel/belt
+/datum/supply_pack/rogue/armor_steel/steel/belt/tasset
 	name = "Belt, Tasseted"
 	cost = 150 // 1 Steel
 	contains = list(/obj/item/storage/belt/rogue/leather/steel/tasset)

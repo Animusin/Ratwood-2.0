@@ -1,5 +1,5 @@
-#define CHEAP_PERFUME_PRICE 15
-#define EXPENSIVE_PERFUME_PRICE 30
+#define CHEAP_PERFUME_PRICE 21
+#define EXPENSIVE_PERFUME_PRICE 42
 
 // Ofc Bathhouse sells perfumes
 // Other server has it as random. I prefer it to not be random so people can get what they want.

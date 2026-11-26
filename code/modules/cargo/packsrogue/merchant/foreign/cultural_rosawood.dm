@@ -8,7 +8,7 @@
 
 /datum/supply_pack/rogue/rosawood/woad_helm
 	name = "Woad Elven Helm"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/elven_helm)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -147,21 +147,21 @@
 //// Elven Blades
 /datum/supply_pack/rogue/rosawood/elfsword
 	name = "Elven Shortsword"
-	cost = 195
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/short/elf)
 	ship_qty_min = 2
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/rosawood/elflongsword
 	name = "Elven Longsword"
-	cost = 240
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/long/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/rosawood/elfswordspear
 	name = "Elven Swordspear"
-	cost = 280
+	cost = 290
 	contains = list(/obj/item/rogueweapon/spear/naginata/elf)
 	ship_qty_min = 1
 	ship_qty_max = 2

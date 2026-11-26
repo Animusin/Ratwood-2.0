@@ -6,14 +6,21 @@
 
 /datum/supply_pack/rogue/etrusca/falchion
 	name = "Falchion"
-	cost = 200
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/falchion)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
+/datum/supply_pack/rogue/etrusca/saildagger
+	name = "Sail Dagger"
+	cost = 290
+	contains = list(/obj/item/rogueweapon/huntingknife/idagger/steel/parrying/vaquero)
+	ship_qty_min = 1
+	ship_qty_max = 2
+
 /datum/supply_pack/rogue/etrusca/crossbow
 	name = "Etruscan Crossbow"
-	cost = 280
+	cost = 290
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -27,7 +34,7 @@
 
 /datum/supply_pack/rogue/etrusca/pike
 	name = "Condottieri Boat Spear"
-	cost = 200
+	cost = 290
 	contains = list(/obj/item/rogueweapon/spear/boar)
 	ship_qty_min = 1
 	ship_qty_max = 3

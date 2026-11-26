@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/rawmats/iron
 	name = "Iron Ore"
-	cost = 85
+	cost = 145
 	contains = list(/obj/item/rogueore/iron,
 	/obj/item/rogueore/iron,
 	/obj/item/rogueore/iron,

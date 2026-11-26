@@ -7,7 +7,7 @@
 /datum/supply_pack/rogue/zybantine/janissary_kit
 	name = "Zybantine Janissary Harness"
 	no_name_quantity = TRUE
-	cost = 1250
+	cost = 2050
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/zyb,
 		/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/janissary,
@@ -78,7 +78,7 @@
 
 /datum/supply_pack/rogue/zybantine/shamshir
 	name = "Shamshir"
-	cost = 215
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/sabre/shamshir)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -92,14 +92,14 @@
 
 /datum/supply_pack/rogue/zybantine/navaja
 	name = "Navaja"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/navaja)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/zybantine/grand_mace
 	name = "Steel Grand Mace"
-	cost = 275
+	cost = 290
 	contains = list(/obj/item/rogueweapon/mace/goden/steel)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -197,7 +197,7 @@
 
 /datum/supply_pack/rogue/zybantine/makhaira
 	name = "Makhaira"
-	cost = 195
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/short/messer)
 	ship_qty_min = 2
 	ship_qty_max = 3

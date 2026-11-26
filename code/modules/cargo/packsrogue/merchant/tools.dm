@@ -22,7 +22,7 @@
 
 /datum/supply_pack/rogue/tools/chains
 	name = "Chains"
-	cost = 21
+	cost = 90
 	contains = list(
 					/obj/item/rope/chain,
 					/obj/item/rope/chain,
@@ -108,22 +108,22 @@
 
 /datum/supply_pack/rogue/tools/hoe
 	name = "Hoe"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/rogueweapon/hoe,)
 
 /datum/supply_pack/rogue/tools/thresher
 	name = "Thresher"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/rogueweapon/thresher,)
 
 /datum/supply_pack/rogue/tools/sickle
 	name = "Sickle"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/rogueweapon/sickle,)
 
 /datum/supply_pack/rogue/tools/pfork
 	name = "Pitchfork"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/rogueweapon/pitchfork,)
 
 
@@ -134,7 +134,7 @@
 
 /datum/supply_pack/rogue/tools/ironpick
 	name = "Iron Pickaxe"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/rogueweapon/pick,)
 
 /datum/supply_pack/rogue/tools/soapps
@@ -216,7 +216,7 @@
 
 /datum/supply_pack/rogue/tools/headhook
 	name = "Iron Head Hook"
-	cost = 14
+	cost = 30
 	contains = list(/obj/item/storage/hip/headhook)
 
 /datum/supply_pack/rogue/tools/bottle_kit

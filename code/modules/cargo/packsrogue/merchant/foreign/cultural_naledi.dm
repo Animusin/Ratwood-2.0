@@ -4,6 +4,13 @@
 	crate_type = /obj/structure/closet/crate/chest/merchant
 	not_in_public = TRUE
 
+/datum/supply_pack/rogue/naledi/katar
+	name = "Naledi Katar"
+	cost = 290
+	contains = list(/obj/item/rogueweapon/katar)
+	ship_qty_min = 1
+	ship_qty_max = 3
+
 /datum/supply_pack/rogue/naledi/hierophant_kit
 	name = "Naledi Hierophant Vestments"
 	no_name_quantity = TRUE

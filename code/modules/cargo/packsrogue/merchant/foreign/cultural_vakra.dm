@@ -13,7 +13,7 @@
 
 /datum/supply_pack/rogue/vakra/helmet
 	name = "Vakran Volf Helm"
-	cost = 195
+	cost = 290
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/volfplate)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -49,7 +49,7 @@
 /datum/supply_pack/rogue/vakra/forlorn_hope_regalia
 	name = "Vakran Forlorn Hope Regalia"
 	no_name_quantity = TRUE
-	cost = 900
+	cost = 1200
 	contains = list(
 		/obj/item/clothing/neck/roguetown/gorget/forlorncollar,
 		/obj/item/clothing/wrists/roguetown/splintarms,

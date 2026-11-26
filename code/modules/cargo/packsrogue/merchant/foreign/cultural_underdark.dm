@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/underdark/slurbow
 	name = "Underdark Slurbow"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow/stalker/lesser)
 	ship_qty_min = 1
 	ship_qty_max = 1
@@ -62,7 +62,7 @@
 
 /datum/supply_pack/rogue/underdark/crocs
 	name = "Underdark Crocs de l'araignée Regalia"
-	cost = 750
+	cost = 1080
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/plate/fluted/shadowplate,
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/shadowrobe,

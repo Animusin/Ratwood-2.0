@@ -48,7 +48,7 @@
 
 /datum/supply_pack/rogue/kazengun/mask_half
 	name = "Hanbo Half-Mask"
-	cost = 225
+	cost = 290
 	contains = list(/obj/item/clothing/mask/rogue/facemask/steel/kazengun)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -83,7 +83,7 @@
 
 /datum/supply_pack/rogue/kazengun/kote
 	name = "Jjajeungna Kote"
-	cost = 200
+	cost = 290
 	contains = list(/obj/item/clothing/gloves/roguetown/eastgloves2)
 	ship_qty_min = 1
 	ship_qty_max = 2

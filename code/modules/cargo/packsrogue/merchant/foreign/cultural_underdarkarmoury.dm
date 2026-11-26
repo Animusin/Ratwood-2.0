@@ -6,7 +6,7 @@
 
 /datum/supply_pack/rogue/underdark/stalker_sabre
 	name = "Stalker Sabre"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/sabre/stalker)
 	ship_qty_min = 2
 	ship_qty_max = 2
@@ -20,14 +20,14 @@
 
 /datum/supply_pack/rogue/underdark/spiderurumi
 	name = "Drow Urumi"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/rogueweapon/whip/urumi/spider)
 	ship_qty_min = 2
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/underdark/spider_falx
 	name = "Stalker Falx"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/falx/stalker)
 	ship_qty_min = 2
 	ship_qty_max = 2
@@ -55,14 +55,14 @@
 
 /datum/supply_pack/rogue/underdark/spider_shotel
 	name = "Drow Shotel"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/long/shotel/stalker)
 	ship_qty_min = 2
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/underdark/spider_hooksword
 	name = "Drow Hooksword"
-	cost = 210
+	cost = 290
 	contains = list(/obj/item/rogueweapon/sword/sabre/hook/stalker)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -97,7 +97,7 @@
 
 /datum/supply_pack/rogue/underdark/spidershield
 	name = "Spider Tower Shield"
-	cost = 240
+	cost = 290
 	contains = list(/obj/item/rogueweapon/shield/tower/spidershield)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -111,7 +111,7 @@
 
 /datum/supply_pack/rogue/underdark/darkplate_gauntlets
 	name = "Darkplate Gauntlets"
-	cost = 195
+	cost = 290
 	contains = list(/obj/item/clothing/gloves/roguetown/plate/shadowgauntlets)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -125,7 +125,7 @@
 
 /datum/supply_pack/rogue/underdark/smiling_helm
 	name = "Smiling Helm"
-	cost = 225
+	cost = 290
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/pigface/shadowplate)
 	ship_qty_min = 2
 	ship_qty_max = 3
@@ -146,7 +146,7 @@
 
 /datum/supply_pack/rogue/underdark/war_mask
 	name = "Crocs de l'araignée War Mask"
-	cost = 150
+	cost = 290
 	contains = list(/obj/item/clothing/mask/rogue/facemask/shadowfacemask)
 	ship_qty_min = 2
 	ship_qty_max = 4
@@ -181,7 +181,7 @@
 
 /datum/supply_pack/rogue/underdark/crossbow
 	name = "Stalker Slurbow"
-	cost = 265//has slightly better stats than slurbow so way more expensive, whoever heard of a generous drow?
+	cost = 290//has slightly better stats than slurbow so way more expensive, whoever heard of a generous drow?
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow/stalker)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -210,14 +210,14 @@
 
 /datum/supply_pack/rogue/underdark/chain
 	name = "Iron Chain"
-	cost = 42
+	cost = 70
 	contains = list(/obj/item/rope/chain)
 	ship_qty_min = 5
 	ship_qty_max = 10
 
 /datum/supply_pack/rogue/underdark/shackles
 	name = "Iron Shackles"
-	cost = 56
+	cost = 70
 	contains = list(/obj/item/restraints/legcuffs)
 	ship_qty_min = 4
 	ship_qty_max = 8

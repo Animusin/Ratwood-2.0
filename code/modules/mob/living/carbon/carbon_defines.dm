@@ -96,3 +96,10 @@
 	var/damage_overlay_cache_key
 	/// Cached key for body overlay state (facial features, etc) - invalidated when body state changes
 	var/body_overlay_cache_key
+
+	/// Transient acute trauma shock pool (R3 / M4)
+	var/combat_shock = 0
+	/// Current 4-stage pain tier (PAIN_STAGE_NONE..PAIN_STAGE_SHOCK_KO)
+	var/pain_stage = PAIN_STAGE_NONE
+	/// Last world.time when combat_shock decayed
+	var/last_shock_decay_time = 0

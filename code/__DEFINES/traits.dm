@@ -856,6 +856,14 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// The mob-level effects of this limb's wounds (on_mob_gain/on_mob_loss) stay applied to the owner when the limb
 #define TRAIT_PERSIST_WOUNDS "persist_wounds"
 
+// Realistic combat anatomical injury traits (R3 / M4)
+#define TRAIT_PUNCTURED_LUNG "realistic_punctured_lung"
+#define TRAIT_CONCUSSED "realistic_concussed"
+#define TRAIT_WINDED "realistic_winded"
+#define TRAIT_FRACTURED_RIBS "realistic_fractured_ribs"
+#define TRAIT_TENDON_ARM_L "realistic_tendon_arm_l"
+#define TRAIT_TENDON_ARM_R "realistic_tendon_arm_r"
+
 //item traits
 #define TRAIT_NODROP "nodrop"
 #define TRAIT_NOEMBED "noembed"

@@ -273,11 +273,24 @@
 
 /datum/wound/fracture/chest/on_mob_gain(mob/living/affected)
 	. = ..()
+	if(!affected)
+		return
+	ADD_TRAIT(affected, TRAIT_FRACTURED_RIBS, "[type]")
 	affected.Immobilize(15)		//Stuns you, major downside
 	if(istype(affected, /mob/living/carbon)) // Intended for PVE skeletons
 		var/mob/living/carbon/CA = affected
 		if(HAS_TRAIT(CA, TRAIT_CRITICAL_WEAKNESS) && (NOBLOOD in CA.dna.species.species_traits))
 			CA.death()
+
+/datum/wound/fracture/chest/on_mob_loss(mob/living/affected)
+	. = ..()
+	if(affected)
+		REMOVE_TRAIT(affected, TRAIT_FRACTURED_RIBS, "[type]")
+
+/datum/wound/fracture/chest/set_bone()
+	. = ..()
+	if(. && owner)
+		REMOVE_TRAIT(owner, TRAIT_FRACTURED_RIBS, "[type]")
 
 /datum/wound/fracture/chest/on_life()
 	. = ..()

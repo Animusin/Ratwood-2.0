@@ -2153,6 +2153,42 @@
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_ADRENALINE_RUSH, TRAIT_STATUS_EFFECT(id))
 
+/datum/status_effect/buff/combat_adrenaline
+	id = "combat_adrenaline"
+	alert_type = null
+	duration = ADRENALINE_BUFFER_DURATION
+	status_type = STATUS_EFFECT_UNIQUE
+	examine_text = "SUBJECTPRONOUN looks wired on combat adrenaline!"
+	var/delayed_shock = 0
+	var/suppress_crash = FALSE
+
+/datum/status_effect/buff/combat_adrenaline/on_apply()
+	. = ..()
+	if(!owner)
+		return FALSE
+	owner.playsound_local(owner, 'sound/health/fastbeat.ogg', 50, FALSE)
+	to_chat(owner, span_notice("My heart hammers as adrenaline dulls the shock!"))
+	owner.mob_timers["combat_adrenaline_cd"] = world.time + ADRENALINE_BUFFER_DURATION + ADRENALINE_BUFFER_COOLDOWN
+	return TRUE
+
+/datum/status_effect/buff/combat_adrenaline/on_remove()
+	if(!suppress_crash && owner && !QDELETED(owner) && owner.stat != DEAD && !HAS_TRAIT(owner, TRAIT_NOPAIN))
+		var/crash = round(delayed_shock * ADRENALINE_DELAYED_SHOCK_FACTOR, 0.1)
+		if(crash > 0 && iscarbon(owner))
+			var/mob/living/carbon/carbon_owner = owner
+			carbon_owner.add_combat_shock(crash, bypass_adrenaline = TRUE)
+		owner.playsound_local(owner, 'sound/health/slowbeat.ogg', 50, FALSE)
+		to_chat(owner, span_boldwarning("The adrenaline ebbs and the full shock hits me!"))
+		if(iscarbon(owner))
+			var/mob/living/carbon/carbon_owner = owner
+			carbon_owner.evaluate_realistic_pain_stage()
+	delayed_shock = 0
+	return ..()
+
+/datum/status_effect/buff/combat_adrenaline/Destroy()
+	. = ..()
+	delayed_shock = 0
+
 /datum/status_effect/buff/magicknowledge
 	id = "intelligence"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/knowledge

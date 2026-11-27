@@ -562,6 +562,11 @@
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong))
 		newforce += (I.force_dynamic * STRONG_STANCE_DMG_BONUS)
 
+	if(REALISTIC_COMBAT_ENABLED && iscarbon(user))
+		var/tendon_arm = (user.active_hand_index == 1 && HAS_TRAIT(user, TRAIT_TENDON_ARM_L)) || (user.active_hand_index == 2 && HAS_TRAIT(user, TRAIT_TENDON_ARM_R))
+		if(tendon_arm)
+			newforce = max(round(newforce * 0.75, 1), 1)
+
 	testing("endforce [newforce]")
 	return newforce
 

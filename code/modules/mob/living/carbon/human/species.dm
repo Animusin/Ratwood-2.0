@@ -2087,6 +2087,11 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 		if(Iforce > 10 || Iforce >= 5 && prob(Iforce))
 			H.forcesay(GLOB.hit_appends)	//forcesay checks stat already.
+	if(REALISTIC_COMBAT_ENABLED && I && iscarbon(user) && (istype(user.rmb_intent, /datum/rmb_intent/strong) || I.wbalance == WBALANCE_HEAVY))
+		var/tendon_arm = (user.active_hand_index == 1 && HAS_TRAIT(user, TRAIT_TENDON_ARM_L)) || (user.active_hand_index == 2 && HAS_TRAIT(user, TRAIT_TENDON_ARM_R))
+		if(tendon_arm && prob(15))
+			to_chat(user, span_userdanger("My injured tendon gives out on the swing, slipping [I] from my grip!"))
+			user.dropItemToGround(I)
 	H.clear_active_hit_context()
 	return TRUE
 
@@ -2129,9 +2134,10 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						else
 							H.emote("pain")
 				if(damage_amount > (H.STACON * 3.5) && !HAS_TRAIT(H, TRAIT_NOPAINSTUN)) //We want this effect only on heavy hits.
-					H.Immobilize(5) //The fastest you can swing a weapon is once each 0.6 seconds, anything higher than 0.5 Immob. opens the door for stunlocking (see: katar).
-					shake_camera(H, 2, 2)
-					H.stuttering += 5
+					if(!REALISTIC_COMBAT_ENABLED || !H.has_status_effect(/datum/status_effect/buff/combat_adrenaline) || damage_amount > (H.STACON * 5))
+						H.Immobilize(5) //The fastest you can swing a weapon is once each 0.6 seconds, anything higher than 0.5 Immob. opens the door for stunlocking (see: katar).
+						shake_camera(H, 2, 2)
+						H.stuttering += 5
 				if(damage_amount > 10 && !HAS_TRAIT(H, TRAIT_NOPAINSTUN) && !HAS_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN))
 					H.Slowdown(clamp(damage_amount/10, 1, 5))
 					shake_camera(H, 1, 1)
@@ -2148,6 +2154,11 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					H.update_damage_overlays()
 			else//no bodypart, we deal damage with a more general method.
 				H.adjustBruteLoss(damage_amount)
+			if(REALISTIC_COMBAT_ENABLED && damage_amount > 0)
+				var/datum/realistic_hit_context/shock_ctx = (H.active_hit_context && H.active_hit_context.world_time == world.time) ? H.active_hit_context : null
+				var/eff_type = shock_ctx?.effective_d_type || "blunt"
+				var/is_conv = (shock_ctx?.is_plate_hit && shock_ctx.converted_blunt_damage > 0)
+				H.apply_realistic_trauma_shock(is_conv ? 0 : damage_amount, eff_type, is_conv ? damage_amount : 0)
 		if(BURN)
 			H.damageoverlaytemp = 20
 			var/damage_amount = forced ? damage : damage * hit_percent * burnmod * H.physiology.burn_mod
@@ -2166,6 +2177,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					H.update_damage_overlays()
 			else
 				H.adjustFireLoss(damage_amount)
+			if(REALISTIC_COMBAT_ENABLED && damage_amount > 0)
+				H.apply_realistic_trauma_shock(damage_amount, "burn")
 		if(TOX)
 			var/damage_amount = forced ? damage : damage * hit_percent * H.physiology.tox_mod
 			H.adjustToxLoss(damage_amount)

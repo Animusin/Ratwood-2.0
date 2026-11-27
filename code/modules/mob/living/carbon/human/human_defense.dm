@@ -110,8 +110,11 @@
 		def_zone = CBP.body_zone
 	var/obj/item/clothing/bypassed_outer = null
 	var/datum/realistic_hit_context/valid_ctx = REALISTIC_COMBAT_ENABLED ? get_valid_active_hit_context(def_zone) : null
-	if(valid_ctx && (valid_ctx.is_gap_hit || valid_ctx.is_plate_penetration))
-		bypassed_outer = valid_ctx.get_outer_armor()
+	if(valid_ctx)
+		if(valid_ctx.is_bare_flesh)
+			return FALSE
+		if(valid_ctx.is_gap_hit || valid_ctx.is_plate_penetration)
+			bypassed_outer = valid_ctx.get_outer_armor()
 	var/list/body_parts = list(head, wear_mask, wear_wrists, wear_shirt, wear_neck, cloak, wear_armor, wear_pants, backr, backl, gloves, shoes, belt, s_store, glasses, ears, wear_ring) //Everything but pockets. Pockets are l_store and r_store. (if pockets were allowed, putting something armored, gloves or hats for example, would double up on the armor)
 	for(var/bp in body_parts)
 		if(!bp)
@@ -124,6 +127,7 @@
 				if(C.obj_integrity > 1)
 					if((d_type in C.prevent_crits) || (d_type == BCLASS_HALFSWORD && (BCLASS_STAB in C.prevent_crits)))
 						return TRUE
+	return FALSE
 
 /*
 /mob/proc/checkwornweight()
@@ -1012,7 +1016,7 @@
 		return FALSE
 	if(defender.dir & (defender.dir - 1))
 		return (defender.dir == turn(get_dir(defender, attacker), 180))
-	return defender.BehindAtom(attacker, defender.dir)
+	return !!defender.BehindAtom(attacker, defender.dir)
 
 /proc/is_charge_attack(mob/living/attacker, datum/intent/used_intent)
 	if(!istype(attacker))
@@ -1368,6 +1372,30 @@
 	ctx.armor_block = outer_eff + under_eff + physiology_armor
 	play_realistic_armor_sound(null, blade_dulling, outer, under)
 	return ctx.armor_block
+
+/mob/living/carbon/human/proc/get_heavy_armor_load()
+	if(!REALISTIC_COMBAT_ENABLED || HAS_TRAIT(src, TRAIT_INFINITE_STAMINA) || stat == DEAD)
+		return 0
+	var/load = 0
+	var/list/slot_weights = list(
+		list(wear_armor, 3),
+		list(wear_pants, 2),
+		list(wear_shirt, 2),
+		list(head, 1),
+		list(shoes, 1),
+		list(gloves, 0.5),
+		list(wear_wrists, 0.5),
+		list(wear_neck, 0.5),
+	)
+	for(var/list/entry as anything in slot_weights)
+		var/obj/item/clothing/C = entry[1]
+		if(!istype(C))
+			continue
+		if(C.max_integrity && C.obj_integrity <= 0)
+			continue
+		if(C.armor_class >= ARMOR_CLASS_HEAVY || C.get_armor_rigidity() >= ARMOR_RIGIDITY_PLATE)
+			load += entry[2]
+	return load
 
 /mob/living/carbon/human/on_fire_stack(seconds_per_tick, datum/status_effect/fire_handler/fire_stacks/fire_handler)
 	//SEND_SIGNAL(src, COMSIG_HUMAN_BURNING)

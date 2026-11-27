@@ -137,6 +137,12 @@
 	if(is_aimed_strike_vulnerable())
 		prob2defend = max(prob2defend - AIMED_STRIKE_PARRY_PENALTY, 5)
 
+	if(REALISTIC_COMBAT_ENABLED)
+		if(HAS_TRAIT(src, TRAIT_TENDON_ARM_L) || HAS_TRAIT(src, TRAIT_TENDON_ARM_R))
+			prob2defend = max(prob2defend - 20, 5)
+		if(HAS_TRAIT(src, TRAIT_CONCUSSED))
+			prob2defend = max(prob2defend - 10, 5)
+
 	//Dual Wielding
 	var/defender_dualw
 	var/extradefroll
@@ -260,6 +266,9 @@
 					attacker.balloon_alert(src, text)
 			else
 				attacker.balloon_alert(src, text)
+		if(REALISTIC_COMBAT_ENABLED && AB && iscarbon(attacker) && ((attacker.active_hand_index == 1 && HAS_TRAIT(attacker, TRAIT_TENDON_ARM_L)) || (attacker.active_hand_index == 2 && HAS_TRAIT(attacker, TRAIT_TENDON_ARM_R))) && prob(15))
+			to_chat(attacker, span_userdanger("My injured tendon gives out on impact, slipping [AB] from my grip!"))
+			attacker.dropItemToGround(AB)
 		return TRUE
 
 	if(weapon_parry == FALSE)

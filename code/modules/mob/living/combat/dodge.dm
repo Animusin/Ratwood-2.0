@@ -122,6 +122,8 @@
 		prob2defend = clamp(prob2defend, 5, 90)
 		if(is_aimed_strike_vulnerable())
 			prob2defend = max(prob2defend - AIMED_STRIKE_DODGE_PENALTY, 5)
+		if(REALISTIC_COMBAT_ENABLED && HAS_TRAIT(src, TRAIT_CONCUSSED))
+			prob2defend = max(prob2defend - 10, 5)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
 		if(!prob(prob2defend))
@@ -169,6 +171,8 @@
 		prob2defend = clamp(prob2defend, 5, 90)
 		if(is_aimed_strike_vulnerable())
 			prob2defend = max(prob2defend - AIMED_STRIKE_DODGE_PENALTY, 5)
+		if(REALISTIC_COMBAT_ENABLED && HAS_TRAIT(src, TRAIT_CONCUSSED))
+			prob2defend = max(prob2defend - 10, 5)
 
 		//------------Dual Wielding Checks------------
 		var/attacker_dualw
@@ -226,6 +230,8 @@
 			return FALSE
 		if(!attacker?.mind) // For NPC, reduce the drained to 5 stamina
 			drained = drained_npc
+		if(REALISTIC_COMBAT_ENABLED)
+			drained += round(human_dodger.get_heavy_armor_load() * HEAVY_ARMOR_DODGE_STAM_PER_LOAD)
 		if(!human_dodger.stamina_add(max(drained,5)))
 			to_chat(src, span_warning("I'm too tired to dodge!"))
 			return FALSE

@@ -6,6 +6,13 @@
 	silent = FALSE
 	losebreath = 0
 
+	var/datum/status_effect/buff/combat_adrenaline/adrenaline = has_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	if(adrenaline)
+		adrenaline.suppress_crash = TRUE
+		remove_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	combat_shock = 0
+	pain_stage = PAIN_STAGE_NONE
+
 //	if(!gibbed)
 //		emote("deathgasp")
 

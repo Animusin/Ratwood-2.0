@@ -176,8 +176,21 @@
 		var/mob/living/carbon/human/human_owner = owner
 		if(human_owner.checkcritarmor(zone_precise, bclass))
 			do_crit = FALSE
-		if(owner.mind && (get_damage() <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))) //No crits unless the damage is maxed out.
-			do_crit = FALSE // We used to check if they are buckled or lying down but being grounded is a big enough advantage.
+		if(!REALISTIC_COMBAT_ENABLED)
+			if(owner.mind && (get_damage() <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))) //No crits unless the damage is maxed out.
+				do_crit = FALSE // We used to check if they are buckled or lying down but being grounded is a big enough advantage.
+		else if(get_damage() <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))
+			var/datum/realistic_hit_context/hit_ctx = human_owner.get_valid_active_hit_context(zone_precise)
+			if(!hit_ctx)
+				if(owner.mind)
+					do_crit = FALSE
+			else
+				var/has_tactical_ctx = (hit_ctx.is_gap_hit || hit_ctx.is_counterattack || hit_ctx.is_charge || hit_ctx.is_prone_target || hit_ctx.is_backstab || hit_ctx.is_plate_penetration)
+				var/min_dam = has_tactical_ctx ? REALISTIC_CRIT_MIN_DAMAGE : (hit_ctx.is_bare_flesh ? REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE : INFINITY)
+				if(bclass == BCLASS_PUNCH && !has_tactical_ctx)
+					min_dam = max(min_dam, REALISTIC_CRIT_CONCUSSION_MIN_DAMAGE) // Civilian fistfight protection: 10-dmg jabs don't crit
+				if(dam < min_dam)
+					do_crit = FALSE
 	if(user)
 		if(user.goodluck(2))
 			dam += 10
@@ -245,14 +258,50 @@
 					newwound.upgrade(dam, armor, exposed)
 	return dynwound
 
+/obj/item/bodypart/proc/get_realistic_crit_context_bonus(zone_precise = body_zone)
+	if(!REALISTIC_COMBAT_ENABLED || !ishuman(owner))
+		return 0
+	var/mob/living/carbon/human/human_owner = owner
+	var/datum/realistic_hit_context/ctx = human_owner.get_valid_active_hit_context(zone_precise)
+	if(!ctx)
+		return 0
+	var/bonus = 0
+	if(ctx.is_bare_flesh)
+		bonus += REALISTIC_CRIT_BONUS_BARE_FLESH
+	if(ctx.is_gap_hit)
+		bonus += REALISTIC_CRIT_BONUS_GAP
+	if(ctx.is_counterattack)
+		bonus += REALISTIC_CRIT_BONUS_COUNTER
+	if(ctx.is_charge)
+		bonus += REALISTIC_CRIT_BONUS_CHARGE
+	if(ctx.is_prone_target)
+		bonus += REALISTIC_CRIT_BONUS_PRONE
+	if(ctx.is_backstab)
+		bonus += REALISTIC_CRIT_BONUS_BACKSTAB
+	if(ctx.is_aimed_strike || ctx.is_plate_penetration)
+		bonus += REALISTIC_CRIT_BONUS_AIMED
+	return bonus
+
+/obj/item/bodypart/proc/has_realistic_tactical_crit_context(zone_precise = body_zone)
+	if(!REALISTIC_COMBAT_ENABLED || !ishuman(owner))
+		return FALSE
+	var/mob/living/carbon/human/human_owner = owner
+	var/datum/realistic_hit_context/ctx = human_owner.get_valid_active_hit_context(zone_precise)
+	if(!ctx)
+		return FALSE
+	return (ctx.is_gap_hit || ctx.is_counterattack || ctx.is_charge || ctx.is_prone_target || ctx.is_backstab || ctx.is_plate_penetration)
+
 /// Behemoth of a proc used to apply a wound after a bodypart is damaged in an attack
 /obj/item/bodypart/proc/try_crit(bclass = BCLASS_BLUNT, dam, mob/living/user, zone_precise = src.body_zone, silent = FALSE, crit_message = FALSE)
-	if(!bclass || !dam || (owner.status_flags & GODMODE))
+	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
 		return FALSE
 	var/list/attempted_wounds = list()
 	var/used
 	var/total_dam = get_damage()
 	var/damage_dividend = (total_dam / max_damage)
+	var/below_thresh = REALISTIC_COMBAT_ENABLED && (total_dam <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))
+	var/ctx_bonus = get_realistic_crit_context_bonus(zone_precise)
+	var/tactical_ctx = has_realistic_tactical_crit_context(zone_precise)
 	if(user && dam)
 		if(user.goodluck(2))
 			dam += 10
@@ -260,35 +309,54 @@
 		if(user && HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN))
 			dam += 15
 	if(bclass in GLOB.dislocation_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user && istype(user.rmb_intent, /datum/rmb_intent/strong))
 			used += 10
-		if(prob(used))
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+		if((!below_thresh || dam >= REALISTIC_CRIT_SEVERE_MIN_DAMAGE) && prob(used))
 			if(HAS_TRAIT(src, TRAIT_BRITTLE))
 				attempted_wounds += /datum/wound/fracture
 			else
 				attempted_wounds += /datum/wound/dislocation
 	if(bclass in GLOB.fracture_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user)
 			if(istype(user.rmb_intent, /datum/rmb_intent/strong))
 				used += 10
 		if(HAS_TRAIT(src, TRAIT_BRITTLE))
 			used += 10
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
 		if(prob(used))
-			if(damage_dividend >= 0.6)
+			if(below_thresh)
+				if(dam >= REALISTIC_CRIT_LETHAL_MIN_DAMAGE && (bclass != BCLASS_PUNCH || tactical_ctx))
+					attempted_wounds += /datum/wound/fracture
+				else if(dam >= REALISTIC_CRIT_SEVERE_MIN_DAMAGE && (bclass != BCLASS_PUNCH || tactical_ctx))
+					attempted_wounds += /datum/wound/dislocation
+			else if(damage_dividend >= 0.6)
 				attempted_wounds += /datum/wound/fracture		//More sevre wound
 			else
 				attempted_wounds += /datum/wound/dislocation	//Less sevre wound
 	if(bclass in GLOB.artery_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user)
 			if((bclass in GLOB.artery_strong_bclasses) && istype(user.rmb_intent, /datum/rmb_intent/strong))
 				used += 10
 			else if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 				used += 10
-		if(prob(used))
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+		if((!below_thresh || dam >= REALISTIC_CRIT_SEVERE_MIN_DAMAGE) && prob(used))
 			attempted_wounds += /datum/wound/artery
+	if(REALISTIC_COMBAT_ENABLED && (bclass in GLOB.tendon_bclasses))
+		var/tendon_min = tactical_ctx ? REALISTIC_CRIT_MIN_DAMAGE : REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE
+		if(dam >= tendon_min)
+			used = round(damage_dividend * 15 + (dam / 3) + ctx_bonus)
+			if(below_thresh)
+				used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+			if(prob(used))
+				attempted_wounds += /datum/wound/tendon
 	if(bclass in GLOB.whipping_bclasses)
 		used = round(damage_dividend * 20 + (dam / 3))
 		if(user)
@@ -339,12 +407,15 @@
 	return FALSE
 
 /obj/item/bodypart/chest/try_crit(bclass, dam, mob/living/user, zone_precise, silent = FALSE, crit_message = FALSE)
-	if(!bclass || !dam || (owner.status_flags & GODMODE))
+	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
 		return FALSE
 	var/list/attempted_wounds = list()
 	var/used
 	var/total_dam = get_damage()
 	var/damage_dividend = (total_dam / max_damage)
+	var/below_thresh = REALISTIC_COMBAT_ENABLED && (total_dam <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))
+	var/ctx_bonus = get_realistic_crit_context_bonus(zone_precise)
+	var/tactical_ctx = has_realistic_tactical_crit_context(zone_precise)
 	if(user && dam)
 		if(user.goodluck(2))
 			dam += 10
@@ -358,7 +429,7 @@
 			owner.emote("groin", TRUE)
 			owner.Stun(10)
 	if((bclass in GLOB.fracture_bclasses) && (zone_precise != BODY_ZONE_PRECISE_STOMACH))
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user && istype(user.rmb_intent, /datum/rmb_intent/strong))
 			used += 10
 		if(HAS_TRAIT(src, TRAIT_BRITTLE))
@@ -367,16 +438,39 @@
 		if(zone_precise == BODY_ZONE_PRECISE_GROIN)
 			if(damage_dividend >= 0.7)
 				fracture_type = /datum/wound/fracture/groin	//Paralyzes lower body
-		if(prob(used))
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+		var/rib_min = (bclass == BCLASS_PUNCH && !tactical_ctx) ? 18 : REALISTIC_CRIT_LETHAL_MIN_DAMAGE
+		if((!below_thresh || dam >= rib_min) && prob(used))
 			attempted_wounds += fracture_type
+	if(REALISTIC_COMBAT_ENABLED && (bclass in GLOB.lung_puncture_bclasses) && (zone_precise == BODY_ZONE_CHEST))
+		var/datum/realistic_hit_context/hit_ctx = ishuman(owner) ? owner:get_valid_active_hit_context(zone_precise) : null
+		var/lung_min = (hit_ctx && (hit_ctx.is_gap_hit || hit_ctx.is_plate_penetration || hit_ctx.is_backstab || hit_ctx.is_charge)) ? REALISTIC_CRIT_SEVERE_MIN_DAMAGE : REALISTIC_CRIT_LETHAL_MIN_DAMAGE
+		if(dam >= lung_min)
+			used = round(damage_dividend * 15 + (dam / 3) + ctx_bonus)
+			if(below_thresh)
+				used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+			if(prob(used))
+				attempted_wounds += /datum/wound/punctured_lung
+	if(REALISTIC_COMBAT_ENABLED && (bclass in GLOB.winded_bclasses) && (zone_precise in list(BODY_ZONE_CHEST, BODY_ZONE_PRECISE_STOMACH)))
+		var/winded_min = (bclass == BCLASS_PUNCH && !tactical_ctx) ? REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE : REALISTIC_CRIT_MIN_DAMAGE
+		if(dam >= winded_min)
+			used = round(damage_dividend * 10 + (dam / 2) + ctx_bonus)
+			if(below_thresh)
+				used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+			if(prob(used))
+				attempted_wounds += /datum/wound/winded
 	if(bclass in GLOB.artery_bclasses)
-		used = round(damage_dividend * 20 + (dam / 4))
+		used = round(damage_dividend * 20 + (dam / 4) + ctx_bonus)
 		if(user)
 			if((bclass in GLOB.artery_strong_bclasses) && istype(user.rmb_intent, /datum/rmb_intent/strong))
 				used += 10
 			else if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 				used += 10
-		if(prob(used))
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+		var/art_min = (owner.has_wound(/datum/wound/fracture/chest) || (bclass in GLOB.artery_heart_bclasses) || HAS_TRAIT(owner, TRAIT_CRITICAL_WEAKNESS)) ? REALISTIC_CRIT_LETHAL_MIN_DAMAGE : REALISTIC_CRIT_SEVERE_MIN_DAMAGE
+		if((!below_thresh || dam >= art_min) && prob(used))
 			if(zone_precise == BODY_ZONE_PRECISE_STOMACH)
 				attempted_wounds += /datum/wound/slash/disembowel
 			if(owner.has_wound(/datum/wound/fracture/chest) || (bclass in GLOB.artery_heart_bclasses) || HAS_TRAIT(owner, TRAIT_CRITICAL_WEAKNESS))
@@ -425,15 +519,21 @@
 	return FALSE
 
 /obj/item/bodypart/head/try_crit(bclass, dam, mob/living/user, zone_precise, silent = FALSE, crit_message = FALSE)
+	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
+		return FALSE
 	var/static/list/eyestab_zones = list(BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_L_EYE)
 	var/static/list/tonguestab_zones = list(BODY_ZONE_PRECISE_MOUTH)
 	var/static/list/nosestab_zones = list(BODY_ZONE_PRECISE_NOSE)
 	var/static/list/earstab_zones = list(BODY_ZONE_PRECISE_EARS)
 	var/static/list/knockout_zones = list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL)
+	var/static/list/concussion_zones = list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL, BODY_ZONE_PRECISE_EARS, BODY_ZONE_PRECISE_NOSE, BODY_ZONE_PRECISE_MOUTH)
 	var/list/attempted_wounds = list()
 	var/used
 	var/total_dam = get_damage()
 	var/damage_dividend = (total_dam / max_damage)
+	var/below_thresh = REALISTIC_COMBAT_ENABLED && (total_dam <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))
+	var/ctx_bonus = get_realistic_crit_context_bonus(zone_precise)
+	var/tactical_ctx = has_realistic_tactical_crit_context(zone_precise)
 	var/from_behind = FALSE
 	var/try_knockout = FALSE
 	if(user && (owner.dir == turn(get_dir(owner,user), 180)))
@@ -448,14 +548,22 @@
 				attempted_wounds += /datum/wound/fracture/neck
 			else
 				attempted_wounds += /datum/wound/dislocation/neck
+	if(REALISTIC_COMBAT_ENABLED && (bclass in GLOB.concussion_bclasses) && (zone_precise in concussion_zones))
+		var/conc_min = (bclass == BCLASS_PUNCH && !tactical_ctx) ? REALISTIC_CRIT_LETHAL_MIN_DAMAGE : (tactical_ctx ? REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE : REALISTIC_CRIT_CONCUSSION_MIN_DAMAGE)
+		if(dam >= conc_min)
+			used = round(damage_dividend * 15 + (dam / 2) + ctx_bonus)
+			if(below_thresh)
+				used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+			if(prob(used))
+				attempted_wounds += /datum/wound/concussion
 	if(bclass in GLOB.fracture_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(HAS_TRAIT(src, TRAIT_BRITTLE))
 			used += 20
 		if(user)
 			if(istype(user.rmb_intent, /datum/rmb_intent/strong) || (user.m_intent == MOVE_INTENT_SNEAK))
 				used += 10
-		if(!owner.stat && (zone_precise in knockout_zones) && (bclass != BCLASS_CHOP && bclass != BCLASS_PIERCE) && prob(used))
+		if(!owner.stat && (zone_precise in knockout_zones) && (bclass != BCLASS_CHOP && bclass != BCLASS_PIERCE) && (!below_thresh || dam >= REALISTIC_CRIT_LETHAL_MIN_DAMAGE) && prob(used))
 			try_knockout = TRUE
 		var/dislocation_type
 		var/fracture_type = /datum/wound/fracture/head
@@ -479,7 +587,7 @@
 				attempted_wounds += dislocation_type
 			attempted_wounds += fracture_type
 	if(bclass in GLOB.artery_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user)
 			if(bclass == BCLASS_CHOP)
 				if(istype(user.rmb_intent, /datum/rmb_intent/strong))
@@ -487,10 +595,14 @@
 			else
 				if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 					used += 10
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+		var/datum/realistic_hit_context/hit_ctx = ishuman(owner) ? owner:get_valid_active_hit_context(zone_precise) : null
+		var/head_art_min = (zone_precise == BODY_ZONE_PRECISE_NECK && !(hit_ctx?.is_gap_hit || hit_ctx?.is_backstab)) ? REALISTIC_CRIT_SEVERE_MIN_DAMAGE : REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE
 		var/artery_type = /datum/wound/artery
 		if(zone_precise == BODY_ZONE_PRECISE_NECK)
 			artery_type = /datum/wound/artery/neck
-		if(prob(used))
+		if((!below_thresh || dam >= head_art_min) && prob(used))
 			attempted_wounds += artery_type
 			if(bclass in GLOB.stab_bclasses)
 				if(zone_precise in earstab_zones)
@@ -519,7 +631,7 @@
 						attempted_wounds +=/datum/wound/fracture/head/nose
 					else
 						attempted_wounds += /datum/wound/facial/disfigurement/nose
-				else if(zone_precise in knockout_zones)
+				else if((zone_precise in knockout_zones) && !below_thresh)
 					attempted_wounds += /datum/wound/fracture/head/brain
 	if(bclass in GLOB.sunder_bclasses)
 		if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))

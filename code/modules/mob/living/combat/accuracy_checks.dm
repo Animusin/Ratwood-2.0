@@ -171,6 +171,9 @@
 		if(HAS_TRAIT(user, TRAIT_CURSE_RAVOX))
 			chance2hit -= 40
 
+		if(REALISTIC_COMBAT_ENABLED && HAS_TRAIT(user, TRAIT_CONCUSSED))
+			chance2hit -= 15
+
 		var/datum/status_effect/debuff/magical_blindness/magic_blind = user.has_status_effect(/datum/status_effect/debuff/magical_blindness)
 		if(magic_blind)
 			chance2hit -= magic_blind.effect_strength * 5

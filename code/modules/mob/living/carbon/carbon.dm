@@ -1,6 +1,7 @@
 /mob/living/carbon/Initialize(mapload)
 	. = ..()
 
+	last_shock_decay_time = world.time
 	pain_threshold = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
 	if(has_flaw(/datum/charflaw/addiction/masochist)) // Masochists handle pain better by about 1 endurance point
 		pain_threshold += 10
@@ -1223,6 +1224,16 @@
 			qdel(R)
 		update_handcuffed()
 	cure_all_traumas(TRAUMA_RESILIENCE_MAGIC)
+	var/datum/status_effect/buff/combat_adrenaline/adrenaline = has_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	if(adrenaline)
+		adrenaline.suppress_crash = TRUE
+		remove_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	combat_shock = 0
+	pain_stage = PAIN_STAGE_NONE
+	last_shock_decay_time = world.time
+	mob_timers["combat_adrenaline_cd"] = 0
+	mob_timers["pain_cue"] = 0
+	mob_timers["pain_spasm"] = 0
 	..()
 	// heal ears after healing traits, since ears check TRAIT_DEAF trait
 	// when healing.

@@ -570,6 +570,9 @@
 		m_intent = MOVE_INTENT_WALK
 	else
 		if(!HAS_TRAIT(user, TRAIT_NORUN))
+			if(REALISTIC_COMBAT_ENABLED && (has_movespeed_modifier(MOVESPEED_ID_TENDON_LEFT_LEG) || has_movespeed_modifier(MOVESPEED_ID_TENDON_RIGHT_LEG)))
+				to_chat(user, span_warning("My severed leg tendon keeps me from sprinting!"))
+				return
 			m_intent = MOVE_INTENT_RUN
 		else
 			to_chat(user, span_warning("My joints have decayed too much for running!"))
@@ -749,6 +752,9 @@
 					if (L.stamina >= L.max_stamina || L.energy <= 0 || HAS_TRAIT(L, TRAIT_NORUN))
 						if (HAS_TRAIT(L, TRAIT_NORUN)) // If has trait blocker then inform them
 							to_chat(L, span_warning("My joints have decayed too much for running!"))
+						return
+					if(REALISTIC_COMBAT_ENABLED && (L.has_movespeed_modifier(MOVESPEED_ID_TENDON_LEFT_LEG) || L.has_movespeed_modifier(MOVESPEED_ID_TENDON_RIGHT_LEG)))
+						to_chat(L, span_warning("My severed leg tendon keeps me from sprinting!"))
 						return
 
 					if(ishuman(L))

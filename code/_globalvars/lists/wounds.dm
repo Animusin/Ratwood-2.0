@@ -56,3 +56,32 @@ GLOBAL_LIST_INIT(whipping_bclasses, list(
 GLOBAL_LIST_INIT(sunder_bclasses, list(
 	BCLASS_SUNDER,
 ))
+
+GLOBAL_LIST_INIT(tendon_bclasses, list(
+	BCLASS_CUT,
+	BCLASS_CHOP,
+	BCLASS_STAB,
+	BCLASS_PICK,
+	BCLASS_PIERCE,
+	BCLASS_HALFSWORD,
+	BCLASS_BITE,
+))
+
+GLOBAL_LIST_INIT(lung_puncture_bclasses, list(
+	BCLASS_STAB,
+	BCLASS_PICK,
+	BCLASS_PIERCE,
+	BCLASS_HALFSWORD,
+))
+
+GLOBAL_LIST_INIT(concussion_bclasses, list(
+	BCLASS_BLUNT,
+	BCLASS_SMASH,
+	BCLASS_PUNCH,
+))
+
+GLOBAL_LIST_INIT(winded_bclasses, list(
+	BCLASS_BLUNT,
+	BCLASS_SMASH,
+	BCLASS_PUNCH,
+))

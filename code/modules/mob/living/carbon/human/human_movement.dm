@@ -108,6 +108,15 @@
 			if(W && W.is_open)
 				CloseWings()
 
+		if(REALISTIC_COMBAT_ENABLED && !buckled && !pulledby && !throwing)
+			var/armor_load = get_heavy_armor_load()
+			if(armor_load > 0)
+				var/drain = armor_load * HEAVY_ARMOR_STEP_DRAIN_BASE * (m_intent == MOVE_INTENT_RUN ? HEAVY_ARMOR_RUN_MULT : 0.45) * (HAS_TRAIT(src, TRAIT_HEAVYARMOR) ? HEAVY_ARMOR_TRAINED_MULT : HEAVY_ARMOR_UNTRAINED_MULT)
+				stamina_add(drain)
+				if(stamina >= max_stamina * 0.85 && world.time >= mob_timers["armor_fatigue_msg"])
+					mob_timers["armor_fatigue_msg"] = world.time + 10 SECONDS
+					to_chat(src, span_warning("My heavy plate drags at my exhausted limbs!"))
+
 // ===== MOUNTING PONIES =====
 
 /mob/living/carbon/human/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE)

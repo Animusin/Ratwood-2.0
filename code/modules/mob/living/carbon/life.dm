@@ -67,8 +67,163 @@
 
 	check_cremation()
 
+/mob/living/carbon/proc/get_pain_threshold()
+	var/thresh = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
+	if(has_flaw(/datum/charflaw/addiction/masochist))
+		thresh += 10
+	return max(thresh, 10)
+
+/mob/living/carbon/proc/get_effective_pain_percent()
+	var/raw_pain = get_complex_pain()
+	if(REALISTIC_COMBAT_ENABLED)
+		raw_pain += combat_shock
+		if(has_status_effect(/datum/status_effect/buff/combat_adrenaline))
+			raw_pain *= ADRENALINE_PAIN_DAMPEN
+	return (raw_pain / get_pain_threshold()) * 100
+
+/mob/living/carbon/proc/add_combat_shock(amount, bypass_adrenaline = FALSE)
+	if(!REALISTIC_COMBAT_ENABLED || !amount || amount <= 0 || stat == DEAD || HAS_TRAIT(src, TRAIT_NOPAIN))
+		return 0
+	if(!last_shock_decay_time)
+		last_shock_decay_time = world.time
+	var/applied = amount
+	if(!bypass_adrenaline)
+		var/datum/status_effect/buff/combat_adrenaline/adrenaline = has_status_effect(/datum/status_effect/buff/combat_adrenaline)
+		if(adrenaline)
+			var/dampened = amount * ADRENALINE_PAIN_DAMPEN
+			adrenaline.delayed_shock = min(100, adrenaline.delayed_shock + (amount - dampened))
+			applied = dampened
+	combat_shock = clamp(combat_shock + applied, 0, COMBAT_SHOCK_CAP)
+	return applied
+
+/mob/living/carbon/proc/apply_realistic_trauma_shock(damage_amount, damage_flag = "blunt", converted_blunt = 0)
+	if(!REALISTIC_COMBAT_ENABLED || stat == DEAD || HAS_TRAIT(src, TRAIT_NOPAIN))
+		return FALSE
+	if(!last_shock_decay_time)
+		last_shock_decay_time = world.time
+	if((damage_amount >= ADRENALINE_TRIGGER_MIN_DAMAGE || converted_blunt >= 4) && !has_status_effect(/datum/status_effect/buff/combat_adrenaline) && world.time >= mob_timers["combat_adrenaline_cd"])
+		apply_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	var/instant = 0
+	var/delayed = 0
+	var/norm_flag = LOWER_TEXT(damage_flag || "blunt")
+	if(norm_flag == "blunt" || converted_blunt > 0)
+		instant = (damage_amount * SHOCK_MULT_BLUNT) + (converted_blunt * SHOCK_MULT_CONVERTED_BLUNT)
+		delayed = (damage_amount + converted_blunt) * DELAYED_SHOCK_MULT_BLUNT
+		if(ishuman(src) && converted_blunt == 0 && damage_amount > 0 && !HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+			var/mob/living/carbon/human/human_target = src
+			var/datum/realistic_hit_context/hit_ctx = human_target.active_hit_context
+			if(!hit_ctx || hit_ctx.world_time != world.time || hit_ctx.stamina_drain <= 0)
+				stamina_add(round(damage_amount * BLUNT_STAMINA_DRAIN_RATIO))
+	else if(norm_flag == "slash")
+		instant = damage_amount * SHOCK_MULT_SLASH
+		delayed = damage_amount * DELAYED_SHOCK_MULT_SLASH
+	else if(norm_flag == "stab" || norm_flag == "piercing")
+		instant = damage_amount * SHOCK_MULT_STAB
+		delayed = damage_amount * DELAYED_SHOCK_MULT_STAB
+	else
+		instant = damage_amount * 0.5
+		delayed = damage_amount * 0.5
+
+	var/datum/status_effect/buff/combat_adrenaline/adrenaline = has_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	if(adrenaline)
+		var/dampened = instant * ADRENALINE_PAIN_DAMPEN
+		adrenaline.delayed_shock = min(100, adrenaline.delayed_shock + delayed + (instant - dampened))
+		combat_shock = clamp(combat_shock + dampened, 0, COMBAT_SHOCK_CAP)
+	else
+		combat_shock = clamp(combat_shock + instant, 0, COMBAT_SHOCK_CAP)
+
+	evaluate_realistic_pain_stage()
+	return TRUE
+
+/mob/living/carbon/proc/decay_combat_shock()
+	if(!REALISTIC_COMBAT_ENABLED)
+		return
+	if(!last_shock_decay_time)
+		last_shock_decay_time = world.time
+		return
+	var/elapsed_decisec = world.time - last_shock_decay_time
+	if(elapsed_decisec <= 0)
+		return
+	last_shock_decay_time = world.time
+	if(combat_shock <= 0)
+		combat_shock = 0
+		return
+	var/elapsed_sec = clamp(elapsed_decisec / 10, 0, 10)
+	var/rate = COMBAT_SHOCK_DECAY_PER_SEC
+	if(!(mobility_flags & MOBILITY_STAND))
+		rate *= COMBAT_SHOCK_DECAY_REST_MULT
+	combat_shock = max(combat_shock - (rate * elapsed_sec), 0)
+
+/mob/living/carbon/proc/evaluate_realistic_pain_stage()
+	if(!REALISTIC_COMBAT_ENABLED || stat == DEAD || HAS_TRAIT(src, TRAIT_NOPAIN))
+		pain_stage = PAIN_STAGE_NONE
+		return PAIN_STAGE_NONE
+	var/pct = get_effective_pain_percent()
+	var/grit_grace = 0
+	if(HAS_TRAIT(src, TRAIT_PSYDONIAN_GRIT))
+		grit_grace += 10
+	else if(STAWIL >= 15)
+		grit_grace += 5
+	var/new_stage = PAIN_STAGE_NONE
+	if(pct >= (PAIN_STAGE_SHOCK_KO_THRESHOLD + grit_grace))
+		new_stage = PAIN_STAGE_SHOCK_KO
+	else if(pct >= (PAIN_STAGE_PAINCRIT_THRESHOLD + grit_grace))
+		new_stage = PAIN_STAGE_PAINCRIT
+	else if(pct >= (PAIN_STAGE_SPASM_THRESHOLD + grit_grace))
+		new_stage = PAIN_STAGE_SPASM
+	else if(pct >= PAIN_STAGE_PAIN_THRESHOLD)
+		new_stage = PAIN_STAGE_PAIN
+
+	var/old_stage = pain_stage
+	pain_stage = new_stage
+
+	switch(new_stage)
+		if(PAIN_STAGE_NONE)
+			return PAIN_STAGE_NONE
+		if(PAIN_STAGE_PAIN)
+			if(stat == CONSCIOUS && (old_stage < PAIN_STAGE_PAIN || world.time >= mob_timers["pain_cue"]))
+				mob_timers["pain_cue"] = world.time + 15 SECONDS
+				emote("painmoan")
+				playsound_local(src, 'sound/health/heartbeat.ogg', 40, FALSE)
+				to_chat(src, span_warning("Pain throbs across my wounds."))
+		if(PAIN_STAGE_SPASM)
+			if(stat == CONSCIOUS && (old_stage < PAIN_STAGE_SPASM || world.time >= mob_timers["pain_spasm"]))
+				mob_timers["pain_spasm"] = world.time + 8 SECONDS
+				stop_attack(TRUE)
+				changeNext_move(CLICK_CD_MELEE)
+				Slowdown(10)
+				Jitter(8)
+				emote("pain")
+				playsound_local(src, 'sound/health/fastbeat.ogg', 45, FALSE)
+				to_chat(src, span_warning("A violent spasm breaks my stance!"))
+		if(PAIN_STAGE_PAINCRIT)
+			if(!HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !has_status_effect(/datum/status_effect/buff/psyhealing))
+				if(old_stage < PAIN_STAGE_PAINCRIT)
+					emote("paincrit", forced = TRUE)
+					stuttering += 5
+					playsound_local(src, 'sound/health/fastbeat.ogg', 55, FALSE)
+					to_chat(src, span_boldwarning("The agony drives me to the ground, unable to fight, though my mind stays horribly awake!"))
+				Knockdown(30)
+				Immobilize(30)
+				Stun(30)
+			add_stress(/datum/stressevent/painmax)
+		if(PAIN_STAGE_SHOCK_KO)
+			if(!HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !has_status_effect(/datum/status_effect/buff/psyhealing))
+				if(old_stage < PAIN_STAGE_SHOCK_KO)
+					emote("collapse")
+					playsound_local(src, 'sound/health/slowbeat.ogg', 60, FALSE)
+					to_chat(src, span_userdanger("Overwhelming shock drags my consciousness into darkness!"))
+				Unconscious(50)
+			add_stress(/datum/stressevent/painmax)
+	return new_stage
+
 /mob/living/carbon/handle_random_events()//BP/WOUND BASED PAIN
 	if(HAS_TRAIT(src, TRAIT_NOPAIN))
+		return
+	if(REALISTIC_COMBAT_ENABLED)
+		if(stat != DEAD)
+			decay_combat_shock()
+			evaluate_realistic_pain_stage()
 		return
 	if(!stat)
 		var/pain_threshold = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
@@ -130,7 +285,7 @@
 	return max(base_chance, 0)
 
 /mob/living/carbon/proc/delimb_pain()
-	if(!client)
+	if(!client && !REALISTIC_COMBAT_ENABLED)
 		return
 	if(stat)
 		return

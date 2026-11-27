@@ -674,7 +674,7 @@
 						start_pathing_to(target)
 			// Flee before trying to pick up a weapon.
 			if(flee_in_pain && target && (target.stat == CONSCIOUS))
-				var/paine = get_complex_pain()
+				var/paine = REALISTIC_COMBAT_ENABLED ? (get_complex_pain() + combat_shock) : get_complex_pain()
 				if(paine >= ((STAWIL * 10)*0.9))
 					NPC_THINK("Ouch! Entering flee mode!")
 					mode = NPC_AI_FLEE

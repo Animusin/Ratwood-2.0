@@ -635,8 +635,7 @@
 
 	var/toxloss = getToxLoss()
 	var/oxyloss = getOxyLoss()
-	var/painpercent = get_complex_pain() / pain_threshold
-	painpercent = painpercent * 100
+	var/painpercent = REALISTIC_COMBAT_ENABLED ? get_effective_pain_percent() : ((get_complex_pain() / pain_threshold) * 100)
 
 	var/usedloss = 0
 	if(bloodloss > 0)

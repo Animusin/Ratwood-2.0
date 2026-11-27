@@ -26,6 +26,7 @@
 	sleep_healing = 0.5
 	qdel_on_droplimb = TRUE
 	werewolf_infection_probability = 25
+	var/applied_zone
 
 /datum/wound/tendon/can_apply_to_bodypart(obj/item/bodypart/affected)
 	. = ..()
@@ -45,7 +46,7 @@
 /datum/wound/tendon/proc/clear_tendon_effects(mob/living/target, obj/item/bodypart/part)
 	if(!target)
 		return
-	var/zone = part?.body_zone
+	var/zone = part?.body_zone || applied_zone
 	if(!zone || zone == BODY_ZONE_L_LEG)
 		target.remove_movespeed_modifier(MOVESPEED_ID_TENDON_LEFT_LEG)
 	if(!zone || zone == BODY_ZONE_R_LEG)
@@ -57,6 +58,8 @@
 
 /datum/wound/tendon/on_bodypart_gain(obj/item/bodypart/affected)
 	. = ..()
+	if(affected)
+		applied_zone = affected.body_zone
 	var/mob/living/target = affected?.owner
 	if(!target)
 		return

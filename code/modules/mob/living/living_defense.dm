@@ -82,6 +82,10 @@
 			nodmg = TRUE
 			if(!hit_ctx?.feedback_msg)
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+			if(REALISTIC_COMBAT_ENABLED && ishuman(src) && hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, def_zone, 0))
+					var/obj/item/bodypart/BP = H_target.get_bodypart(check_zone(def_zone))
+					BP?.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, null, def_zone, crit_message = TRUE, weapon = P, armor_penetration = 0)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)

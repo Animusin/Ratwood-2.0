@@ -2174,11 +2174,12 @@
 /datum/status_effect/buff/combat_adrenaline/on_remove()
 	if(!suppress_crash && owner && !QDELETED(owner) && owner.stat != DEAD && !HAS_TRAIT(owner, TRAIT_NOPAIN))
 		var/crash = round(delayed_shock * ADRENALINE_DELAYED_SHOCK_FACTOR, 0.1)
-		if(crash > 0 && iscarbon(owner))
-			var/mob/living/carbon/carbon_owner = owner
-			carbon_owner.add_combat_shock(crash, bypass_adrenaline = TRUE)
-		owner.playsound_local(owner, 'sound/health/slowbeat.ogg', 50, FALSE)
-		to_chat(owner, span_boldwarning("The adrenaline ebbs and the full shock hits me!"))
+		if(crash > 0)
+			if(iscarbon(owner))
+				var/mob/living/carbon/carbon_owner = owner
+				carbon_owner.add_combat_shock(crash, bypass_adrenaline = TRUE)
+			owner.playsound_local(owner, 'sound/health/slowbeat.ogg', 50, FALSE)
+			to_chat(owner, span_boldwarning("The adrenaline ebbs and the full shock hits me!"))
 		if(iscarbon(owner))
 			var/mob/living/carbon/carbon_owner = owner
 			carbon_owner.evaluate_realistic_pain_stage()

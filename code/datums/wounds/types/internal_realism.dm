@@ -63,10 +63,12 @@
 
 /datum/wound/punctured_lung/sew_wound()
 	. = ..()
-	if(. && owner)
-		REMOVE_TRAIT(owner, TRAIT_PUNCTURED_LUNG, "[type]")
-		if(!owner.stat)
-			to_chat(owner, span_notice("The hissing in my chest subsides as the lung puncture is sealed."))
+	if(.)
+		sew_progress = max(sew_progress, sew_threshold)
+		if(owner)
+			REMOVE_TRAIT(owner, TRAIT_PUNCTURED_LUNG, "[type]")
+			if(!owner.stat)
+				to_chat(owner, span_notice("The hissing in my chest subsides as the lung puncture is sealed."))
 
 /datum/wound/punctured_lung/on_life()
 	. = ..()

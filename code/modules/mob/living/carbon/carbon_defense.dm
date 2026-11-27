@@ -73,7 +73,7 @@
 	var/obj/item/bodypart/BP = get_bodypart(check_zone(def_zone))
 	if(BP)
 		testing("projwound")
-		var/newdam = P.damage * (100-blocked)/100
+		var/newdam = REALISTIC_COMBAT_ENABLED ? max(P.damage - blocked, 0) : (P.damage * (100-blocked)/100)
 		BP.bodypart_attacked_by(P.woundclass, newdam, zone_precise = def_zone, crit_message = TRUE, weapon = P)
 		return TRUE
 

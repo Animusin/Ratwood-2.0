@@ -171,6 +171,58 @@
 	victim.clear_active_hit_context()
 	REMOVE_TRAIT(victim, TRAIT_CRITICAL_RESISTANCE, TRAIT_SOURCE_UNIT_TESTS)
 
+	// 2e. Slash projectile vs fresh plate in bullet_act() applies converted_blunt_damage with 0 cut/bleed wounds
+	var/mob/living/carbon/human/consistent/proj_victim = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	proj_victim.set_species(/datum/species/human/northern)
+	proj_victim.mind_initialize()
+	proj_victim.STACON = 10
+	proj_victim.STAWIL = 10
+	var/obj/item/clothing/suit/roguetown/armor/plate/proj_plate = allocate(/obj/item/clothing/suit/roguetown/armor/plate)
+	proj_victim.equip_to_slot_or_del(proj_plate, SLOT_ARMOR, TRUE)
+	var/obj/projectile/slash_proj = allocate(/obj/projectile)
+	slash_proj.damage = 30
+	slash_proj.damage_type = BRUTE
+	slash_proj.flag = "slash"
+	slash_proj.woundclass = BCLASS_CUT
+	slash_proj.accuracy = 100
+	proj_victim.bullet_act(slash_proj, BODY_ZONE_CHEST)
+	var/obj/item/bodypart/proj_chest = proj_victim.get_bodypart(BODY_ZONE_CHEST)
+	TEST_ASSERT(proj_victim.getBruteLoss() > 0, "Slash projectile vs fresh plate must deal converted blunt damage.")
+	TEST_ASSERT(proj_victim.combat_shock > 0, "Slash projectile converted blunt impact must accumulate combat_shock.")
+	TEST_ASSERT_NULL(proj_victim.active_hit_context, "bullet_act() must clear active_hit_context.")
+	TEST_ASSERT_EQUAL(proj_chest.bleeding, 0, "Slash projectile vs fresh plate must cause 0 bleeding.")
+	TEST_ASSERT_NULL(proj_chest.has_wound(/datum/wound/dynamic/slash), "Slash projectile vs fresh plate must not inflict slash wounds.")
+	TEST_ASSERT_NULL(proj_chest.has_wound(/datum/wound/artery), "Slash projectile vs fresh plate must not inflict artery wounds.")
+
+	// 2f. Dullahan head /obj/item/bodypart/head/dullahan M4 concussion, contextual crits, and critical resistance
+	var/mob/living/carbon/human/consistent/dullahan_mob = allocate(/mob/living/carbon/human/consistent, get_step(attacker, EAST))
+	dullahan_mob.set_species(/datum/species/dullahan)
+	dullahan_mob.mind_initialize()
+	dullahan_mob.STACON = 10
+	dullahan_mob.STAWIL = 10
+	var/obj/item/bodypart/head/dullahan/d_head = dullahan_mob.get_bodypart(BODY_ZONE_HEAD)
+	TEST_ASSERT(istype(d_head), "Dullahan species must have /obj/item/bodypart/head/dullahan head.")
+	TEST_ASSERT_EQUAL(d_head.try_crit(null, 25, attacker, BODY_ZONE_HEAD), FALSE, "Dullahan try_crit() guard must reject null bclass.")
+	var/datum/wound/d_conc = null
+	for(var/attempt in 1 to 25)
+		dullahan_mob.fully_heal(TRUE)
+		dullahan_mob.setDir(EAST) // backstab relative to attacker at bottom_left
+		dullahan_mob.resolve_realistic_armor_hit(BODY_ZONE_HEAD, "blunt", 25, BLUNT_DEFAULT_PENFACTOR, BCLASS_SMASH, 0, 1, ls, attacker, sword_stab, TRUE)
+		d_conc = d_head.bodypart_attacked_by(BCLASS_SMASH, 25, attacker, BODY_ZONE_HEAD, silent = TRUE, crit_message = FALSE)
+		dullahan_mob.clear_active_hit_context()
+		if(istype(d_conc, /datum/wound/concussion))
+			break
+	TEST_ASSERT(istype(d_conc, /datum/wound/concussion), "Dullahan head must support M4 contextual concussion below 75% threshold.")
+	d_head.remove_wound(d_conc)
+	dullahan_mob.fully_heal(TRUE)
+	ADD_TRAIT(dullahan_mob, TRAIT_CRITICAL_RESISTANCE, TRAIT_SOURCE_UNIT_TESTS)
+	dullahan_mob.resolve_realistic_armor_hit(BODY_ZONE_HEAD, "blunt", 25, BLUNT_DEFAULT_PENFACTOR, BCLASS_SMASH, 0, 1)
+	var/d_resisted = d_head.try_crit(BCLASS_SMASH, 25, attacker, BODY_ZONE_HEAD, silent = TRUE)
+	TEST_ASSERT(!istype(d_resisted, /datum/wound), "Dullahan head must respect TRAIT_CRITICAL_RESISTANCE via try_resist_critical().")
+	TEST_ASSERT_NULL(dullahan_mob.has_wound(/datum/wound/concussion), "Resisted dullahan crit must not apply concussion.")
+	dullahan_mob.clear_active_hit_context()
+	REMOVE_TRAIT(dullahan_mob, TRAIT_CRITICAL_RESISTANCE, TRAIT_SOURCE_UNIT_TESTS)
+
 	// ============================================================
 	// 3. All 6 Anatomical Injuries & Cleanup
 	// ============================================================
@@ -211,6 +263,21 @@
 	TEST_ASSERT(dmg_penalized < dmg_normal, "Arm tendon must reduce attack damage ([dmg_penalized] < [dmg_normal]).")
 	inj_arm.remove_wound(arm_tendon)
 
+	// 3a-ii. Multi-limb tendon cleanup: healing/removing leg tendon must NOT clear arm tendon trait
+	var/datum/wound/tendon/multi_leg = inj_leg.add_wound(/datum/wound/tendon, silent = TRUE)
+	var/datum/wound/tendon/multi_arm = inj_arm.add_wound(/datum/wound/tendon, silent = TRUE)
+	TEST_ASSERT_NOTNULL(multi_leg, "Multi-limb test leg tendon must apply.")
+	TEST_ASSERT_NOTNULL(multi_arm, "Multi-limb test arm tendon must apply.")
+	TEST_ASSERT(inj_mob.has_movespeed_modifier(MOVESPEED_ID_TENDON_LEFT_LEG), "Multi-limb leg tendon must set movespeed modifier.")
+	TEST_ASSERT(HAS_TRAIT(inj_mob, TRAIT_TENDON_ARM_R), "Multi-limb arm tendon must set TRAIT_TENDON_ARM_R.")
+	multi_leg.heal_wound(multi_leg.whp) // triggers whp <= 0 -> remove_from_bodypart(force = TRUE) -> on_mob_loss(was_owner)
+	TEST_ASSERT(!inj_mob.has_movespeed_modifier(MOVESPEED_ID_TENDON_LEFT_LEG), "Healing leg tendon must clear leg movespeed modifier.")
+	inj_mob.toggle_rogmove_intent(MOVE_INTENT_RUN, TRUE)
+	TEST_ASSERT_EQUAL(inj_mob.m_intent, MOVE_INTENT_RUN, "Healing leg tendon must restore sprint intent.")
+	TEST_ASSERT(HAS_TRAIT(inj_mob, TRAIT_TENDON_ARM_R), "Healing leg tendon must preserve TRAIT_TENDON_ARM_R on injured arm.")
+	inj_arm.remove_wound(multi_arm)
+	TEST_ASSERT(!HAS_TRAIT(inj_mob, TRAIT_TENDON_ARM_R), "Removing arm tendon must clear TRAIT_TENDON_ARM_R.")
+
 	// 3b. Severed artery
 	var/datum/wound/artery/art = inj_arm.add_wound(/datum/wound/artery, silent = TRUE)
 	TEST_ASSERT_NOTNULL(art, "Severed artery must apply to arm.")
@@ -228,8 +295,16 @@
 	inj_mob.last_fatigued = 0
 	inj_mob.update_stamina()
 	TEST_ASSERT(inj_mob.stamina > base_regen_stam, "Punctured lung must reduce stamina regeneration.")
+	TEST_ASSERT(!lung.is_sewn(), "Unsewn punctured lung must report is_sewn() == FALSE.")
+	var/oxy_pre_life = inj_mob.getOxyLoss()
+	lung.on_life()
+	TEST_ASSERT(inj_mob.getOxyLoss() > oxy_pre_life, "Unsewn punctured lung on_life() must inflict oxyloss.")
 	lung.sew_wound()
 	TEST_ASSERT(!HAS_TRAIT(inj_mob, TRAIT_PUNCTURED_LUNG), "Sewing punctured lung must remove TRAIT_PUNCTURED_LUNG.")
+	TEST_ASSERT(lung.is_sewn(), "Sewing punctured lung must mark is_sewn() == TRUE.")
+	var/oxy_after_sew = inj_mob.getOxyLoss()
+	lung.on_life()
+	TEST_ASSERT_EQUAL(inj_mob.getOxyLoss(), oxy_after_sew, "Sewn punctured lung on_life() must inflict 0 additional oxyloss.")
 	inj_chest.remove_wound(lung)
 
 	// 3d. Concussion
@@ -299,6 +374,14 @@
 	pain_mob.fully_heal(TRUE)
 	TEST_ASSERT_EQUAL(pain_mob.combat_shock, 0, "fully_heal() must clear combat_shock.")
 	TEST_ASSERT_EQUAL(pain_mob.pain_stage, PAIN_STAGE_NONE, "fully_heal() must reset pain_stage.")
+
+	// Zero-delayed_shock adrenaline fade adds 0 shock and stays in PAIN_STAGE_NONE
+	var/datum/status_effect/buff/combat_adrenaline/zero_adr = pain_mob.apply_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	TEST_ASSERT_NOTNULL(zero_adr, "Direct combat_adrenaline application must succeed after fully_heal().")
+	TEST_ASSERT_EQUAL(zero_adr.delayed_shock, 0, "Direct combat_adrenaline starts with 0 delayed_shock.")
+	pain_mob.remove_status_effect(/datum/status_effect/buff/combat_adrenaline)
+	TEST_ASSERT_EQUAL(pain_mob.combat_shock, 0, "Zero-delayed_shock adrenaline fade must add 0 combat_shock.")
+	TEST_ASSERT_EQUAL(pain_mob.pain_stage, PAIN_STAGE_NONE, "Zero-delayed_shock adrenaline fade must leave pain_stage == PAIN_STAGE_NONE.")
 
 	// 4b. 4-Stage Paincrit progression (STAWIL=10 -> pain_threshold=100)
 	pain_mob.combat_shock = 55
@@ -472,10 +555,6 @@
 	// schedules QDEL_IN_CLIENT_TIME(..., 5.8s) and enters SSgarbage (up to 3s) before releasing container
 	sleep(7 SECONDS)
 	var/lung_gc = hd_lung ? refcount(hd_lung) : 0
-	if(hd_lung && lung_gc > base_refs)
-		#ifdef REFERENCE_TRACKING
-		hd_lung.find_references(1)
-		#endif
 	TEST_ASSERT(lung_gc <= base_refs, "Human with punctured_lung leaked refs after flick_visual expiry (refs=[lung_gc], base=[base_refs]).")
 
 	CONFIG_SET(flag/realistic_combat, saved_realistic_combat)

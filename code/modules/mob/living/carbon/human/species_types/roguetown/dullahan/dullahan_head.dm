@@ -423,17 +423,24 @@
 // This sucks.
 // Removes neck injuries as a trade for easy decapitations.
 /obj/item/bodypart/head/dullahan/try_crit(bclass, dam, mob/living/user, zone_precise, silent = FALSE, crit_message = FALSE)
+	if(!bclass || !dam || !owner || (owner.status_flags & GODMODE))
+		return FALSE
 	var/static/list/eyestab_zones = list(BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_L_EYE)
 	var/static/list/tonguestab_zones = list(BODY_ZONE_PRECISE_MOUTH)
 	var/static/list/nosestab_zones = list(BODY_ZONE_PRECISE_NOSE)
 	var/static/list/earstab_zones = list(BODY_ZONE_PRECISE_EARS)
 	var/static/list/knockout_zones = list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL)
+	var/static/list/concussion_zones = list(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL, BODY_ZONE_PRECISE_EARS, BODY_ZONE_PRECISE_NOSE, BODY_ZONE_PRECISE_MOUTH)
 	var/list/attempted_wounds = list()
 	var/used
 	var/total_dam = get_damage()
 	var/damage_dividend = (total_dam / max_damage)
+	var/below_thresh = REALISTIC_COMBAT_ENABLED && (total_dam <= (max_damage * CRIT_DISMEMBER_DAMAGE_THRESHOLD))
+	var/ctx_bonus = get_realistic_crit_context_bonus(zone_precise)
+	var/tactical_ctx = has_realistic_tactical_crit_context(zone_precise)
 	var/resistance = HAS_TRAIT(owner, TRAIT_CRITICAL_RESISTANCE)
 	var/from_behind = FALSE
+	var/try_knockout = FALSE
 	if(user && (owner.dir == turn(get_dir(owner,user), 180)))
 		from_behind = TRUE
 	if(user && dam)
@@ -441,25 +448,37 @@
 			dam += 10
 	if((bclass in GLOB.dislocation_bclasses) && (total_dam >= max_damage))
 		used = round(damage_dividend * 20 + (dam / 3))
+	if(REALISTIC_COMBAT_ENABLED && (bclass in GLOB.concussion_bclasses) && (zone_precise in concussion_zones))
+		var/conc_min = (bclass == BCLASS_PUNCH && !tactical_ctx) ? REALISTIC_CRIT_LETHAL_MIN_DAMAGE : (tactical_ctx ? REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE : REALISTIC_CRIT_CONCUSSION_MIN_DAMAGE)
+		if(dam >= conc_min)
+			used = round(damage_dividend * 15 + (dam / 2) + ctx_bonus)
+			if(below_thresh)
+				used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
+			if(prob(used))
+				attempted_wounds += /datum/wound/concussion
 	if(bclass in GLOB.fracture_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(HAS_TRAIT(src, TRAIT_BRITTLE))
 			used += 20
 		if(user)
 			if(istype(user.rmb_intent, /datum/rmb_intent/strong) || (user.m_intent == MOVE_INTENT_SNEAK))
 				used += 10
-		if(!owner.stat && !resistance && (zone_precise in knockout_zones) && (bclass != BCLASS_CHOP && bclass != BCLASS_PIERCE) && prob(used))
-			owner.next_attack_msg += " <span class='crit'><b>Critical hit!</b> [owner] is knocked out[from_behind ? " FROM BEHIND" : ""]!</span>"
-			owner.flash_fullscreen("whiteflash3")
-			owner.Unconscious(5 SECONDS + (from_behind * 10 SECONDS))
-			if(owner.client)
-				winset(owner.client, "outputwindow.output", "max-lines=1")
-				winset(owner.client, "outputwindow.output", "max-lines=100")
-				log_combat(user, owner, "critically knocked out[from_behind ? " from behind" : ""]", severe = TRUE)
+		if(!owner.stat && (zone_precise in knockout_zones) && (bclass != BCLASS_CHOP && bclass != BCLASS_PIERCE) && prob(used))
+			if(REALISTIC_COMBAT_ENABLED)
+				if(!below_thresh || dam >= REALISTIC_CRIT_LETHAL_MIN_DAMAGE)
+					try_knockout = TRUE
+			else if(!resistance)
+				owner.next_attack_msg += " <span class='crit'><b>Critical hit!</b> [owner] is knocked out[from_behind ? " FROM BEHIND" : ""]!</span>"
+				owner.flash_fullscreen("whiteflash3")
+				owner.Unconscious(5 SECONDS + (from_behind * 10 SECONDS))
+				if(owner.client)
+					winset(owner.client, "outputwindow.output", "max-lines=1")
+					winset(owner.client, "outputwindow.output", "max-lines=100")
+					log_combat(user, owner, "critically knocked out[from_behind ? " from behind" : ""]", severe = TRUE)
 		var/dislocation_type
 		var/fracture_type = /datum/wound/fracture/head
 		var/necessary_damage = 0.9
-		if(resistance)
+		if(!REALISTIC_COMBAT_ENABLED && resistance)
 			fracture_type = /datum/wound/fracture
 		else if(zone_precise == BODY_ZONE_PRECISE_SKULL)
 			fracture_type = /datum/wound/fracture/head/brain
@@ -477,7 +496,7 @@
 				attempted_wounds += dislocation_type
 			attempted_wounds += fracture_type
 	if(bclass in GLOB.artery_bclasses)
-		used = round(damage_dividend * 20 + (dam / 3))
+		used = round(damage_dividend * 20 + (dam / 3) + ctx_bonus)
 		if(user)
 			if(bclass == BCLASS_CHOP)
 				if(istype(user.rmb_intent, /datum/rmb_intent/strong))
@@ -485,10 +504,12 @@
 			else
 				if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 					used += 10
+		if(below_thresh)
+			used = min(used, REALISTIC_CRIT_CONTEXT_PROB_CAP)
 		var/artery_type = /datum/wound/artery
-		if(prob(used))
+		if((!below_thresh || dam >= REALISTIC_CRIT_BARE_FLESH_MIN_DAMAGE) && prob(used))
 			attempted_wounds += artery_type
-			if((bclass in GLOB.stab_bclasses) && !resistance)
+			if((bclass in GLOB.stab_bclasses) && (REALISTIC_COMBAT_ENABLED || !resistance))
 				if(zone_precise in earstab_zones)
 					var/obj/item/organ/ears/my_ears = owner.getorganslot(ORGAN_SLOT_EARS)
 					if(!my_ears || has_wound(/datum/wound/facial/ears))
@@ -515,8 +536,37 @@
 						attempted_wounds +=/datum/wound/fracture/head/nose
 					else
 						attempted_wounds += /datum/wound/facial/disfigurement/nose
-				else if(zone_precise in knockout_zones)
+				else if((zone_precise in knockout_zones) && !below_thresh)
 					attempted_wounds += /datum/wound/fracture/head/brain
+
+	if(REALISTIC_COMBAT_ENABLED)
+		var/has_crit_attempt = length(attempted_wounds) || try_knockout
+		if(!has_crit_attempt)
+			return FALSE
+
+		var/resist_msg = " [owner] resists"
+		if(length(attempted_wounds) && try_knockout)
+			resist_msg += " a wound and a knockout!</span>"
+		else if(length(attempted_wounds))
+			resist_msg += " a wound!</span>"
+		else if(try_knockout)
+			resist_msg += " a knockout!</span>"
+
+		if(owner.try_resist_critical())
+			if(crit_message)
+				owner.next_attack_msg.Cut()
+				owner.next_attack_msg += span_crit(" Critical resistance!" + resist_msg)
+			return TRUE
+
+		if(try_knockout)
+			owner.next_attack_msg += " <span class='crit'><b>Critical hit!</b> [owner] is knocked out[from_behind ? " FROM BEHIND" : ""]!</span>"
+			owner.flash_fullscreen("whiteflash3")
+			owner.Unconscious(5 SECONDS + (from_behind * 10 SECONDS))
+			if(owner.client)
+				winset(owner.client, "outputwindow.output", "max-lines=1")
+				winset(owner.client, "outputwindow.output", "max-lines=100")
+			if(owner.client || owner.mind)
+				log_combat(user, owner, "critically knocked out[from_behind ? " from behind" : ""]", severe = TRUE)
 
 	for(var/wound_type in shuffle(attempted_wounds))
 		var/datum/wound/applied = add_wound(wound_type, silent, crit_message)

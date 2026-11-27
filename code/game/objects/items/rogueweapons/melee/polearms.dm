@@ -915,6 +915,7 @@
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	smeltresult = /obj/item/ingot/iron
 	max_blade_int = 200
+	can_aimed_strike = FALSE
 
 /obj/item/rogueweapon/halberd/bardiche/ancient
 	name = "ancient bardiche"

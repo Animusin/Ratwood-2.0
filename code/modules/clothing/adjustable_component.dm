@@ -150,10 +150,8 @@
 	if(istype(helm, /obj/item/clothing/head/roguetown/helmet/heavy/kabuto))
 		return FALSE
 	var/datum/component/adjustable_clothing/adj = helm.GetComponent(/datum/component/adjustable_clothing)
-	if(adj)
-		if(adj.toggled_open)
-			return FALSE
-		return ((initial(helm.body_parts_covered) & (EYES | MOUTH)) || (initial(helm.flags_cover) & (HEADCOVERSEYES | HEADCOVERSMOUTH))) ? TRUE : FALSE
-	return ((helm.body_parts_covered_dynamic & (EYES | MOUTH)) || (helm.flags_cover & (HEADCOVERSEYES | HEADCOVERSMOUTH)) || (helm.flags_inv & HIDEFACE)) ? TRUE : FALSE
+	if(adj?.toggled_open)
+		return FALSE
+	return ((helm.body_parts_covered_dynamic & (EYES | MOUTH)) || (!(helm.peeled_parts & (EYES | MOUTH)) && (helm.flags_cover & (HEADCOVERSEYES | HEADCOVERSMOUTH)))) ? TRUE : FALSE
 
 

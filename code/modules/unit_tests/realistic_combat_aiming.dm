@@ -46,6 +46,27 @@
 			return I
 	return null
 
+/datum/unit_test/realistic_combat_aiming/proc/select_offhand_intent_type(mob/living/carbon/human/user, intent_type)
+	user.update_a_intents()
+	for(var/datum/intent/I as anything in user.possible_offhand_intents)
+		if(istype(I, intent_type))
+			user.o_intent = I
+			user.used_intent = I
+			I.afterchange()
+			return I
+	return null
+
+/datum/unit_test/realistic_combat_aiming/proc/drop_item_mid_windup(mob/living/carbon/human/user, obj/item/I)
+	if(QDELETED(user) || QDELETED(I))
+		return
+	user.dropItemToGround(I, TRUE)
+
+/datum/unit_test/realistic_combat_aiming/proc/click_mid_windup(mob/living/carbon/human/user, atom/target, params)
+	if(QDELETED(user) || QDELETED(target))
+		return
+	user.next_click = 0
+	user.ClickOn(target, params)
+
 /datum/unit_test/realistic_combat_aiming/proc/set_mob_skill(mob/living/carbon/human/H, skill_path, level)
 	H.adjust_skillrank(skill_path, level - H.get_skill_level(skill_path), TRUE)
 
@@ -62,12 +83,15 @@
 	var/mob/living/carbon/human/consistent/defender = allocate(/mob/living/carbon/human/consistent, east_turf)
 	attacker.set_species(/datum/species/human/northern)
 	defender.set_species(/datum/species/human/northern)
+	attacker.STALUC = 10
+	defender.STALUC = 10
 	attacker.cmode = TRUE
 	defender.cmode = FALSE
 	attacker.setDir(EAST)
 	defender.setDir(WEST)
 
 	var/obj/item/rogueweapon/sword/long/ls = allocate(/obj/item/rogueweapon/sword/long)
+	ADD_TRAIT(ls, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
 	attacker.put_in_hands(ls)
 	var/datum/intent/sword_cut = select_intent_type(attacker, /datum/intent/sword/cut)
 	TEST_ASSERT(sword_cut, "Longsword must have cut intent.")
@@ -106,6 +130,7 @@
 
 	// Restricted weapon must NOT be rejected when flag is OFF
 	var/obj/item/rogueweapon/mace/vanilla_mace = allocate(/obj/item/rogueweapon/mace)
+	ADD_TRAIT(vanilla_mace, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
 	attacker.dropItemToGround(ls, TRUE)
 	attacker.put_in_hands(vanilla_mace)
 	var/datum/intent/mace_int = select_intent_type(attacker, /datum/intent/mace/strike)
@@ -502,14 +527,40 @@
 		/obj/item/rogueweapon/scythe,
 		/obj/item/rogueweapon/sword/stone,
 		/obj/item/rogueweapon/huntingknife/cleaver,
+		/obj/item/rogueweapon/huntingknife/idagger/wood,
+		/obj/item/rogueweapon/halberd/bardiche,
+		/obj/item/rogueweapon/halberd/bardiche/ancient,
+		/obj/item/rogueweapon/halberd/bardiche/ancient/decrepit,
+		/obj/item/rogueweapon/halberd/bardiche/stalker,
 	)
 	for(var/bad_type in disallowed_types)
 		var/obj/item/bad_w = allocate(bad_type)
 		TEST_ASSERT_EQUAL(bad_w.can_aimed_strike(), FALSE, "[bad_type] must NOT allow aimed strike.")
 
-	// Live rejection on mace & unarmed INTENT_HARM
+	// Disallowed /datum/intent/effect subtypes (freisabre, longsword2h)
+	var/obj/item/rogueweapon/sword/sabre/freifechter/frei = allocate(/obj/item/rogueweapon/sword/sabre/freifechter)
+	var/datum/intent/effect/daze/freisabre/frei_daze = new()
+	var/datum/intent/effect/daze/longsword2h/ls_zorn = new()
+	allocated += list(frei_daze, ls_zorn)
+	TEST_ASSERT_EQUAL(frei.can_aimed_strike(frei_daze), FALSE, "Effect intent freisabre must be rejected for aimed strike.")
+	TEST_ASSERT_EQUAL(ls.can_aimed_strike(ls_zorn), FALSE, "Effect intent longsword2h must be rejected for aimed strike.")
+
+	// Live rejection on bardiche
 	defender.fully_heal()
 	attacker.dropItemToGround(ls, TRUE)
+	var/obj/item/rogueweapon/halberd/bardiche/t_bardiche = allocate(/obj/item/rogueweapon/halberd/bardiche)
+	ADD_TRAIT(t_bardiche, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
+	attacker.put_in_hands(t_bardiche)
+	select_intent_type(attacker, /datum/intent/spear/thrust/eaglebeak/oneh)
+	attacker.rmb_intent = aim_rmb
+	attacker.stamina = 0
+	var/bardiche_rej = t_bardiche.attack(defender, attacker)
+	TEST_ASSERT_EQUAL(bardiche_rej, FALSE, "Bardiche aimed strike must be rejected when REALISTIC_COMBAT is TRUE.")
+	TEST_ASSERT_EQUAL(defender.getBruteLoss(), 0, "Rejected bardiche aimed strike must deal 0 damage.")
+	attacker.dropItemToGround(t_bardiche, TRUE)
+
+	// Live rejection on mace & unarmed INTENT_HARM
+	defender.fully_heal()
 	attacker.put_in_hands(vanilla_mace)
 	select_intent_type(attacker, /datum/intent/mace/strike)
 	attacker.rmb_intent = aim_rmb
@@ -525,10 +576,166 @@
 	attacker.UnarmedAttack(defender, TRUE)
 	TEST_ASSERT_EQUAL(defender.getBruteLoss(), 0, "Unarmed aimed strike must be rejected with 0 damage.")
 
+	// MMB kick / disarm / null-weapon must NOT qualify as aimed strike
+	var/datum/intent/kick_int = new /datum/intent/kick()
+	var/datum/intent/shove_int = new /datum/intent/unarmed/shove()
+	allocated += list(kick_int, shove_int)
+	TEST_ASSERT_EQUAL(is_aimed_strike_attack(attacker, FALSE, null, null), FALSE, "Null weapon with null intent must not qualify as aimed strike.")
+	TEST_ASSERT_EQUAL(is_aimed_strike_attack(attacker, FALSE, null, kick_int), FALSE, "MMB kick (null weapon) must not qualify as aimed strike.")
+	TEST_ASSERT_EQUAL(is_aimed_strike_attack(attacker, FALSE, null, shove_int), FALSE, "Unarmed disarm/shove must not qualify as aimed strike.")
+	defender.fully_heal()
+	defender.last_hit_context = null
+	attacker.forceMove(base_turf)
+	defender.forceMove(east_turf)
+	attacker.mmb_intent = kick_int
+	attacker.used_intent = kick_int
+	attacker.rmb_intent = aim_rmb
+	defender.dna.species.kicked(attacker, defender)
+	attacker.mmb_intent = null
+	TEST_ASSERT(defender.last_hit_context, "Standing kick must populate last_hit_context.")
+	TEST_ASSERT_EQUAL(defender.last_hit_context?.is_aimed_strike, FALSE, "Live MMB kick under rmb_intent/aimed must set is_aimed_strike == FALSE.")
+	defender.forceMove(east_turf)
+	defender.setDir(WEST)
+	defender.fully_heal()
+
+	// ClickOn during aimed windup must NOT trigger right-click bait special attack; aimed+cleave must NOT spawn cleave visuals
+	attacker.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/aimed)
+	attacker.rmb_intent = aim_rmb
+	attacker.cmode = TRUE
+	attacker.put_in_hands(ls)
+	select_intent_type(attacker, /datum/intent/sword/cut)
+	attacker.next_move = 0
+	attacker.next_click = 0
+	attacker.stamina = 0
+	defender.remove_status_effect(/datum/status_effect/debuff/baited)
+	addtimer(CALLBACK(src, PROC_REF(click_mid_windup), attacker, defender, "right=1"), 2)
+	addtimer(CALLBACK(src, PROC_REF(interrupt_with_bodypart_dmg), attacker, 8, 0), 3)
+	ls.attack(defender, attacker)
+	TEST_ASSERT(!defender.has_status_effect(/datum/status_effect/debuff/baited), "Right-clicking mid-windup must not trigger bait special attack.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.fully_heal()
+	attacker.dropItemToGround(ls, TRUE)
+
+	attacker.put_in_hands(t_gs)
+	select_intent_type(attacker, /datum/intent/sword/cut/zwei/cleave)
+	attacker.next_move = 0
+	attacker.next_click = 0
+	attacker.rmb_intent = aim_rmb
+	attacker.ClickOn(defender, "left=1")
+	var/cleave_vis_count = 0
+	for(var/obj/effect/temp_visual/dir_setting/cleave_visual/CV in get_turf(defender))
+		cleave_vis_count++
+	TEST_ASSERT_EQUAL(cleave_vis_count, 0, "Rejected aimed+cleave ClickOn must spawn 0 cleave visuals.")
+	attacker.dropItemToGround(t_gs, TRUE)
+
+	// harpy_talons pre-windup grab guard: interrupted aimed talon grab must not pull or buckle
+	var/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/t_talons = allocate(/obj/item/rogueweapon/huntingknife/idagger/harpy_talons)
+	attacker.put_in_hands(t_talons)
+	select_intent_type(attacker, /datum/intent/wing/grab)
+	attacker.rmb_intent = aim_rmb
+	attacker.next_move = 0
+	attacker.stamina = 0
+	defender.fully_heal()
+	addtimer(CALLBACK(src, PROC_REF(interrupt_with_bodypart_dmg), attacker, 8, 0), 2)
+	var/talon_int_res = t_talons.attack(defender, attacker)
+	TEST_ASSERT_EQUAL(talon_int_res, FALSE, "Interrupted aimed harpy_talons grab must return FALSE.")
+	TEST_ASSERT_NULL(attacker.pulling, "Interrupted aimed harpy_talons grab must not pull target.")
+	TEST_ASSERT_NULL(defender.buckled, "Interrupted aimed harpy_talons grab must not buckle target.")
+	TEST_ASSERT(!defender.has_status_effect(/datum/status_effect/debuff/harpy_passenger), "Interrupted aimed harpy_talons grab must not apply harpy_passenger.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.fully_heal()
+	attacker.dropItemToGround(t_talons, TRUE)
+
+	// oactive offhand aimed strike for non-dualwielder must complete windup and mark is_aimed_strike
+	REMOVE_TRAIT(attacker, TRAIT_DUALWIELDER, TRAIT_SOURCE_UNIT_TESTS)
+	ADD_TRAIT(t_rondel, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
+	attacker.put_in_hands(vanilla_mace)
+	attacker.put_in_hands(t_rondel)
+	select_intent_type(attacker, /datum/intent/mace/strike)
+	var/datum/intent/rondel_quick = select_offhand_intent_type(attacker, /datum/intent/dagger/thrust/quick)
+	TEST_ASSERT(rondel_quick, "Offhand rondel must populate possible_offhand_intents.")
+	attacker.oactive = TRUE
+	attacker.cmode = FALSE
+	attacker.used_intent = rondel_quick
+	attacker.rmb_intent = aim_rmb
+	attacker.next_move = 0
+	attacker.next_click = 0
+	attacker.next_lmove = 0
+	attacker.next_rmove = 0
+	attacker.stamina = 0
+	defender.fully_heal()
+	defender.last_hit_context = null
+	attacker.ClickOn(defender, "right=1")
+	TEST_ASSERT_EQUAL(attacker.aimed_windup_interrupted, null, "oactive offhand aimed strike must not self-interrupt.")
+	TEST_ASSERT_EQUAL(defender.last_hit_context?.is_aimed_strike, TRUE, "oactive offhand aimed strike must complete and set is_aimed_strike == TRUE.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.oactive = FALSE
+	attacker.cmode = TRUE
+	attacker.dropItemToGround(vanilla_mace, TRUE)
+	attacker.dropItemToGround(t_rondel, TRUE)
+
+	// TRAIT_DUALWIELDER post-interrupt stance swap & mid-windup drop
+	ADD_TRAIT(attacker, TRAIT_DUALWIELDER, TRAIT_SOURCE_UNIT_TESTS)
+	var/obj/item/rogueweapon/sword/long/ls2 = allocate(/obj/item/rogueweapon/sword/long)
+	ADD_TRAIT(ls2, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
+	attacker.put_in_hands(ls)
+	attacker.put_in_hands(ls2)
+	select_intent_type(attacker, /datum/intent/sword/cut)
+	select_offhand_intent_type(attacker, /datum/intent/sword/cut)
+	attacker.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/aimed)
+	attacker.rmb_intent = aim_rmb
+	attacker.next_move = 0
+	attacker.next_click = 0
+	attacker.next_lmove = 0
+	attacker.next_rmove = 0
+	attacker.stamina = 0
+	attacker.last_used_double_attack = 0
+	defender.fully_heal()
+	addtimer(CALLBACK(src, PROC_REF(interrupt_with_bodypart_dmg), attacker, 8, 0), 2)
+	attacker.ClickOn(defender, "left=1")
+	TEST_ASSERT_EQUAL(defender.getBruteLoss(), 0, "Interrupted dual-wielder aimed ClickOn must deal 0 mainhand/offhand damage.")
+	TEST_ASSERT_EQUAL(attacker.aimed_windup_interrupted, null, "ClickOn post-attack cleanup must clear aimed_windup_interrupted.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.fully_heal()
+
+	// Direct interrupt followed by swap_rmb_intent must clear aimed_windup_interrupted and allow offhand follow-up
+	attacker.next_move = 0
+	attacker.stamina = 0
+	defender.fully_heal()
+	addtimer(CALLBACK(src, PROC_REF(interrupt_with_bodypart_dmg), attacker, 8, 0), 2)
+	ls.attack(defender, attacker)
+	TEST_ASSERT_EQUAL(attacker.aimed_windup_interrupted, "damaged", "Direct interrupted ls.attack must record 'damaged'.")
+	attacker.swap_rmb_intent(/datum/rmb_intent/strong)
+	TEST_ASSERT_EQUAL(attacker.aimed_windup_interrupted, null, "swap_rmb_intent away from aimed must clear stale aimed_windup_interrupted.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.fully_heal()
+	attacker.next_move = 0
+	attacker.next_click = 0
+	attacker.next_lmove = 0
+	attacker.next_rmove = 0
+	attacker.stamina = 0
+	attacker.last_used_double_attack = 0
+	attacker.ClickOn(defender, "left=1")
+	TEST_ASSERT(attacker.last_used_double_attack > world.time, "Dual-wielder after switching away from interrupted aimed stance must trigger offhand strike.")
+
+	// Dual-wielder dropping active weapon mid-windup while holding offhand weapon must abort
+	attacker.rmb_intent = aim_rmb
+	attacker.next_move = 0
+	attacker.stamina = 0
+	defender.fully_heal()
+	addtimer(CALLBACK(src, PROC_REF(drop_item_mid_windup), attacker, ls), 2)
+	var/dw_drop_res = ls.attack(defender, attacker)
+	TEST_ASSERT_EQUAL(dw_drop_res, FALSE, "Dual-wielder dropping active weapon mid-windup must abort aimed strike.")
+	TEST_ASSERT_EQUAL(defender.getBruteLoss(), 0, "Dual-wielder mid-windup drop must deal 0 damage.")
+	sleep(AIMED_STRIKE_VULN_DURATION + 2)
+	attacker.dropItemToGround(ls2, TRUE)
+	REMOVE_TRAIT(attacker, TRAIT_DUALWIELDER, TRAIT_SOURCE_UNIT_TESTS)
+
 	// NPC fallback: NPC with rmb_intent/aimed holding disallowed mace swaps off aimed instead of softlocking
 	defender.cmode = FALSE
 	defender.fully_heal()
 	var/mob/living/carbon/human/consistent/npc_att = allocate(/mob/living/carbon/human/consistent, base_turf)
+	npc_att.STALUC = 10
 	npc_att.setDir(EAST)
 	npc_att.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/aimed)
 	npc_att.rmb_intent = new /datum/rmb_intent/aimed()
@@ -571,7 +778,16 @@
 		TEST_ASSERT_EQUAL(eye_layers["outer"], vhelm, "[vtype] closed must cover EYES subzone.")
 		wearer.dropItemToGround(vhelm, TRUE)
 
-	// 9c. Open visor restores face exposure, FOV, stamina regen; on_drop closes visor
+	// Unpeeled bascinet/atgervi (closed owl face guard via flags_cover) remains consistent
+	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/atg_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi)
+	wearer.equip_to_slot_or_del(atg_helm, SLOT_HEAD)
+	wearer.update_fov_angles()
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "Unpeeled bascinet/atgervi closed face guard must report is_visor_closed() == TRUE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "Unpeeled bascinet/atgervi must apply HELMET_VISOR_CLOSED_FOV.")
+	wearer.dropItemToGround(atg_helm, TRUE)
+
+	// 9c. Open visor restores face exposure, FOV, stamina regen; on_drop closes visor & restores FOV immediately
+	var/base_fov = initial(wearer.fovangle)
 	wearer.equip_to_slot_or_del(knight_helm, SLOT_HEAD)
 	wearer.update_fov_angles()
 	wearer.stamina = 60
@@ -592,13 +808,14 @@
 	var/stam_open = wearer.stamina // 60 -> full regen (more fatigue removed -> lower stamina number)
 	TEST_ASSERT(stam_closed > stam_open, "Closed visor must regenerate less stamina than open visor (closed_rem=[stam_closed], open_rem=[stam_open]).")
 
-	// on_drop fix: dropping an opened visored helmet must reset toggled_open = FALSE & update FOV
+	// on_drop + head_update fix: dropping an opened visored helmet directly to ground must reset toggled_open = FALSE & restore FOV immediately
 	var/datum/component/adjustable_clothing/knight_adj = knight_helm.GetComponent(/datum/component/adjustable_clothing)
 	TEST_ASSERT_EQUAL(knight_adj.toggled_open, TRUE, "Knight helm visor must be open before drop test.")
 	wearer.dropItemToGround(knight_helm, TRUE)
 	TEST_ASSERT_EQUAL(knight_adj.toggled_open, FALSE, "Dropping open helmet must reset toggled_open = FALSE (on_drop fix).")
+	TEST_ASSERT_EQUAL(wearer.fovangle, base_fov, "Dropping opened visored helmet directly to ground must immediately restore fovangle to base_fov.")
 
-	// 9d. Civilian & open headgear immunity
+	// 9d. Civilian & open headgear immunity (including nochelm & nochelm/snouted)
 	var/list/civilian_and_open = list(
 		/obj/item/clothing/head/roguetown/strawhat,
 		/obj/item/clothing/head/roguetown/puritan/armored,
@@ -608,6 +825,8 @@
 		/obj/item/clothing/head/roguetown/helmet/skullcap,
 		/obj/item/clothing/head/roguetown/helmet/bascinet,
 		/obj/item/clothing/head/roguetown/helmet/heavy/kabuto,
+		/obj/item/clothing/head/roguetown/helmet/heavy/nochelm,
+		/obj/item/clothing/head/roguetown/helmet/heavy/nochelm/snouted,
 	)
 	wearer.stamina = 60
 	wearer.last_fatigued = 0
@@ -615,6 +834,8 @@
 	var/bare_stam_after = wearer.stamina
 	for(var/htype in civilian_and_open)
 		var/obj/item/clothing/head/ch = allocate(htype)
+		if(istype(ch, /obj/item/clothing/head/roguetown/helmet/heavy/nochelm))
+			TEST_ASSERT_EQUAL(ch.flags_cover, null, "[htype] must clear inherited closed flags_cover.")
 		wearer.equip_to_slot_or_del(ch, SLOT_HEAD)
 		wearer.update_fov_angles()
 		TEST_ASSERT_EQUAL(is_visor_closed(wearer), FALSE, "[htype] must NEVER trigger is_visor_closed().")
@@ -625,6 +846,39 @@
 		wearer.update_stamina()
 		TEST_ASSERT_EQUAL(wearer.stamina, bare_stam_after, "[htype] must not suffer visor stamina regen penalty.")
 		wearer.dropItemToGround(ch, TRUE)
+
+	// 9e. Peeled visors (adjustable visored sallet & non-adjustable heavy helm) must stop reporting closed visor
+	wearer.equip_to_slot_or_del(sallet_v, SLOT_HEAD)
+	wearer.update_fov_angles()
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "Unpeeled closed sallet/visored must report is_visor_closed() == TRUE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "Unpeeled closed sallet/visored must apply HELMET_VISOR_CLOSED_FOV.")
+	sallet_v.peel_count = max(sallet_v.peel_threshold, 1)
+	sallet_v.peel_coverage(BODY_ZONE_PRECISE_L_EYE, 1, wearer)
+	sallet_v.peel_count = max(sallet_v.peel_threshold, 1)
+	sallet_v.peel_coverage(BODY_ZONE_PRECISE_R_EYE, 1, wearer)
+	TEST_ASSERT_EQUAL(sallet_v.body_parts_covered_dynamic & EYES, 0, "Peeled sallet/visored must clear EYES from body_parts_covered_dynamic.")
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), FALSE, "Peeled sallet/visored must report is_visor_closed() == FALSE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & (FOV_LEFT | FOV_RIGHT), 0, "Peeling eyes off equipped sallet/visored must clear visor FOV penalty.")
+	wearer.stamina = 60
+	wearer.last_fatigued = 0
+	wearer.update_stamina()
+	TEST_ASSERT_EQUAL(wearer.stamina, bare_stam_after, "Peeled sallet/visored must not suffer visor stamina regen penalty.")
+	sallet_v.repair_coverage()
+	wearer.dropItemToGround(sallet_v, TRUE)
+
+	var/obj/item/clothing/head/roguetown/helmet/heavy/heavy_helm = allocate(/obj/item/clothing/head/roguetown/helmet/heavy)
+	wearer.equip_to_slot_or_del(heavy_helm, SLOT_HEAD)
+	wearer.update_fov_angles()
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "Unpeeled non-adjustable heavy helm must report is_visor_closed() == TRUE.")
+	heavy_helm.peel_count = max(heavy_helm.peel_threshold, 1)
+	heavy_helm.peel_coverage(BODY_ZONE_PRECISE_L_EYE, 1, wearer)
+	heavy_helm.peel_count = max(heavy_helm.peel_threshold, 1)
+	heavy_helm.peel_coverage(BODY_ZONE_PRECISE_R_EYE, 1, wearer)
+	heavy_helm.peel_count = max(heavy_helm.peel_threshold, 1)
+	heavy_helm.peel_coverage(BODY_ZONE_PRECISE_MOUTH, 1, wearer)
+	TEST_ASSERT_EQUAL(heavy_helm.body_parts_covered_dynamic & (EYES | MOUTH), 0, "Peeled heavy helm must clear EYES | MOUTH from body_parts_covered_dynamic.")
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), FALSE, "Peeled non-adjustable heavy helm must report is_visor_closed() == FALSE.")
+	wearer.dropItemToGround(heavy_helm, TRUE)
 
 	var/obj/item/clothing/neck/roguetown/chaincoif/coif = allocate(/obj/item/clothing/neck/roguetown/chaincoif)
 	wearer.equip_to_slot_or_del(coif, SLOT_NECK)

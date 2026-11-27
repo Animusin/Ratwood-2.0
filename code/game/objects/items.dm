@@ -747,7 +747,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(!can_aimed_strike)
 		return FALSE
 	if(I)
-		if(I.no_attack || I.tranged || I.cleave)
+		if(I.no_attack || I.tranged || I.cleave || istype(I, /datum/intent/effect))
 			return FALSE
 		if(!(I.blade_class in list(BCLASS_STAB, BCLASS_PICK, BCLASS_HALFSWORD, BCLASS_CUT, BCLASS_CHOP, BCLASS_PIERCE)))
 			return FALSE
@@ -1900,6 +1900,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			if(length(peeledpart))
 				balloon_alert_to_viewers(balloon_msg, balloon_msg, DEFAULT_MESSAGE_RANGE)
 			reset_peel(success = TRUE)
+			var/mob/living/carbon/human/wearer = ishuman(owner) ? owner : (ishuman(loc) ? loc : null)
+			if(REALISTIC_COMBAT_ENABLED && wearer && src == wearer.head && (coveragezone & (EYES | MOUTH)))
+				wearer.update_fov_angles()
 		else
 			if(owner)
 				owner.visible_message(span_info("Peel strikes [src]! <b>[ROUND_UP(peel_count)]</b>!"))

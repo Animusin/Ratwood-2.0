@@ -127,9 +127,17 @@
 		passenger.remove_status_effect(/datum/status_effect/debuff/harpy_passenger)
 		return
 
+/obj/item/rogueweapon/huntingknife/idagger/harpy_talons
+	var/tmp/talon_grab_confirmed = FALSE
+
 /obj/item/rogueweapon/huntingknife/idagger/harpy_talons/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NOEMBED, TRAIT_GENERIC)
+	RegisterSignal(src, COMSIG_ITEM_ATTACK_SUCCESS, PROC_REF(on_talon_attack_success))
+
+/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/proc/on_talon_attack_success(datum/source, mob/living/target, mob/living/user)
+	SIGNAL_HANDLER
+	talon_grab_confirmed = TRUE
 
 /obj/item/rogueweapon/huntingknife/idagger/harpy_talons/dropped(mob/living/carbon/human/user)
 	. = ..()
@@ -145,29 +153,27 @@
 	. |= FALL_NO_MESSAGE
 
 /obj/item/rogueweapon/huntingknife/idagger/harpy_talons/attack(mob/living/target, mob/living/carbon/human/user)
-	if(user.used_intent.type == /datum/intent/wing/grab)
-		if(isliving(target))
-			if(target != user)
-				if(user.pulling)
-					user.stop_pulling(TRUE)
-					return ..() // remove ..() if problems arise
-				if(target.checkdefense(user.used_intent, user))
-					return FALSE
-				user.start_pulling(target, state = 1, supress_message = TRUE, item_override = src) // STATE = 1 OH GOD!! GRAB STATE PASSIVE = 0, AGRO = 1
-				/*
-				if(user.grab_state < AGRESSIVE)
-				if(user.pulling)
-					target.grippedby(user, FALSE)
-				*/
-				if(user.pulling)
-					to_chat(user, span_bloody("I am carrying [target] with my talons!! Ha ha ha!!"))
-					var/obj/item/grabbing/I = user.get_inactive_held_item()
-					if(istype(I, /obj/item/grabbing/))
-						I.icon_state = null
-					target.apply_status_effect(/datum/status_effect/debuff/harpy_passenger)
-					user.buckle_mob(target, TRUE, TRUE, FALSE, 0, 0)
-					user.buckle_mob(target, TRUE, TRUE, FALSE, 0, 0) // brute forcing this shit vro..
-					return ..() // remove ..() if problems arise
+	if(user.used_intent?.type == /datum/intent/wing/grab && isliving(target) && target != user)
+		if(REALISTIC_COMBAT_ENABLED && user.aimed_windup_active)
+			return FALSE
+		if(user.pulling)
+			user.stop_pulling(TRUE)
+			return ..() // remove ..() if problems arise
+		talon_grab_confirmed = FALSE
+		. = ..()
+		var/should_grab = talon_grab_confirmed
+		talon_grab_confirmed = FALSE
+		if(should_grab && !QDELETED(src) && !QDELETED(target) && !QDELETED(user) && user.Adjacent(target) && !user.incapacitated())
+			user.start_pulling(target, state = 1, supress_message = TRUE, item_override = src) // STATE = 1 OH GOD!! GRAB STATE PASSIVE = 0, AGRO = 1
+			if(user.pulling)
+				to_chat(user, span_bloody("I am carrying [target] with my talons!! Ha ha ha!!"))
+				var/obj/item/grabbing/I = user.get_inactive_held_item()
+				if(istype(I, /obj/item/grabbing/))
+					I.icon_state = null
+				target.apply_status_effect(/datum/status_effect/debuff/harpy_passenger)
+				user.buckle_mob(target, TRUE, TRUE, FALSE, 0, 0)
+				user.buckle_mob(target, TRUE, TRUE, FALSE, 0, 0) // brute forcing this shit vro..
+		return .
 	else
 		return ..()
 

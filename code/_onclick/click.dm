@@ -132,17 +132,17 @@
 	if(SEND_SIGNAL(src, COMSIG_MOB_CLICKON, A, params) & COMSIG_MOB_CANCEL_CLICKON)
 		return
 
+	if(REALISTIC_COMBAT_ENABLED && isliving(src))
+		var/mob/living/L = src
+		if(L.aimed_windup_active)
+			return
+
 	if(modifiers["right"] && !modifiers["shift"] && !modifiers["alt"] && !modifiers["ctrl"])
 		if(try_special_attack(A, modifiers))
 			return
 
 	if(next_move > world.time)
 		return
-
-	if(REALISTIC_COMBAT_ENABLED && isliving(src))
-		var/mob/living/L = src
-		if(L.aimed_windup_active)
-			return
 
 	if(modifiers["middle"] && atkswinging == "middle")
 		if(mmb_intent)
@@ -266,10 +266,11 @@
 				var/turf/target_turf = get_turf(A)
 				if(get_dist(my_turf, target_turf) <= used_intent.reach)
 					if(!used_intent.noaa)
-						if(used_intent.cleave)
-							used_intent.cleave.show_cleave_visuals(src, target_turf)
-						else if(!(REALISTIC_COMBAT_ENABLED && isliving(A) && istype(rmb_intent, /datum/rmb_intent/aimed)))
-							do_attack_animation(target_turf, used_intent.animname, W, used_intent = src.used_intent)
+						if(!(REALISTIC_COMBAT_ENABLED && isliving(A) && istype(rmb_intent, /datum/rmb_intent/aimed)))
+							if(used_intent.cleave)
+								used_intent.cleave.show_cleave_visuals(src, target_turf)
+							else
+								do_attack_animation(target_turf, used_intent.animname, W, used_intent = src.used_intent)
 				resolveAdjacentClick(A, W, params)
 				return
 
@@ -329,10 +330,11 @@
 						//CanReach already honours used_intent.reach, so this covers reach 2+ intents
 						if(target.Adjacent(src) || CanReach(target, W))
 							if(!used_intent.noaa)
-								if(used_intent.cleave)
-									used_intent.cleave.show_cleave_visuals(src, T)
-								else if(!(REALISTIC_COMBAT_ENABLED && isliving(target) && istype(rmb_intent, /datum/rmb_intent/aimed)))
-									do_attack_animation(T, used_intent.animname, used_intent.masteritem, used_intent = src.used_intent)
+								if(!(REALISTIC_COMBAT_ENABLED && isliving(target) && istype(rmb_intent, /datum/rmb_intent/aimed)))
+									if(used_intent.cleave)
+										used_intent.cleave.show_cleave_visuals(src, T)
+									else
+										do_attack_animation(T, used_intent.animname, used_intent.masteritem, used_intent = src.used_intent)
 							resolveAdjacentClick(target,W,params,used_hand)
 							atkswinging = null
 							//update_warning()
@@ -390,6 +392,8 @@
 		if(isliving(src))
 			var/mob/living/L = src
 			var/skip_dual_aimed = REALISTIC_COMBAT_ENABLED && (L.aimed_windup_active || L.aimed_windup_interrupted || istype(L.rmb_intent, /datum/rmb_intent/aimed))
+			if(!L.aimed_windup_active)
+				L.aimed_windup_interrupted = null
 			var/obj/item/offh = L.get_inactive_held_item()
 			if(!skip_dual_aimed && offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
 				if((istype(W, offh) || istype(offh, W)) && W != offh && !(L.check_arm_grabbed(L.get_inactive_hand_index())) && (L.last_used_double_attack <= world.time))

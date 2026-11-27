@@ -125,6 +125,11 @@
 	if(active_mousedown_item)
 		active_mousedown_item.onMouseDown(object, location, params, mob)
 
+	if(REALISTIC_COMBAT_ENABLED && isliving(mob))
+		var/mob/living/L = mob
+		if(L.aimed_windup_active)
+			return
+
 	if(modifiers["right"])
 		handle_right_click(object, location, control, params, modifiers)
 	else if(modifiers["middle"])

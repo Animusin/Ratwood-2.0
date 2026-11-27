@@ -55,6 +55,7 @@
 	enemies = null
 	clear_aimed_windup_signals()
 	aimed_windup_active = FALSE
+	aimed_windup_interrupted = null
 	aimed_windup_seq++
 	aimed_vuln_until = 0
 	aimed_strike_executing = FALSE
@@ -1443,6 +1444,8 @@
 	..()
 	if(aimed_windup_active)
 		interrupt_aimed_strike("interrupted")
+	else
+		aimed_windup_interrupted = null
 	aimed_strike_executing = FALSE
 	update_charging_movespeed()
 

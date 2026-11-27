@@ -1042,9 +1042,11 @@
 	if(istype(attacker) && attacker.aimed_strike_executing)
 		return TRUE
 	if(istype(attacker) && istype(attacker.rmb_intent, /datum/rmb_intent/aimed))
-		if(istype(used_weapon, /obj/projectile))
+		if(!istype(used_weapon) || istype(used_weapon, /obj/projectile))
 			return FALSE
-		if(used_weapon && !used_weapon.can_aimed_strike(used_intent))
+		if(used_intent?.unarmed)
+			return FALSE
+		if(!used_weapon.can_aimed_strike(used_intent))
 			return FALSE
 		return TRUE
 	return FALSE

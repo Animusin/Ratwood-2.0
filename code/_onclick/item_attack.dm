@@ -194,7 +194,7 @@
 			if(get_turf(M) != user.aimed_windup_target_start_turf || !user.CanReach(M, src))
 				user.interrupt_aimed_strike("target_moved")
 				return FALSE
-			if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
+			if(!(src in user.held_items) || (user.get_active_held_item() != src && !(user.oactive && user.get_inactive_held_item() == src) && !HAS_TRAIT(user, TRAIT_DUALWIELDER)))
 				user.interrupt_aimed_strike("interrupted")
 				return FALSE
 			if(user.incapacitated() || user.IsStun() || user.IsImmobilized() || user.IsOffBalanced())
@@ -212,6 +212,7 @@
 				user.wiggle(get_turf(M))
 		user.aimed_strike_executing = TRUE
 	else
+		user.aimed_windup_interrupted = null
 		if(swingdelay)
 			if(!user.used_intent.noaa && isnull(user.mind))
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
@@ -223,7 +224,7 @@
 			return
 		if(!user.CanReach(M,src))
 			return
-		if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
+		if(!(src in user.held_items) || (user.get_active_held_item() != src && !(user.oactive && user.get_inactive_held_item() == src) && !HAS_TRAIT(user, TRAIT_DUALWIELDER)))
 			return
 		if(user.incapacitated())
 			return

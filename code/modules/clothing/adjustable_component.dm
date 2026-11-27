@@ -152,6 +152,6 @@
 	var/datum/component/adjustable_clothing/adj = helm.GetComponent(/datum/component/adjustable_clothing)
 	if(adj?.toggled_open)
 		return FALSE
-	return ((helm.body_parts_covered_dynamic & (EYES | MOUTH)) || (!(helm.peeled_parts & (EYES | MOUTH)) && (helm.flags_cover & (HEADCOVERSEYES | HEADCOVERSMOUTH)))) ? TRUE : FALSE
+	return ((helm.body_parts_covered_dynamic & (EYES | MOUTH)) || (((helm.peeled_parts & EYES) != EYES) && (helm.flags_cover & HEADCOVERSEYES)) || (!(helm.peeled_parts & MOUTH) && (helm.flags_cover & HEADCOVERSMOUTH))) ? TRUE : FALSE
 
 

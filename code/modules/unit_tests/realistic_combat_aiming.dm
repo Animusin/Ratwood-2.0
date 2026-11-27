@@ -598,6 +598,57 @@
 	defender.setDir(WEST)
 	defender.fully_heal()
 
+	// Thrown aimed-eligible weapon via hitby() under rmb_intent/aimed must NOT qualify as aimed strike
+	TEST_ASSERT_EQUAL(is_aimed_strike_attack(attacker, FALSE, t_spear, null), FALSE, "Thrown spear (null intent) must not qualify as aimed strike.")
+	ADD_TRAIT(t_spear, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
+	t_spear.forceMove(base_turf)
+	t_spear.throwforce = 20
+	t_spear.thrown_bclass = BCLASS_STAB
+	t_spear.thrownby = attacker
+	attacker.rmb_intent = aim_rmb
+	defender.last_hit_context = null
+	defender.hitby(t_spear, damage_flag = "piercing")
+	t_spear.thrownby = null
+	TEST_ASSERT(defender.last_hit_context, "Thrown spear hitby() must populate last_hit_context.")
+	TEST_ASSERT_EQUAL(defender.last_hit_context?.is_aimed_strike, FALSE, "Thrown spear under rmb_intent/aimed must set is_aimed_strike == FALSE.")
+	defender.fully_heal()
+	defender.last_hit_context = null
+
+	// Mid-swing swap_rmb_intent(/datum/rmb_intent/aimed) during swingdelay > 0 must abort cleanly
+	attacker.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/swift, /datum/rmb_intent/aimed)
+	attacker.swap_rmb_intent(/datum/rmb_intent/strong)
+	attacker.put_in_hands(t_spear)
+	var/datum/intent/spear_1h = select_intent_type(attacker, /datum/intent/spear/thrust/oneh)
+	TEST_ASSERT(spear_1h && spear_1h.swingdelay > 0, "spear/thrust/oneh must have swingdelay > 0.")
+	attacker.aimed_vuln_until = 0
+	attacker.aimed_strike_executing = FALSE
+	attacker.next_move = 0
+	attacker.stamina = 0
+	defender.cmode = FALSE
+	defender.fully_heal()
+	defender.last_hit_context = null
+	addtimer(CALLBACK(attacker, TYPE_PROC_REF(/mob/living, swap_rmb_intent), /datum/rmb_intent/aimed), 2)
+	var/mid_swap_res = t_spear.attack(defender, attacker)
+	TEST_ASSERT_EQUAL(mid_swap_res, FALSE, "Mid-swing swap_rmb_intent(/datum/rmb_intent/aimed) during swingdelay > 0 must abort attack.")
+	TEST_ASSERT_EQUAL(defender.getBruteLoss(), 0, "Aborted mid-swing aimed swap must deal 0 damage.")
+	TEST_ASSERT_EQUAL(attacker.aimed_vuln_until, 0, "Aborted mid-swing aimed swap must leave aimed_vuln_until == 0.")
+	TEST_ASSERT_EQUAL(attacker.aimed_strike_executing, FALSE, "Aborted mid-swing aimed swap must leave aimed_strike_executing == FALSE.")
+	TEST_ASSERT_NULL(defender.last_hit_context, "Aborted mid-swing aimed swap must not record last_hit_context.")
+
+	// Non-aimed mid-swing swap (strong -> swift) remains permitted
+	attacker.swap_rmb_intent(/datum/rmb_intent/strong)
+	attacker.next_move = 0
+	attacker.stamina = 0
+	defender.fully_heal()
+	defender.last_hit_context = null
+	addtimer(CALLBACK(attacker, TYPE_PROC_REF(/mob/living, swap_rmb_intent), /datum/rmb_intent/swift), 2)
+	t_spear.attack(defender, attacker)
+	TEST_ASSERT(defender.last_hit_context, "Non-aimed mid-swing swap (strong -> swift) must still complete.")
+	TEST_ASSERT_EQUAL(defender.last_hit_context?.is_aimed_strike, FALSE, "Non-aimed mid-swing swap must set is_aimed_strike == FALSE.")
+	attacker.dropItemToGround(t_spear, TRUE)
+	defender.fully_heal()
+	defender.last_hit_context = null
+
 	// ClickOn during aimed windup must NOT trigger right-click bait special attack; aimed+cleave must NOT spawn cleave visuals
 	attacker.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/aimed)
 	attacker.rmb_intent = aim_rmb
@@ -778,12 +829,25 @@
 		TEST_ASSERT_EQUAL(eye_layers["outer"], vhelm, "[vtype] closed must cover EYES subzone.")
 		wearer.dropItemToGround(vhelm, TRUE)
 
-	// Unpeeled bascinet/atgervi (closed owl face guard via flags_cover) remains consistent
+	// Unpeeled bascinet/atgervi (closed owl face guard via flags_cover) remains consistent, including partial MOUTH-only peel & repair_coverage() FOV sync
 	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/atg_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi)
 	wearer.equip_to_slot_or_del(atg_helm, SLOT_HEAD)
 	wearer.update_fov_angles()
 	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "Unpeeled bascinet/atgervi closed face guard must report is_visor_closed() == TRUE.")
 	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "Unpeeled bascinet/atgervi must apply HELMET_VISOR_CLOSED_FOV.")
+	atg_helm.peel_count = max(atg_helm.peel_threshold, 1)
+	atg_helm.peel_coverage(BODY_ZONE_PRECISE_MOUTH, 1, wearer)
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "bascinet/atgervi MOUTH-only peel must keep is_visor_closed() == TRUE while EYES remain unpeeled.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "bascinet/atgervi MOUTH-only peel must keep HELMET_VISOR_CLOSED_FOV.")
+	atg_helm.peel_count = max(atg_helm.peel_threshold, 1)
+	atg_helm.peel_coverage(BODY_ZONE_PRECISE_L_EYE, 1, wearer)
+	atg_helm.peel_count = max(atg_helm.peel_threshold, 1)
+	atg_helm.peel_coverage(BODY_ZONE_PRECISE_R_EYE, 1, wearer)
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), FALSE, "bascinet/atgervi with EYES and MOUTH peeled must report is_visor_closed() == FALSE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & (FOV_LEFT | FOV_RIGHT), 0, "bascinet/atgervi with EYES and MOUTH peeled must clear visor FOV penalty.")
+	atg_helm.repair_coverage()
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "repair_coverage() on worn bascinet/atgervi must restore is_visor_closed() == TRUE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "repair_coverage() on worn bascinet/atgervi must immediately restore HELMET_VISOR_CLOSED_FOV.")
 	wearer.dropItemToGround(atg_helm, TRUE)
 
 	// 9c. Open visor restores face exposure, FOV, stamina regen; on_drop closes visor & restores FOV immediately
@@ -864,6 +928,8 @@
 	wearer.update_stamina()
 	TEST_ASSERT_EQUAL(wearer.stamina, bare_stam_after, "Peeled sallet/visored must not suffer visor stamina regen penalty.")
 	sallet_v.repair_coverage()
+	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "repair_coverage() on worn sallet/visored must restore is_visor_closed() == TRUE.")
+	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "repair_coverage() on worn sallet/visored must immediately restore HELMET_VISOR_CLOSED_FOV.")
 	wearer.dropItemToGround(sallet_v, TRUE)
 
 	var/obj/item/clothing/head/roguetown/helmet/heavy/heavy_helm = allocate(/obj/item/clothing/head/roguetown/helmet/heavy)

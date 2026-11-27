@@ -158,6 +158,7 @@
 		swingdelay += _swingdelay_mod
 
 	var/datum/intent/cached_intent = user.used_intent
+	var/datum/rmb_intent/cached_rmb_intent = user.rmb_intent
 	if(is_aimed_attempt)
 		var/windup_delay = user.get_aimed_windup_delay(src, user.used_intent)
 		var/effective_delay = max(swingdelay, windup_delay)
@@ -220,8 +221,11 @@
 			sleep(swingdelay)
 		if(user.a_intent != cached_intent)
 			return
-		if(QDELETED(src) || QDELETED(M))
-			return
+		if(QDELETED(src) || QDELETED(M) || QDELETED(user))
+			return FALSE
+		if(REALISTIC_COMBAT_ENABLED && istype(user.rmb_intent, /datum/rmb_intent/aimed) && !istype(cached_rmb_intent, /datum/rmb_intent/aimed))
+			user.aimed_strike_executing = FALSE
+			return FALSE
 		if(!user.CanReach(M,src))
 			return
 		if(!(src in user.held_items) || (user.get_active_held_item() != src && !(user.oactive && user.get_inactive_held_item() == src) && !HAS_TRAIT(user, TRAIT_DUALWIELDER)))

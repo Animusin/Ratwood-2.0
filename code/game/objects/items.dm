@@ -1922,6 +1922,10 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	body_parts_covered_dynamic = body_parts_covered
 	peeled_parts = NONE
 	reset_peel()
+	if(REALISTIC_COMBAT_ENABLED && ishuman(loc))
+		var/mob/living/carbon/human/wearer = loc
+		if(src == wearer.head)
+			wearer.update_fov_angles()
 
 /obj/item/proc/reset_peel(success = FALSE)
 	if(peel_count > 0 && !success)

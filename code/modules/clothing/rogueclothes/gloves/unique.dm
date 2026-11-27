@@ -21,7 +21,7 @@
 /obj/item/clothing/gloves/roguetown/elven_gloves/druidic
 	name = "blessed druid gloves"
 	desc = "Gauntlets woven from roots nurtured by the Treefather's blessing. The living wood absorbs impacts and softens cuts that would otherwise tear through."
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 20, "fire" = 0, "acid" = 0)
+	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 20, "fire" = 0, "acid" = 0, "magic" = 25)
 
 /obj/item/clothing/gloves/roguetown/elven_gloves/druidic/Initialize(mapload)
 	. = ..()

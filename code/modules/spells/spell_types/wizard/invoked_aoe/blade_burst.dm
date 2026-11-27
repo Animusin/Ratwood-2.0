@@ -76,6 +76,9 @@
 				continue
 			play_cleave = TRUE
 			L.adjustBruteLoss(damage)
+			if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+				var/mob/living/carbon/CL = L
+				CL.apply_realistic_trauma_shock(damage, "slash")
 			playsound(affected_turf, "genslash", 80, TRUE)
 			to_chat(L, "<span class='userdanger'>You're cut by arcyne force!</span>")
 

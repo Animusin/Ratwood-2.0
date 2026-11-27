@@ -52,7 +52,7 @@
 	icon_state = "priestrobe"
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
-	armor = ARMOR_PADDED	//Equal to gamby
+	armor = list("blunt" = 70, "slash" = 40, "stab" = 30, "piercing" = 50, "fire" = 0, "acid" = 0, "magic" = 20)	//Equal to gamby + sacred ward
 	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 
 /obj/item/clothing/suit/roguetown/shirt/robe/priest/Initialize(mapload)
@@ -81,7 +81,7 @@
 	item_state = "priestunder"
 	icon = 'icons/roguetown/clothing/shirts.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/shirts.dmi'
-	armor = ARMOR_PADDED_GOOD	//Equal to a padded gambeson, like before.
+	armor = list("blunt" = 90, "slash" = 50, "stab" = 50, "piercing" = 80, "fire" = 0, "acid" = 0, "magic" = 15)	//Equal to a padded gambeson + faith ward
 	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	armor_class = ARMOR_CLASS_LIGHT
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
@@ -102,6 +102,7 @@
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 1
+	armor = list("blunt" = 90, "slash" = 50, "stab" = 50, "piercing" = 80, "fire" = 0, "acid" = 0, "magic" = 20)
 
 /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy/equipped(mob/living/user, slot)
 	. = ..()
@@ -159,7 +160,9 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/shirts.dmi'
 	sleeved = 'icons/roguetown/clothing/onmob/shirts.dmi'
 	allowed_race = NON_DWARVEN_RACE_TYPES
-	sellprice = 100
+	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 15, "acid" = 0, "magic" = 25)
+	armor_rigidity = ARMOR_RIGIDITY_NONE
+	sellprice = 140
 
 /obj/item/clothing/suit/roguetown/shirt/robe/physician
 	name = "plague coat"
@@ -214,7 +217,7 @@
 	desc = "A thin piece of fabric worn under a robe to stop chafing and keep ones dignity if a harsh blow of wind comes through. Despite the light fabric, it offers decent protection."
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_CHOP)
-	armor = ARMOR_PADDED_GOOD
+	armor = list("blunt" = 90, "slash" = 50, "stab" = 50, "piercing" = 80, "fire" = 0, "acid" = 0, "magic" = 15)
 	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	armor_class = ARMOR_CLASS_LIGHT
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
@@ -247,7 +250,7 @@
 	desc = "A slimmed down, tighter fitting robe made of fine silks and fabrics. Somehow you feel more mobile in it than in the nude. Despite the light fabric, it offers decent protection."
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_CHOP)
-	armor = ARMOR_PADDED_GOOD
+	armor = list("blunt" = 90, "slash" = 50, "stab" = 50, "piercing" = 80, "fire" = 0, "acid" = 0, "magic" = 15)
 	armor_rigidity = ARMOR_RIGIDITY_GAMBESON
 	armor_class = ARMOR_CLASS_LIGHT
 	icon_state = "monkcloth"

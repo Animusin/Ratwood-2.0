@@ -30,6 +30,8 @@
 		target.apply_status_effect(/datum/status_effect/buff/frostbite/) //apply debuff
 		target.adjustFireLoss(12) //damage
 		target.adjustBruteLoss(12)
+		if(REALISTIC_COMBAT_ENABLED && iscarbon(target))
+			target.apply_realistic_trauma_shock(24, "cold")
 		playsound(get_turf(target), 'sound/misc/bamf.ogg', 100, TRUE)
 		if(ishuman(target))
 			var/mob/living/carbon/human/human_target = target

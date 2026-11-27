@@ -59,7 +59,7 @@
 		attacker.aftermiss()
 		grant_counterattack_window(attacker)
 		return TRUE
-	if(HAS_TRAIT(src, TRAIT_MAGEARMOR))
+	if(can_trigger_mage_armor())
 		if(magearmor == 0)
 			magearmor = 1
 			apply_status_effect(/datum/status_effect/buff/magearmor)

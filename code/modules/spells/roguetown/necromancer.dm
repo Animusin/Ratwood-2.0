@@ -69,6 +69,8 @@
 	var/mob/living/carbon/target = targets[1]
 	target.visible_message(span_info("A loud crunching sound has come from [target]!"), span_userdanger("I feel arcane teeth biting into my eyes!"))
 	target.adjustBruteLoss(30)
+	if(REALISTIC_COMBAT_ENABLED && iscarbon(target))
+		target.apply_realistic_trauma_shock(30, "magic")
 	target.blind_eyes(2)
 	target.blur_eyes(10)
 	return TRUE

@@ -11,6 +11,8 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	sellprice = 8
 	dropshrink = 0.9
+	var/cured_type = /obj/item/natural/hide/cured
+	var/cured_yield_max = 6
 
 /obj/item/natural/cured/essence
 	name = "essence of wilderness"
@@ -139,6 +141,43 @@
 	icon_state = "leather"
 	desc = "A hide piece that has been cured and may now be worked."
 	bundletype = /obj/item/natural/bundle/curred_hide
+
+/obj/item/natural/hide/cured/boiled
+	name = "boiled leather"
+	desc = "Thick, tallow-treated leather hardened in boiling water."
+	sellprice = 12
+	color = "#5c4033"
+	bundletype = null
+
+/obj/item/natural/hide/direbear
+	name = "direbear hide"
+	desc = "Thick, scarred hide flayed from a direbear."
+	cured_type = /obj/item/natural/hide/cured/direbear
+	cured_yield_max = 3
+	sellprice = 25
+	color = "#3d352e"
+
+/obj/item/natural/hide/cured/direbear
+	name = "cured direbear hide"
+	desc = "Dense, tough direbear hide cured for heavy armor tailoring."
+	sellprice = 16
+	color = "#3d352e"
+	bundletype = null
+
+/obj/item/natural/hide/troll
+	name = "troll hide"
+	desc = "Rubbery, caustic-resistant hide taken from a troll."
+	cured_type = /obj/item/natural/hide/cured/troll
+	cured_yield_max = 3
+	sellprice = 35
+	color = "#4b5a42"
+
+/obj/item/natural/hide/cured/troll
+	name = "cured troll hide"
+	desc = "Thick, rubbery cured troll hide that shrugs off blades and acid."
+	sellprice = 22
+	color = "#4b5a42"
+	bundletype = null
 
 /obj/item/natural/bundle/curred_hide
 	name = "bundle of cured leather"

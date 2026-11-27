@@ -814,7 +814,7 @@
 
 /datum/anvil_recipe/armor/studdedbikini
 	name = "Studded Leather Corslet (+ Leather Corslet)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/leather)
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/leather/bikini)
 	created_item = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 

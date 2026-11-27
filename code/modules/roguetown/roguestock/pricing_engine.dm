@@ -103,6 +103,11 @@ GLOBAL_LIST_EMPTY(recipe_cost_visiting)
 	// than patching their holes unilaterally - or loot-economy items (decrepit ingots,
 	// magic drops) where the all-unpriced fallback correctly keeps hand-tuned sellprices.
 	GLOB.material_baseline_prices[/obj/item/carvedgem/chitin/rawchitin] = 14
+	GLOB.material_baseline_prices[/obj/item/natural/hide/cured/boiled] = 12
+	GLOB.material_baseline_prices[/obj/item/natural/hide/direbear] = 25
+	GLOB.material_baseline_prices[/obj/item/natural/hide/cured/direbear] = 16
+	GLOB.material_baseline_prices[/obj/item/natural/hide/troll] = 35
+	GLOB.material_baseline_prices[/obj/item/natural/hide/cured/troll] = 22
 
 /proc/init_derived_sellprices(force_audits = FALSE)
 	GLOB.derived_sellprices = list()

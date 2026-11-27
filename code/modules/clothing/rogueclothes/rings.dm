@@ -283,6 +283,8 @@
 	break_sound = 'sound/foley/breaksound.ogg'
 	drop_sound = 'sound/foley/dropsound/armor_drop.ogg'
 	armor_class = ARMOR_CLASS_NONE
+	armor_rigidity = ARMOR_RIGIDITY_NONE
+	is_magical_ward = TRUE
 
 /obj/item/clothing/ring/fate_weaver/proc/dispel()
 	if(!QDELETED(src))

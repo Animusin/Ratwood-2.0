@@ -216,7 +216,7 @@
 
 /obj/effect/proc_holder/spell/self/rhythm/resonating/apply_rhythm(mob/living/target, mob/living/user)
 	var/def_zone = user.zone_selected || BODY_ZONE_CHEST
-	var/armor_block = target.run_armor_check(def_zone, "slash", damage = RHYTHM_RESONATING_DAMAGE)
+	var/armor_block = target.run_armor_check(def_zone, REALISTIC_COMBAT_ENABLED ? "magic" : "slash", damage = RHYTHM_RESONATING_DAMAGE)
 	target.apply_damage(RHYTHM_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
 	target.next_attack_msg.Cut()
 	target.clear_active_hit_context()
@@ -397,7 +397,7 @@
 		for(var/mob/living/L in T)
 			if(L == user || L.stat == DEAD)
 				continue
-			var/armor_block = L.run_armor_check(def_zone, "slash", damage = CRESCENDO_RESONATING_DAMAGE)
+			var/armor_block = L.run_armor_check(def_zone, REALISTIC_COMBAT_ENABLED ? "magic" : "slash", damage = CRESCENDO_RESONATING_DAMAGE)
 			L.apply_damage(CRESCENDO_RESONATING_DAMAGE, BRUTE, def_zone, armor_block)
 			L.next_attack_msg.Cut()
 			L.clear_active_hit_context()

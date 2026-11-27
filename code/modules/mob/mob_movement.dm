@@ -829,34 +829,37 @@
 			return FALSE
 	return TRUE
 
-/mob/living/proc/check_mage_armor()
-	return TRUE
+/mob/living/proc/can_trigger_mage_armor()
+	return HAS_TRAIT(src, TRAIT_MAGEARMOR)
 
-/mob/living/carbon/human/check_mage_armor()
+/mob/living/carbon/human/can_trigger_mage_armor()
 	if(!HAS_TRAIT(src, TRAIT_MAGEARMOR))
 		return FALSE
 	if(istype(src.wear_armor, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_armor
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class == ARMOR_CLASS_HEAVY || CL.armor_class == ARMOR_CLASS_MEDIUM)
 			return FALSE
 	if(istype(src.wear_shirt, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_shirt
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class == ARMOR_CLASS_HEAVY || CL.armor_class == ARMOR_CLASS_MEDIUM)
 			return FALSE
 	if(istype(src.wear_pants, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_pants
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
+		if(CL.armor_class == ARMOR_CLASS_HEAVY || CL.armor_class == ARMOR_CLASS_MEDIUM)
 			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
-			return FALSE
+	return TRUE
+
+/mob/living/proc/check_mage_armor()
+	return TRUE
+
+/mob/living/carbon/human/check_mage_armor()
+	if(!can_trigger_mage_armor())
+		return FALSE
 	if(src.magearmor == 0)
 		src.magearmor = 1
 		src.apply_status_effect(/datum/status_effect/buff/magearmor)
 		return TRUE
+	return FALSE
 
 /mob/living/proc/check_scale_armor()
 	return TRUE
@@ -864,10 +867,11 @@
 /mob/living/carbon/human/check_scale_armor()
 	if(!HAS_TRAIT(src, TRAIT_SCALEARMOR))
 		return FALSE
-	if(src.magearmor == 0)
-		src.magearmor = 1
-		src.apply_status_effect(/datum/status_effect/buff/magearmor)
+	if(src.scalearmor == 0)
+		src.scalearmor = 1
+		src.apply_status_effect(/datum/status_effect/buff/scalearmor)
 		return TRUE
+	return FALSE
 
 /mob/proc/toggle_eye_intent(mob/user) //clicking the fixeye button either makes you fixeye or clears your target
 	if(fixedeye)

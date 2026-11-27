@@ -71,7 +71,9 @@
 	icon_state = "huus"
 	item_state = "huus"
 	armor = ARMOR_BRIGANDINE
-	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0.25
 	blocksound = SOFTHIT
 	body_parts_covered = CHEST|GROIN|LEGS|VITALS|ARMS
 	sewrepair = TRUE

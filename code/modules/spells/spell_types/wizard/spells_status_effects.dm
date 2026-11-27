@@ -19,7 +19,12 @@
 	. = ..()
 	var/mob/living/target = owner
 	target.update_vision_cone()
-	target.stamina_add(25)
+	var/stam_amt = 25
+	if(REALISTIC_COMBAT_ENABLED && ishuman(target))
+		var/mob/living/carbon/human/H = target
+		var/cold_prot = clamp(H.get_cold_protection(BODYTEMP_COLD_LEVEL_ONE_MAX), 0, 1)
+		stam_amt = max(5, round(25 * (1 - 0.5 * cold_prot)))
+	target.stamina_add(stam_amt)
 
 /datum/status_effect/buff/frostbite
 	id = "frostbite"
@@ -40,11 +45,21 @@
 	target.add_atom_colour(newcolor, TEMPORARY_COLOUR_PRIORITY)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom, remove_atom_colour), TEMPORARY_COLOUR_PRIORITY, newcolor), 20 SECONDS)
 	target.add_movespeed_modifier(MOVESPEED_ID_ADMIN_VAREDIT, update=TRUE, priority=100, multiplicative_slowdown=4, movetypes=GROUND)
-	target.stamina_add(25)
+	var/stam_amt = 25
+	if(REALISTIC_COMBAT_ENABLED && ishuman(target))
+		var/mob/living/carbon/human/H = target
+		var/cold_prot = clamp(H.get_cold_protection(BODYTEMP_COLD_LEVEL_ONE_MAX), 0, 1)
+		stam_amt = max(5, round(25 * (1 - 0.5 * cold_prot)))
+	target.stamina_add(stam_amt)
 
 /datum/status_effect/buff/frostbite/tick()
 	var/mob/living/target = owner
-	target.stamina_add(5)
+	var/tick_stam = 5
+	if(REALISTIC_COMBAT_ENABLED && ishuman(target))
+		var/mob/living/carbon/human/H = target
+		var/cold_prot = clamp(H.get_cold_protection(BODYTEMP_COLD_LEVEL_ONE_MAX), 0, 1)
+		tick_stam = max(2, round(5 * (1 - 0.5 * cold_prot)))
+	target.stamina_add(tick_stam)
 	// When stamcrit, removes it to prevent it from chaining too hard
 	if(target.stamina >= target.max_stamina)
 		target.remove_status_effect(/datum/status_effect/buff/frostbite)

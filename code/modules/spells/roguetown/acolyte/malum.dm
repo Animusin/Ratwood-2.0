@@ -243,30 +243,36 @@
 	var/armor_can_heat = armor && armor.smeltresult && armor.smeltresult != /obj/item/ash
 	var/shirt_can_heat = shirt && shirt.smeltresult && shirt.smeltresult != /obj/item/ash // Full damage if no shirt 
 	var/damage_to_apply = 20 // How much damage should your armor burning you should do.
+	var/total_burn = 0
 	if(user.zone_selected == BODY_ZONE_CHEST)
 		if(armor_can_heat && (!shirt_can_heat && shirt))
 			damage_to_apply = damage_to_apply / 2 // Halve the damage if only armor can heat but shirt can't.
 		if(targeteditem == shirt & armor_can_heat) //this looks redundant but it serves to make sure the damage is doubled if both shirt and armor are metallic.
-			apply_damage_if_covered(target, list(BODY_ZONE_CHEST), armor, CHEST, damage_to_apply)
+			total_burn += apply_damage_if_covered(target, list(BODY_ZONE_CHEST), armor, CHEST, damage_to_apply)
 		else if(targeteditem == armor & shirt_can_heat)
-			apply_damage_if_covered(target, list(BODY_ZONE_CHEST), shirt, CHEST, damage_to_apply)
-	apply_damage_if_covered(target, list(BODY_ZONE_CHEST), targeteditem, CHEST, damage_to_apply)
-	apply_damage_if_covered(target, list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM), targeteditem, ARMS|HANDS, damage_to_apply)
-	apply_damage_if_covered(target, list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG), targeteditem, GROIN|LEGS|FEET, damage_to_apply)
-	apply_damage_if_covered(target, list(BODY_ZONE_HEAD), targeteditem, HEAD|HAIR|NECK|NOSE|MOUTH|EARS|EYES, damage_to_apply)
+			total_burn += apply_damage_if_covered(target, list(BODY_ZONE_CHEST), shirt, CHEST, damage_to_apply)
+	total_burn += apply_damage_if_covered(target, list(BODY_ZONE_CHEST), targeteditem, CHEST, damage_to_apply)
+	total_burn += apply_damage_if_covered(target, list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM), targeteditem, ARMS|HANDS, damage_to_apply)
+	total_burn += apply_damage_if_covered(target, list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG), targeteditem, GROIN|LEGS|FEET, damage_to_apply)
+	total_burn += apply_damage_if_covered(target, list(BODY_ZONE_HEAD), targeteditem, HEAD|HAIR|NECK|NOSE|MOUTH|EARS|EYES, damage_to_apply)
+	if(REALISTIC_COMBAT_ENABLED && iscarbon(target) && total_burn > 0)
+		target.apply_realistic_trauma_shock(total_burn, "burn")
 	show_visible_message(target, "[target]'s [targeteditem.name] glows brightly, searing their flesh.", "My [targeteditem.name] glows brightly, It burns!")
 	playsound(get_turf(target), 'sound/misc/frying.ogg', 100, FALSE, -1)
 
 /proc/apply_damage_if_covered(mob/living/carbon/target, list/body_zones, obj/item/clothing/targeteditem, mask, damage)
 	var/datum/effect_system/spark_spread/sparks = new()
 	var/obj/item/bodypart/affecting = null
+	var/applied = 0
 	for(var/zone in body_zones)
 		if(targeteditem.body_parts_covered & mask)
 			affecting = target.get_bodypart(zone)
 		if(affecting)
 			affecting.receive_damage(0, damage)
+			applied += damage
 			sparks.set_up(1, 1, get_turf(target))
 			sparks.start()
+	return applied
 
 /obj/effect/proc_holder/spell/invoked/vigorousexchange/cast(list/targets, mob/living/carbon/user = usr)
 	. = ..()

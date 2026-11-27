@@ -2,14 +2,17 @@
 // Safe before config load via CONFIG_GET_OR_DEFAULT; defaults to FALSE.
 #define REALISTIC_COMBAT_ENABLED CONFIG_GET_OR_DEFAULT(flag/realistic_combat)
 
-// Armor material rigidity tiers (R1 / M2)
+// Armor material rigidity tiers (R1 / M2, expanded F18)
 #define ARMOR_RIGIDITY_NONE 0
 #define ARMOR_RIGIDITY_CLOTH_LEATHER 1
 #define ARMOR_RIGIDITY_GAMBESON 2
-#define ARMOR_RIGIDITY_MAILLE 3
-#define ARMOR_RIGIDITY_PLATE 4
+#define ARMOR_RIGIDITY_THICK_LEATHER 3
+#define ARMOR_RIGIDITY_REINFORCED_LEATHER 4
+#define ARMOR_RIGIDITY_MAILLE 5
+#define ARMOR_RIGIDITY_PLATE 6
 
-// Armor rigidity classification helpers (M2)
+// Armor rigidity classification helpers (M2, F18)
+#define ARMOR_IS_THICK_LEATHER(rigidity) ((rigidity) >= ARMOR_RIGIDITY_THICK_LEATHER && (rigidity) <= ARMOR_RIGIDITY_REINFORCED_LEATHER)
 #define ARMOR_IS_RIGID(rigidity) ((rigidity) >= ARMOR_RIGIDITY_PLATE)
 #define ARMOR_IS_METALLIC(rigidity) ((rigidity) >= ARMOR_RIGIDITY_MAILLE)
 #define ARMOR_IS_SOFT(rigidity) ((rigidity) > ARMOR_RIGIDITY_NONE && (rigidity) <= ARMOR_RIGIDITY_GAMBESON)
@@ -100,10 +103,27 @@
 #define SHOCK_MULT_CONVERTED_BLUNT 1.6
 #define SHOCK_MULT_SLASH 0.55
 #define SHOCK_MULT_STAB 0.5
+#define SHOCK_MULT_LIGHTNING 1.65
+#define SHOCK_MULT_BURN 0.75
+#define SHOCK_MULT_COLD 0.35
+#define SHOCK_MULT_MAGIC 0.60
 #define DELAYED_SHOCK_MULT_BLUNT 0.4
 #define DELAYED_SHOCK_MULT_SLASH 1.05
 #define DELAYED_SHOCK_MULT_STAB 1.1
+#define DELAYED_SHOCK_MULT_LIGHTNING 0.55
+#define DELAYED_SHOCK_MULT_BURN 0.70
+#define DELAYED_SHOCK_MULT_COLD 0.45
+#define DELAYED_SHOCK_MULT_MAGIC 0.60
 #define BLUNT_STAMINA_DRAIN_RATIO 0.85
+#define LIGHTNING_STAMINA_DRAIN_RATIO 0.40
+#define COLD_STAMINA_DRAIN_RATIO 0.35
+
+// Magic/electrical conductivity & insulation multipliers (F17 / F18)
+#define METALLIC_CONDUCTIVITY_UNPADDED 1.35
+#define METALLIC_CONDUCTIVITY_PADDED 1.0
+#define REINFORCED_CONDUCTIVITY_UNPADDED 1.15
+#define REINFORCED_CONDUCTIVITY_PADDED 0.95
+#define SOFT_INSULATION_CONDUCTIVITY 0.75
 
 // Heavy armor fatigue parameters (R4 / M4)
 #define HEAVY_ARMOR_STEP_DRAIN_BASE 0.45

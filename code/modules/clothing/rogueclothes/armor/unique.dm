@@ -33,7 +33,7 @@
 	blade_dulling = DULLING_BASHCHOP
 	sewrepair = TRUE
 	nodismemsleeves = TRUE
-	sellprice = 20
+	sellprice = 28
 	armor_class = ARMOR_CLASS_LIGHT
 	allowed_race = NON_DWARVEN_RACE_TYPES
 	flags_inv = HIDEBOOB|HIDECROTCH
@@ -47,6 +47,8 @@
 	icon_state = "eastsuit2"
 	item_state = "eastsuit2"
 	armor = ARMOR_LEATHER_STUDDED // Makes it the equivalence of studded with less integrity and better armor 
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
 
 //craftable variation of eastsuit, essentially requiring the presence of a tailor with relevant materials
@@ -59,12 +61,15 @@
 	item_state = "eastsuit1"
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
 	armor = ARMOR_LEATHER_STUDDED 
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
 
 /obj/item/clothing/suit/roguetown/armor/basiceast/mentorsuit/decorative
 	name = "decorative mentor robe"
 	desc = "An old dopo robe worn purely for its eastern style."
 	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 0, "acid" = 0)
+	armor_rigidity = ARMOR_RIGIDITY_NONE
 	prevent_crits = null
 
 
@@ -73,9 +78,11 @@
 	desc = "Flower-styled robes, said to have been infused with magical protection. The Merchant Guild says that this is from the southern Kazengite region."
 	icon_state = "eastsuit4"
 	item_state = "eastsuit4"
-	armor = ARMOR_LEATHER_STUDDED
+	armor = list("blunt" = 75, "slash" = 85, "stab" = 65, "piercing" = 50, "fire" = 0, "acid" = 0, "magic" = 25)
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 25 // Head Honcho gets a buff
-	sellprice = 25
+	sellprice = 35
 
 /obj/item/clothing/suit/roguetown/armor/basiceast/captainrobe/decorative
 	name = "decorative flowery robe"
@@ -150,6 +157,8 @@
 	icon_state = "huus"
 	item_state = "huus"
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	realistic_slowdown = 0.15
 	prevent_crits = list(BCLASS_CUT,BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	slot_flags = ITEM_SLOT_ARMOR

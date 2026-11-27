@@ -10,7 +10,7 @@
 
 /datum/supply_pack/rogue/armor_exotic/hammerhold_pack_light
 	name = "Ravager Leather Set (Light)"
-	cost = 175
+	cost = 210
 	contains = list(
 		/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn,
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/gronn,

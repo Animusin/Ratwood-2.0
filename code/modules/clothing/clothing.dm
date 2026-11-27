@@ -58,6 +58,14 @@
 	var/armor_class = ARMOR_CLASS_NONE
 	/// Material rigidity tier (ARMOR_RIGIDITY_*). Nullable so subtypes without explicit assignment auto-derive once.
 	var/armor_rigidity = null
+	/// True for conjured/magical wards (fate weaver, dragonhide, arcyne barrier, dragonscale) that ignore mundane rigidity.
+	var/is_magical_ward = FALSE
+	/// True for leather/scale armor with metallic studs, splints, or coin inlays (partial conductivity and gap behavior).
+	var/has_metal_reinforcement = FALSE
+	/// True for seamless monster hides or cuir-bouilli armor with zero stab gap exposure.
+	var/seamless_hide = FALSE
+	/// Additional movement slowdown applied ONLY when REALISTIC_COMBAT_ENABLED.
+	var/realistic_slowdown = 0
 
 	var/naledicolor = FALSE
 
@@ -318,6 +326,8 @@
 /obj/item/clothing/proc/derive_armor_rigidity()
 	if(!armor)
 		return ARMOR_RIGIDITY_NONE
+	if(is_magical_ward)
+		return ARMOR_RIGIDITY_NONE
 	var/blunt_r = armor.getRating("blunt")
 	var/slash_r = armor.getRating("slash")
 	var/stab_r = armor.getRating("stab")
@@ -330,6 +340,10 @@
 		return ARMOR_RIGIDITY_MAILLE
 	if(blunt_r >= 50 && slash_r <= 50 && stab_r <= 50)
 		return ARMOR_RIGIDITY_GAMBESON
+	if(slash_r >= 80 && stab_r >= 60)
+		return ARMOR_RIGIDITY_REINFORCED_LEATHER
+	if(blunt_r >= 75 && slash_r >= 70)
+		return ARMOR_RIGIDITY_THICK_LEATHER
 	return ARMOR_RIGIDITY_CLOTH_LEATHER
 
 /obj/item/clothing/MouseDrop(atom/over_object)

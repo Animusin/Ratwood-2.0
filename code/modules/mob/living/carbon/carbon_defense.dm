@@ -359,7 +359,7 @@
 		stuttering += 2
 		emote("painscream")
 	addtimer(CALLBACK(src, PROC_REF(secondary_shock), should_stun), 20)
-	return shock_damage
+	return REALISTIC_COMBAT_ENABLED ? . : shock_damage
 
 ///Called slightly after electrocute act to reduce jittering and apply a secondary stun.
 /mob/living/carbon/proc/secondary_shock(should_stun)

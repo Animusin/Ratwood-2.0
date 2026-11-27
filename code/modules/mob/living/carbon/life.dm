@@ -120,9 +120,26 @@
 	else if(norm_flag == "stab" || norm_flag == "piercing")
 		instant = damage_amount * SHOCK_MULT_STAB
 		delayed = damage_amount * DELAYED_SHOCK_MULT_STAB
+	else if(norm_flag == "lightning")
+		instant = damage_amount * SHOCK_MULT_LIGHTNING
+		delayed = damage_amount * DELAYED_SHOCK_MULT_LIGHTNING
+	else if(norm_flag == "burn")
+		instant = damage_amount * SHOCK_MULT_BURN
+		delayed = damage_amount * DELAYED_SHOCK_MULT_BURN
+	else if(norm_flag == "cold")
+		instant = damage_amount * SHOCK_MULT_COLD
+		delayed = damage_amount * DELAYED_SHOCK_MULT_COLD
+		if(ishuman(src) && damage_amount > 0 && !HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+			var/mob/living/carbon/human/human_cold = src
+			var/datum/realistic_hit_context/hit_ctx_cold = human_cold.active_hit_context
+			if(!hit_ctx_cold || hit_ctx_cold.world_time != world.time || hit_ctx_cold.stamina_drain <= 0)
+				stamina_add(round(damage_amount * COLD_STAMINA_DRAIN_RATIO))
+	else if(norm_flag == "magic")
+		instant = damage_amount * SHOCK_MULT_MAGIC
+		delayed = damage_amount * DELAYED_SHOCK_MULT_MAGIC
 	else
-		instant = damage_amount * 0.5
-		delayed = damage_amount * 0.5
+		instant = damage_amount * SHOCK_MULT_MAGIC
+		delayed = damage_amount * DELAYED_SHOCK_MULT_MAGIC
 
 	var/datum/status_effect/buff/combat_adrenaline/adrenaline = has_status_effect(/datum/status_effect/buff/combat_adrenaline)
 	if(adrenaline)

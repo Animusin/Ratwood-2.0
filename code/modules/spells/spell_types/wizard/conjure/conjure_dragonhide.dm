@@ -44,6 +44,8 @@
 	boobed = FALSE
 	flags_inv = null
 	armor_class = ARMOR_CLASS_NONE
+	armor_rigidity = ARMOR_RIGIDITY_NONE
+	is_magical_ward = TRUE
 	blade_dulling = DULLING_BASHCHOP
 	blocksound = PLATEHIT
 	armor = ARMOR_DRAGONHIDE

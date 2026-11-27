@@ -8,7 +8,7 @@
 	sewrepair = TRUE
 	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
 	armor = ARMOR_LEATHER_GOOD
-	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
 	sellprice = 18
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_LEG_HARDLEATHER

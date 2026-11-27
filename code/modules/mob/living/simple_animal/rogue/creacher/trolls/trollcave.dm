@@ -11,10 +11,10 @@
 		/obj/item/reagent_containers/food/snacks/rogue/meat/steak/troll = 2,
 		/obj/item/natural/bundle/bone/full = 1,
 		/obj/item/alch/horn = 1, 
-		/obj/item/natural/hide = 2)
+		/obj/item/natural/hide/troll = 2)
 	butcher_results = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/steak/troll = 3,
-		/obj/item/natural/hide = 3,
+		/obj/item/natural/hide/troll = 3,
 		/obj/item/natural/bundle/bone/full = 1,
 		/obj/item/alch/sinew = 5,
 		/obj/item/alch/horn = 2,
@@ -23,7 +23,7 @@
 		)
 	perfect_butcher_results = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/steak/troll = 5,
-		/obj/item/natural/hide = 5,
+		/obj/item/natural/hide/troll = 5,
 		/obj/item/natural/bundle/bone/full = 1, 
 		/obj/item/alch/sinew = 7, 
 		/obj/item/alch/horn = 2, 

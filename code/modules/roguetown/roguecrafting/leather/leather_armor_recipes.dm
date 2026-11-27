@@ -1,3 +1,17 @@
+/datum/crafting_recipe/roguetown/leather/boiled_leather
+	name = "boiled leather"
+	result = list(/obj/item/natural/hide/cured/boiled)
+	reqs = list(
+		/obj/item/natural/hide/cured = 2,
+		/obj/item/reagent_containers/food/snacks/tallow = 1,
+		/datum/reagent/water = 10,
+		)
+	tools = list()
+	subtype_reqs = FALSE
+	craftdiff = 3
+	sellprice = 12
+	display_category = ITEM_CAT_RAW_MATERIAL_ORGANIC
+
 /datum/crafting_recipe/roguetown/leather/armor
 	abstract_type = /datum/crafting_recipe/roguetown/leather/armor
 	category = "Armor"
@@ -5,7 +19,7 @@
 /datum/crafting_recipe/roguetown/leather/armor/lgorget
 	name = "hardened leather gorget"
 	result = /obj/item/clothing/neck/roguetown/leather
-	reqs = list(/obj/item/natural/hide/cured = 1,
+	reqs = list(/obj/item/natural/hide/cured/boiled = 1,
 				/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	display_category = ITEM_CAT_ARMOR_NECK
@@ -13,7 +27,7 @@
 /datum/crafting_recipe/roguetown/leather/armor/heavybracers
 	name = "hardened leather bracers"
 	result = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
-	reqs = list(/obj/item/natural/hide/cured = 2,
+	reqs = list(/obj/item/natural/hide/cured/boiled = 1,
 				/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	display_category = ITEM_CAT_ARMOR_BRACERS
@@ -62,8 +76,7 @@
 	name = "hardened leather pants"
 	result = list(/obj/item/clothing/under/roguetown/heavy_leather_pants)
 	reqs = list(
-		/obj/item/natural/hide/cured = 3,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
+		/obj/item/natural/hide/cured/boiled = 2,
 		/obj/item/natural/fibers = 1,
 		)
 	sellprice = 20
@@ -74,8 +87,7 @@
 	name = "hardened leather shorts"
 	result = list(/obj/item/clothing/under/roguetown/heavy_leather_pants/shorts)
 	reqs = list(
-		/obj/item/natural/hide/cured = 2, //they cover less, you see
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
+		/obj/item/natural/hide/cured/boiled = 1, //they cover less, you see
 		/obj/item/natural/fibers = 1,
 		)
 	sellprice = 20
@@ -85,9 +97,8 @@
 /datum/crafting_recipe/roguetown/leather/armor/helmet/advanced
 	name = "hardened leather helmet"
 	result = /obj/item/clothing/head/roguetown/helmet/leather/advanced
-	reqs = list(/obj/item/natural/hide/cured = 1,
-				/obj/item/natural/fibers = 1,
-				/obj/item/reagent_containers/food/snacks/tallow = 1)
+	reqs = list(/obj/item/natural/hide/cured/boiled = 1,
+				/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
@@ -117,8 +128,7 @@
 	name = "hardened leather armor"
 	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy
 	reqs = list(
-		/obj/item/natural/hide/cured = 3,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
+		/obj/item/natural/hide/cured/boiled = 2,
 		/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	display_category = ITEM_CAT_ARMOR_LIGHT
@@ -127,8 +137,7 @@
 	name = "fencing jacket"	//Expensive on purpose.
 	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/freifechter
 	reqs = list(
-		/obj/item/natural/hide/cured = 4,
-		/obj/item/reagent_containers/food/snacks/tallow = 2,
+		/obj/item/natural/hide/cured/boiled = 2,
 		/obj/item/natural/fibers = 4
 	)
 	craftdiff = 4
@@ -138,9 +147,8 @@
 	name = "hardened leather coat"
 	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
 	reqs = list(
-		/obj/item/natural/hide/cured = 4,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
-		/obj/item/natural/fibers = 1)
+		/obj/item/natural/hide/cured/boiled = 2,
+		/obj/item/natural/fibers = 2)
 	craftdiff = 5
 	display_category = ITEM_CAT_ARMOR_LIGHT
 
@@ -148,8 +156,7 @@
 	name = "hardened leather jacket"
 	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket
 	reqs = list(
-		/obj/item/natural/hide/cured = 3,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
+		/obj/item/natural/hide/cured/boiled = 2,
 		/obj/item/natural/fibers = 1)
 	craftdiff = 4
 	display_category = ITEM_CAT_ARMOR_LIGHT
@@ -173,8 +180,36 @@
 	name = "leather coat"
 	result = /obj/item/clothing/armor/leather/jacket/leathercoat/duelcoat
 	reqs = list(
-		/obj/item/natural/hide/cured = 4,
-		/obj/item/reagent_containers/food/snacks/tallow = 1,
-		/obj/item/natural/fibers = 1)
+		/obj/item/natural/hide/cured/boiled = 2,
+		/obj/item/natural/fibers = 2)
+	craftdiff = 5
+	display_category = ITEM_CAT_ARMOR_LIGHT
+
+/datum/crafting_recipe/roguetown/leather/armor/direbear_coat
+	name = "direbear hide coat"
+	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear
+	reqs = list(
+		/obj/item/natural/hide/cured/direbear = 3,
+		/obj/item/natural/fur/direbear = 1,
+		/obj/item/natural/fibers = 2)
+	craftdiff = 5
+	display_category = ITEM_CAT_ARMOR_LIGHT
+
+/datum/crafting_recipe/roguetown/leather/armor/trollskin_jerkin
+	name = "trollskin jerkin"
+	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/troll
+	reqs = list(
+		/obj/item/natural/hide/cured/troll = 3,
+		/obj/item/natural/fibers = 2)
+	craftdiff = 6
+	display_category = ITEM_CAT_ARMOR_LIGHT
+
+/datum/crafting_recipe/roguetown/leather/armor/chitin_armor
+	name = "chitin scale coat"
+	result = /obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin
+	reqs = list(
+		/obj/item/carvedgem/chitin/rawchitin = 4,
+		/obj/item/natural/hide/cured/boiled = 1,
+		/obj/item/natural/fibers = 2)
 	craftdiff = 5
 	display_category = ITEM_CAT_ARMOR_LIGHT

@@ -62,7 +62,8 @@
 	item_state = "ironsplintlegs"
 	max_integrity = ARMOR_INT_LEG_IRON_CHAIN
 	armor = ARMOR_LEATHER_STUDDED
-	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	anvilrepair = /datum/skill/craft/armorsmithing

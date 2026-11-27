@@ -22,6 +22,8 @@
 	var/is_backstab = FALSE
 	var/is_aimed_strike = FALSE
 	var/is_prone_target = FALSE
+	var/is_ward_hit = FALSE
+	var/conductivity_mult = 1.0
 	var/hit_sound_override = null
 	var/feedback_msg = null
 	var/world_time = 0
@@ -53,6 +55,8 @@
 	is_backstab = FALSE
 	is_aimed_strike = FALSE
 	is_prone_target = FALSE
+	is_ward_hit = FALSE
+	conductivity_mult = 1.0
 	hit_sound_override = null
 	feedback_msg = null
 	world_time = world.time

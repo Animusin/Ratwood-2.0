@@ -64,9 +64,16 @@
 		return
 	def_zone = bullet_hit_accuracy_check(P.accuracy + P.bonus_accuracy, def_zone)
 	var/effective_flag = P.flag
-	if(REALISTIC_COMBAT_ENABLED && P.woundclass == BCLASS_BLUNT && P.flag == "piercing")
-		effective_flag = "blunt"
-	var/ap = (effective_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : P.armor_penetration
+	var/ap = P.armor_penetration
+	if(REALISTIC_COMBAT_ENABLED)
+		if(P.woundclass == BCLASS_BLUNT && P.flag == "piercing")
+			effective_flag = "blunt"
+		else if(istype(P, /obj/projectile/energy/ice_shard) || istype(P, /obj/projectile/energy/divineblast) || istype(P, /obj/projectile/energy/unholyblast))
+			effective_flag = "magic"
+		else if(istype(P, /obj/projectile/energy/airblade) && P.woundclass != BCLASS_BLUNT)
+			effective_flag = (P.woundclass == BCLASS_STAB) ? "stab" : "slash"
+			ap = max(ap, 50)
+	ap = (effective_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : ap
 	next_attack_msg.Cut()
 	var/armor = run_armor_check(def_zone, effective_flag, "", "", armor_penetration = ap, damage = P.damage, blade_dulling = P.woundclass, used_weapon = P, attacker = P.firer)
 	var/mob/living/carbon/human/H_target = ishuman(src) ? src : null
@@ -82,10 +89,15 @@
 			nodmg = TRUE
 			if(!hit_ctx?.feedback_msg)
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
-			if(REALISTIC_COMBAT_ENABLED && ishuman(src) && hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+			if(REALISTIC_COMBAT_ENABLED && ishuman(src) && hit_ctx?.damage_type == "slash" && hit_ctx.effective_d_type == "blunt" && hit_ctx.converted_blunt_damage > 0)
 				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, def_zone, 0))
 					var/obj/item/bodypart/BP = H_target.get_bodypart(check_zone(def_zone))
 					BP?.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, null, def_zone, crit_message = TRUE, weapon = P, armor_penetration = 0)
+		else if(REALISTIC_COMBAT_ENABLED && hit_ctx?.effective_d_type == "lightning" && ishuman(src) && hit_ctx.conductivity_mult > 1.0)
+			var/net_dam = max(P.damage - armor, 0)
+			var/extra_shock = round(net_dam * (hit_ctx.conductivity_mult - 1.0), 0.5)
+			if(extra_shock > 0)
+				apply_damage(extra_shock, BURN, def_zone, 0)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -164,7 +176,7 @@
 				nodmg = TRUE
 				if(!hit_ctx?.feedback_msg)
 					next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
-				if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+				if(hit_ctx?.damage_type == "slash" && hit_ctx.effective_d_type == "blunt" && hit_ctx.converted_blunt_damage > 0)
 					if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, zone, 0) && iscarbon(src))
 						var/obj/item/bodypart/affecting_conv = get_bodypart(zone)
 						affecting_conv?.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, thrower_mob, affecting_conv.body_zone, crit_message = TRUE, weapon = I)

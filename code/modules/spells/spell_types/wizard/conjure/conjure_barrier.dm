@@ -47,6 +47,8 @@
 	boobed = FALSE
 	flags_inv = null
 	armor_class = ARMOR_CLASS_NONE
+	armor_rigidity = ARMOR_RIGIDITY_NONE
+	is_magical_ward = TRUE
 	blade_dulling = DULLING_BASHCHOP
 	blocksound = list('modular_azurepeak/sound/spellbooks/crystal.ogg', 'modular_azurepeak/sound/spellbooks/glass.ogg')
 	armor = ARMOR_BARRIER//20 across the board, except fire and acid, get 30.

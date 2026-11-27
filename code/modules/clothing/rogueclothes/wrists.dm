@@ -304,7 +304,8 @@
 	icon_state = "ironsplintarms"
 	item_state = "ironsplintarms"
 	armor = ARMOR_LEATHER_STUDDED
-	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
 	blocksound = SOFTHIT
 	max_integrity = ARMOR_INT_SIDE_IRON
 	smeltresult = /obj/item/ingot/iron

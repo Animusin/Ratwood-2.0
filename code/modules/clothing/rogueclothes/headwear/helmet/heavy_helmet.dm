@@ -951,7 +951,7 @@
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic
 	name = "blessed druid helm"
 	desc = "A helm grown deep within Dendor's sanctified grove, hardened by ancient sap and ritual fire. It turns aside both blade and piercing thrust, though a skilled slasher may still find purchase."
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0)
+	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 25)
 
 /obj/item/clothing/head/roguetown/helmet/heavy/elven_helm/druidic/Initialize(mapload)
 	. = ..()
@@ -1196,7 +1196,7 @@
 	icon = 'icons/roguetown/clothing/special/mimichead.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/mimichead.dmi'
 	icon_state = "mimichead"
-	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0)//druid helmet stats, seems fitting cause it's magic wood
+	armor = list("blunt" = 100, "slash" = 65, "stab" = 130, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 25)//druid helmet stats, seems fitting cause it's magic wood
 	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
 	max_integrity = ARMOR_INT_HELMET_HEAVY_IRON
 	flags_inv = HIDEEARS|HIDEFACE|HIDESNOUT|HIDEHAIR|HIDEFACIALHAIR

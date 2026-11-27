@@ -97,6 +97,9 @@
 	icon = 'icons/roguetown/clothing/special/warden.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/warden.dmi'
 	icon_state = "forestleather"
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
+	realistic_slowdown = 0.25
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 
@@ -106,6 +109,8 @@
 	icon_state = "forestbrig"
 	armor = ARMOR_BRIGANDINE
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0
 	blocksound = PLATEHIT
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + 50
 	equip_delay_self = 4 SECONDS
@@ -116,6 +121,8 @@
 	desc = "A hardened leather harness with a reinforced pauldron worn over a maille coat. Imbued with Dendor's essence, it is built sturdier for front-line fighting."
 	armor = ARMOR_CUIRASS
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0
 	blocksound = PLATEHIT
 	armor_class = ARMOR_CLASS_MEDIUM
 	max_integrity = ARMOR_INT_CHEST_MEDIUM_STEEL + 30
@@ -126,6 +133,8 @@
 	icon_state = "forestbrig"
 	armor = ARMOR_CUIRASS
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0
 	max_integrity = ARMOR_INT_CHEST_PLATE_BRIGANDINE + 20
 	equip_delay_self = 4 SECONDS
 	smeltresult = /obj/item/ingot/steel
@@ -137,6 +146,9 @@
 	item_state = "studleather"
 	blocksound = SOFTHIT
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
+	realistic_slowdown = 0.25
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	nodismemsleeves = TRUE
 	body_parts_covered = COVERAGE_TORSO
@@ -152,6 +164,10 @@
 	desc = "Treated, water-boiled and composite-layered leather armor of fine Otavan make."
 	icon_state = "cuirbouilli"
 	item_state = "cuirbouilli"
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
+	realistic_slowdown = 0.15
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 25
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy
@@ -161,6 +177,8 @@
 	icon_state = "roguearmor_belt"
 	item_state = "roguearmor_belt"
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	realistic_slowdown = 0.15
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 	cold_protection = CHEST
@@ -173,6 +191,8 @@
 	item_state = "roguearmor_coat"
 	body_parts_covered = COVERAGE_ALL_BUT_ARMS
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	realistic_slowdown = 0.15
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
@@ -186,6 +206,10 @@
 	item_state = "cuirbouilli"
 	body_parts_covered = CHEST | VITALS
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
+	realistic_slowdown = 0
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER - 25
 	cold_protection = CHEST | VITALS
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
@@ -198,6 +222,9 @@
 	body_parts_covered = COVERAGE_FULL
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0.20
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 
@@ -206,6 +233,10 @@
 	desc = "A set of lightweight armor fashioned from the scales of the Zybantine \'megarmach\', an armored reptilian creacher that ambushes prey by the riverside, and drags them deep into Abyssor's domain."
 	icon_state = "pangolin"
 	item_state = "pangolin"
+	armor = ARMOR_CHITIN_SCALE
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0.25
 	cold_protection = null
 	min_cold_protection_temperature = BODYTEMP_NORMAL_MIN
 	heat_protection = CHEST | ARM_RIGHT | ARM_LEFT
@@ -222,6 +253,10 @@
 	desc = "A heavy set of hardened robes, lined with fur. The leather is composed of several creatures that were notably difficult to fell by arrow. A proof or rangership among many."
 	icon_state = "hatangafur"
 	item_state = "hatangafur"
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
+	realistic_slowdown = 0.25
 	sellprice = 100
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket
@@ -231,6 +266,8 @@
 	item_state = "leatherjacketo"
 	body_parts_covered = COVERAGE_ALL_BUT_LEGS
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	realistic_slowdown = 0.15
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 	cold_protection = CHEST | ARM_LEFT | ARM_RIGHT
@@ -241,8 +278,64 @@
 	icon_state = "shadowvest"
 	item_state = "shadowvest"
 	body_parts_covered = COVERAGE_FULL
-	armor = ARMOR_LEATHER_STUDDED
+	armor = ARMOR_CHITIN_SCALE
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0.25
 	allowed_race = NON_DWARVEN_RACE_TYPES
+
+/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear
+	name = "direbear hide coat"
+	desc = "A dense, seamless mantle tailored from cured direbear hide. Heavy and warm, it turns aside blades and bludgeons alike."
+	icon_state = "roguearmor_coat"
+	item_state = "roguearmor_coat"
+	color = "#3d352e"
+	body_parts_covered = COVERAGE_ALL_BUT_ARMS
+	armor = ARMOR_LEATHER_DIREBEAR
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+	max_integrity = ARMOR_INT_CHEST_LIGHT_ELITE
+	realistic_slowdown = 0.35
+	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
+	min_cold_protection_temperature = 50
+	salvage_result = /obj/item/natural/hide/cured/direbear
+
+/obj/item/clothing/suit/roguetown/armor/leather/heavy/troll
+	name = "trollskin jerkin"
+	desc = "A thick, rubbery jerkin stitched from cured troll hide. Its caustic-resistant hide absorbs savage blows."
+	icon_state = "roguearmor_belt"
+	item_state = "roguearmor_belt"
+	color = "#4b5a42"
+	body_parts_covered = COVERAGE_TORSO
+	armor = ARMOR_LEATHER_TROLL
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+	max_integrity = 375
+	realistic_slowdown = 0.40
+	cold_protection = CHEST
+	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	salvage_result = /obj/item/natural/hide/cured/troll
+
+/obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin
+	name = "chitin scale coat"
+	desc = "Overlapping chitin plates laced onto cured leather backing, offering fierce cut, thrust, and heat resistance."
+	icon_state = "pangolin"
+	item_state = "pangolin"
+	color = "#544960"
+	body_parts_covered = COVERAGE_ALL_BUT_ARMS
+	armor = ARMOR_CHITIN_SCALE
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+	max_integrity = ARMOR_INT_CHEST_LIGHT_ELITE
+	realistic_slowdown = 0.30
+	heat_protection = CHEST | ARM_RIGHT | ARM_LEFT
+	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+	salvage_result = /obj/item/carvedgem/chitin/rawchitin
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/freifechter
 	name = "fencing jacket"
@@ -250,6 +343,7 @@
 	icon_state = "freijacket"
 	item_state = "freijacket"
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM + 35
+	realistic_slowdown = 0
 	detail_tag = "_detail"
 	color = "#5E4440"
 	detail_color = "#c08955"
@@ -275,6 +369,7 @@
 	icon_state = "freijacket"
 	item_state = "freijacket"
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
+	realistic_slowdown = 0
 	color = "#313131"
 
 /obj/item/clothing/suit/roguetown/armor/leather/bikini
@@ -293,6 +388,7 @@
 	body_parts_covered = CHEST|GROIN
 	icon_state = "studleatherkini"
 	item_state = "studleatherkini"
+	realistic_slowdown = 0
 	allowed_sex = list(MALE, FEMALE)
 	allowed_race = CLOTHED_RACES_TYPES
 
@@ -366,6 +462,8 @@
 
 	slot_flags = ITEM_SLOT_ARMOR
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
+	realistic_slowdown = 0
 	body_parts_covered = COVERAGE_ALL_BUT_LEGS
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
@@ -415,6 +513,9 @@
 	icon_state = "hand"
 	item_state = "hand"
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
+	realistic_slowdown = 0.25
 	body_parts_covered = COVERAGE_ALL_BUT_LEGS
 
 /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir

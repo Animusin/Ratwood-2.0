@@ -9,6 +9,10 @@
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/gronn.dmi'
 	icon_state = "gronnleatherhelm"
 	item_state = "gronnleatherhelm"
+	armor = ARMOR_GRONN_LIGHT
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	blocksound = SOFTHIT
+	has_metal_reinforcement = FALSE
 	block2add = null
 	body_parts_covered = HEAD|HAIR|EARS|EYES|NOSE
 	worn_x_dimension = 32
@@ -25,6 +29,9 @@
 	icon_state = "gronnleatherarmor"
 	item_state = "gronnleatherarmor"
 	armor = ARMOR_GRONN_LIGHT
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	realistic_slowdown = 0.25
 	cold_protection = CHEST
 	min_cold_protection_temperature = 50
 
@@ -35,11 +42,12 @@
 	icon_state = "gronnleatherpants"
 	item_state = "gronnleatherpants"
 	armor = ARMOR_GRONN_LIGHT
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
 	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_SMASH)
 	max_integrity = ARMOR_INT_LEG_HARDLEATHER
 	icon = 'icons/roguetown/clothing/special/gronn.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/gronn.dmi'
-	armor = ARMOR_GRONN_LIGHT
 	cold_protection = GROIN
 	min_cold_protection_temperature = 50
 
@@ -80,6 +88,9 @@
 	item_state = "gronnfurhood"
 	bloody_icon = 'icons/effects/blood64.dmi'
 	armor = ARMOR_LEATHER_GOOD
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = FALSE
+	seamless_hide = TRUE
 	flags_inv = HIDEEARS|HIDEFACE
 	worn_x_dimension = 32
 	worn_y_dimension = 48
@@ -206,6 +217,9 @@
 	name = "ownel helmet"
 	desc = "A full helmet that protects the eyes and head well, \
 			The slits decorated with a harsh gold dye are said to give those the ability to see keenly like a bird."
+	armor = ARMOR_PLATE
+	armor_rigidity = ARMOR_RIGIDITY_PLATE
+	blocksound = PLATEHIT
 	icon_state = "gronnhelm"
 	item_state = "gronnhelm"
 

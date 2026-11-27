@@ -13,17 +13,17 @@
 
 /datum/supply_pack/rogue/light_armor/leather_gorget
 	name = "Leather Gorget"
-	cost = 26 // Base sellprice of 10
+	cost = 32 // T2 boiled leather
 	contains = list(/obj/item/clothing/neck/roguetown/leather)
 
 /datum/supply_pack/rogue/light_armor/leather_bracers
 	name = "Hardened Leather Bracers"
-	cost = 26 // Base sellprice of 10
+	cost = 32 // T2 boiled leather
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/leather/heavy)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_pants
 	name = "Hardened Leather Pants"
-	cost = 39 // Base sellprice of 20
+	cost = 48 // T2 boiled leather
 	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants)
 
 /datum/supply_pack/rogue/light_armor/hide_armor
@@ -33,22 +33,22 @@
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_armor
 	name = "Hardened Leather Armor"
-	cost = 39 // Base sellprice of 20
+	cost = 55 // T2 boiled leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy)
 
 /datum/supply_pack/rogue/light_armor/studded_leather_armor
 	name = "Studded Leather Armor"
-	cost = 52 // I added 5 to the base sellprice of 25 because it cost 1 ingot
+	cost = 85 // T3 iron-reinforced leather (clears iron statue floor)
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/studded)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_coat
 	name = "Hardened Leather Coat"
-	cost = 45 // Base sellprice of 25
+	cost = 65 // T2 boiled leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/coat)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_jacket
 	name = "Hardened Leather Jacket"
-	cost = 45 // Base sellprice of 25
+	cost = 60 // T2 boiled leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_gloves
@@ -75,5 +75,5 @@
 
 /datum/supply_pack/rogue/light_armor/studded_leather_hood
 	name = "Studded Leather Hood"
-	cost = 65
+	cost = 80
 	contains = list(/obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced,)

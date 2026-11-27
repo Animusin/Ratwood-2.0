@@ -77,6 +77,8 @@
 	icon_state = "baothashirt"
 	item_state = "baothashirt"
 	armor = ARMOR_LEATHER_STUDDED
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
 	sleeved = null
 	body_parts_covered =  CHEST | GROIN | VITALS | LEGS | ARMS |NECK | HANDS | FEET
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER

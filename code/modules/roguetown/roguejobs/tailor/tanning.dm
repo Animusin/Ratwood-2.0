@@ -41,14 +41,16 @@
 		if(anchored)
 			var/skill_level = max(user.get_skill_level(/datum/skill/craft/tanning))
 			var/work_time = (120 - (skill_level * 15))
-			var/pieces_to_spawn = rand(1, min(skill_level + 1, 6)) //Random number from 1 to skill level
+			var/cured_out = hide.cured_type || /obj/item/natural/hide/cured
+			var/yield_cap = hide.cured_yield_max || 6
+			var/pieces_to_spawn = (yield_cap < 6) ? rand(1, min(max(skill_level, 1), yield_cap)) : rand(1, min(skill_level + 1, yield_cap)) //Random number from 1 to skill level
 			var/sound_played = FALSE
 			to_chat(user, span_warning("I begin scraping the hide's skin..."))
 			if(!do_after(user, work_time, target = user))
 				return
 			playsound(src,pick('sound/items/book_open.ogg','sound/items/book_page.ogg'), 100, FALSE)
 			QDEL_NULL(hide)
-			user.mind.add_sleep_experience(/datum/skill/craft/tanning, user.STAINT * 2) //these numbers may need some revision
+			user.mind?.add_sleep_experience(/datum/skill/craft/tanning, user.STAINT * 2) //these numbers may need some revision
 			update_icon()
 			var/essence_factor = 1 // Chance of getting an essence
 			// Not flat scaling, tilted toward the higher levels
@@ -72,7 +74,7 @@
 						sound_played = TRUE
 						to_chat(user, span_warning("Dendor provides..."))
 						playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
-				new /obj/item/natural/hide/cured(get_turf(user))
+				new cured_out(get_turf(user))
 			return
 		else
 			to_chat(user, span_warning("I need to anchor this down with a wooden stake before I can work this hide."))

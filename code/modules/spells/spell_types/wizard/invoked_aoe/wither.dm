@@ -60,6 +60,9 @@
 			playsound(damage_turf, 'sound/magic/magic_nulled.ogg', 100)
 			return
 		L.adjustFireLoss(damage)
+		if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+			var/mob/living/carbon/CL = L
+			CL.apply_realistic_trauma_shock(damage, "cold")
 		L.apply_status_effect(/datum/status_effect/buff/witherd/)
 		return
 

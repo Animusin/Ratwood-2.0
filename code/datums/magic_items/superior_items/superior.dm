@@ -30,6 +30,10 @@
 	.=..()
 	i.max_integrity += 100
 	i.obj_integrity += 100
+	if(isclothing(i))
+		var/obj/item/clothing/CL = i
+		if(!CL.armor || !CL.armor.getRating("magic"))
+			CL.armor = CL.armor ? CL.armor.modifyRating(magic = 10) : getArmor(magic = 10)
 
 /datum/magic_item/superior/featherstep
 	name = "feather step"
@@ -60,6 +64,12 @@
 	name = "fire resistance"
 	description = "It seems to be absorbing heat!"
 	var/active_item = FALSE
+
+/datum/magic_item/superior/fireresist/on_apply(obj/item/i)
+	. = ..()
+	if(isclothing(i))
+		var/obj/item/clothing/CL = i
+		CL.armor = CL.armor ? CL.armor.modifyRating(fire = 25) : getArmor(fire = 25)
 
 /datum/magic_item/superior/fireresist/on_equip(obj/item/i, mob/living/user, slot)
 	. = ..()

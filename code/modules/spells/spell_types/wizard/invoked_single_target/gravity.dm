@@ -52,11 +52,17 @@
 
 			if(L.STASTR <= 15)
 				L.adjustBruteLoss(60)
+				if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+					var/mob/living/carbon/CL = L
+					CL.apply_realistic_trauma_shock(60, "blunt")
 				L.Knockdown(5)
 				to_chat(L, "<span class='userdanger'>You're magically weighed down, losing your footing!</span>")
 			else
 				L.OffBalance(10)
 				L.adjustBruteLoss(15)
+				if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+					var/mob/living/carbon/CL = L
+					CL.apply_realistic_trauma_shock(15, "blunt")
 				to_chat(L, "<span class='userdanger'>You're magically weighed down, and your strength resist!</span>")
 			
 			

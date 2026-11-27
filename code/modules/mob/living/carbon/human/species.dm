@@ -1973,7 +1973,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					var/blunt_chip_block = H.run_armor_check(selzone, "blunt", armor_penetration = 80)//I hate this. So much.
 					H.apply_damage(Iforce * user.used_intent.blunt_chip_strength, BRUTE, def_zone, blunt_chip_block)//, spread_damage = TRUE)
 					H.next_attack_msg += " <span class='warning'>and yet the force punches through!</span>"//But sometimes it lies!
-			if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+			if(hit_ctx?.damage_type == "slash" && hit_ctx.effective_d_type == "blunt" && hit_ctx.converted_blunt_damage > 0)
 				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, def_zone, 0, H))
 					affecting.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, user, selzone, crit_message = TRUE, weapon = I, armor_penetration = 0)
 		if(!nodmg)
@@ -2157,7 +2157,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			if(REALISTIC_COMBAT_ENABLED && damage_amount > 0)
 				var/datum/realistic_hit_context/shock_ctx = (H.active_hit_context && H.active_hit_context.world_time == world.time) ? H.active_hit_context : null
 				var/eff_type = shock_ctx?.effective_d_type || "blunt"
-				var/is_conv = (shock_ctx?.is_plate_hit && shock_ctx.converted_blunt_damage > 0)
+				var/is_conv = (shock_ctx?.damage_type == "slash" && shock_ctx.effective_d_type == "blunt" && shock_ctx.converted_blunt_damage > 0)
 				H.apply_realistic_trauma_shock(is_conv ? 0 : damage_amount, eff_type, is_conv ? damage_amount : 0)
 		if(BURN)
 			H.damageoverlaytemp = 20

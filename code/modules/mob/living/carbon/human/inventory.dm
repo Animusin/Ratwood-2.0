@@ -228,9 +228,13 @@
 
 /mob/living/carbon/human/equipped_speed_mods()
 	. = ..()
+	var/realistic_on = REALISTIC_COMBAT_ENABLED
 	for(var/sloties in get_all_slots())
 		var/obj/item/thing = sloties
 		. += thing?.slowdown
+		if(realistic_on && isclothing(thing))
+			var/obj/item/clothing/CL = thing
+			. += CL.realistic_slowdown
 
 /mob/living/carbon/human/doUnEquip(obj/item/I, force, newloc, no_move, invdrop = TRUE, silent = FALSE)
 	var/index = get_held_index_of_item(I)

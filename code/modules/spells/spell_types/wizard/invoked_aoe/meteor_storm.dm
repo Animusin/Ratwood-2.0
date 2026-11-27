@@ -81,26 +81,37 @@
 		for(var/mob/living/L in nearby.contents)
 			if(islist(flame_hit) && flame_hit[L]) // already hit by this meteor
 				L.adjustFireLoss(5)
+				if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+					var/mob/living/carbon/CL = L
+					CL.apply_realistic_trauma_shock(5, "burn")
 				continue
 
+			var/meteor_dmg = 0
 			switch(dist)
 				if(0) // Direct impact
+					meteor_dmg = 40
 					L.adjustFireLoss(40)
 					L.adjust_fire_stacks(8)
 					L.ignite_mob()
 					to_chat(L, span_userdanger("You're hit by a meteor!"))
 				if(1) // Very close
+					meteor_dmg = 20
 					L.adjustFireLoss(20)
 					L.adjust_fire_stacks(4)
 					L.ignite_mob()
 					to_chat(L, span_danger("Heat from the meteor sears you!"))
 				if(2) // Nearby
+					meteor_dmg = 10
 					L.adjustFireLoss(10)
 					L.adjust_fire_stacks(2)
 					to_chat(L, span_warning("You feel the scorching blast!"))
 				if(3) // Edge of the blast
+					meteor_dmg = 5
 					L.adjustFireLoss(5)
 					L.adjust_fire_stacks(1)
+			if(REALISTIC_COMBAT_ENABLED && iscarbon(L) && meteor_dmg > 0)
+				var/mob/living/carbon/CL = L
+				CL.apply_realistic_trauma_shock(meteor_dmg, "burn")
 
 			if(islist(flame_hit))
 				flame_hit[L] = TRUE

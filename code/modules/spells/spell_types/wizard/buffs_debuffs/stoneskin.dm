@@ -55,6 +55,7 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/stoneskin
 	effectedstats = list(STATKEY_CON = 5)
 	var/hadcritres = FALSE
+	var/applied_stone_armor = FALSE
 	duration = 1.5 MINUTES
 
 /datum/status_effect/buff/stoneskin/other
@@ -62,6 +63,11 @@
 
 /datum/status_effect/buff/stoneskin/on_apply()
 	. = ..()
+	if(REALISTIC_COMBAT_ENABLED && ishuman(owner))
+		var/mob/living/carbon/human/H = owner
+		if(H.physiology?.armor)
+			H.physiology.armor = H.physiology.armor.modifyRating(blunt = 15, slash = 15, stab = 15, piercing = 15)
+			applied_stone_armor = TRUE
 	var/filter = owner.get_filter(STONESKIN_FILTER)
 	if (!filter)
 		owner.add_filter(STONESKIN_FILTER, 2, list("type" = "outline", "color" = outline_colour, "alpha" = 50, "size" = 1))
@@ -69,6 +75,11 @@
 
 /datum/status_effect/buff/stoneskin/on_remove()
 	. = ..()
+	if(applied_stone_armor && ishuman(owner))
+		var/mob/living/carbon/human/H = owner
+		if(H.physiology?.armor)
+			H.physiology.armor = H.physiology.armor.modifyRating(blunt = -15, slash = -15, stab = -15, piercing = -15)
+	applied_stone_armor = FALSE
 	to_chat(owner, span_warning("The stone shell cracks away."))
 	owner.remove_filter(STONESKIN_FILTER)
 

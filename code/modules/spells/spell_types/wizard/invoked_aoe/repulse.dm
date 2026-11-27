@@ -54,6 +54,9 @@
 				var/mob/living/M = AM
 				M.set_resting(TRUE, TRUE)
 				M.adjustBruteLoss(20)
+				if(REALISTIC_COMBAT_ENABLED && iscarbon(M))
+					var/mob/living/carbon/CM = M
+					CM.apply_realistic_trauma_shock(20, "blunt")
 				to_chat(M, "<span class='danger'>You're slammed into the floor by [user]!</span>")
 		else
 			new sparkle_path(get_turf(AM), get_dir(user, AM)) //created sparkles will disappear on their own

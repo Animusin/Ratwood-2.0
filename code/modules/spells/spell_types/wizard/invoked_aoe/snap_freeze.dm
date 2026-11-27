@@ -75,10 +75,11 @@
 				playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
 				return
 			play_cleave = TRUE
-			if(ishuman(L))
-				L.adjustFireLoss(damage)
-			else
-				L.adjustFireLoss(damage + 30)
+			var/cold_dmg = ishuman(L) ? damage : (damage + 30)
+			L.adjustFireLoss(cold_dmg)
+			if(REALISTIC_COMBAT_ENABLED && iscarbon(L))
+				var/mob/living/carbon/CL = L
+				CL.apply_realistic_trauma_shock(cold_dmg, "cold")
 			if(L.has_status_effect(/datum/status_effect/buff/frostbite))
 				return
 			else

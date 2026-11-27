@@ -118,7 +118,7 @@
 	slot_flags = ITEM_SLOT_ARMOR
 	armor_class = ARMOR_CLASS_HEAVY
 	peel_threshold = 4
-	armor = ARMOR_CUIRASS
+	armor = list("blunt" = 40, "slash" = 100, "stab" = 80, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 15)
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
 	blocksound = PLATEHIT
 	name = "psydonic hauberk"

@@ -57,6 +57,7 @@
 	desc = "Polished gilbranze layers, magewelded into lightweight plate armor. It holds a slot for an arcyne meld to power it."
 	icon_state = "artificerplate"
 	item_state = "artificerplate"
+	armor = list("blunt" = 10, "slash" = 100, "stab" = 80, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 25)
 	armor_class = ARMOR_CLASS_LIGHT // Artificer made gilbranze.
 	var/powered = FALSE
 	var/mode = 1
@@ -77,6 +78,7 @@
 		if(do_after(user, 5 SECONDS, target = src))
 			qdel(I)
 			powered = TRUE
+			armor = armor ? armor.modifyRating(magic = 10) : getArmor(magic = 35)
 			icon_state ="artificerplate_powered"
 			item_state = "artificerplate_powered"
 	.=..()
@@ -197,6 +199,7 @@
 	name = "psydonic half-plate"
 	desc = "A beautiful steel cuirass, fitted with tassets and pauldrons for additional coverage. Lesser clerics of Psydon oft-decorate these sets with dyed cloths, so that those who're wounded can still find salvation in the madness of battle. </br>'..the thrumbing of madness, to think that your suffering was all-for-naught to Adonai's sacrificial lamb..' </br>... </br>With some blessed silver and a blacksmith's assistance, I can turn this half-plate into a set of full-plate armor."
 	icon_state = "ornatehalfplate"
+	armor = list("blunt" = 10, "slash" = 100, "stab" = 80, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 15)
 	smeltresult = /obj/item/ingot/silverblessed
 	body_parts_covered = COVERAGE_FULL // Less durability than proper plate, more expensive to manufacture, and accurate to the sprite.
 
@@ -503,6 +506,7 @@ and crackling with insidious energies."
 	smeltresult = /obj/item/ingot/silverblessed
 	icon_state = "ornatechestplate"
 	item_state = "ornatechestplate"
+	armor = list("blunt" = 10, "slash" = 100, "stab" = 80, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 15)
 	is_silver = TRUE
 
 /obj/item/clothing/suit/roguetown/armor/plate/half/ancient
@@ -558,6 +562,7 @@ and crackling with insidious energies."
 	name = "psydonic cuirass"
 	icon_state = "ornatecuirass"
 	desc = "A beautiful steel cuirass, fitted with tassets for additional coverage. Strips of blessed silver have been meticulously incorporated into the fluting; a laborous decoration that denotes it as originating from the Order of the Silver Psycross. </br>'..the feeling of Aeon's grasp upon your shoulders, imparting the world's burden unto flesh and bone..' </br>... </br>With some blessed silver and a blacksmith's assistance, I can turn this cuirass into a set of half-plate armor."
+	armor = list("blunt" = 10, "slash" = 100, "stab" = 80, "piercing" = 40, "fire" = 0, "acid" = 0, "magic" = 15)
 	smeltresult = /obj/item/ingot/silverblessed
 	is_silver = TRUE
 
@@ -632,7 +637,9 @@ and crackling with insidious energies."
 	equip_delay_self = 4 SECONDS
 	armor_class = ARMOR_CLASS_LIGHT
 	armor = ARMOR_LEATHER_STUDDED
-	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
+	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
+	has_metal_reinforcement = TRUE
+	realistic_slowdown = 0.25
 	blocksound = SOFTHIT
 	cold_protection = CHEST | ARM_LEFT | ARM_RIGHT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX

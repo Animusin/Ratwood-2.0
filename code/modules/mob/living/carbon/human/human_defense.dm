@@ -445,6 +445,7 @@
 
 ///Calculates the siemens coeff based on clothing and species, can also restart hearts.
 /mob/living/carbon/human/electrocute_act(shock_damage, source, siemens_coeff = 1, flags = NONE)
+	var/cond_mult = 1.0
 	//Calculates the siemens coeff based on clothing. Completely ignores the arguments
 	if(flags & SHOCK_TESLA) //I hate this entire block. This gets the siemens_coeff for tesla shocks
 		if(gloves && gloves.siemens_coefficient <= 0)
@@ -458,12 +459,20 @@
 	else if(!(flags & SHOCK_NOGLOVES)) //This gets the siemens_coeff for all non tesla shocks
 		if(gloves)
 			siemens_coeff *= gloves.siemens_coefficient
+	if(REALISTIC_COMBAT_ENABLED)
+		cond_mult = get_realistic_shock_conductivity(BODY_ZONE_CHEST)
+		siemens_coeff *= cond_mult
 	siemens_coeff *= physiology.siemens_coeff
 	siemens_coeff *= dna.species.siemens_coeff
 	. = ..()
 	//Don't go further if the shock was blocked/too weak.
 	if(!.)
 		return
+	if(REALISTIC_COMBAT_ENABLED && !(flags & SHOCK_ILLUSION))
+		if(!HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+			stamina_add(max(1, round(. * LIGHTNING_STAMINA_DRAIN_RATIO * (cond_mult >= 1.25 ? 1.25 : 1.0))))
+		if(. >= 2)
+			apply_realistic_trauma_shock(., "lightning")
 	//Note we both check that the user is in cardiac arrest and can actually heartattack
 	//If they can't, they're missing their heart and this would runtime
 ///	if(undergoing_cardiac_arrest() && can_heartattack() && !(flags & SHOCK_ILLUSION))
@@ -472,6 +481,23 @@
 //			if(heart.Restart() && stat == CONSCIOUS)
 //				to_chat(src, span_notice("I feel my heart beating again!"))
 	electrocution_animation(40)
+
+/mob/living/carbon/human/proc/get_realistic_shock_conductivity(def_zone = BODY_ZONE_CHEST)
+	var/list/layers = get_layered_armor(def_zone, "blunt")
+	var/obj/item/clothing/outer = layers["outer"]
+	var/obj/item/clothing/under = layers["under"]
+	if(!outer)
+		return 1.0
+	var/outer_rig = outer.get_armor_rigidity()
+	var/under_rig = under ? under.get_armor_rigidity() : ARMOR_RIGIDITY_NONE
+	var/has_padding = under && !under.has_metal_reinforcement && (under_rig == ARMOR_RIGIDITY_GAMBESON || under_rig == ARMOR_RIGIDITY_CLOTH_LEATHER || ARMOR_IS_THICK_LEATHER(under_rig))
+	if(ARMOR_IS_METALLIC(outer_rig))
+		return has_padding ? METALLIC_CONDUCTIVITY_PADDED : METALLIC_CONDUCTIVITY_UNPADDED
+	if(outer.has_metal_reinforcement)
+		return has_padding ? REINFORCED_CONDUCTIVITY_PADDED : REINFORCED_CONDUCTIVITY_UNPADDED
+	if(ARMOR_IS_SOFT(outer_rig) || ARMOR_IS_THICK_LEATHER(outer_rig))
+		return SOFT_INSULATION_CONDUCTIVITY
+	return 1.0
 
 /mob/living/carbon/human/emp_act(severity)
 	. = ..()
@@ -952,6 +978,7 @@
 	var/obj/item/clothing/outer = null
 	var/outer_best_rigidity = -1
 	var/outer_best_rating = -1
+	var/is_magic_lookup = (d_type == "magic")
 	for(var/bp in outer_slots)
 		if(!istype(bp, /obj/item/clothing))
 			continue
@@ -962,7 +989,23 @@
 			continue
 		var/rig = C.get_armor_rigidity()
 		var/val = C.armor ? C.armor.getRating(d_type) : 0
+		if(is_magic_lookup)
+			if(val <= 0)
+				continue
+			if(val > outer_best_rating || (val == outer_best_rating && rig > outer_best_rigidity))
+				outer_best_rigidity = rig
+				outer_best_rating = val
+				outer = C
+			continue
 		if(rig <= ARMOR_RIGIDITY_NONE && val <= 0)
+			continue
+		if(C.is_magical_ward)
+			if(val <= 0)
+				continue
+			if(!outer || (outer_best_rigidity < ARMOR_RIGIDITY_MAILLE && val > outer_best_rating))
+				outer_best_rigidity = rig
+				outer_best_rating = val
+				outer = C
 			continue
 		if(rig > outer_best_rigidity || (rig == outer_best_rigidity && val > outer_best_rating))
 			outer_best_rigidity = rig
@@ -987,6 +1030,21 @@
 			continue
 		var/rig = C.get_armor_rigidity()
 		var/val = C.armor ? C.armor.getRating(d_type) : 0
+		if(is_magic_lookup)
+			if(val <= 0)
+				continue
+			if(val > under_best_rating || (val == under_best_rating && rig > under_best_rigidity))
+				second_under = under
+				second_best_rigidity = under_best_rigidity
+				second_best_rating = under_best_rating
+				under = C
+				under_best_rigidity = rig
+				under_best_rating = val
+			else if(val > second_best_rating || (val == second_best_rating && rig > second_best_rigidity))
+				second_under = C
+				second_best_rigidity = rig
+				second_best_rating = val
+			continue
 		if(rig <= ARMOR_RIGIDITY_NONE && val <= 0)
 			continue
 		if(rig > under_best_rigidity || (rig == under_best_rigidity && val > under_best_rating))
@@ -1004,7 +1062,7 @@
 	if(!outer && under)
 		outer = under
 		under = second_under
-	else if(outer && under && ARMOR_IS_METALLIC(under_best_rigidity) && !ARMOR_IS_METALLIC(outer_best_rigidity))
+	else if(!is_magic_lookup && outer && under && ARMOR_IS_METALLIC(under_best_rigidity) && !ARMOR_IS_METALLIC(outer_best_rigidity))
 		var/obj/item/clothing/demoted_outer = outer
 		outer = under
 		under = (second_under && (second_best_rigidity > outer_best_rigidity || (second_best_rigidity == outer_best_rigidity && second_best_rating > outer_best_rating))) ? second_under : demoted_outer
@@ -1060,6 +1118,8 @@
 		return FALSE
 	if(blade_dulling == BCLASS_BLUNT || armor_penetration <= BLUNT_DEFAULT_PENFACTOR)
 		return FALSE
+	if(istype(used_weapon, /obj/projectile/energy/airblade) && armor_penetration >= 50)
+		return TRUE
 	if(istype(used_weapon, /obj/projectile/bullet/reusable/heavy_bolt))
 		return TRUE
 	if(istype(used_weapon, /obj/projectile))
@@ -1071,20 +1131,28 @@
 			return TRUE
 	return FALSE
 
-/mob/living/carbon/human/proc/calculate_gap_chance(def_zone, d_type, outer_rigidity, mob/living/attacker = null, obj/item/used_weapon = null, datum/intent/used_intent = null, is_aimed_override = FALSE)
+/mob/living/carbon/human/proc/calculate_gap_chance(def_zone, d_type, outer_rigidity, mob/living/attacker = null, obj/item/used_weapon = null, datum/intent/used_intent = null, is_aimed_override = FALSE, obj/item/clothing/outer_armor = null)
 	if(d_type != "stab" && d_type != "piercing")
 		return 0
 	if(istype(used_weapon, /obj/projectile))
 		var/obj/projectile/P = used_weapon
 		if(P.woundclass == BCLASS_BLUNT)
 			return 0
-	if(outer_rigidity < ARMOR_RIGIDITY_MAILLE)
+	if(outer_armor?.is_magical_ward)
+		return 0
+	if(outer_rigidity < ARMOR_RIGIDITY_REINFORCED_LEATHER)
 		return 0
 	if(isbodypart(def_zone))
 		var/obj/item/bodypart/CBP = def_zone
 		def_zone = CBP.body_zone
 
-	var/rigidity_mult = (outer_rigidity >= ARMOR_RIGIDITY_PLATE) ? 1.0 : 0.5
+	var/rigidity_mult = 1.0
+	if(outer_rigidity == ARMOR_RIGIDITY_REINFORCED_LEATHER)
+		if(outer_armor?.seamless_hide)
+			return 0
+		rigidity_mult = outer_armor?.has_metal_reinforcement ? 0.30 : 0.25
+	else if(outer_rigidity < ARMOR_RIGIDITY_PLATE)
+		rigidity_mult = 0.5
 	var/base_gap = 5
 	switch(def_zone)
 		if(BODY_ZONE_CHEST)
@@ -1181,7 +1249,9 @@
 		if("gap_hit_flesh")
 			return
 		else
-			if(outer_armor?.blocksound)
+			if(outer_armor?.is_magical_ward)
+				playsound(loc, 'sound/magic/magic_nulled.ogg', 35, TRUE)
+			else if(outer_armor?.blocksound)
 				playsound(loc, get_armor_sound(outer_armor.blocksound, blade_dulling), 100)
 
 /mob/living/carbon/human/proc/resolve_realistic_armor_hit(def_zone, d_type, damage, armor_penetration = 0, blade_dulling = null, peeldivisor = 0, intdamfactor = 1, obj/item/used_weapon = null, mob/living/attacker = null, datum/intent/used_intent = null, is_aimed_override = FALSE, force_gap = null)
@@ -1215,9 +1285,55 @@
 	ctx.is_counterattack = is_counterattack_active(attacker, src)
 	ctx.is_aimed_strike = is_aimed_strike_attack(attacker, is_aimed_override, used_weapon, used_intent)
 	ctx.is_plate_hit = ARMOR_IS_RIGID(ctx.outer_rigidity)
+	ctx.is_ward_hit = (outer?.is_magical_ward || d_type == "magic") ? TRUE : FALSE
 	active_hit_context = ctx
 
 	var/physiology_armor = physiology ? physiology.armor.getRating(d_type) : 0
+
+	// Case M: Magic damage resolution (slot-ranked by magic rating, thermal/Bronze, lightning conductivity)
+	if(d_type == "magic")
+		var/outer_magic = outer?.armor ? outer.armor.getRating("magic") : 0
+		var/under_magic = under?.armor ? under.armor.getRating("magic") : 0
+		var/magic_prot = min(90, outer_magic + round(under_magic * 0.5))
+
+		if(istype(used_weapon, /obj/projectile/magic/aoe/fireball) || istype(used_weapon, /obj/projectile/magic/astratablast))
+			var/obj/item/clothing/fire_item = get_best_worn_armor(def_zone, "fire")
+			var/fire_prot = fire_item?.armor ? fire_item.armor.getRating("fire") : 0
+			var/list/phys_layers = get_layered_armor(def_zone, "blunt")
+			var/obj/item/clothing/phys_outer = phys_layers["outer"]
+			var/obj/item/clothing/phys_under = phys_layers["under"]
+			var/gambeson_bonus = 0
+			if(phys_outer?.get_armor_rigidity() == ARMOR_RIGIDITY_GAMBESON || phys_under?.get_armor_rigidity() == ARMOR_RIGIDITY_GAMBESON)
+				gambeson_bonus = 15
+			else if(phys_outer && ARMOR_IS_METALLIC(phys_outer.get_armor_rigidity()) && (!phys_under || phys_under.get_armor_rigidity() == ARMOR_RIGIDITY_NONE))
+				if(!HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+					ctx.stamina_drain = max(1, round(damage * 0.15))
+					stamina_add(ctx.stamina_drain)
+			magic_prot = max(magic_prot, min(85, fire_prot + gambeson_bonus))
+		else if(istype(used_weapon, /obj/projectile/magic/lightning) || istype(used_weapon, /obj/projectile/magic/bloodlightning))
+			ctx.effective_d_type = "lightning"
+			ctx.conductivity_mult = get_realistic_shock_conductivity(def_zone)
+			ctx.stamina_drain = max(2, round(damage * LIGHTNING_STAMINA_DRAIN_RATIO * ctx.conductivity_mult))
+			if(!HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+				stamina_add(ctx.stamina_drain)
+			if(ctx.conductivity_mult < 1.0)
+				magic_prot = min(90, magic_prot + round(max(0, damage - magic_prot) * (1.0 - ctx.conductivity_mult)))
+			else if(ctx.conductivity_mult > 1.0)
+				ctx.feedback_msg = " <span class='warning'>Lightning arcs violently through the unpadded metal!</span>"
+
+		if(outer && outer_magic > 0)
+			apply_realistic_armor_wear(outer, max(1, round(damage * 0.35)) * intdamfactor, d_type, used_weapon, TRUE)
+		if(under && under_magic > 0 && outer_magic < 100)
+			apply_realistic_armor_wear(under, max(1, round(damage * 0.20)) * intdamfactor, d_type, used_weapon, FALSE)
+
+		if(outer?.is_magical_ward || magic_prot > 0)
+			playsound(loc, 'sound/magic/magic_nulled.ogg', 40, TRUE)
+			if(!ctx.feedback_msg)
+				ctx.feedback_msg = " <span class='notice'>The ward absorbs part of the arcane blow!</span>"
+		if(ctx.feedback_msg)
+			next_attack_msg += ctx.feedback_msg
+		ctx.armor_block = magic_prot + physiology_armor
+		return ctx.armor_block
 
 	// Case A: Unarmored
 	if(!outer && !under)
@@ -1228,11 +1344,22 @@
 	var/padding_damp = 1.0
 	if(ctx.under_rigidity == ARMOR_RIGIDITY_GAMBESON)
 		padding_damp = 0.45
+	else if(ARMOR_IS_THICK_LEATHER(ctx.under_rigidity))
+		padding_damp = 0.60
 	else if(ctx.under_rigidity == ARMOR_RIGIDITY_MAILLE || ctx.under_rigidity == ARMOR_RIGIDITY_CLOTH_LEATHER)
 		padding_damp = 0.75
 
 	// Case B: Slash against solid plate/brigandine
 	if(d_type == "slash" && ARMOR_IS_RIGID(ctx.outer_rigidity))
+		if(istype(used_weapon, /obj/projectile/energy/airblade))
+			var/under_slash = under?.armor ? under.armor.getRating("slash") : 0
+			apply_realistic_armor_wear(outer, max(damage * 0.35, 1) * intdamfactor, d_type, used_weapon, TRUE)
+			if(under)
+				apply_realistic_armor_wear(under, max(damage * 0.20, 1) * intdamfactor, d_type, used_weapon, FALSE)
+			ctx.armor_block = round(damage * 0.5) + round(under_slash * 0.25) + physiology_armor
+			ctx.feedback_msg = " <span class='warning'>The arcyne blade shears partially through the steel!</span>"
+			next_attack_msg += ctx.feedback_msg
+			return ctx.armor_block
 		ctx.armor_block = max(100, damage + 100) + physiology_armor
 		ctx.effective_d_type = "blunt"
 		var/raw_kinetic = damage * 0.25 * padding_damp
@@ -1248,9 +1375,31 @@
 		next_attack_msg += ctx.feedback_msg
 		return ctx.armor_block
 
-	// Case C: Stab / piercing against rigid plate or maille (gap roll & plate penetration exceptions)
-	if((d_type == "stab" || d_type == "piercing") && blade_dulling != BCLASS_BLUNT && ARMOR_IS_METALLIC(ctx.outer_rigidity))
-		ctx.gap_chance = calculate_gap_chance(def_zone, d_type, ctx.outer_rigidity, attacker, used_weapon, used_intent, ctx.is_aimed_strike)
+	// Case B2: Slash glancing against Thick / Reinforced Leather
+	if(d_type == "slash" && ARMOR_IS_THICK_LEATHER(ctx.outer_rigidity) && !istype(used_weapon, /obj/projectile/energy/airblade))
+		var/outer_slash = outer?.armor ? outer.armor.getRating("slash") : 0
+		var/chop_penalty = (blade_dulling == BCLASS_CHOP) ? 10 : 0
+		var/tier_bonus = (ctx.outer_rigidity == ARMOR_RIGIDITY_REINFORCED_LEATHER) ? 15 : 5
+		var/glance_thresh = outer_slash + tier_bonus - chop_penalty
+		if((damage + max(armor_penetration, 0)) <= glance_thresh)
+			ctx.armor_block = max(100, damage + 100) + physiology_armor
+			ctx.effective_d_type = "blunt"
+			var/mult = (ctx.outer_rigidity == ARMOR_RIGIDITY_REINFORCED_LEATHER) ? 0.18 : 0.22
+			var/raw_kinetic = damage * mult * padding_damp
+			ctx.converted_blunt_damage = (raw_kinetic >= 1.5) ? round(raw_kinetic, 0.5) : 0
+			ctx.stamina_drain = max(1, round(damage * mult * padding_damp, 1))
+			if(!HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+				stamina_add(ctx.stamina_drain)
+			apply_realistic_armor_wear(outer, max(damage * 0.25, 1) * intdamfactor, d_type, used_weapon, TRUE)
+			ctx.hit_sound_override = "padded_thud"
+			ctx.feedback_msg = " <span class='warning'>The blade skids across the tough leather without cutting through!</span>"
+			play_realistic_armor_sound(ctx.hit_sound_override, blade_dulling, outer, under)
+			next_attack_msg += ctx.feedback_msg
+			return ctx.armor_block
+
+	// Case C: Stab / piercing against rigid plate, maille, or reinforced leather (gap roll & plate penetration exceptions)
+	if((d_type == "stab" || d_type == "piercing") && blade_dulling != BCLASS_BLUNT && (ARMOR_IS_METALLIC(ctx.outer_rigidity) || ctx.outer_rigidity == ARMOR_RIGIDITY_REINFORCED_LEATHER))
+		ctx.gap_chance = calculate_gap_chance(def_zone, d_type, ctx.outer_rigidity, attacker, used_weapon, used_intent, ctx.is_aimed_strike, outer)
 		var/gap_triggered = !isnull(force_gap) ? force_gap : (ctx.gap_chance > 0 && prob(ctx.gap_chance))
 		if(gap_triggered)
 			ctx.is_gap_hit = TRUE
@@ -1311,6 +1460,10 @@
 				base_trans = 0.50 * padding_damp
 			if(ARMOR_RIGIDITY_MAILLE)
 				base_trans = 0.70 * padding_damp
+			if(ARMOR_RIGIDITY_REINFORCED_LEATHER)
+				base_trans = (outer?.has_metal_reinforcement ? 0.48 : 0.42) * padding_damp
+			if(ARMOR_RIGIDITY_THICK_LEATHER)
+				base_trans = 0.55 * padding_damp
 			if(ARMOR_RIGIDITY_GAMBESON)
 				base_trans = 0.45
 			if(ARMOR_RIGIDITY_CLOTH_LEATHER)
@@ -1395,6 +1548,8 @@
 			continue
 		if(C.armor_class >= ARMOR_CLASS_HEAVY || C.get_armor_rigidity() >= ARMOR_RIGIDITY_PLATE)
 			load += entry[2]
+		else if(C.get_armor_rigidity() == ARMOR_RIGIDITY_REINFORCED_LEATHER)
+			load += entry[2] * 0.25
 	return load
 
 /mob/living/carbon/human/on_fire_stack(seconds_per_tick, datum/status_effect/fire_handler/fire_stacks/fire_handler)

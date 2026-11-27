@@ -305,6 +305,8 @@
 		if(H.wear_mask)
 			if(H.wear_mask.block2add)
 				fovangle |= H.wear_mask.block2add
+		if(REALISTIC_COMBAT_ENABLED && is_visor_closed(H))
+			fovangle |= HELMET_VISOR_CLOSED_FOV
 		if(cyclops_left)
 			fovangle |= FOV_LEFT
 		if(cyclops_right)

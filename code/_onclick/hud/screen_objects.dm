@@ -2122,6 +2122,8 @@
 		return
 	if(type)
 		if(type in possible_rmb_intents)
+			if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && type != /datum/rmb_intent/aimed)
+				interrupt_aimed_strike("stance")
 			rmb_intent = new type()
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
@@ -2131,6 +2133,8 @@
 			return
 		var/A = possible_rmb_intents[num]
 		if(A)
+			if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && A != /datum/rmb_intent/aimed)
+				interrupt_aimed_strike("stance")
 			rmb_intent = new A()
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()

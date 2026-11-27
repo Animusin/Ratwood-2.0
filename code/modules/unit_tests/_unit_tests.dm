@@ -101,6 +101,7 @@
 #include "ooze_forms.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
+#include "realistic_combat_aiming.dm"
 #include "realistic_combat_armor.dm"
 #include "realistic_combat_config.dm"
 #include "rural_income.dm"

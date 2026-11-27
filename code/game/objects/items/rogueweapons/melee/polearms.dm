@@ -419,6 +419,7 @@
 	wdefense = 5
 	thrown_bclass = BCLASS_STAB
 	gap_bonus = 8
+	can_aimed_strike = TRUE
 	throwforce = 25
 	resistance_flags = FLAMMABLE
 	special = /datum/special_intent/polearm_backstep
@@ -716,6 +717,7 @@
 	walking_stick = TRUE
 	wdefense = 4
 	thrown_bclass = BCLASS_STAB
+	can_aimed_strike = TRUE
 	throwforce = 35
 	resistance_flags = FLAMMABLE
 	fishingMods=list(
@@ -882,6 +884,7 @@
 	associated_skill = /datum/skill/combat/polearms
 	walking_stick = TRUE
 	wdefense = 6
+	can_aimed_strike = TRUE
 	special = /datum/special_intent/polearm_backstep
 
 /obj/item/rogueweapon/halberd/getonmobprop(tag)
@@ -1025,6 +1028,7 @@
 	name = "summer scythe"
 	desc = "Summer's verdancy runs through the head of this scythe. All the more to sow."
 	icon_state = "dendorscythe"
+	can_aimed_strike = FALSE
 	gripped_intents = list(/datum/intent/spear/cut/bardiche, /datum/intent/spear/cut/bardiche/cleave, /datum/intent/spear/cut/glaive/sweep, /datum/intent/axe/chop/scythe)
 	force_wielded = 33 // +3
 	max_integrity = 300 // +50
@@ -1116,6 +1120,7 @@
 	walking_stick = TRUE
 	wdefense = 5
 	wbalance = WBALANCE_HEAVY
+	can_aimed_strike = TRUE
 
 /obj/item/rogueweapon/eaglebeak/getonmobprop(tag)
 	. = ..()
@@ -1349,6 +1354,7 @@
 	special = /datum/special_intent/greatsword_swing
 	var/can_halfsword = TRUE
 	var/can_mordhau = TRUE
+	can_aimed_strike = TRUE
 
 /obj/item/rogueweapon/greatsword/get_effective_alt_intents()
 	var/list/base_alt = ..()
@@ -1634,6 +1640,7 @@
 	wdefense_wbonus = 6
 	smelt_bar_num = 2
 	gap_bonus = 15
+	can_aimed_strike = TRUE
 
 /obj/item/rogueweapon/estoc/getonmobprop(tag)
 	. = ..()

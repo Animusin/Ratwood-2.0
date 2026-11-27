@@ -8,8 +8,140 @@
 #define RANGED_MAX_PRECISE_HIT_CHANCE 75 // No matter what max 75% chance to hit
 #define RANGED_PRECISE_HIT_PENALTY -10 // -10 - THEN we clamp.
 
+/// Returns the base targeting difficulty penalty for a body zone under realistic combat (M3).
+/proc/get_zone_difficulty(zone, mob/living/target = null)
+	if(!zone)
+		return ZONE_DIFFICULTY_CHEST
+	var/diff = ZONE_DIFFICULTY_CHEST
+	switch(zone)
+		if(BODY_ZONE_CHEST)
+			diff = ZONE_DIFFICULTY_CHEST
+		if(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_STOMACH, BODY_ZONE_TAUR)
+			diff = ZONE_DIFFICULTY_LIMB
+		if(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_SKULL)
+			diff = ZONE_DIFFICULTY_HEAD
+		if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_INHAND, BODY_ZONE_PRECISE_R_INHAND, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_PRECISE_GROIN, BODY_ZONE_PRECISE_EARS, BODY_ZONE_PRECISE_NOSE)
+			diff = ZONE_DIFFICULTY_EXTREMITY
+		if(BODY_ZONE_PRECISE_NECK)
+			diff = ZONE_DIFFICULTY_NECK
+		if(BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_L_EYE, BODY_ZONE_PRECISE_MOUTH)
+			diff = ZONE_DIFFICULTY_FACE_CRITICAL
+	if(ishuman(target) && check_zone(zone) != zone)
+		var/mob/living/carbon/human/H = target
+		var/list/layers = H.get_layered_armor(zone, "stab")
+		var/obj/item/clothing/outer = layers?["outer"]
+		if(outer && ARMOR_IS_METALLIC(outer.get_armor_rigidity()))
+			diff = max(diff, ZONE_DIFFICULTY_GAP)
+	return diff
+
+/// Computes target evasion penalty for normal melee accuracy checks (M3).
+/proc/get_target_accuracy_evasion(mob/living/target)
+	if(!REALISTIC_COMBAT_ENABLED || !istype(target) || !(target.mobility_flags & MOBILITY_STAND) || target.incapacitated() || target.pulledby || target.pulling || target.stat >= UNCONSCIOUS)
+		return 0
+	var/evasion = 0
+	if(target.last_move_time && (world.time - target.last_move_time) <= REALISTIC_ACC_MOVE_WINDOW)
+		evasion += REALISTIC_ACC_MOVE_PENALTY
+	if(target.last_sprint_move && target.m_intent == MOVE_INTENT_RUN && target.sprinted_tiles >= 1 && (world.time - target.last_sprint_move) <= REALISTIC_ACC_SPRINT_WINDOW)
+		evasion += REALISTIC_ACC_SPRINT_PENALTY
+	if(target.max_stamina > 0)
+		var/fresh_ratio = 1 - CLAMP(target.stamina / target.max_stamina, 0, 1)
+		evasion += round(fresh_ratio * REALISTIC_ACC_STAMINA_PENALTY_MAX)
+	if(target.cmode)
+		var/def_skill = target.get_skill_level(/datum/skill/combat/unarmed)
+		var/obj/item/main_item = target.get_active_held_item()
+		var/obj/item/off_item = target.get_inactive_held_item()
+		if(main_item?.can_parry && main_item.associated_skill)
+			def_skill = max(def_skill, target.get_skill_level(main_item.associated_skill))
+		if(off_item?.can_parry && off_item.associated_skill)
+			def_skill = max(def_skill, target.get_skill_level(off_item.associated_skill))
+		if(target.d_intent == INTENT_DODGE && target.check_dodge_skill())
+			def_skill = max(def_skill, SKILL_LEVEL_JOURNEYMAN)
+		evasion += min(def_skill * REALISTIC_ACC_DEF_SKILL_MULT, REALISTIC_ACC_DEF_SKILL_CAP)
+	return min(evasion, REALISTIC_ACC_TARGET_PENALTY_CAP)
+
+/// Computes aimed-strike precision modifier from attacker weapon skill + PER vs target movement, stamina ratio, and defensive skill (M3).
+/proc/get_aimed_strike_scaling(mob/living/attacker, mob/living/target, associated_skill = null, obj/item/used_weapon = null)
+	if(!REALISTIC_COMBAT_ENABLED || !istype(attacker) || !istype(target))
+		return 0
+	var/skill_path = associated_skill || used_weapon?.associated_skill || /datum/skill/combat/unarmed
+	var/att_skill = attacker.get_skill_level(skill_path)
+	var/per_mod = CLAMP((attacker.STAPER - 10) * 5, -20, 30)
+
+	var/def_skill = 0
+	var/move_penalty = 0
+	if((target.mobility_flags & MOBILITY_STAND) && target.stat < UNCONSCIOUS && !target.incapacitated())
+		if(target.cmode)
+			var/obj/item/def_main = target.get_active_held_item()
+			var/obj/item/def_off = target.get_inactive_held_item()
+			if(def_main?.can_parry && def_main.associated_skill)
+				def_skill = max(def_skill, target.get_skill_level(def_main.associated_skill))
+			if(def_off?.can_parry && def_off.associated_skill)
+				def_skill = max(def_skill, target.get_skill_level(def_off.associated_skill))
+			if(!def_skill)
+				def_skill = target.get_skill_level(/datum/skill/combat/unarmed)
+			if(target.d_intent == INTENT_DODGE && target.check_dodge_skill())
+				def_skill = max(def_skill, SKILL_LEVEL_JOURNEYMAN)
+
+		if(!target.pulledby && !target.pulling)
+			if(target.last_sprint_move && target.m_intent == MOVE_INTENT_RUN && target.sprinted_tiles >= 1 && (world.time - target.last_sprint_move) <= AIMED_STRIKE_MOVE_WINDOW)
+				move_penalty = AIMED_STRIKE_SPRINT_PENALTY
+			else if(target.last_move_time && (world.time - target.last_move_time) <= AIMED_STRIKE_MOVE_WINDOW)
+				move_penalty = AIMED_STRIKE_MOVE_PENALTY
+
+	var/stam_ratio = target.max_stamina > 0 ? CLAMP(target.stamina / target.max_stamina, 0, 1) : 0
+	var/stam_mod = round((stam_ratio - 0.35) * 20)
+
+	return (att_skill * 6) + per_mod + stam_mod - (def_skill * 4) - move_penalty
+
+/// Resolves anatomically adjacent scatter/deflection zone on a missed precision strike (M3).
+/proc/get_scatter_zone(zone, mob/living/target, is_aimed = FALSE)
+	if(!istype(target))
+		return BODY_ZONE_CHEST
+	var/has_head = !isnull(target.get_bodypart(BODY_ZONE_HEAD))
+	switch(zone)
+		if(BODY_ZONE_PRECISE_R_EYE, BODY_ZONE_PRECISE_L_EYE, BODY_ZONE_PRECISE_NOSE, BODY_ZONE_PRECISE_MOUTH, BODY_ZONE_PRECISE_EARS, BODY_ZONE_PRECISE_SKULL)
+			return has_head ? BODY_ZONE_HEAD : BODY_ZONE_CHEST
+		if(BODY_ZONE_PRECISE_NECK)
+			if(!has_head)
+				return BODY_ZONE_CHEST
+			if(ishuman(target))
+				var/mob/living/carbon/human/H = target
+				var/obj/item/clothing/head_outer = H.get_layered_armor(BODY_ZONE_HEAD, "slash")?["outer"]
+				var/obj/item/clothing/chest_outer = H.get_layered_armor(BODY_ZONE_CHEST, "slash")?["outer"]
+				var/head_metal = head_outer && ARMOR_IS_METALLIC(head_outer.get_armor_rigidity())
+				var/chest_metal = chest_outer && ARMOR_IS_METALLIC(chest_outer.get_armor_rigidity())
+				if(head_metal && !chest_metal)
+					return prob(65) ? BODY_ZONE_HEAD : BODY_ZONE_CHEST
+				if(chest_metal && !head_metal)
+					return prob(65) ? BODY_ZONE_CHEST : BODY_ZONE_HEAD
+			return pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST)
+		if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_L_INHAND)
+			if((!is_aimed && prob(25)) || !target.get_bodypart(BODY_ZONE_L_ARM))
+				return BODY_ZONE_CHEST
+			return BODY_ZONE_L_ARM
+		if(BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_R_INHAND)
+			if((!is_aimed && prob(25)) || !target.get_bodypart(BODY_ZONE_R_ARM))
+				return BODY_ZONE_CHEST
+			return BODY_ZONE_R_ARM
+		if(BODY_ZONE_PRECISE_L_FOOT)
+			return target.get_bodypart(BODY_ZONE_L_LEG) ? BODY_ZONE_L_LEG : BODY_ZONE_CHEST
+		if(BODY_ZONE_PRECISE_R_FOOT)
+			return target.get_bodypart(BODY_ZONE_R_LEG) ? BODY_ZONE_R_LEG : BODY_ZONE_CHEST
+		if(BODY_ZONE_HEAD, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_STOMACH)
+			return BODY_ZONE_CHEST
+		if(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+			return (!is_aimed && prob(35)) ? BODY_ZONE_PRECISE_GROIN : BODY_ZONE_CHEST
+		if(BODY_ZONE_PRECISE_GROIN)
+			var/list/candidates = list(BODY_ZONE_CHEST)
+			if(target.get_bodypart(BODY_ZONE_L_LEG))
+				candidates += BODY_ZONE_L_LEG
+			if(target.get_bodypart(BODY_ZONE_R_LEG))
+				candidates += BODY_ZONE_R_LEG
+			return pick(candidates)
+	return BODY_ZONE_CHEST
+
 /// Shared zone resolution used by melee and weapon specials
-/proc/resolve_aimed_zone(zone, mob/living/user, mob/living/target, accuracy_bonus = 0)
+/proc/resolve_aimed_zone(zone, mob/living/user, mob/living/target, accuracy_bonus = 0, is_aimed = null, aimed_scaling_applied = FALSE)
 	if(!zone)
 		return BODY_ZONE_CHEST
 	if(user == target)
@@ -18,6 +150,59 @@
 		return zone
 	if(target.stat >= UNCONSCIOUS)
 		return zone
+
+	if(REALISTIC_COMBAT_ENABLED)
+		var/aimed_mode = !isnull(is_aimed) ? is_aimed : is_aimed_strike_attack(user)
+		var/chance2hit = REALISTIC_ACC_BASE - get_zone_difficulty(zone, target)
+
+		if(aimed_mode)
+			if(!aimed_scaling_applied)
+				chance2hit += get_aimed_strike_scaling(user, target)
+		else
+			if(user.STAPER > 10)
+				chance2hit += min((user.STAPER - 10) * ACC_PER_BONUS_PER_POINT, ACC_PER_BONUS_CAP)
+			if(user.STAPER < 10)
+				chance2hit -= (10 - user.STAPER) * ACC_PER_PENALTY_PER_POINT
+			chance2hit -= get_target_accuracy_evasion(target)
+
+		if(HAS_TRAIT(user, TRAIT_CIVILIZEDBARBARIAN) && (zone == BODY_ZONE_L_LEG || zone == BODY_ZONE_R_LEG))
+			chance2hit += ACC_PRONE_TARGET_BONUS
+
+		if(HAS_TRAIT(user, TRAIT_CURSE_RAVOX))
+			chance2hit -= 40
+
+		var/datum/status_effect/debuff/magical_blindness/magic_blind = user.has_status_effect(/datum/status_effect/debuff/magical_blindness)
+		if(magic_blind)
+			chance2hit -= magic_blind.effect_strength * 5
+
+		if(target.pulledby || target.pulling)
+			chance2hit += target.pulledby?.grab_state > GRAB_PASSIVE ? ACC_AGGRESSIVE_GRAB_BONUS : ACC_GRABBED_BONUS
+
+		if(!(target.mobility_flags & MOBILITY_STAND))
+			chance2hit += ACC_PRONE_TARGET_BONUS
+
+		if(target.has_status_effect(/datum/status_effect/debuff/exposed) || target.has_status_effect(/datum/status_effect/debuff/vulnerable))
+			chance2hit += ACC_OPENED_TARGET_BONUS
+
+		if(!(user.mobility_flags & MOBILITY_STAND) && (zone in list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_PRECISE_L_FOOT)))
+			chance2hit += ACC_PRONE_ATTACKER_LEG_BONUS
+
+		chance2hit += target.get_zone_melee_hit_bonus(zone)
+		chance2hit += accuracy_bonus
+
+		chance2hit = CLAMP(chance2hit, ACC_MIN, ACC_MAX)
+
+		if(prob(chance2hit))
+			return zone
+
+		var/landed_zone = get_scatter_zone(zone, target, aimed_mode)
+		if(aimed_mode && check_zone(zone) != zone && prob(chance2hit))
+			var/parent_zone = check_zone(zone)
+			if(target.get_bodypart(parent_zone))
+				landed_zone = parent_zone
+		if(landed_zone != zone && isliving(user) && user != target)
+			to_chat(user, span_warning("My blow at [target]'s [parse_zone(zone)] deflects onto [target.p_their()] [parse_zone(landed_zone)]![user.client?.prefs.showrolls ? " ([chance2hit]%)" : ""]"))
+		return landed_zone
 
 	var/chance2hit = 0
 
@@ -82,8 +267,10 @@
 	if(!zone)
 		return
 	var/bonus = 0
+	var/is_aimed = REALISTIC_COMBAT_ENABLED && is_aimed_strike_attack(user, FALSE, I, used_intent)
 
-	bonus += (user.get_skill_level(associated_skill) * ACC_SKILL_BONUS_PER_LEVEL)
+	if(!is_aimed)
+		bonus += (user.get_skill_level(associated_skill) * ACC_SKILL_BONUS_PER_LEVEL)
 
 	if(used_intent)
 		if(used_intent.blade_class == BCLASS_STAB)
@@ -96,7 +283,7 @@
 			bonus += ACC_PEEL_BONUS
 		if(used_intent.blade_class == BCLASS_HALFSWORD)
 			bonus += ACC_HALFSWORD_BONUS
-		if((used_intent.blade_class == BCLASS_BLUNT || used_intent.blade_class == BCLASS_SMASH) && check_zone(zone) != zone)	//A mace can't hit the eyes very well
+		if((used_intent.blade_class == BCLASS_BLUNT || used_intent.blade_class == BCLASS_SMASH) && (check_zone(zone) != zone || (REALISTIC_COMBAT_ENABLED && is_critical_target_zone(zone))))	//A mace can't hit the eyes very well
 			bonus -= ACC_BLUNT_PRECISE_PENALTY
 		if(used_intent.accuracy_modifier)
 			bonus += used_intent.accuracy_modifier
@@ -107,12 +294,15 @@
 	else if(used_intent?.unarmed) // Unarmed is inherently short-range
 		bonus += ACC_SHORT_WEAPON_BONUS
 
-	if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
+	if(REALISTIC_COMBAT_ENABLED)
+		if(is_aimed)
+			bonus += ACC_AIMED_BONUS + get_aimed_strike_scaling(user, target, associated_skill, I)
+	else if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 		bonus += ACC_AIMED_BONUS
 	if(istype(user.rmb_intent, /datum/rmb_intent/swift))
 		bonus -= ACC_SWIFT_PENALTY
 
-	return resolve_aimed_zone(zone, user, target, bonus)
+	return resolve_aimed_zone(zone, user, target, bonus, is_aimed, is_aimed)
 
 /mob/living/proc/checkmiss(mob/living/user)
 	if(user == src)

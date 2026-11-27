@@ -168,6 +168,9 @@
 	if (!.)
 		return FALSE
 
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && amount > 0)
+		interrupt_aimed_strike("damaged")
+
 	if(updating_health)
 		updatehealth()
 	return amount
@@ -189,6 +192,9 @@
 
 	if (!.)
 		return FALSE
+
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && amount > 0)
+		interrupt_aimed_strike("damaged")
 
 	if(updating_health)
 		updatehealth()
@@ -216,6 +222,9 @@
 	if (!.)
 		return FALSE
 
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && amount > 0)
+		interrupt_aimed_strike("damaged")
+
 	if(updating_health)
 		updatehealth()
 	return amount
@@ -242,6 +251,9 @@
 	if (!.)
 		return FALSE
 
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && amount > 0)
+		interrupt_aimed_strike("damaged")
+
 	if(updating_health)
 		updatehealth()
 	return amount
@@ -259,6 +271,9 @@
 
 	if (!.)
 		return FALSE
+
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && amount > 0)
+		interrupt_aimed_strike("damaged")
 
 	if(updating_health)
 		updatehealth()

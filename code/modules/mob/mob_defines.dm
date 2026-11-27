@@ -292,6 +292,16 @@
 	/// Counterattack / riposte window expiration world.time and target weakref (M2).
 	var/tmp/counterattack_window_until = 0
 	var/tmp/datum/weakref/counterattack_target_ref = null
+	/// Aimed / precise strike windup & vulnerability tracking (M3).
+	var/tmp/aimed_windup_active = FALSE
+	var/tmp/aimed_windup_seq = 0
+	var/tmp/aimed_windup_interrupted = null
+	var/tmp/turf/aimed_windup_start_turf = null
+	var/tmp/turf/aimed_windup_target_start_turf = null
+	var/tmp/datum/weakref/aimed_windup_target_ref = null
+	var/tmp/datum/weakref/aimed_windup_weapon_ref = null
+	var/tmp/aimed_vuln_until = 0
+	var/tmp/aimed_strike_executing = FALSE
 
 	/// Whether the mob is pixel shifted or not
 	var/is_shifted = FALSE

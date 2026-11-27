@@ -1949,7 +1949,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
 
 	H.next_attack_msg.Cut()
-	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I, attacker = user, used_intent = user.used_intent)
+	var/is_aimed_hit = REALISTIC_COMBAT_ENABLED && (user.aimed_strike_executing || is_aimed_strike_attack(user, FALSE, I, user.used_intent))
+	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I, attacker = user, used_intent = user.used_intent, is_aimed_override = is_aimed_hit)
 	var/datum/realistic_hit_context/hit_ctx = REALISTIC_COMBAT_ENABLED ? H.active_hit_context : null
 
 	var/nodmg = FALSE

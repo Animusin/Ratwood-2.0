@@ -550,6 +550,7 @@
 	thrown_damage_flag = "piercing"//Let it have some fun against boots, gloves, clothing, etc. C'mon...
 	throw_speed = 2
 	bigboy = 1
+	can_aimed_strike = TRUE
 	var/step_delay = 10//Delay for the strike. Adjust sleep in the damage proc if changing.
 	var/strike_damage = 25//Target damage. 25 on center, 19 on outer.
 

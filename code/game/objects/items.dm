@@ -141,6 +141,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/canMouseDown = FALSE
 	var/can_parry = FALSE
+	var/can_aimed_strike = FALSE
 	var/datum/skill/associated_skill
 
 	var/list/possible_item_intents = list(/datum/intent/use)
@@ -741,6 +742,16 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(intdamage_factor != 1 || demolition_mod != 1)
 		return TRUE
 	return FALSE
+
+/obj/item/proc/can_aimed_strike(datum/intent/I = null)
+	if(!can_aimed_strike)
+		return FALSE
+	if(I)
+		if(I.no_attack || I.tranged || I.cleave)
+			return FALSE
+		if(!(I.blade_class in list(BCLASS_STAB, BCLASS_PICK, BCLASS_HALFSWORD, BCLASS_CUT, BCLASS_CHOP, BCLASS_PIERCE)))
+			return FALSE
+	return TRUE
 
 /obj/item/proc/get_true_durability_percent_text()
 	if(!max_integrity)

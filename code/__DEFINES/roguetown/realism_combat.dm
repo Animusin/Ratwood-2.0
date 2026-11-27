@@ -23,14 +23,29 @@
 #define ZONE_DIFFICULTY_FACE_CRITICAL 35
 #define ZONE_DIFFICULTY_GAP 40
 
+// Realistic melee accuracy baseline & target evasion penalties (R2 / M3)
+#define REALISTIC_ACC_BASE 40
+#define REALISTIC_ACC_MOVE_WINDOW (1.5 SECONDS)
+#define REALISTIC_ACC_MOVE_PENALTY 10
+#define REALISTIC_ACC_SPRINT_WINDOW (1.2 SECONDS)
+#define REALISTIC_ACC_SPRINT_PENALTY 10
+#define REALISTIC_ACC_STAMINA_PENALTY_MAX 10
+#define REALISTIC_ACC_DEF_SKILL_MULT 4
+#define REALISTIC_ACC_DEF_SKILL_CAP 20
+#define REALISTIC_ACC_TARGET_PENALTY_CAP 30
+
 // Aimed / Precise Strike windup (in deciseconds: 6..9 ds = 0.6..0.9s) & combat window (R2 / M3)
 #define AIMED_STRIKE_WINDUP_MIN 6
 #define AIMED_STRIKE_WINDUP_DEFAULT 8
 #define AIMED_STRIKE_WINDUP_MAX 9
 #define AIMED_STRIKE_STAMINA_MULT 1.5
-#define AIMED_STRIKE_VULN_DURATION 12
+/// Post-attempt vulnerability window duration in deciseconds (1.2 SECONDS = 12 ds)
+#define AIMED_STRIKE_VULN_DURATION (1.2 SECONDS)
 #define AIMED_STRIKE_PARRY_PENALTY 25
 #define AIMED_STRIKE_DODGE_PENALTY 25
+#define AIMED_STRIKE_MOVE_WINDOW (1.2 SECONDS)
+#define AIMED_STRIKE_MOVE_PENALTY 10
+#define AIMED_STRIKE_SPRINT_PENALTY 20
 
 // Closed helmet visor penalties (R2 / M3-M4; prefixed HELMET_VISOR_ to avoid sight.dm VISOR_* flags)
 #define HELMET_VISOR_CLOSED_FOV (FOV_LEFT | FOV_RIGHT | FOV_BEHIND)

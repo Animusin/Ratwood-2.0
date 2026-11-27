@@ -45,7 +45,7 @@
 
 	return zone
 
-/proc/check_face_subzone(zone, check_head = TRUE)
+/proc/check_face_subzone(zone, check_head = TRUE, include_neck = FALSE)
 	if(!zone)
 		return FALSE
 	switch(zone)
@@ -61,8 +61,14 @@
 			return TRUE
 		if(BODY_ZONE_PRECISE_SKULL)
 			return TRUE
+		if(BODY_ZONE_PRECISE_NECK)
+			return include_neck
 
 	return FALSE
+
+/// Returns TRUE for critical head/face/neck subzones under realistic targeting (M3).
+/proc/is_critical_target_zone(zone)
+	return check_face_subzone(zone, TRUE, TRUE)
 
 /// Returns the targeting zone equivalent of a given bodypart. Kudos to you if you find a use for this.
 /proc/bodypart_to_zone(part)

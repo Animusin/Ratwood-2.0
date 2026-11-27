@@ -1036,10 +1036,16 @@
 		return TRUE
 	return FALSE
 
-/proc/is_aimed_strike_attack(mob/living/attacker, is_aimed_override = FALSE)
+/proc/is_aimed_strike_attack(mob/living/attacker, is_aimed_override = FALSE, obj/item/used_weapon = null, datum/intent/used_intent = null)
 	if(is_aimed_override)
 		return TRUE
+	if(istype(attacker) && attacker.aimed_strike_executing)
+		return TRUE
 	if(istype(attacker) && istype(attacker.rmb_intent, /datum/rmb_intent/aimed))
+		if(istype(used_weapon, /obj/projectile))
+			return FALSE
+		if(used_weapon && !used_weapon.can_aimed_strike(used_intent))
+			return FALSE
 		return TRUE
 	return FALSE
 
@@ -1115,8 +1121,9 @@
 		total += 20
 	if(is_counterattack_active(attacker, src))
 		total += 20
-	if(is_aimed_strike_attack(attacker, is_aimed_override))
-		total += 15
+	if(is_aimed_strike_attack(attacker, is_aimed_override, used_weapon, used_intent))
+		var/aimed_gap_bonus = 15 + get_aimed_strike_scaling(attacker, src, used_weapon?.associated_skill, used_weapon)
+		total += CLAMP(aimed_gap_bonus, 5, 45)
 
 	return CLAMP(round(total), 0, 90)
 
@@ -1200,7 +1207,7 @@
 	ctx.is_backstab = is_attack_from_behind(attacker, src)
 	ctx.is_charge = is_charge_attack(attacker, used_intent)
 	ctx.is_counterattack = is_counterattack_active(attacker, src)
-	ctx.is_aimed_strike = is_aimed_strike_attack(attacker, is_aimed_override)
+	ctx.is_aimed_strike = is_aimed_strike_attack(attacker, is_aimed_override, used_weapon, used_intent)
 	ctx.is_plate_hit = ARMOR_IS_RIGID(ctx.outer_rigidity)
 	active_hit_context = ctx
 
@@ -1237,7 +1244,7 @@
 
 	// Case C: Stab / piercing against rigid plate or maille (gap roll & plate penetration exceptions)
 	if((d_type == "stab" || d_type == "piercing") && blade_dulling != BCLASS_BLUNT && ARMOR_IS_METALLIC(ctx.outer_rigidity))
-		ctx.gap_chance = calculate_gap_chance(def_zone, d_type, ctx.outer_rigidity, attacker, used_weapon, used_intent, is_aimed_override)
+		ctx.gap_chance = calculate_gap_chance(def_zone, d_type, ctx.outer_rigidity, attacker, used_weapon, used_intent, ctx.is_aimed_strike)
 		var/gap_triggered = !isnull(force_gap) ? force_gap : (ctx.gap_chance > 0 && prob(ctx.gap_chance))
 		if(gap_triggered)
 			ctx.is_gap_hit = TRUE

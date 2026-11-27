@@ -923,19 +923,45 @@
 		if(!did_we_change_intent) //Always default regardless.
 			rog_intent_change(1)
 		used_intent = a_intent
+		if(REALISTIC_COMBAT_ENABLED && istype(rmb_intent, /datum/rmb_intent/aimed) && !Weapon.can_aimed_strike(used_intent))
+			var/fallback_rmb = null
+			if(/datum/rmb_intent/strong in possible_rmb_intents)
+				fallback_rmb = /datum/rmb_intent/strong
+			else
+				for(var/rmb_type in possible_rmb_intents)
+					if(rmb_type != /datum/rmb_intent/aimed)
+						fallback_rmb = rmb_type
+						break
+			if(fallback_rmb)
+				swap_rmb_intent(fallback_rmb)
+			else
+				rmb_intent = null
 		Weapon.melee_attack_chain(src, victim)
 		// attackby and attack_obj handles cooldowns already
 		return TRUE
 	else //Unarmed
 		rog_intent_change(4) // punch
 		used_intent = a_intent
+		if(REALISTIC_COMBAT_ENABLED && istype(rmb_intent, /datum/rmb_intent/aimed))
+			var/fallback_rmb = null
+			if(/datum/rmb_intent/strong in possible_rmb_intents)
+				fallback_rmb = /datum/rmb_intent/strong
+			else
+				for(var/rmb_type in possible_rmb_intents)
+					if(rmb_type != /datum/rmb_intent/aimed)
+						fallback_rmb = rmb_type
+						break
+			if(fallback_rmb)
+				swap_rmb_intent(fallback_rmb)
+			else
+				rmb_intent = null
 		UnarmedAttack(victim, 1)
 		// handle cooldowns since that's not done directly in UnarmedAttack
-		var/adf = used_intent.clickcd
-		if(istype(rmb_intent, /datum/rmb_intent/aimed))
-			adf = round(adf * 1.4)
+		var/adf = get_rmb_clickcd(used_intent.clickcd)
 		if(istype(rmb_intent, /datum/rmb_intent/swift))
-			adf = round(adf * 0.6)
+			adf = round(used_intent.clickcd * 0.6)
+		else if(!istype(rmb_intent, /datum/rmb_intent/aimed))
+			adf = used_intent.clickcd
 		changeNext_move(adf)
 		return TRUE
 

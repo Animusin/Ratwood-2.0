@@ -134,6 +134,9 @@
 		prob2defend = clamp(prob2defend, 5, 75) //Caps your max parry to 75 if using armor you're not trained in. Bad dexerity.
 		stamina_drained = stamina_drained + 5 //More stamina usage for not being trained in the armor you're using.
 
+	if(is_aimed_strike_vulnerable())
+		prob2defend = max(prob2defend - AIMED_STRIKE_PARRY_PENALTY, 5)
+
 	//Dual Wielding
 	var/defender_dualw
 	var/extradefroll

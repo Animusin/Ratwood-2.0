@@ -115,6 +115,7 @@
 	grid_height = 64
 	grid_width = 32
 	sharpness_mod = 2	//Can't parry, so it decays quicker on-hit.
+	can_aimed_strike = TRUE
 
 /obj/item/rogueweapon/katar/getonmobprop(tag)
 	. = ..()

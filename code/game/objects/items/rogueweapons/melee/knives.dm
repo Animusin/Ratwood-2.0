@@ -129,6 +129,7 @@
 	inv_storage_delay = 1 SECONDS
 	edelay_type = 1
 	is_tool = TRUE
+	can_aimed_strike = TRUE
 	gap_bonus = 10
 
 	//flipping knives has a cooldown on to_chat to reduce chatspam
@@ -237,6 +238,7 @@
 	smeltresult = /obj/item/ingot/steel
 	picklvl = 0.8
 	is_tool = TRUE
+	can_aimed_strike = FALSE
 
 /obj/item/rogueweapon/huntingknife/cleaver/getonmobprop(tag)
 	. = ..()
@@ -1155,6 +1157,7 @@
 	icon_state = "iscissors"
 	inv_storage_delay = null
 	is_tool = TRUE
+	can_aimed_strike = FALSE
 
 /obj/item/rogueweapon/huntingknife/scissors/steel
 	force = 14

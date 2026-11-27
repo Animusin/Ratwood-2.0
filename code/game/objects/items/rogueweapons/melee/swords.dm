@@ -373,6 +373,7 @@
 	smeltresult = /obj/item/ingot/steel
 	minstr = 7
 	wdefense = 4
+	can_aimed_strike = TRUE
 	grid_width = 32
 	grid_height = 64
 
@@ -489,6 +490,7 @@
 	wdefense = 4
 	can_halfsword = FALSE
 	can_mordhau = FALSE
+	can_aimed_strike = FALSE
 
 /obj/item/rogueweapon/sword/long
 	name = "longsword"
@@ -631,6 +633,7 @@
 	thrown_bclass = BCLASS_BLUNT
 	can_halfsword = FALSE
 	can_mordhau = FALSE
+	can_aimed_strike = FALSE
 
 /obj/item/rogueweapon/sword/long/blacksteel
 	name = "blacksteel longsword"
@@ -2848,7 +2851,7 @@
 			if(!user.no_redflash)
 				user.overlay_fullscreen("painflash", /atom/movable/screen/fullscreen/painflash)
 			return
-	..()
+	return ..()
 
 /obj/item/rogueweapon/sword/capsabre // just a better sabre, unique knight captain weapon
 	name = "'Law'"

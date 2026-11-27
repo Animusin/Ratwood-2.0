@@ -40,6 +40,15 @@
 		return EXTRA_STAMDRAIN_SWIFSTRONG
 	return 0
 
+/mob/proc/get_melee_stamina_cost(datum/intent/I)
+	if(!I)
+		return 0
+	var/base_cost = I.releasedrain
+	if(REALISTIC_COMBAT_ENABLED && istype(rmb_intent, /datum/rmb_intent/aimed) && !I.no_attack)
+		var/aimed_cost = (base_cost > 0) ? max(base_cost + 1, ceil(base_cost * AIMED_STRIKE_STAMINA_MULT)) : 1
+		return aimed_cost + get_swifstrong_stam_penalty()
+	return base_cost + get_swifstrong_stam_penalty()
+
 /mob/living/changeNext_move(num, hand, override = FALSE)
 	var/mod = next_move_modifier
 	var/adj = next_move_adjust
@@ -129,6 +138,11 @@
 
 	if(next_move > world.time)
 		return
+
+	if(REALISTIC_COMBAT_ENABLED && isliving(src))
+		var/mob/living/L = src
+		if(L.aimed_windup_active)
+			return
 
 	if(modifiers["middle"] && atkswinging == "middle")
 		if(mmb_intent)
@@ -254,7 +268,7 @@
 					if(!used_intent.noaa)
 						if(used_intent.cleave)
 							used_intent.cleave.show_cleave_visuals(src, target_turf)
-						else
+						else if(!(REALISTIC_COMBAT_ENABLED && isliving(A) && istype(rmb_intent, /datum/rmb_intent/aimed)))
 							do_attack_animation(target_turf, used_intent.animname, W, used_intent = src.used_intent)
 				resolveAdjacentClick(A, W, params)
 				return
@@ -317,7 +331,7 @@
 							if(!used_intent.noaa)
 								if(used_intent.cleave)
 									used_intent.cleave.show_cleave_visuals(src, T)
-								else
+								else if(!(REALISTIC_COMBAT_ENABLED && isliving(target) && istype(rmb_intent, /datum/rmb_intent/aimed)))
 									do_attack_animation(T, used_intent.animname, used_intent.masteritem, used_intent = src.used_intent)
 							resolveAdjacentClick(target,W,params,used_hand)
 							atkswinging = null
@@ -375,8 +389,9 @@
 		W.melee_attack_chain(src, A, params)
 		if(isliving(src))
 			var/mob/living/L = src
+			var/skip_dual_aimed = REALISTIC_COMBAT_ENABLED && (L.aimed_windup_active || L.aimed_windup_interrupted || istype(L.rmb_intent, /datum/rmb_intent/aimed))
 			var/obj/item/offh = L.get_inactive_held_item()
-			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
+			if(!skip_dual_aimed && offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
 				if((istype(W, offh) || istype(offh, W)) && W != offh && !(L.check_arm_grabbed(L.get_inactive_hand_index())) && (L.last_used_double_attack <= world.time))
 					if(L.stamina_add(2))
 						L.last_used_double_attack = world.time + 3 SECONDS

@@ -69,11 +69,10 @@
 //In both of these cases it's to prevent fringe bugs with coverage.
 /datum/component/adjustable_clothing/proc/on_drop(datum/source, mob/user)
 	var/obj/item/clothing/C = parent
-	if(!ishuman(C.loc))
-		return
 	toggle_closed(C, forced = TRUE)
-	var/mob/living/carbon/human/H = C.loc
-	H.update_fov_angles()
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		H.update_fov_angles()
 
 /datum/component/adjustable_clothing/proc/toggle_open(obj/item/clothing/C, forced = FALSE)
 	if(!forced)	//We skip this if we're equipping or dropping the item to prevent coverage glitches.
@@ -139,5 +138,22 @@
 	if(update_flags & UPD_MASK)
 		H.update_inv_wear_mask()
 		return
+
+/// Returns TRUE if H is wearing a metallic visored or full-face helmet whose visor/faceplate is currently closed (M3).
+/// Excludes civilian hats, hoods, veils, open helmets, masks, coifs, and open-faced kabutos.
+/proc/is_visor_closed(mob/living/carbon/human/H)
+	if(!istype(H) || !istype(H.head, /obj/item/clothing/head/roguetown/helmet))
+		return FALSE
+	var/obj/item/clothing/head/roguetown/helmet/helm = H.head
+	if(!ARMOR_IS_METALLIC(helm.get_armor_rigidity()))
+		return FALSE
+	if(istype(helm, /obj/item/clothing/head/roguetown/helmet/heavy/kabuto))
+		return FALSE
+	var/datum/component/adjustable_clothing/adj = helm.GetComponent(/datum/component/adjustable_clothing)
+	if(adj)
+		if(adj.toggled_open)
+			return FALSE
+		return ((initial(helm.body_parts_covered) & (EYES | MOUTH)) || (initial(helm.flags_cover) & (HEADCOVERSEYES | HEADCOVERSMOUTH))) ? TRUE : FALSE
+	return ((helm.body_parts_covered_dynamic & (EYES | MOUTH)) || (helm.flags_cover & (HEADCOVERSEYES | HEADCOVERSMOUTH)) || (helm.flags_inv & HIDEFACE)) ? TRUE : FALSE
 
 

@@ -121,9 +121,17 @@
 	if(item_flags & NOBLUDGEON)
 		return FALSE
 
+	if(REALISTIC_COMBAT_ENABLED && user.aimed_windup_active)
+		return FALSE
+
 	if(force && HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(user, span_warning("I don't want to harm other living beings!"))
 		return
+
+	var/is_aimed_attempt = REALISTIC_COMBAT_ENABLED && force && user.used_intent && !user.used_intent.no_attack && istype(user.rmb_intent, /datum/rmb_intent/aimed)
+	if(is_aimed_attempt && !can_aimed_strike(user.used_intent))
+		to_chat(user, span_warning("I cannot perform a precise aimed strike with [src][user.used_intent ? " using [user.used_intent.name]" : ""]!"))
+		return FALSE
 
 	M.lastattacker = user.real_name
 	M.lastattackerckey = user.ckey
@@ -132,7 +140,7 @@
 		M.mind.attackedme[user.real_name] = world.time
 	if(force)
 		if(user.used_intent)
-			if(!user.used_intent.noaa)
+			if(!user.used_intent.noaa && !is_aimed_attempt)
 				playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
 			if(user.used_intent.no_attack) //BYE!!!
 				log_combat(user, M, "used a non-damaging intent on", src.name, "(INTENT: [uppertext(user.used_intent.name)])", log_seen = FALSE)
@@ -150,30 +158,85 @@
 		swingdelay += _swingdelay_mod
 
 	var/datum/intent/cached_intent = user.used_intent
-	if(swingdelay)
-		if(!user.used_intent.noaa && isnull(user.mind))
+	if(is_aimed_attempt)
+		var/windup_delay = user.get_aimed_windup_delay(src, user.used_intent)
+		var/effective_delay = max(swingdelay, windup_delay)
+		var/datum/intent/start_a_intent = user.a_intent
+		user.changeNext_move(max(user.get_rmb_clickcd(user.used_intent.clickcd), effective_delay + 2), override = TRUE)
+		user.aimed_windup_active = TRUE
+		user.aimed_windup_interrupted = null
+		var/my_token = ++user.aimed_windup_seq
+		user.aimed_windup_start_turf = get_turf(user)
+		user.aimed_windup_target_start_turf = get_turf(M)
+		user.aimed_windup_target_ref = WEAKREF(M)
+		user.aimed_windup_weapon_ref = WEAKREF(src)
+		user.RegisterSignal(M, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/mob/living, on_aimed_target_moved), override = TRUE)
+		user.RegisterSignal(M, COMSIG_QDELETING, TYPE_PROC_REF(/mob/living, on_aimed_target_qdeleted), override = TRUE)
+		user.visible_message(span_warning("[user] steadies [src], taking careful aim at [M]'s [parse_zone(user.zone_selected)]!"), span_notice("I steady [src], taking careful aim at [M]'s [parse_zone(user.zone_selected)]!"), null, COMBAT_MESSAGE_RANGE)
+		if(user.mind)
+			user.draw_swingdelay(M, user.used_intent.custom_swingdelay, effective_delay)
+		var/end_time = world.time + effective_delay
+		while(world.time < end_time)
+			sleep(world.tick_lag)
+			if(QDELETED(src) || QDELETED(M) || QDELETED(user))
+				if(!QDELETED(user) && user.aimed_windup_seq == my_token)
+					user.interrupt_aimed_strike("target_lost")
+				return FALSE
+			if(user.aimed_windup_seq != my_token || user.aimed_windup_interrupted)
+				return FALSE
+			if((start_a_intent && user.a_intent != start_a_intent) || user.used_intent != cached_intent || !istype(user.rmb_intent, /datum/rmb_intent/aimed))
+				user.interrupt_aimed_strike("stance")
+				return FALSE
+			if(get_turf(user) != user.aimed_windup_start_turf)
+				user.interrupt_aimed_strike("moved")
+				return FALSE
+			user.last_reach_time = 0
+			if(get_turf(M) != user.aimed_windup_target_start_turf || !user.CanReach(M, src))
+				user.interrupt_aimed_strike("target_moved")
+				return FALSE
+			if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
+				user.interrupt_aimed_strike("interrupted")
+				return FALSE
+			if(user.incapacitated() || user.IsStun() || user.IsImmobilized() || user.IsOffBalanced())
+				user.interrupt_aimed_strike("interrupted")
+				return FALSE
+		if(user.aimed_windup_seq != my_token || user.aimed_windup_interrupted)
+			return FALSE
+		user.aimed_windup_active = FALSE
+		user.clear_aimed_windup_signals()
+		user.aimed_vuln_until = max(user.aimed_vuln_until, world.time + AIMED_STRIKE_VULN_DURATION)
+		if(!user.used_intent.noaa)
+			playsound(get_turf(src), pick(swingsound), 100, FALSE, -1)
 			if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
-				user.do_attack_animation(M, user.used_intent.animname, user.used_intent.masteritem, used_intent = user.used_intent, simplified = TRUE)
-		sleep(swingdelay)
-	if(user.a_intent != cached_intent)
-		return
-	if(QDELETED(src) || QDELETED(M))
-		return
-	if(!user.CanReach(M,src))
-		return
-	if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
-		return
-	if(user.incapacitated())
-		return
+				user.do_item_attack_animation(get_turf(M), user.used_intent.animname, src, user.used_intent.get_attack_animation_type(), user.used_intent)
+				user.wiggle(get_turf(M))
+		user.aimed_strike_executing = TRUE
+	else
+		if(swingdelay)
+			if(!user.used_intent.noaa && isnull(user.mind))
+				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
+					user.do_attack_animation(M, user.used_intent.animname, user.used_intent.masteritem, used_intent = user.used_intent, simplified = TRUE)
+			sleep(swingdelay)
+		if(user.a_intent != cached_intent)
+			return
+		if(QDELETED(src) || QDELETED(M))
+			return
+		if(!user.CanReach(M,src))
+			return
+		if(user.get_active_held_item() != src && !HAS_TRAIT(user, TRAIT_DUALWIELDER))
+			return
+		if(user.incapacitated())
+			return
 	if((M.mobility_flags & MOBILITY_STAND))
 		if(M.checkmiss(user))
-			if(!swingdelay && !user.used_intent?.cleave)
+			if(!swingdelay && !user.used_intent?.cleave && !is_aimed_attempt)
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 					user.do_attack_animation(M, user.used_intent.animname, used_item = src, used_intent = user.used_intent, simplified = TRUE)
+			user.aimed_strike_executing = FALSE
 			return
 	// Release drain on attacks besides unarmed attacks/grabs is 1, so it'll just be whatever the penalty is + 1.
 	// Unarmed attacks are the only ones right now that have differing releasedrain, see unarmed attacks for their calc.
-	user.stamina_add(user.used_intent.releasedrain + user.get_swifstrong_stam_penalty())
+	user.stamina_add(user.get_melee_stamina_cost(user.used_intent))
 	var/bad_guard = FALSE
 	//We have Guard / Clash active, and are hitting someone who doesn't. Cheesing a 'free' hit with a defensive buff is a no-no. You get punished.
 	if(user.has_status_effect(/datum/status_effect/buff/clash) && !M.has_status_effect(/datum/status_effect/buff/clash))
@@ -185,6 +248,7 @@
 		if(user.used_intent.masteritem)
 			IU = user.used_intent.masteritem
 		HM.process_clash(user, IM, IU)
+		user.aimed_strike_executing = FALSE
 		return
 	if(bad_guard)
 		if(ishuman(user))
@@ -217,12 +281,14 @@
 	_attacker_signal = null
 	_attacker_signal = SEND_SIGNAL(user, COMSIG_MOB_ITEM_ATTACK_POST_SWINGDELAY, M, user, src)
 	if(_attacker_signal & COMPONENT_ITEM_NO_ATTACK)
+		user.aimed_strike_executing = FALSE
 		return FALSE
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
+			user.aimed_strike_executing = FALSE
 			return
 
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SUCCESS, M, user)
@@ -237,6 +303,7 @@
 				M.dropItemToGround(W)
 			M.visible_message(span_notice("[user] disarms [M]!"), \
 							span_boldwarning("I'm disarmed by [user]!"))
+			user.aimed_strike_executing = FALSE
 			return
 
 	if(user.zone_selected == BODY_ZONE_PRECISE_L_INHAND)
@@ -249,9 +316,13 @@
 				M.dropItemToGround(W)
 			M.visible_message(span_notice("[user] disarms [M]!"), \
 							span_boldwarning("I'm disarmed by [user]!"))
+			user.aimed_strike_executing = FALSE
 			return
 
-	if(M.attacked_by(src, user))
+	var/attack_landed = M.attacked_by(src, user)
+	if(!QDELETED(user))
+		user.aimed_strike_executing = FALSE
+	if(attack_landed)
 		if(user.used_intent == cached_intent)
 			var/tempsound = user.used_intent.hitsound
 			if(tempsound)

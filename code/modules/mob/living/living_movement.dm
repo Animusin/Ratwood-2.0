@@ -1,5 +1,9 @@
 /mob/living/Moved()
 	. = ..()
+	last_move_time = world.time
+	last_reach_time = 0
+	if(REALISTIC_COMBAT_ENABLED && aimed_windup_active && get_turf(src) != aimed_windup_start_turf)
+		interrupt_aimed_strike("moved")
 	stop_looking()
 	update_turf_movespeed(loc)
 	update_pixel_shifting(TRUE)

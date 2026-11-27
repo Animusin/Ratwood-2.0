@@ -27,6 +27,8 @@
 			added = round(added * 0.5, 1)
 		if(HAS_TRAIT(src, TRAIT_MONK_ROBE))
 			added = round(added * 1.25, 1)
+		if(REALISTIC_COMBAT_ENABLED && ishuman(src) && is_visor_closed(src))
+			added = round(added * HELMET_VISOR_STAM_REGEN_MULT, 1)
 		if(stamina >= 1)
 			stamina_add(added)
 		else

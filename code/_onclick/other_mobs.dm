@@ -21,6 +21,11 @@
 	if(!used_intent) // no active intent means nothing to attack with; guards against null deref below
 		return
 
+	if(REALISTIC_COMBAT_ENABLED && isliving(A) && istype(rmb_intent, /datum/rmb_intent/aimed))
+		if(!used_intent.no_attack && used_intent.type != INTENT_GRAB && used_intent.type != INTENT_DISARM)
+			to_chat(src, span_warning("I cannot perform a precise aimed strike bare-handed!"))
+			return
+
 	// Special glove functions:
 	// If the gloves do anything, have them return 1 to stop
 	// normal attack_hand() here.

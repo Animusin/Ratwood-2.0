@@ -53,6 +53,11 @@
 		QDEL_NULL(craftingthing)
 	clear_enemies()
 	enemies = null
+	clear_aimed_windup_signals()
+	aimed_windup_active = FALSE
+	aimed_windup_seq++
+	aimed_vuln_until = 0
+	aimed_strike_executing = FALSE
 	return ..()
 
 /// Adds a mob to our enemies list, dropping the reference if that mob is ever destroyed.
@@ -1436,7 +1441,80 @@
 
 /mob/living/stop_attack(message = FALSE)
 	..()
+	if(aimed_windup_active)
+		interrupt_aimed_strike("interrupted")
+	aimed_strike_executing = FALSE
 	update_charging_movespeed()
+
+/mob/living/proc/is_aimed_strike_vulnerable()
+	if(!REALISTIC_COMBAT_ENABLED)
+		return FALSE
+	return aimed_windup_active || (world.time < aimed_vuln_until)
+
+/mob/living/proc/get_aimed_windup_delay(obj/item/weapon = null, datum/intent/I = null)
+	var/delay = AIMED_STRIKE_WINDUP_DEFAULT
+	if(weapon)
+		if(weapon.wbalance == WBALANCE_SWIFT || weapon.wlength == WLENGTH_SHORT)
+			delay -= 1
+		else if(weapon.wbalance == WBALANCE_HEAVY || weapon.wlength == WLENGTH_GREAT)
+			delay += 1
+		if(weapon.associated_skill && get_skill_level(weapon.associated_skill) >= SKILL_LEVEL_EXPERT)
+			delay -= 1
+	return CLAMP(delay, AIMED_STRIKE_WINDUP_MIN, AIMED_STRIKE_WINDUP_MAX)
+
+/mob/living/proc/clear_aimed_windup_signals()
+	var/atom/movable/target = aimed_windup_target_ref?.resolve()
+	if(target)
+		UnregisterSignal(target, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
+	aimed_windup_target_ref = null
+	aimed_windup_weapon_ref = null
+	aimed_windup_start_turf = null
+	aimed_windup_target_start_turf = null
+
+/mob/living/proc/interrupt_aimed_strike(reason = "interrupted", apply_vuln = TRUE)
+	if(!aimed_windup_active)
+		return FALSE
+	var/atom/movable/target = aimed_windup_target_ref?.resolve()
+	aimed_windup_active = FALSE
+	aimed_windup_interrupted = reason
+	aimed_windup_seq++
+	aimed_strike_executing = FALSE
+	clear_aimed_windup_signals()
+	if(REALISTIC_COMBAT_ENABLED && apply_vuln)
+		aimed_vuln_until = max(aimed_vuln_until, world.time + AIMED_STRIKE_VULN_DURATION)
+	switch(reason)
+		if("damaged")
+			visible_message(span_warning("[src]'s aimed strike is broken by the blow!"), span_warning("My aim is broken as I take a hit!"), null, COMBAT_MESSAGE_RANGE)
+		if("moved")
+			to_chat(src, span_warning("I lose my aim as I step out of stance!"))
+		if("target_moved")
+			to_chat(src, span_warning("[target ? "[target]" : "My target"] slips out of my aim!"))
+		if("stance")
+			to_chat(src, span_warning("I abandon my aimed strike."))
+		if("target_lost")
+			to_chat(src, span_warning("My target is gone!"))
+		else
+			to_chat(src, span_warning("My aimed strike is interrupted!"))
+	changeNext_move(CLICK_CD_FAST)
+	return TRUE
+
+/mob/living/proc/on_aimed_target_moved(datum/source, atom/OldLoc, Dir, Forced)
+	SIGNAL_HANDLER
+	if(!aimed_windup_active)
+		return
+	var/atom/movable/target = aimed_windup_target_ref?.resolve()
+	if(!target || target != source)
+		interrupt_aimed_strike("target_lost")
+		return
+	last_reach_time = 0
+	var/obj/item/weapon = aimed_windup_weapon_ref?.resolve()
+	if(get_turf(target) != aimed_windup_target_start_turf || !CanReach(target, weapon))
+		interrupt_aimed_strike("target_moved")
+
+/mob/living/proc/on_aimed_target_qdeleted(datum/source)
+	SIGNAL_HANDLER
+	if(aimed_windup_active)
+		interrupt_aimed_strike("target_lost")
 
 /mob/proc/resist_grab(moving_resist)
 	return TRUE //returning 0 means we successfully broke free

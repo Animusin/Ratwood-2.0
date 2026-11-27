@@ -405,6 +405,8 @@
 	update_disabled()
 	if(owner && ((brute_dam != old_brute_dam) || (burn_dam != old_burn_dam)))
 		owner.mark_zone_selector_hud_dirty()
+		if(REALISTIC_COMBAT_ENABLED && owner.aimed_windup_active && (brute > 0 || burn > 0))
+			owner.interrupt_aimed_strike("damaged")
 	return update_bodypart_damage_state() || .
 
 //Heals brute and burn damage for the organ. Returns 1 if the damage-icon states changed at all.

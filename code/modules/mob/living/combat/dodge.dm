@@ -120,6 +120,8 @@
 
 	if(!human_dodger)
 		prob2defend = clamp(prob2defend, 5, 90)
+		if(is_aimed_strike_vulnerable())
+			prob2defend = max(prob2defend - AIMED_STRIKE_DODGE_PENALTY, 5)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
 		if(!prob(prob2defend))
@@ -165,6 +167,8 @@
 			if(HAS_TRAIT(attacker, TRAIT_FENCERDEXTERITY))
 				prob2defend -= 10
 		prob2defend = clamp(prob2defend, 5, 90)
+		if(is_aimed_strike_vulnerable())
+			prob2defend = max(prob2defend - AIMED_STRIKE_DODGE_PENALTY, 5)
 
 		//------------Dual Wielding Checks------------
 		var/attacker_dualw

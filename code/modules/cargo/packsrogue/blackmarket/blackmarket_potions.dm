@@ -5,20 +5,20 @@
 
 /datum/supply_pack/rogue/blackmarket_potions/healthpot
 	name = "Red Elixir"
-	cost = 35
+	cost = 50
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/healthpot)
 
 /datum/supply_pack/rogue/blackmarket_potions/manapot
 	name = "Blue Elixir"
-	cost = 25
+	cost = 38
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/manapot)
 
 /datum/supply_pack/rogue/blackmarket_potions/stamina
 	name = "Green Elixir"
-	cost = 40
+	cost = 56
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/stampot)
 
 /datum/supply_pack/rogue/blackmarket_potions/antidote
 	name = "Antitoxin"
-	cost = 10
+	cost = 14
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/antidote)

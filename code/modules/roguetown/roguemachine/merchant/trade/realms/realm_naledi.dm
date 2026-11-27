@@ -86,7 +86,7 @@
 		/datum/supply_pack/rogue/food/pepper,
 		/datum/supply_pack/rogue/merc_weapons/shamshir,
 		/datum/supply_pack/rogue/merc_weapons/naledistaff,
-		/datum/supply_pack/rogue/steel_weapons/katar,
+		/datum/supply_pack/rogue/naledi/katar,
 		/datum/supply_pack/rogue/naledi/hierophant_kit,
 		/datum/supply_pack/rogue/naledi/pontifex_kit,
 		/datum/supply_pack/rogue/naledi/psicross,

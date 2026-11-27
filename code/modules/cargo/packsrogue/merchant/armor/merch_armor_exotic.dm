@@ -10,7 +10,7 @@
 
 /datum/supply_pack/rogue/armor_exotic/hammerhold_pack_light
 	name = "Ravager Leather Set (Light)"
-	cost = 125
+	cost = 175
 	contains = list(
 		/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn,
 		/obj/item/clothing/suit/roguetown/armor/leather/heavy/gronn,
@@ -20,7 +20,7 @@
 
 /datum/supply_pack/rogue/armor_exotic/hammerhold_pack_medium
 	name = "Byrine Chain Set (Medium)"
-	cost = 225
+	cost = 315
 	contains = list(
 		/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn/ownel,
 		/obj/item/clothing/suit/roguetown/armor/brigandine/gronn,
@@ -30,7 +30,7 @@
 
 /datum/supply_pack/rogue/armor_exotic/hammerhold_pack_heavy
 	name = "Kheshig Plate Set (Heavy)"
-	cost = 400
+	cost = 560
 	contains = list(
 		/obj/item/clothing/head/roguetown/helmet/heavy/bucket/gronn,
 		/obj/item/clothing/suit/roguetown/armor/plate/iron/gronn,

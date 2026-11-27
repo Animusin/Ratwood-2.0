@@ -5,55 +5,55 @@
 
 /datum/supply_pack/rogue/blackmarket_arms/dagger
 	name = "Dagger, Steel"
-	cost =	50
+	cost =	140
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/steel)
 
 /datum/supply_pack/rogue/blackmarket_arms/katar
 	name = "Katar, Steel"
-	cost =	75
+	cost =	210
 	contains = list(/obj/item/rogueweapon/katar)
 
 /datum/supply_pack/rogue/blackmarket_arms/steelknuckle
 	name =	"Knuckledusters, Steel"
-	cost =	75
+	cost =	210
 	contains = list(/obj/item/rogueweapon/knuckles)
 
 /datum/supply_pack/rogue/blackmarket_arms/sword
 	name = "Arming Sword, Steel"
-	cost = 50
+	cost = 140
 	contains = list(/obj/item/rogueweapon/sword)
 
 /datum/supply_pack/rogue/blackmarket_arms/shortsword
 	name = "Short Sword, Steel"
-	cost = 50
+	cost = 140
 	contains = list(/obj/item/rogueweapon/sword/short)
 
 /datum/supply_pack/rogue/blackmarket_arms/mace
 	name = "Mace, Iron"
-	cost =	30
+	cost =	42
 	contains = list(/obj/item/rogueweapon/mace)
 
 /datum/supply_pack/rogue/blackmarket_arms/warhammer
 	name = "Warhammer, Iron"
-	cost =	30
+	cost =	42
 	contains = list(/obj/item/rogueweapon/mace/warhammer)
 
 /datum/supply_pack/rogue/blackmarket_arms/spear
 	name = "Spear, Iron"
-	cost =	30
+	cost =	42
 	contains = list(/obj/item/rogueweapon/spear)
 
 /datum/supply_pack/rogue/blackmarket_arms/steelaxe
 	name =	"Axe, Steel"
-	cost =	75
+	cost =	210
 	contains = list(/obj/item/rogueweapon/stoneaxe/woodcut/steel)
 
 /datum/supply_pack/rogue/blackmarket_arms/flail
 	name = "Flail, Iron"
-	cost =	40
+	cost =	56
 	contains = list(/obj/item/rogueweapon/flail)
 
 /datum/supply_pack/rogue/blackmarket_arms/heater
 	name = "Heater Shield"
-	cost =	30
+	cost =	42
 	contains = list(/obj/item/rogueweapon/shield/heater)

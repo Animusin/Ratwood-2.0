@@ -65,6 +65,8 @@
 				continue
 			if(!recipe_path::name)
 				continue
+			if(recipe_path::hard_skill_gate || recipe_path::req_trait)
+				continue
 			if(!((recipe_path.req_bar == /obj/item/ingot/copper)||(recipe_path.req_bar == /obj/item/ingot/bronze)||(recipe_path.req_bar == /obj/item/ingot/iron)||(recipe_path.req_bar == /obj/item/ingot/steel)||(recipe_path.req_bar == /obj/item/ingot/tin)||(recipe_path.req_bar == /obj/item/ingot/gold)||(recipe_path.req_bar == /obj/item/ingot/silver)))//it needs to be at least tin, copper, iron, bronze, or steel
 				continue
 			regular_recipes |= new recipe_path
@@ -189,6 +191,8 @@
 		if("add_recipe")
 			var/datum/anvil_recipe/recipe = locate(params["ref"])
 			if(!istype(recipe) || !(recipe in regular_recipes))
+				return TRUE
+			if(recipe.hard_skill_gate || recipe.req_trait)
 				return TRUE
 			var/amount = clamp(text2num(params["amount"]), 1, 25)
 			for(var/i in 1 to amount)
@@ -484,7 +488,7 @@
 
 	var/datum/autosmither_queue_entry/first_entry = anvil_recipes_to_craft[1]
 	var/datum/anvil_recipe/first = queue_recipe(first_entry)
-	if(!first)
+	if(!first || first.hard_skill_gate || first.req_trait)
 		clear_current_recipe()
 		return FALSE
 	if(first_entry.id == current_queue_id && first == current)

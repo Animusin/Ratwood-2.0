@@ -85,7 +85,7 @@
 		/datum/supply_pack/rogue/gems/rose,
 		/datum/supply_pack/rogue/merc_weapons/erapier,
 		/datum/supply_pack/rogue/merc_weapons/navaja,
-		/datum/supply_pack/rogue/merc_weapons/saildagger,
+		/datum/supply_pack/rogue/etrusca/saildagger,
 		/datum/supply_pack/rogue/etrusca/falchion,
 		/datum/supply_pack/rogue/etrusca/crossbow,
 		/datum/supply_pack/rogue/etrusca/heavy_bolts,

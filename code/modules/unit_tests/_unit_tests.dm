@@ -105,6 +105,7 @@
 #include "realistic_combat_armor.dm"
 #include "realistic_combat_config.dm"
 #include "realistic_combat_injuries_pain.dm"
+#include "realistic_craft_economy.dm"
 #include "rural_income.dm"
 #include "spawn_humans.dm"
 #include "species_whitelists.dm"

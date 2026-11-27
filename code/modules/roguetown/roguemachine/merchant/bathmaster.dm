@@ -235,45 +235,53 @@
 			if(!ispath(path, /datum/supply_pack))
 				message_admins("silly MOTHERFUCKER [usr.key] IS TRYING TO BUY A [path] WITH THE BRASSFACE")
 				return TRUE
-			var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
-			if(!PA)
-				return TRUE
-			if(!(PA.group in categories))
-				return TRUE
-			var/tax_amt = round(SStreasury.get_tax_rate(TAX_CATEGORY_IMPORT_TARIFF) * PA.cost)
-			var/cost = PA.cost
-			if(!(upgrade_flags & UPGRADE_NOTAX))
-				cost += tax_amt
-			if(budget < cost)
-				say("Not enough!")
-				return TRUE
-			budget -= cost
-			playsound(loc, 'sound/misc/gold_misc.ogg', 70, FALSE, -1)
-			// AP tariff routing: under the Ordinance of the Baths the tariff diverts to the
-			// Church as a tithe; broken, it flows to the Crown as standard import duty.
-			if(upgrade_flags & UPGRADE_NOTAX)
-				record_round_statistic(STATS_TAXES_EVADED, tax_amt)
-				tariff_evaded_here += tax_amt
-			else if(SStreasury.bathhouse_ordinance_active)
-				var/bathhouse_tithe = SStreasury.compute_bathhouse_tithe(PA.cost, BATHHOUSE_BRASSFACE_TITHE_RATE)
-				if(bathhouse_tithe > 0)
-					SStreasury.mint(SStreasury.church_fund, bathhouse_tithe, "Ordinance of the Baths tithe ([src.name])")
-				// While the Ordinance holds the Crown has no claim upon the Baths, so the
-				// tariff charged on the sale is diverted to the Church rather than the Crown.
-				if(tax_amt > 0)
-					SStreasury.mint(SStreasury.church_fund, tax_amt, "[TAX_CATEGORY_IMPORT_TARIFF] diverted to the Church ([src.name])")
-				tariff_collected_here += tax_amt
-			else
-				SStreasury.mint(SStreasury.discretionary_fund, tax_amt, "[TAX_CATEGORY_IMPORT_TARIFF] ([src.name])")
-				record_featured_stat(FEATURED_STATS_TAX_PAYERS, H, tax_amt)
-				record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
-				record_round_statistic(STATS_REVENUE_IMPORT_TARIFF, tax_amt)
-				tariff_collected_here += tax_amt
-			var/shoplength = PA.contains.len
-			for(var/l in 1 to shoplength)
-				var/pathi = pick(PA.contains)
-				new pathi(get_turf(H))
+			buy_pack(H, path)
 			return TRUE
+
+/obj/structure/roguemachine/bathvend/proc/buy_pack(mob/living/carbon/human/H, path)
+	if(!istype(H) || locked || !ispath(path, /datum/supply_pack))
+		return FALSE
+	var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
+	if(!PA)
+		return FALSE
+	if(!(PA.group in categories))
+		return FALSE
+	var/tax_amt = round(SStreasury.get_tax_rate(TAX_CATEGORY_IMPORT_TARIFF) * PA.cost)
+	var/cost = PA.cost
+	if(!(upgrade_flags & UPGRADE_NOTAX))
+		cost += tax_amt
+	if(budget < cost)
+		say("Not enough!")
+		return FALSE
+	budget -= cost
+	playsound(loc, 'sound/misc/gold_misc.ogg', 70, FALSE, -1)
+	// AP tariff routing: under the Ordinance of the Baths the tariff diverts to the
+	// Church as a tithe; broken, it flows to the Crown as standard import duty.
+	if(upgrade_flags & UPGRADE_NOTAX)
+		record_round_statistic(STATS_TAXES_EVADED, tax_amt)
+		tariff_evaded_here += tax_amt
+	else if(SStreasury.bathhouse_ordinance_active)
+		var/bathhouse_tithe = SStreasury.compute_bathhouse_tithe(PA.cost, BATHHOUSE_BRASSFACE_TITHE_RATE)
+		if(bathhouse_tithe > 0)
+			SStreasury.mint(SStreasury.church_fund, bathhouse_tithe, "Ordinance of the Baths tithe ([src.name])")
+		// While the Ordinance holds the Crown has no claim upon the Baths, so the
+		// tariff charged on the sale is diverted to the Church rather than the Crown.
+		if(tax_amt > 0)
+			SStreasury.mint(SStreasury.church_fund, tax_amt, "[TAX_CATEGORY_IMPORT_TARIFF] diverted to the Church ([src.name])")
+		tariff_collected_here += tax_amt
+	else
+		SStreasury.mint(SStreasury.discretionary_fund, tax_amt, "[TAX_CATEGORY_IMPORT_TARIFF] ([src.name])")
+		record_featured_stat(FEATURED_STATS_TAX_PAYERS, H, tax_amt)
+		record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
+		record_round_statistic(STATS_REVENUE_IMPORT_TARIFF, tax_amt)
+		tariff_collected_here += tax_amt
+	var/shoplength = PA.contains.len
+	for(var/l in 1 to shoplength)
+		var/pathi = pick(PA.contains)
+		var/obj/item/spawned = new pathi(get_turf(H))
+		if(istype(spawned))
+			spawned.atc_sealed = TRUE
+	return TRUE
 
 /obj/structure/roguemachine/bathvend/obj_break(damage_flag)
 	..()

@@ -102,7 +102,7 @@ GLOBAL_LIST_EMPTY(recipe_cost_visiting)
 	// ash, the alch dusts, ...) - matching upstream's live pricing behavior is worth more
 	// than patching their holes unilaterally - or loot-economy items (decrepit ingots,
 	// magic drops) where the all-unpriced fallback correctly keeps hand-tuned sellprices.
-	GLOB.material_baseline_prices[/obj/item/carvedgem/chitin/rawchitin] = 10
+	GLOB.material_baseline_prices[/obj/item/carvedgem/chitin/rawchitin] = 14
 
 /proc/init_derived_sellprices(force_audits = FALSE)
 	GLOB.derived_sellprices = list()

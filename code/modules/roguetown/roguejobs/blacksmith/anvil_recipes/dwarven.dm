@@ -5,19 +5,23 @@
 	appro_skill = /datum/skill/craft/armorsmithing
 	i_type = "Armor"
 	req_bar = /obj/item/ingot/steel
-	craftdiff = SKILL_LEVEL_JOURNEYMAN
+	craftdiff = SKILL_LEVEL_EXPERT
+	hard_skill_gate = TRUE
+	max_progress = 150
 	req_trait = TRAIT_DWARF_REPAIR
 
 /datum/anvil_recipe/armor/dwarven/plate
-	name = "Grudgebearer Dwarven Plate (+3 Steel, +1 Bronze, +1 Cured Leather)"
-	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/bronze, /obj/item/natural/hide/cured)
+	name = "Grudgebearer Dwarven Plate (+4 Steel, +1 Bronze, +2 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/bronze, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/dwarven/apron
 	name = "Grudgebearer Splint Apron (+3 Steel, +1 Bronze)"
 	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/bronze)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven/smith
+	max_progress = 180
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/dwarven/helm

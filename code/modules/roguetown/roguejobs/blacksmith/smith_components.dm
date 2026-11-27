@@ -44,7 +44,9 @@
 	if(current_recipe)
 		if(istype(parent, /obj/item/blade))
 			current_recipe.using_blade = TRUE
-			if(current_recipe.additional_items.len > 0)
+			// mold/plate casts from 1 ingot (replacing req_bar 1:1), so only weapon blades
+			// strip an extra ingot from additional_items to avoid undercutting plate ingot costs.
+			if(!istype(parent, /obj/item/blade/iron_plate) && !istype(parent, /obj/item/blade/steel_plate) && current_recipe.additional_items.len > 0)
 				for(var/i in 1 to current_recipe.additional_items.len)
 					var/path = current_recipe.additional_items[i]
 					// Make sure we're ONLY removing ingots, nothing else
@@ -69,7 +71,13 @@
 
 /datum/component/forging/proc/on_hammered_on_anvil(datum/source, obj/machinery/anvil/anvil, mob/user, obj/item/hammer, breakthrough = FALSE)
 	SIGNAL_HANDLER
-	if(forging_stage != FORGING_STAGE_ACTIVE || !current_recipe)
+	if(forging_stage != FORGING_STAGE_ACTIVE || !current_recipe || !user)
+		return
+	if(current_recipe.req_trait && !HAS_TRAIT(user, current_recipe.req_trait))
+		to_chat(user, span_warning("You lack the specialized training to forge [current_recipe.name]."))
+		return
+	if(current_recipe.hard_skill_gate && user.get_skill_level(current_recipe.appro_skill) < current_recipe.craftdiff)
+		to_chat(user, span_warning("You lack the skill required to forge [current_recipe.name]."))
 		return
 
 	var/success = advance_recipe(user, breakthrough)
@@ -97,9 +105,16 @@
 	return TRUE
 
 /datum/component/forging/proc/advance_recipe(mob/living/user, breakthrough = FALSE)
+	if(!user || !current_recipe)
+		return FALSE
+	if(current_recipe.req_trait && !HAS_TRAIT(user, current_recipe.req_trait))
+		return FALSE
+	var/skill_level = user.get_skill_level(current_recipe.appro_skill)
+	if(current_recipe.hard_skill_gate && skill_level < current_recipe.craftdiff)
+		return FALSE
+
 	var/moveup = 1
 	var/proab = 0 // Probability to not spoil the bar
-	var/skill_level = user.get_skill_level(current_recipe.appro_skill)
 	if(skill_level > current_recipe.smith_skill_level)
 		current_recipe.smith_skill_level = skill_level
 

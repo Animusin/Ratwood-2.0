@@ -1,4 +1,4 @@
-#define PRICE_CHASTITY_CAGE 20
+#define PRICE_CHASTITY_CAGE 30
 
 /datum/supply_pack/rogue/bath_toys
 	group = "Toys"
@@ -7,62 +7,62 @@
 
 /datum/supply_pack/rogue/bath_toys/dildo/wood
 	name = "Dildo (Carved)"
-	cost = 8
+	cost = 11
 	contains = list(/obj/item/dildo/wood)
 
 /datum/supply_pack/rogue/bath_toys/dildo/steel
 	name = "Dildo (Stainless)"
-	cost = 20
+	cost = 28
 	contains = list(/obj/item/dildo/steel)
 
 /datum/supply_pack/rogue/bath_toys/dildo/silver
 	name = "Dildo (Silvered)"
-	cost = 120
+	cost = 170
 	contains = list(/obj/item/dildo/silver)
 
 /datum/supply_pack/rogue/bath_toys/dildo/gold
 	name = "Dildo (Gilded)"
-	cost = 150
+	cost = 210
 	contains = list(/obj/item/dildo/gold)
 
 /datum/supply_pack/rogue/bath_toys/leash/leather
 	name = "Leash(Leather)"
-	cost = 10
+	cost = 14
 	contains = list(/obj/item/leash/leather)
 
 /datum/supply_pack/rogue/bath_toys/leash/chain
 	name = "Leash (Chain)"
-	cost = 15
+	cost = 30
 	contains = list(/obj/item/leash/chain)
 
 /datum/supply_pack/rogue/bath_toys/lube
 	name = "Lubricant (Natural)"
-	cost = 15
+	cost = 21
 	contains = list(/obj/item/reagent_containers/food/snacks/butter)
 
 /datum/supply_pack/rogue/bath_toys/candle
 	name = "Candle"
-	cost = 5
+	cost = 7
 	contains = list(/obj/item/candle)
 
 /datum/supply_pack/rogue/bath_toys/eroancandle
 	name = "Candle (Eoran)"
-	cost = 15
+	cost = 21
 	contains = list(/obj/item/candle/eora)
 
 /datum/supply_pack/rogue/bath_toys/herbalsoap
 	name = "Soap (Herbal)"
-	cost = 10
+	cost = 28
 	contains = list(/obj/item/soap/bath)
 
 /datum/supply_pack/rogue/bath_toys/cursedcollargreater
 	name = "Cursed Collar"
-	cost = 250
+	cost = 350
 	contains = list(/obj/item/clothing/neck/roguetown/cursed_collar)
 
 /datum/supply_pack/rogue/bath_toys/cursedcollarlesser
 	name = "Cursed Collar (Lesser)"
-	cost = 100
+	cost = 140
 	contains = list(/obj/item/clothing/neck/roguetown/gorget/cursed_collar)
 
 //God so many variants

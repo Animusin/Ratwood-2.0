@@ -8,6 +8,7 @@
 	appro_skill = /datum/skill/craft/armorsmithing
 	i_type = "Armor"
 	craftdiff = SKILL_LEVEL_MASTER
+	hard_skill_gate = TRUE
 	req_trait = TRAIT_KAZENGUNITE_SMITH
 	hides_from_books = TRUE
 	req_bar = /obj/item/ingot/steel
@@ -17,6 +18,7 @@
 	name = "Kabuto (+1 Steel, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/kabuto
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/kazengunite/halfmask
@@ -25,19 +27,24 @@
 	display_category = ITEM_CAT_ARMOR_MASKS
 
 /datum/anvil_recipe/kazengunite/gorget
-	name = "Kazengunite Gorget"
+	name = "Kazengunite Gorget (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/neck/roguetown/gorget/steel/kazengun
+	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/kazengunite/samsibsa
-	name = "Samsibsa Scaleplate (+1 Half-Plate, Steel, +1 Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	name = "Samsibsa Scaleplate (+1 Half-Plate, Steel, +2 Steel, +2 Cured Leather)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/samsibsa
+	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/kazengunite/kote
-	name = "Jjajeungna Gauntlets"
+	name = "Jjajeungna Gauntlets (+1 Cured Leather)"
+	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/gloves/roguetown/plate/kote
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/kazengunite/ssangsudo
@@ -64,7 +71,7 @@
 	created_item = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/kazengun
 	display_category = ITEM_CAT_ARMOR_BOOTS
 
-/datum/anvil_recipe/kazengunite/kabuto
+/datum/anvil_recipe/kazengunite/jingasa
 	name = "Jingasa (+1 Cloth)"
 	additional_items = list(/obj/item/natural/cloth)
 	created_item = /obj/item/clothing/head/roguetown/helmet/kettle/jingasa
@@ -82,6 +89,7 @@
 	name = "Hansimhae Cuirass (+1 Steel, +2 Cloth)"
 	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/cloth, /obj/item/natural/cloth)
 	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine/haraate
+	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/kazengunite/naginata

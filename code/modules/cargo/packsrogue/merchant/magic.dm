@@ -7,42 +7,42 @@
 
 /datum/supply_pack/rogue/magic/swampzig
 	name = "Swampleaf Zig"
-	cost = 15
+	cost = 21
 	contains = list(/obj/item/clothing/mask/cigarette/rollie/cannabis)
 
 /datum/supply_pack/rogue/magic/silverpsicross
 	name = "Silver Psycross"
-	cost = 120
+	cost = 170
 	contains = list(/obj/item/clothing/neck/roguetown/psicross/silver)
 
 /datum/supply_pack/rogue/magic/silverdagger
 	name = "Arcyne Silver Dagger"
-	cost = 130 //used in level 3/4 enchantments
+	cost = 180 //used in level 3/4 enchantments
 	contains = list(/obj/item/rogueweapon/huntingknife/idagger/silver/arcyne)
 
 /datum/supply_pack/rogue/magic/nomag
 	name = "Ring of Null Magic"
-	cost = 300
+	cost = 420
 	contains = list(/obj/item/clothing/ring/active/nomag)
 
 /datum/supply_pack/rogue/magic/scrying
 	name = "Scrying Orb"
-	cost = 300
+	cost = 420
 	contains = list(/obj/item/scrying)
 
 /datum/supply_pack/rogue/magic/listenst
 	name = "Emerald Choker"
-	cost = 250
+	cost = 350
 	contains = list(/obj/item/listenstone)
 
 /datum/supply_pack/rogue/magic/talkstone
 	name = "Talkstone"
-	cost = 100
+	cost = 140
 	contains = list(/obj/item/clothing/neck/roguetown/talkstone)
 
 /datum/supply_pack/rogue/magic/obsidianfragment
 	name = "Obsidian Fragments"
-	cost = 55
+	cost = 77
 	contains = list(
 			/obj/item/magic/obsidian,
 			/obj/item/magic/obsidian,
@@ -51,7 +51,7 @@
 
 /datum/supply_pack/rogue/magic/manaflower
 	name = "Manabloom Flowers"
-	cost = 55
+	cost = 77
 	contains = list(
 			/obj/item/reagent_containers/food/snacks/grown/manabloom,
 			/obj/item/reagent_containers/food/snacks/grown/manabloom,
@@ -60,7 +60,7 @@
 
 /datum/supply_pack/rogue/magic/manacrystal
 	name = "Mana Crystals"
-	cost = 55
+	cost = 77
 	contains = list(
 			/obj/item/magic/manacrystal,
 			/obj/item/magic/manacrystal,
@@ -69,10 +69,10 @@
 
 /datum/supply_pack/rogue/magic/lovepotion
 	name = "Love Potion"
-	cost = 300
+	cost = 420
 	contains = list(/obj/item/lovepotion)
 
 /datum/supply_pack/rogue/magic/suidust
 	name = "Dust of Disguise (Gender only)"
-	cost = 135
+	cost = 190
 	contains = list(/obj/item/alch/transisdust)

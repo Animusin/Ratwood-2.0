@@ -64,24 +64,11 @@
 	if(!usr.canUseTopic(src, BE_CLOSE))
 		return
 	if(href_list["buy"])
-		var/mob/M = usr
 		var/path = text2path(href_list["buy"])
 		if(!ispath(path, /datum/supply_pack))
 			message_admins("[usr.key] IS TRYING TO BUY A [path] WITH THE COPPERFACE. THIS SHOULDN'T BE POSSIBLE.")
 			return
-		var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
-		var/cost = PA.cost
-		if(budget >= cost)
-			budget -= cost
-			record_round_statistic(STATS_COPPERFACE_VALUE_SPENT, cost)
-		else
-			say("Not enough!")
-			return
-		var/shoplength = PA.contains.len
-		var/l
-		for(l=1,l<=shoplength,l++)
-			var/pathi = pick(PA.contains)
-			new pathi(get_turf(M))
+		buy_pack(usr, path)
 	if(href_list["change"])
 		if(budget > 0)
 			budget2change(budget, usr)
@@ -89,6 +76,28 @@
 	if(href_list["changecat"])
 		current_cat = href_list["changecat"]
 	return attack_hand(usr)
+
+/obj/structure/roguemachine/blackmarket/proc/buy_pack(mob/M, path)
+	if(!M || !ispath(path, /datum/supply_pack))
+		return FALSE
+	var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
+	if(!PA)
+		return FALSE
+	var/cost = PA.cost
+	if(budget >= cost)
+		budget -= cost
+		record_round_statistic(STATS_COPPERFACE_VALUE_SPENT, cost)
+	else
+		say("Not enough!")
+		return FALSE
+	var/shoplength = PA.contains.len
+	var/l
+	for(l=1,l<=shoplength,l++)
+		var/pathi = pick(PA.contains)
+		var/obj/item/spawned = new pathi(get_turf(M))
+		if(istype(spawned))
+			spawned.atc_sealed = TRUE
+	return TRUE
 
 /obj/structure/roguemachine/blackmarket/attack_hand(mob/living/user)
 	. = ..()

@@ -6,84 +6,84 @@
 
 /datum/supply_pack/rogue/otava/morningstar
 	name = "Steel Morningstar"
-	cost = 130
+	cost = 325
 	contains = list(/obj/item/rogueweapon/mace/steel/morningstar)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/lance
 	name = "Foot Lance"
-	cost = 110
+	cost = 300
 	contains = list(/obj/item/rogueweapon/spear/lance)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/falchion
 	name = "Falchion"
-	cost = 90
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/falchion)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/otava/lucerne
 	name = "Lucerne Warhammer"
-	cost = 150
+	cost = 375
 	contains = list(/obj/item/rogueweapon/mace/warhammer/steel)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/half_plate
 	name = "Otavan Half-Plate"
-	cost = 320
+	cost = 800
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/otavan)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/otava/full_plate
 	name = "Otavan Full Plate"
-	cost = 520
+	cost = 1350
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full)
 	ship_qty_min = 1
 	ship_qty_max = 1
 
 /datum/supply_pack/rogue/otava/klappvisier
 	name = "Otavan Klappvisier"
-	cost = 110
+	cost = 300
 	contains = list(/obj/item/clothing/head/roguetown/helmet/otavan)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/heavy_gambeson
 	name = "Otavan Fencing Gambeson"
-	cost = 100
+	cost = 140
 	contains = list(/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan)
 	ship_qty_min = 1
 	ship_qty_max = 2
 
 /datum/supply_pack/rogue/otava/gloves
 	name = "Otavan Leather Gloves"
-	cost = 45
+	cost = 63
 	contains = list(/obj/item/clothing/gloves/roguetown/otavan)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/otava/boots
 	name = "Otavan Leather Boots"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/clothing/shoes/roguetown/boots/otavan)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/otava/trousers
 	name = "Otavan Leather Trousers"
-	cost = 55
+	cost = 77
 	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants/otavan)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/otava/satchel
 	name = "Otavan Leather Satchel"
-	cost = 60
+	cost = 84
 	contains = list(/obj/item/storage/backpack/rogue/satchel/otavan)
 	ship_qty_min = 1
 	ship_qty_max = 3
@@ -91,7 +91,7 @@
 /datum/supply_pack/rogue/otava/chevalier_kit
 	name = "Chevalier Harness"
 	no_name_quantity = TRUE
-	cost = 900
+	cost = 2200
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan,
 		/obj/item/clothing/suit/roguetown/armor/plate/full,
@@ -106,7 +106,7 @@
 /datum/supply_pack/rogue/otava/sergent_kit
 	name = "Sergent-d'Armes Harness"
 	no_name_quantity = TRUE
-	cost = 640
+	cost = 1600
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy/otavan,
 		/obj/item/clothing/suit/roguetown/armor/plate/otavan,
@@ -120,7 +120,7 @@
 
 /datum/supply_pack/rogue/otava/cheese
 	name = "País Cheese Wheel"
-	cost = 40
+	cost = 56
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/cheese,
 		/obj/item/reagent_containers/food/snacks/rogue/cheese,

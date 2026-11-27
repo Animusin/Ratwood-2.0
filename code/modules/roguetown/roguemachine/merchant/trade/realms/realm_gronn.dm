@@ -72,7 +72,7 @@
 	)
 	cultural_stock_pool = list(
 		/datum/supply_pack/rogue/food/honey,
-		/datum/supply_pack/rogue/merc_weapons/beardedaxe,
+		/datum/supply_pack/rogue/gronn/beardedaxe,
 		/datum/supply_pack/rogue/merc_weapons/handclaw_iron,
 		/datum/supply_pack/rogue/merc_weapons/handclaw_steel,
 		/datum/supply_pack/rogue/gronn/battleaxe,

@@ -10,7 +10,7 @@
 //Only two since that's 4 uses total; two sips each. You only need one sip for cure.
 /datum/supply_pack/rogue/potions/rotcure
 	name = "Rot Cure Potion"
-	cost = 300
+	cost = 390
 	contains = list(
 					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
 					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
@@ -18,55 +18,55 @@
 
 /datum/supply_pack/rogue/potions/healthpot
 	name = "Healing Potion"
-	cost = 25
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/healthpot)
 
 /datum/supply_pack/rogue/potions/manapot
 	name = "Mana Potion"
-	cost = 25
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/manapot)
 
 /datum/supply_pack/rogue/potions/stamina
 	name = "Stamina Potion"
-	cost = 25
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/stampot)
 
 /datum/supply_pack/rogue/potions/antidote
 	name = "Poison Antidote"
-	cost = 25
+	cost = 33
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/antidote)
 
 /datum/supply_pack/rogue/potions/strpot
 	name = "Strength Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/strpot)
 
 /datum/supply_pack/rogue/potions/perpot
 	name = "Perception Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/perpot)
 
 /datum/supply_pack/rogue/potions/endpot
 	name = "Willpower Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/endpot)
 
 /datum/supply_pack/rogue/potions/conpot
 	name = "Constitution Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/conpot)
 					
 /datum/supply_pack/rogue/potions/intpot
 	name = "Intelligence Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/intpot)
 
 /datum/supply_pack/rogue/potions/spdpot
 	name = "Speed Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/spdpot)
 
 /datum/supply_pack/rogue/potions/lucpot
 	name = "Luck Potion"
-	cost = 50
+	cost = 70
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/lucpot)

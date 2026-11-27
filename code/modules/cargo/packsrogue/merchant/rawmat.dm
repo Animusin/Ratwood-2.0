@@ -5,7 +5,7 @@
 
 /datum/supply_pack/rogue/rawmats/iron
 	name = "Iron Ore"
-	cost = 60
+	cost = 160
 	contains = list(/obj/item/rogueore/iron,
 	/obj/item/rogueore/iron,
 	/obj/item/rogueore/iron,
@@ -14,7 +14,7 @@
 
 /datum/supply_pack/rogue/rawmats/copper
 	name = "Copper Ore"
-	cost = 60
+	cost = 80
 	contains = list(/obj/item/rogueore/copper,
 	/obj/item/rogueore/copper,
 	/obj/item/rogueore/copper,
@@ -23,7 +23,7 @@
 
 /datum/supply_pack/rogue/rawmats/tin
 	name = "Tin Ore"
-	cost = 80
+	cost = 115
 	contains = list(/obj/item/rogueore/tin,
 	/obj/item/rogueore/tin,
 	/obj/item/rogueore/tin,
@@ -32,7 +32,7 @@
 
 /datum/supply_pack/rogue/rawmats/coal
 	name = "Coal"
-	cost = 100
+	cost = 130
 	contains = list(/obj/item/rogueore/coal,
 	/obj/item/rogueore/coal,
 	/obj/item/rogueore/coal,
@@ -44,12 +44,12 @@
 
 /datum/supply_pack/rogue/rawmats/silver
 	name = "Silver Dust"
-	cost = 70
+	cost = 95
 	contains = list(/obj/item/alch/silverdust)
 
 /datum/supply_pack/rogue/rawmats/cloth
 	name = "Cloth"
-	cost = 60
+	cost = 78
 	contains = list(/obj/item/natural/cloth,
 	/obj/item/natural/cloth,
 	/obj/item/natural/cloth,
@@ -61,7 +61,7 @@
 
 /datum/supply_pack/rogue/rawmats/stones
 	name = "Stone"
-	cost = 30
+	cost = 39
 	contains = list(/obj/item/natural/stone,
 	/obj/item/natural/stone,
 	/obj/item/natural/stone,
@@ -75,7 +75,7 @@
 
 /datum/supply_pack/rogue/rawmats/lumber
 	name = "Lumber"
-	cost = 30
+	cost = 39
 	contains = list(/obj/item/grown/log/tree/small,
 	/obj/item/grown/log/tree/small,
 	/obj/item/grown/log/tree/small,
@@ -84,7 +84,7 @@
 
 /datum/supply_pack/rogue/rawmats/ash
 	name = "Ash"
-	cost = 20
+	cost = 26
 	contains = list(/obj/item/ash,
 	/obj/item/ash,
 	/obj/item/ash,

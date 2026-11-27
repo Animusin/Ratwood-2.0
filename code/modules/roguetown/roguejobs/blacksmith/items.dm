@@ -14,7 +14,7 @@
 	desc = "A statue made of heavy, gleaming gold!"
 	icon_state = "gstatue1"
 	smeltresult = /obj/item/ingot/gold
-	sellprice = 120
+	sellprice = 165
 
 /obj/item/roguestatue/gold/Initialize(mapload)
 	. = ..()
@@ -24,11 +24,11 @@
 	name = "gold statuette"
 	desc = "A statue made of heavy, gleaming gold!"
 	icon_state = "lstatue1"
-	sellprice = 45
+	sellprice = 60
 
 /obj/item/roguestatue/gold/loot/Initialize(mapload)
 	. = ..()
-	sellprice = rand(45,150)
+	sellprice = rand(60, 200)
 	icon_state = "lstatue[pick(1,2,3,4)]"
 
 /obj/item/roguestatue/silver
@@ -36,7 +36,7 @@
 	desc = "A statue made of pure, shimmering silver!"
 	icon_state = "sstatue1"
 	smeltresult = /obj/item/ingot/silver
-	sellprice = 90
+	sellprice = 125
 
 /obj/item/roguestatue/silver/Initialize(mapload)
 	. = ..()
@@ -47,7 +47,7 @@
 	desc = "An unyielding statue of resilient steel."
 	icon_state = "ststatue1"
 	smeltresult = /obj/item/ingot/steel
-	sellprice = 40
+	sellprice = 120
 
 /obj/item/roguestatue/steel/Initialize(mapload)
 	. = ..()
@@ -58,7 +58,7 @@
 	desc = "A statue of wrought bronze, forged to venerate an ancient champion."
 	icon_state = "astatue1"
 	smeltresult = /obj/item/ingot/aaslag
-	sellprice = 77
+	sellprice = 105
 	color = "#bb9696"
 
 /obj/item/roguestatue/decrepit/Initialize(mapload)
@@ -70,7 +70,7 @@
 	desc = "A forged statue of cast iron!"
 	icon_state = "istatue1"
 	smeltresult = /obj/item/ingot/iron
-	sellprice = 20
+	sellprice = 28
 
 /obj/item/roguestatue/iron/Initialize(mapload)
 	. = ..()
@@ -81,7 +81,7 @@
 	desc = "A dark statue of glimmering, resilient blacksteel."
 	icon_state = "bsstatue1"
 	smeltresult = /obj/item/ingot/blacksteel
-	sellprice = 160
+	sellprice = 400
 
 /obj/item/roguestatue/blacksteel/Initialize(mapload)
 	. = ..()

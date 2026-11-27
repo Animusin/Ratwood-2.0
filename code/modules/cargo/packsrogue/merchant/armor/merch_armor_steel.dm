@@ -13,230 +13,230 @@
 // Steel Armor Section. Massive selection here so I am not going to include everything
 /datum/supply_pack/rogue/armor_steel/haubergeon_steel
 	name = "Haubergeon"
-	cost = 50 // 1 Ingots
+	cost = 150 // 1 Ingot
 	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail)
 
 /datum/supply_pack/rogue/armor_steel/hauberk_steel
 	name = "Hauberk"
-	cost = 90 // 2 Ingots
+	cost = 270 // 2 Ingots
 	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk)
 
 /datum/supply_pack/rogue/armor_steel/halfplate
 	name = "Half-Plate Armor"
-	cost = 130 // 3 Ingots, 1 Cured Leather
+	cost = 390 // 3 Ingots, 1 Cured Leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate)
 
 /datum/supply_pack/rogue/armor_steel/halfplate_fluted
 	name = "Half-Plate Armor, Fluted"
-	cost = 155 // 3 Ingots, 1 Iron, 1 Cured Leather
+	cost = 465 // 3 Ingots, 1 Iron, 1 Cured Leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/fluted)
 
 /datum/supply_pack/rogue/armor_steel/fullplate
 	name = "Full Plate"
-	cost = 350 // 4 Steel, 1 Cured Leather - x2 cuz it is the best armor
+	cost = 1050 // 4 Steel, 1 Cured Leather - x2 cuz it is the best armor
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full)
 
 /datum/supply_pack/rogue/armor_steel/fullplate_fluted
 	name = "Full Plate, Fluted"
-	cost = 380 // 4 Steel, 1 Iron, 1 Cured Leather - x2 cuz it is the best armor
+	cost = 1140 // 4 Steel, 1 Iron, 1 Cured Leather - x2 cuz it is the best armor
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/fluted)
 
 /datum/supply_pack/rogue/armor_steel/coatplates
 	name = "Coat of Plates"
-	cost = 95 // 2 Steel
+	cost = 285 // 2 Steel
 	contains = list(/obj/item/clothing/suit/roguetown/armor/brigandine/coatplates)
 
 /datum/supply_pack/rogue/armor_steel/cuirass_steel
 	name = "Cuirass"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/half)
 
 /datum/supply_pack/rogue/armor_steel/scalemail
 	name = "Scalemail"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/scale)
 
 /datum/supply_pack/rogue/armor_steel/brigandine
 	name = "Brigandine"
-	cost = 100 // 2 Steel, 2 Cloth
+	cost = 300 // 2 Steel, 2 Cloth
 	contains = list(/obj/item/clothing/suit/roguetown/armor/brigandine)
 
 /datum/supply_pack/rogue/armor_steel/brigandine_light
 	name = "Brigandine, Light"
-	cost = 55 //1 Steel, 1 Leather
+	cost = 165 //1 Steel, 1 Leather
 	contains = list(/obj/item/clothing/suit/roguetown/armor/brigandine/light)
 
 /datum/supply_pack/rogue/armor_steel/chaincoif_steel
 	name = "Chain Coif"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/neck/roguetown/chaincoif)
 
 /datum/supply_pack/rogue/armor_steel/chainmantle
 	name = "Chain Mantle"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/neck/roguetown/chaincoif/chainmantle)
 
 /datum/supply_pack/rogue/armor_steel/chaingloves_steel
 	name = "Gauntlets, Chain"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/gloves/roguetown/chain)
 
 /datum/supply_pack/rogue/armor_steel/plategloves
 	name = "Gauntlets, Plate"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/gloves/roguetown/plate)
 
 /datum/supply_pack/rogue/armor_steel/chausses_brigandine
 	name = "Chausses, Brigandine"
-	cost = 60 //1 Steel, 2 Leather
+	cost = 180 //1 Steel, 2 Leather
 	contains = list(/obj/item/clothing/under/roguetown/splintlegs)
 
 /datum/supply_pack/rogue/armor_steel/chainleg_steel
 	name = "Chausses, Chain"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/under/roguetown/chainlegs)
 
 /datum/supply_pack/rogue/armor_steel/platelegs
 	name = "Chausses, Plate"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/under/roguetown/platelegs)
 	
 /datum/supply_pack/rogue/armor_steel/chainkilt
 	name = "Chain Kilt"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/under/roguetown/chainlegs/kilt)
 
 /datum/supply_pack/rogue/armor_steel/rearbraces
 	name = "Bracers, Brigandine"
-	cost = 55 // 1 Steel, 1 Leather
+	cost = 165 // 1 Steel, 1 Leather
 	contains = list(/obj/item/clothing/wrists/roguetown/splintarms)
 
 /datum/supply_pack/rogue/armor_steel/jackchains
 	name = "Bracers, Jack Chain"
-	cost = 50 // 1 steel
+	cost = 150 // 1 steel
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/jackchain)
 
 /datum/supply_pack/rogue/armor_steel/bracers_plate
 	name = "Bracers, Plate"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers)
 
 /datum/supply_pack/rogue/armor_steel/bracers_chain
 	name = "Bracers, Chainmaille"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/chain)
 
 /datum/supply_pack/rogue/armor_steel/helmet_nasal
 	name = "Helmet, Nasal"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet)
 
 /datum/supply_pack/rogue/armor_steel/helmet_winged
 	name = "Helmet, Winged"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/winged)
 
 /datum/supply_pack/rogue/armor_steel/helmet_kettle
 	name = "Helmet, Kettle"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/kettle)
 
 /datum/supply_pack/rogue/armor_steel/helmet_sallet
 	name = "Helmet, Sallet"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/sallet)
 
 /datum/supply_pack/rogue/armor_steel/helmet_sallet_visor
 	name = "Helmet, Sallet with Visor"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/sallet/visored)
 
 /datum/supply_pack/rogue/armor_steel/helmet_bucket
 	name = "Helmet, Bucket"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/bucket)
 
 /datum/supply_pack/rogue/armor_steel/helmet_pigface
 	name = "Helmet, Pigface"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/pigface)
 
 /datum/supply_pack/rogue/armor_steel/helmet_hounskull
 	name = "Helmet, Hounskull"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/pigface/hounskull)
 
 /datum/supply_pack/rogue/armor_steel/helmet_volfplate
 	name = "Helmet, Volfplate"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/volfplate)
 
 /datum/supply_pack/rogue/armor_steel/helmet_bascinet
 	name = "Helmet, Bascinet"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet)
 
 /datum/supply_pack/rogue/armor_steel/helmet_etruscan_bascinet
 	name = "Helmet, Etruscan Bascinet"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/etruscan)
 
 /datum/supply_pack/rogue/armor_steel/helmet_knight
 	name = "Helmet, Knight's"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/knight)
 
 /datum/supply_pack/rogue/armor_steel/helmet_armet
 	name = "Helmet, Armet"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/knight/armet)
 
 /datum/supply_pack/rogue/armor_steel/helmet_savoyard
 	name = "Helmet, Savoyard"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/guard)
 
 /datum/supply_pack/rogue/armor_steel/helmet_barred
 	name = "Helmet, Barred"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/sheriff)
 
 /datum/supply_pack/rogue/armor_steel/helmet_beak
 	name = "Helmet, Beak"
-	cost = 90 // 2 Steel
+	cost = 270 // 2 Steel
 	contains = list(/obj/item/clothing/head/roguetown/helmet/heavy/beakhelm)
 
 /datum/supply_pack/rogue/armor_steel/bevor
 	name = "Bevor"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/neck/roguetown/bevor)
 
 /datum/supply_pack/rogue/armor_steel/gorget_steel
 	name = "Gorget"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/neck/roguetown/gorget/steel)
 
 /datum/supply_pack/rogue/armor_steel/boots_steel
 	name = "Plated Boots"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/shoes/roguetown/boots/armor)
 
 /datum/supply_pack/rogue/armor_iron/mailleboots_steel
 	name = "Maille Boots"
-	cost = 50
+	cost = 150
 	contains = list(/obj/item/clothing/shoes/roguetown/boots/maille)
 
 /datum/supply_pack/rogue/armor_steel/mask_steel
 	name = "Mask"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/clothing/mask/rogue/facemask/steel)
 
 /datum/supply_pack/rogue/armor_steel/steel/belt
 	name = "Belt"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/storage/belt/rogue/leather/steel)
 
-/datum/supply_pack/rogue/armor_steel/steel/belt
+/datum/supply_pack/rogue/armor_steel/steel/belt/tasset
 	name = "Belt, Tasseted"
-	cost = 50 // 1 Steel
+	cost = 150 // 1 Steel
 	contains = list(/obj/item/storage/belt/rogue/leather/steel/tasset)

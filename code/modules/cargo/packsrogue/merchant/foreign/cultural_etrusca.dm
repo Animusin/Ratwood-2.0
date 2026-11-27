@@ -6,35 +6,42 @@
 
 /datum/supply_pack/rogue/etrusca/falchion
 	name = "Falchion"
-	cost = 90
+	cost = 300
 	contains = list(/obj/item/rogueweapon/sword/falchion)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
+/datum/supply_pack/rogue/etrusca/saildagger
+	name = "Sail Dagger"
+	cost = 300
+	contains = list(/obj/item/rogueweapon/huntingknife/idagger/steel/parrying/vaquero)
+	ship_qty_min = 1
+	ship_qty_max = 2
+
 /datum/supply_pack/rogue/etrusca/crossbow
 	name = "Etruscan Crossbow"
-	cost = 50
+	cost = 300
 	contains = list(/obj/item/gun/ballistic/revolver/grenadelauncher/crossbow)
 	ship_qty_min = 2
 	ship_qty_max = 4
 
 /datum/supply_pack/rogue/etrusca/heavy_bolts
 	name = "Quiver of Bolts"
-	cost = 35
+	cost = 50
 	contains = list(/obj/item/quiver/bolts)
 	ship_qty_min = 2
 	ship_qty_max = 5
 
 /datum/supply_pack/rogue/etrusca/pike
 	name = "Condottieri Boat Spear"
-	cost = 90
+	cost = 300
 	contains = list(/obj/item/rogueweapon/spear/boar)
 	ship_qty_min = 1
 	ship_qty_max = 3
 
 /datum/supply_pack/rogue/etrusca/etruscan_bascinet
 	name = "Etruscan Bascinet"
-	cost = 130
+	cost = 325
 	contains = list(/obj/item/clothing/head/roguetown/helmet/bascinet/etruscan)
 	ship_qty_min = 1
 	ship_qty_max = 2
@@ -42,7 +49,7 @@
 /datum/supply_pack/rogue/etrusca/condottieri_kit
 	name = "Condottieri Pikeman Harness"
 	no_name_quantity = TRUE
-	cost = 380
+	cost = 970
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/gambeson/heavy,
 		/obj/item/clothing/suit/roguetown/armor/brigandine,
@@ -57,7 +64,7 @@
 /datum/supply_pack/rogue/etrusca/vaquero_kit
 	name = "Vaquero Outrider Kit"
 	no_name_quantity = TRUE
-	cost = 220
+	cost = 550
 	contains = list(
 		/obj/item/clothing/suit/roguetown/armor/leather/studded,
 		/obj/item/clothing/head/roguetown/helmet/skullcap,
@@ -71,7 +78,7 @@
 
 /datum/supply_pack/rogue/etrusca/jamon
 	name = "Cured Ham (Jamón)"
-	cost = 45
+	cost = 63
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/salami,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/salami,
@@ -82,7 +89,7 @@
 
 /datum/supply_pack/rogue/etrusca/coppiette
 	name = "Etruscan Coppiette"
-	cost = 35
+	cost = 50
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/coppiette,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/coppiette,
@@ -93,7 +100,7 @@
 
 /datum/supply_pack/rogue/etrusca/salami
 	name = "Velasca Salami"
-	cost = 35
+	cost = 50
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/meat/salami,
 		/obj/item/reagent_containers/food/snacks/rogue/meat/salami,
@@ -104,7 +111,7 @@
 
 /datum/supply_pack/rogue/etrusca/cheese
 	name = "Montecarina Cheese Wheel"
-	cost = 40
+	cost = 56
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/rogue/cheese,
 		/obj/item/reagent_containers/food/snacks/rogue/cheese,
@@ -115,7 +122,7 @@
 
 /datum/supply_pack/rogue/etrusca/vaquero_ring
 	name = "Vaquero's Ring"
-	cost = 150
+	cost = 210
 	contains = list(/obj/item/clothing/neck/roguetown/luckcharm)
 	ship_qty_min = 1
 	ship_qty_max = 1

@@ -734,7 +734,7 @@
 		var/mob/living/carbon/human/HM = owner
 		var/obj/item/bodypart/most_damaged
 		for(var/obj/item/bodypart/BP in HM.bodyparts)
-			if(QDELETED(BP))
+			if(QDELETED(BP) || !BP.is_organic_limb())
 				continue
 			if(!most_damaged || (BP.brute_dam + BP.burn_dam) > (most_damaged.brute_dam + most_damaged.burn_dam))
 				most_damaged = BP
@@ -2057,7 +2057,7 @@
 
 		if(!owner.cmode)
 			remove_self()
-			return
+			return // owner is nulled once removed
 		//We lost the shield we used this with from our hands.
 		if((owner.get_inactive_held_item() != shield_origin) && (owner.get_active_held_item() != shield_origin))
 			remove_self()

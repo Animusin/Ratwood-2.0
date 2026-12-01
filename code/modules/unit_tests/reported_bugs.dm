@@ -111,8 +111,8 @@
 	var/obj/item/rogueweapon/scabbard/gwstrap/strap = allocate(/obj/item/rogueweapon/scabbard/gwstrap)
 	var/obj/item/rogueweapon/mace/weapon = allocate(/obj/item/rogueweapon/mace)
 	weapon.forceMove(strap)
-	strap.sheathed = weapon
-	strap.sheathe_time = 2 SECONDS
+	strap.hol_comp.sheathed = weapon
+	strap.hol_comp.sheathe_time = 2 SECONDS
 	var/turf/far_away = get_step(get_step(get_turf(user), NORTH), NORTH)
 	spawn(1)
 		user.forceMove(far_away)

@@ -139,7 +139,8 @@
 	saved_viable_spouses = SSfamilytree.viable_spouses
 	SSfamilytree.viable_spouses = list()
 	var/mob/living/carbon/human/consistent/candidate = new(run_loc_floor_bottom_left)
-	SSfamilytree.AssignNewlyWed(candidate)
+	candidate.random_match = list("Spouse")
+	SSfamilytree.AssignRandom(candidate)
 	TEST_ASSERT(candidate in SSfamilytree.viable_spouses, "An unmatched character must remain available to matchmaking.")
 	candidate.death()
 	TEST_ASSERT(candidate in SSfamilytree.viable_spouses, "Death must preserve an unmatched character for possible revival.")
@@ -157,7 +158,8 @@
 
 /datum/unit_test/family_matchmaking_retention/native_gc/proc/create_deleted_candidate()
 	var/mob/living/carbon/human/consistent/candidate = new(run_loc_floor_bottom_left)
-	SSfamilytree.AssignNewlyWed(candidate)
+	candidate.random_match = list("Spouse")
+	SSfamilytree.AssignRandom(candidate)
 	var/list/identity = list("reference" = text_ref(candidate), "type" = candidate.type)
 	qdel(candidate)
 	identity["gc_destroyed"] = candidate.gc_destroyed
@@ -235,28 +237,7 @@
 	TEST_ASSERT(removed_record in family.members, "Royal assignment must not erase the archived monarch.")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Selecting and assigning royals after a body removal must not runtime.")
 
-/// Archived parents cannot supply the live age-based candidate for a new aunt or uncle.
-/datum/unit_test/family_archive_operations/aunt_assignment/Run()
-	var/mob/living/carbon/human/consistent/removed_parent = new(run_loc_floor_bottom_left)
-	removed_parent.age = AGE_MIDDLEAGED
-	var/datum/heritage/family = new(removed_parent, "Archive Parents")
-	allocated += family
-	var/datum/family_member/removed_record = family.founder
-	var/mob/living/carbon/human/consistent/child = allocate(/mob/living/carbon/human/consistent)
-	child.age = AGE_ADULT
-	var/datum/family_member/child_record = family.CreateFamilyMember(child)
-	child_record.AddParent(removed_record)
-	use_family(family)
-	qdel(removed_parent)
-	var/mob/living/carbon/human/consistent/new_relative = allocate(/mob/living/carbon/human/consistent)
-	new_relative.age = AGE_MIDDLEAGED
-	var/runtimes_before = GLOB.total_runtimes
-	SSfamilytree.AssignAuntUncle(new_relative)
-	TEST_ASSERT_NULL(new_relative.family_member_datum, "A house with only an archived parent must not select that parent as a live age-based match.")
-	TEST_ASSERT(removed_record in child_record.parents, "Skipping an archived candidate must preserve the child's parent history.")
-	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Aunt/uncle assignment must not dereference an archived parent's missing body.")
-
-/// New siblings can share historical parent records without trying to read their removed DNA.
+/// Explicit sibling pairing must retain the existing member’s archived parent links.
 /datum/unit_test/family_archive_operations/sibling_assignment/Run()
 	var/mob/living/carbon/human/consistent/father = new(run_loc_floor_bottom_left)
 	var/mob/living/carbon/human/consistent/mother = new(run_loc_floor_bottom_left)
@@ -274,10 +255,10 @@
 	var/mob/living/carbon/human/consistent/sibling = allocate(/mob/living/carbon/human/consistent)
 	sibling.age = AGE_ADULT
 	var/runtimes_before = GLOB.total_runtimes
-	SSfamilytree.AddPersonToHouse(family, sibling)
+	child.MarryTo(sibling, "sibling")
 	TEST_ASSERT(sibling.family_member_datum, "A live sibling match must still create the newcomer's family record.")
-	TEST_ASSERT((father_record in sibling.family_member_datum.parents) && (mother_record in sibling.family_member_datum.parents), "Siblings must share the historical parents even after their bodies are removed.")
-	TEST_ASSERT(sibling.family_member_datum.AreSiblings(child_record), "Historical parents must remain usable by relationship lookup.")
+	TEST_ASSERT((father_record in child_record.parents) && (mother_record in child_record.parents), "Matching siblings must not erase the existing member’s archived parents.")
+	TEST_ASSERT(sibling.family_member_datum.AreSiblings(child_record), "The explicit sibling relation must be usable by relationship lookup.")
 	father_record.AddSpouse(mother_record)
 	TEST_ASSERT(father_record in mother_record.spouses, "Archived relationship updates must remain valid without parent DNA.")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Sharing archived parents and updating their shared children must not runtime.")

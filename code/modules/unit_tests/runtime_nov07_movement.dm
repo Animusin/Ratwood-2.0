@@ -129,8 +129,8 @@
 		movement.start_moving_towards(controller, target, 0)
 		controller.movement_path = list(get_step(run_loc_floor_bottom_left, EAST))
 		controller.set_blackboard_key(BB_FUTURE_MOVEMENT_PATH, list(run_loc_floor_top_right))
-		movement.fallbacking_by_controller[controller] = TRUE
-		movement.fallback_failures_by_controller[controller] = 1
+		controller.hybrid_fallbacking = TRUE
+		controller.hybrid_fallback_fail = 1
 		if(scenario == "target")
 			target.moveToNullspace()
 		else if(scenario == "pawn")
@@ -144,8 +144,8 @@
 		TEST_ASSERT(!length(controller.movement_path), "Cancelling an invalid pursuit must clear its current path.")
 		TEST_ASSERT(!controller.blackboard[BB_FUTURE_MOVEMENT_PATH], "Cancelling an invalid pursuit must clear its future path.")
 		TEST_ASSERT(!(controller in movement.moving_controllers), "The invalid controller must leave movement processing.")
-		TEST_ASSERT(!(controller in movement.fallbacking_by_controller), "Cancelling pursuit must clear fallback state.")
-		TEST_ASSERT(!(controller in movement.fallback_failures_by_controller), "Cancelling pursuit must clear fallback failures.")
+		TEST_ASSERT(!controller.hybrid_fallbacking, "Cancelling pursuit must clear fallback state.")
+		TEST_ASSERT(!controller.hybrid_fallback_fail, "Cancelling pursuit must clear fallback failures.")
 		TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Nullspace endpoints must not reach AStar's invalid-start/destination error.")
 	pawn.forceMove(run_loc_floor_bottom_left)
 	// A cardinal target makes one legitimate step reduce Chebyshev distance.

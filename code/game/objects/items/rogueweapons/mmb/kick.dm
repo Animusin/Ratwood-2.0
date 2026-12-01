@@ -10,7 +10,7 @@
 	pointer = 'icons/effects/mousemice/human_kick.dmi'
 
 /datum/intent/kick/on_mmb(atom/target, mob/living/user, params)
-	user.try_kick(target)
+	user.try_kick(target, src)
 
 /atom/proc/onkick(mob/user)
 	return
@@ -21,8 +21,7 @@
 			throw_at(get_ranged_target_turf(src, get_dir(user,src), 2), 2, 2, user, FALSE)
 
 /// Performs a kick. Used by the kick MMB intent. Returns TRUE if a kick was performed.
-/mob/living/proc/try_kick(atom/A)
-	var/datum/intent/kick_intent = mmb_intent
+/mob/living/proc/try_kick(atom/A, datum/intent/kick/kick_intent = mmb_intent)
 	if(QDELETED(kick_intent) || !can_kick(A))
 		return FALSE
 	changeNext_move(kick_intent.clickcd)

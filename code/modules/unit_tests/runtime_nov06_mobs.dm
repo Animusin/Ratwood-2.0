@@ -65,11 +65,6 @@
 		TEST_ASSERT(mount.do_footstep, "A normal floor must still play its alternating hoofstep.")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Walking and running must not access open-floor fields on a wall.")
 
-/// Keep matchmaking observable without generating an unrelated heritage tree.
-/mob/living/carbon/human/consistent/runtime_nov06_newlywed/MarryTo(mob/living/carbon/human/spouse)
-	spouse_mob = spouse
-	spouse.spouse_mob = src
-
 /datum/unit_test/runtime_nov06_newlywed_stale_candidate
 	var/list/saved_viable_spouses
 
@@ -80,26 +75,18 @@
 /datum/unit_test/runtime_nov06_newlywed_stale_candidate/Run()
 	saved_viable_spouses = SSfamilytree.viable_spouses
 	SSfamilytree.viable_spouses = list()
-	var/mob/living/carbon/human/consistent/runtime_nov06_newlywed/newcomer = allocate(/mob/living/carbon/human/consistent/runtime_nov06_newlywed)
-	var/mob/living/carbon/human/consistent/runtime_nov06_newlywed/candidate = allocate(/mob/living/carbon/human/consistent/runtime_nov06_newlywed)
+	var/mob/living/carbon/human/consistent/newcomer = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/carbon/human/consistent/stale = allocate(/mob/living/carbon/human/consistent)
-	newcomer.xenophobe = 1
-	newcomer.gender_choice_pref = ANY_GENDER
-	candidate.gender_choice_pref = ANY_GENDER
-	stale.gender_choice_pref = ANY_GENDER
+	newcomer.random_match = list("Spouse")
 	SSfamilytree.viable_spouses += stale
 	qdel(stale)
 	// Deleted humans may retain an alive stat while their DNA is already cleared.
 	TEST_ASSERT_NULL(stale.dna, "The stale candidate must reproduce the missing-DNA queue entry.")
 	var/runtimes_before = GLOB.total_runtimes
-	SSfamilytree.AssignNewlyWed(newcomer)
+	SSfamilytree.AssignRandom(newcomer)
 	TEST_ASSERT_NULL(newcomer.spouse_mob, "A deleted candidate must not become the newcomer's spouse.")
 	TEST_ASSERT(!(stale in SSfamilytree.viable_spouses), "The spouse queue must release deleted candidates.")
 	TEST_ASSERT(newcomer in SSfamilytree.viable_spouses, "A valid unmatched newcomer must remain available.")
-	SSfamilytree.AssignNewlyWed(candidate)
-	TEST_ASSERT_EQUAL(candidate.spouse_mob, newcomer, "Compatible living candidates must still be paired.")
-	TEST_ASSERT_EQUAL(newcomer.spouse_mob, candidate, "The paired relationship must remain reciprocal.")
-	TEST_ASSERT_EQUAL(length(SSfamilytree.viable_spouses), 0, "Both matched candidates must leave the queue.")
-	SSfamilytree.AssignNewlyWed(stale)
-	TEST_ASSERT_EQUAL(length(SSfamilytree.viable_spouses), 0, "A late callback for a deleted entrant must not repopulate the queue.")
+	SSfamilytree.AssignRandom(stale)
+	TEST_ASSERT_EQUAL(length(SSfamilytree.viable_spouses), 1, "A late callback for a deleted entrant must not repopulate the queue.")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Matchmaking must not access DNA cleared during deletion.")

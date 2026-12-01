@@ -1,7 +1,7 @@
 /// Exercise the real read/retry/decode path without connecting to, or writing to, a donations database.
 /datum/controller/subsystem/donations/refresh_test
 	name = "Donation refresh test fixture"
-	flags = SS_NO_INIT | SS_NO_FIRE
+	ss_flags = SS_NO_INIT | SS_NO_FIRE
 	can_fire = FALSE
 	var/list/replies = list()
 	var/list/queries = list()

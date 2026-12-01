@@ -12,10 +12,11 @@
 
 SUBSYSTEM_DEF(donations)
 	name = "Donations"
-	flags = SS_BACKGROUND
+	ss_flags = SS_BACKGROUND
 	wait = 1 MINUTES
 	runlevels = RUNLEVEL_LOBBY | RUNLEVEL_SETUP | RUNLEVEL_GAME | RUNLEVEL_POSTGAME
-	init_order = INIT_ORDER_DONATIONS
+	init_stage = INITSTAGE_EARLY
+	dependencies = list(/datum/controller/subsystem/dbcore)
 
 	var/const/FAILED_DONATION_DB_CONNECTION_CUTOFF = 5
 	var/failed_connection_timeout = 0
@@ -29,11 +30,11 @@ SUBSYSTEM_DEF(donations)
 /datum/controller/subsystem/donations/Initialize()
 	if(!CONFIG_GET(flag/sql_enabled))
 		log_sql("Donations database is disabled because SQL is disabled.")
-		return ..()
+		return SS_INIT_NO_NEED
 
 	if(!CONFIG_GET(flag/donations_enabled))
 		log_sql("Donations database is disabled by configuration.")
-		return ..()
+		return SS_INIT_NO_NEED
 
 	if(Connect())
 		log_world("Donations database connection established.")
@@ -41,7 +42,7 @@ SUBSYSTEM_DEF(donations)
 	else
 		log_sql("Your server failed to establish a connection with the donations database.")
 
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/donations/Shutdown()
 	Disconnect()

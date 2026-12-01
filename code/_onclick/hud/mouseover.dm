@@ -25,12 +25,16 @@
 	if(istype(usr?.client?.click_intercept, /datum/buildmode))
 		var/datum/buildmode/buildmode = usr.client.click_intercept
 		buildmode.update_spawn_preview(src)
-	if(!nomouseover && name && ismob(usr))
-		handle_mouseover(location, control, params)
+	if(!nomouseover && name && ismob(usr) && usr.client)
+		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
 
 /atom/MouseExited(params)
 	. = ..()
 	if(!nomouseover && ismob(usr))
+		if(usr.client)
+			var/list/pending = SSmouse_entered.hovers[usr.client]
+			if(pending && pending[1] == src)
+				SSmouse_entered.hovers[usr.client] = null
 		handle_mouseexit(params)
 
 /atom/proc/handle_mouseover(location, control, params)

@@ -1,12 +1,11 @@
 SUBSYSTEM_DEF(discord_notify)
 	name = "Notifier"
 	wait = 3000
-	init_order = INIT_ORDER_DEFAULT
 
-/datum/controller/subsystem/discord_notify/Initialize(start_timeofday)
+/datum/controller/subsystem/discord_notify/Initialize()
 	if(!CONFIG_GET(flag/hub))
 		can_fire = FALSE
-		return ..()
+		return SS_INIT_NO_NEED
 
 	var/webhook = CONFIG_GET(string/webhook_roundstart)
 	if(webhook)
@@ -31,7 +30,7 @@ SUBSYSTEM_DEF(discord_notify)
 		R.begin_async()
 
 	can_fire = FALSE
-	return ..()
+	return SS_INIT_SUCCESS
 
 // Separate channel-bound webhook. Never put the Discord bot token in game config.
 /datum/config_entry/string/webhook_adminhelp
@@ -48,7 +47,7 @@ SUBSYSTEM_DEF(ahelp_relay)
 	name = "Ahelp Discord Relay"
 	wait = 2 SECONDS
 	runlevels = RUNLEVEL_LOBBY | RUNLEVEL_SETUP | RUNLEVEL_GAME | RUNLEVEL_POSTGAME
-	flags = SS_KEEP_TIMING
+	ss_flags = SS_KEEP_TIMING
 	var/list/queue = list()
 	var/generation = 0
 	var/serial = 0
@@ -67,7 +66,7 @@ SUBSYSTEM_DEF(ahelp_relay)
 /datum/controller/subsystem/ahelp_relay/proc/get_webhook()
 	return CONFIG_GET(string/webhook_adminhelp)
 
-/datum/controller/subsystem/ahelp_relay/Initialize(start_timeofday)
+/datum/controller/subsystem/ahelp_relay/Initialize()
 	var/list/best
 	for(var/path in list("[checkpoint_prefix]_0.json", "[checkpoint_prefix]_1.json"))
 		if(!fexists(path))
@@ -83,7 +82,7 @@ SUBSYSTEM_DEF(ahelp_relay)
 		queue = best["queue"]
 		generation = best["generation"]
 		serial = best["serial"]
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/ahelp_relay/proc/persist()
 	return write_checkpoint()

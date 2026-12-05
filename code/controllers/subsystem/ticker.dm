@@ -207,6 +207,7 @@ SUBSYSTEM_DEF(ticker)
 			if(timeLeft < 0)
 				return
 			timeLeft -= wait
+			SSdiscord_notify.announce_in_lobby(timeLeft)
 
 			if(timeLeft <= 300 && !tipped)
 #ifdef MATURESERVER

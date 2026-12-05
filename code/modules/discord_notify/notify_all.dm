@@ -1,36 +1,51 @@
 SUBSYSTEM_DEF(discord_notify)
 	name = "Notifier"
-	wait = 3000
+	ss_flags = SS_NO_FIRE
+
+	/// Earliest announcement time after entering the lobby, unless the round is about to start.
+	var/announce_at
 
 /datum/controller/subsystem/discord_notify/Initialize()
-	if(!CONFIG_GET(flag/hub))
+	if(!CONFIG_GET(flag/hub) || !CONFIG_GET(string/webhook_roundstart))
 		can_fire = FALSE
 		return SS_INIT_NO_NEED
+	return SS_INIT_SUCCESS
 
-	var/webhook = CONFIG_GET(string/webhook_roundstart)
-	if(webhook)
-		var/datum/http_request/R = new()
+/datum/controller/subsystem/discord_notify/proc/announce_in_lobby(time_remaining)
+	if(!can_fire)
+		return
 
-		var/payload = list(
-			"content" = "<@&1254782534626312203>\n",
-			"embeds" = list(list(
-				"title" = "Round [GLOB.rogue_round_id] is starting soon!! Online: [GLOB.player_list.len]",
-				"description" = "",
-				"color" = 16711680
-			))
-		)
+	if(isnull(announce_at))
+		announce_at = world.time + 45 SECONDS
+	if(world.time < announce_at && time_remaining > 10 SECONDS)
+		return
 
-		R.prepare(
-			RUSTG_HTTP_METHOD_POST,
-			webhook,
-			json_encode(payload),
-			list("Content-Type" = "application/json"),
-			""
-		)
-		R.begin_async()
+	var/online = GLOB.clients.len
+	if(!online)
+		return
 
 	can_fire = FALSE
-	return SS_INIT_SUCCESS
+	var/webhook = CONFIG_GET(string/webhook_roundstart)
+	if(!webhook)
+		return
+
+	var/datum/http_request/request = new()
+	var/payload = list(
+		"content" = "<@&1254782534626312203>\n",
+		"embeds" = list(list(
+			"title" = "Round [GLOB.rogue_round_id] is starting soon!! Online: [online]",
+			"description" = "",
+			"color" = 16711680
+		))
+	)
+	request.prepare(
+		RUSTG_HTTP_METHOD_POST,
+		webhook,
+		json_encode(payload),
+		list("Content-Type" = "application/json"),
+		""
+	)
+	request.begin_async()
 
 // Separate channel-bound webhook. Never put the Discord bot token in game config.
 /datum/config_entry/string/webhook_adminhelp

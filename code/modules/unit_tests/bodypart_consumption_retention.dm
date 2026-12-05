@@ -21,15 +21,17 @@
 /// Eating a combat-severed limb must still work after its donor is destroyed and owner is cleared.
 /datum/unit_test/bodypart_consumption_deleted_owner/Run()
 	for(var/kind in list("zombie", "werewolf"))
-		var/mob/living/carbon/human/consistent/bodypart_consumer/consumer = create_bodypart_consumer(kind)
 		var/mob/living/carbon/human/consistent/donor = new(run_loc_floor_bottom_left)
 		var/obj/item/bodypart/arm = donor.get_bodypart(BODY_ZONE_L_ARM)
-		arm.admin_dismember()
-		// The throwing animation is unrelated to eating; keep the fixture's target stationary.
+		TEST_ASSERT(arm.admin_dismember(), "The fixture must dismember the donor's arm.")
+		TEST_ASSERT_EQUAL(arm.owner, donor, "A combat-severed limb must initially remember its donor.")
+		// Finish setup before putting the consumer in range of the thrown limb.
 		QDEL_NULL(arm.throwing)
 		arm.forceMove(run_loc_floor_bottom_left)
 		qdel(donor)
+		TEST_ASSERT(!QDELETED(arm), "Deleting the donor must leave the severed limb in the world.")
 		TEST_ASSERT_NULL(arm.owner, "The consumed limb must reproduce its destroyed donor's cleared ownership.")
+		var/mob/living/carbon/human/consistent/bodypart_consumer/consumer = create_bodypart_consumer(kind)
 		consumer.adjustBruteLoss(15)
 		var/heals_before = consumer.consumption_heals
 		var/runtimes_before = GLOB.total_runtimes
@@ -49,8 +51,8 @@
 		var/heals_before = consumer.consumption_heals
 		var/runtimes_before = GLOB.total_runtimes
 		for(var/protection in list(/datum/status_effect/fire_handler/fire_stacks/sunder, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-			donor.apply_status_effect(protection, 5, TRUE)
-			TEST_ASSERT(donor.has_status_effect(protection), "The fixture must apply [protection] before testing consumption.")
+			var/datum/status_effect/fire_handler/fire_stacks/fire = donor.apply_status_effect(protection, 5, TRUE)
+			TEST_ASSERT(fire?.ignite(silent = TRUE), "The fixture must ignite [protection] before testing consumption.")
 			arm.onbite(consumer)
 			TEST_ASSERT(!QDELETED(arm), "[protection] must still prevent a [kind] consuming the protected limb.")
 			TEST_ASSERT_EQUAL(consumer.consumption_heals, heals_before, "Protected flesh must not heal the [kind].")

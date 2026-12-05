@@ -2,6 +2,7 @@
 /datum/chat_payload
 	/// Sequence number of this payload
 	var/sequence = 0
+	var/resends = 0
 	var/encoded_content
 	var/legacy_message
 

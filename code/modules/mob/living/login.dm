@@ -35,6 +35,7 @@
 		ranged_ability.deactivate()
 	
 	clear_disconnected()
+	mind?.update_spawn_refund_indicator()
 
 /mob/living/proc/login_fade()
 	set waitfor = FALSE

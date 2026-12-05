@@ -21,9 +21,10 @@ PROCESSING_SUBSYSTEM_DEF(tracks)
 	tracks_created = 0 
 	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/processing/tracks/stat_entry()
+/datum/controller/subsystem/processing/tracks/stat_entry(msg)
 	if(processing)
-		..("P:[length(processing)] | Pool:[length(track_pool)+length(thievescant_pool)] | R:[tracks_recycled] | N:[tracks_created] | B:[GLOB.active_forensic_blood_decals]")
+		return ..("P:[length(processing)] | Pool:[length(track_pool)+length(thievescant_pool)] | R:[tracks_recycled] | N:[tracks_created] | B:[GLOB.active_forensic_blood_decals]")
+	return ..()
 
 /datum/controller/subsystem/processing/tracks/fire(resumed = 0)
 	if (!resumed)

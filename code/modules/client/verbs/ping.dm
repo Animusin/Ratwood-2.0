@@ -19,7 +19,7 @@
 
 /client/verb/ping()
 	set name = "Ping"
-	set category = "Options"
+	set category = "Preferences.Options"
 	winset(src, null, "command=.display_ping+[world.time+world.tick_lag*TICK_USAGE_REAL/100]")
 
 /// Round-trip over the native client command channel, without involving the chat panel.

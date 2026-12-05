@@ -192,6 +192,8 @@
 	person = new_person
 	family = new_family
 	person?.family_member_datum = src
+	if(person)
+		RegisterSignal(person, COMSIG_QDELETING, PROC_REF(on_person_deleted))
 	var/old_dir = person?.dir
 	var/old_inivisiity = person?.invisibility
 	person?.invisibility = 0
@@ -199,8 +201,6 @@
 	cloned_look = new_person?.appearance
 	person?.dir = old_dir
 	person?.invisibility = old_inivisiity
-	if(person)
-		RegisterSignal(person, COMSIG_QDELETING, PROC_REF(on_person_deleted))
 
 /// Preserve the genealogy while releasing the removed body and its world-space indicators.
 /datum/family_member/proc/on_person_deleted(mob/living/carbon/human/deleted_person)

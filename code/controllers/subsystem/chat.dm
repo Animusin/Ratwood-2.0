@@ -13,6 +13,8 @@ SUBSYSTEM_DEF(chat)
 	/// Assosciates a ckey with a list of messages to send to them.
 	var/list/list/datum/chat_payload/client_to_payloads = list()
 
+	/// The most recent payloads for each ckey, indexed by sequence.
+	var/list/list/datum/chat_payload/client_to_reliability_history = list()
 
 	/// Assosciates a ckey with their next sequence number.
 	var/list/client_to_sequence_number = list()
@@ -23,11 +25,31 @@ SUBSYSTEM_DEF(chat)
 	client_to_sequence_number[target_ckey] = payload.sequence + 1
 	payload.encoded_content = encoded_content
 	payload.legacy_message = legacy_message
+
+	var/list/client_history = client_to_reliability_history[target_ckey]
+	if(isnull(client_history))
+		client_history = list()
+		client_to_reliability_history[target_ckey] = client_history
+	client_history["[payload.sequence]"] = payload
+	if(length(client_history) > CHAT_RELIABILITY_HISTORY_SIZE)
+		client_history.Cut(1, 2)
 	return payload
 
 /datum/controller/subsystem/chat/proc/send_payload_to_client(client/target, datum/chat_payload/payload)
 	target.tgui_panel.window.send_message("chat/message", payload.into_message())
 	SEND_TEXT(target, payload.legacy_message)
+
+/datum/controller/subsystem/chat/proc/handle_resend(client/target, sequence)
+	if(!target?.tgui_panel?.window || !isnum(sequence))
+		return
+	var/list/client_history = client_to_reliability_history[target.ckey]
+	var/datum/chat_payload/payload = client_history?["[sequence]"]
+	if(!payload || payload.resends >= CHAT_RELIABILITY_MAX_RESENDS)
+		return
+
+	payload.resends++
+	target.tgui_panel.window.send_message("chat/message", payload.into_message())
+	SSblackbox.record_feedback("nested tally", "chat_resend_byond_version", 1, list("[target.byond_version]", "[target.byond_build]"))
 
 /datum/controller/subsystem/chat/fire()
 	for(var/ckey in client_to_payloads)

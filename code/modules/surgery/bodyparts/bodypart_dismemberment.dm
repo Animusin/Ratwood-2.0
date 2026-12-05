@@ -166,6 +166,7 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
 	set_detached_owner(C)
 	return TRUE
@@ -289,6 +290,7 @@
 		target_turf = new_turf
 		if(new_turf.density)
 			break
+	dropped_from = WEAKREF(C)
 	throw_at(target_turf, throw_range, throw_speed)
 	set_detached_owner(C)
 	return TRUE

@@ -18,7 +18,7 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 	prepare_huds()
 
 	if(length(CONFIG_GET(keyed_list/cross_server)))
-		verbs += /mob/dead/proc/server_hop
+		add_verb(src, /mob/dead/proc/server_hop)
 	set_focus(src)
 	return INITIALIZE_HINT_NORMAL
 
@@ -112,7 +112,6 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 		"window=lobby_window;size=330x430"
 	)
 /mob/dead/proc/server_hop()
-	set category = "OOC"
 	set name = "Server Hop!"
 	set desc= "Jump to the other server"
 	set hidden = 1
@@ -122,7 +121,7 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 	var/pick
 	switch(csa.len)
 		if(0)
-			verbs -= /mob/dead/proc/server_hop
+			remove_verb(src, /mob/dead/proc/server_hop)
 			to_chat(src, span_notice("Server Hop has been disabled."))
 		if(1)
 			pick = csa[1]

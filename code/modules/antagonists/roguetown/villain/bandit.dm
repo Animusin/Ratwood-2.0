@@ -37,7 +37,7 @@
 	var/mob/living/carbon/human/H = owner.current
 	if(H.patron?.type != /datum/patron/inhumen/matthios)
 		H.set_patron(/datum/patron/inhumen/matthios) // Bandits always worship Matthios.
-	H.verbs |= /mob/proc/haltyell_exhausting
+	add_verb(H, /mob/proc/haltyell_exhausting)
 	ADD_TRAIT(H, TRAIT_BANDITCAMP, TRAIT_GENERIC)
 	ADD_TRAIT(H, TRAIT_SEEPRICES, TRAIT_GENERIC)
 	ADD_TRAIT(H, TRAIT_COMMIE, TRAIT_GENERIC)

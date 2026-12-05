@@ -81,7 +81,8 @@
 		to_chat(src, span_warning("Donation DB is not connected."))
 	if(QDELETED(src) || !login_client || client != login_client || login_client.mob != src)
 		return
-	login_client.changelog()
+	if(login_client.prefs?.lastchangelog != GLOB.changelog_hash)
+		login_client.changelog()
 	if(QDELETED(src) || !login_client || client != login_client || login_client.mob != src)
 		return
 

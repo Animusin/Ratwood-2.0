@@ -36,10 +36,24 @@ import { decodeChatHistory, encodeChatHistory } from './history';
 import { createMessage, serializeMessage } from './model';
 import { chatRenderer } from './renderer';
 import { selectChat, selectCurrentChatPage } from './selectors';
-import { createSequenceHistory } from './sequenceHistory';
+import { SequenceTracker } from './sequences';
 
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
+
+function createStorageProblem(message: string) {
+  const title = document.createElement('b');
+  title.textContent = 'Chat storage problem';
+
+  const box = document.createElement('span');
+  box.className = 'warning';
+  box.append(title, document.createElement('br'), message);
+
+  return createMessage({
+    type: 'internal/storage',
+    html: box.outerHTML,
+  });
+}
 
 const CHAT_HISTORY_KEY = 'chat-messages';
 const COMPRESSED_CHAT_HISTORY_KEY = 'chat-messages-gzip';
@@ -91,7 +105,7 @@ export const chatMiddleware = (store: Store) => {
   let scheduledAsFrame = false;
   let historyPending: ChatMessage[] = [];
   const messagesPending: ChatMessage[] = [];
-  const acceptSequence = createSequenceHistory();
+  const sequences = new SequenceTracker();
 
   const pendingCount = () => historyPending.length + messagesPending.length;
 
@@ -130,6 +144,13 @@ export const chatMiddleware = (store: Store) => {
       ? requestAnimationFrame(flushFrame)
       : window.setTimeout(flushFrame, 16);
   };
+
+  storage.subscribe((diagnostic) => {
+    if (diagnostic.level !== 'info') {
+      messagesPending.push(createStorageProblem(diagnostic.message));
+      scheduleMessages();
+    }
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (scheduled !== null) {
@@ -215,6 +236,13 @@ export const chatMiddleware = (store: Store) => {
       initialized = true;
       loadChatFromStorage(store, (history) => {
         historyPending = history;
+      }).catch(() => {
+        messagesPending.push(
+          createStorageProblem(
+            "Your saved chat couldn't be loaded, so chat is starting fresh.",
+          ),
+        );
+        store.dispatch(loadChat());
       });
     }
     if (type === 'chat/message') {
@@ -225,7 +253,14 @@ export const chatMiddleware = (store: Store) => {
         return;
       }
 
-      if (payload_obj?.content && acceptSequence(payload_obj.sequence)) {
+      if (!payload_obj?.content) {
+        return;
+      }
+      const { show, request } = sequences.receive(payload_obj.sequence);
+      for (const missing of request) {
+        Byond.sendMessage('chat/resend', missing);
+      }
+      if (show) {
         messagesPending.push(payload_obj.content);
         scheduleMessages();
       }

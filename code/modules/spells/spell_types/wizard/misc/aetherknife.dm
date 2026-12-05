@@ -30,7 +30,7 @@
 
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
-	var/obj/item/rogueweapon/conjured_knife = null
+	var/datum/weakref/conjured_knife
 
 /datum/action/cooldown/spell/aetherknife/cast(atom/cast_on)
 	. = ..()
@@ -38,8 +38,7 @@
 	if(!istype(user))
 		return FALSE
 
-	if(src.conjured_knife)
-		qdel(conjured_knife)
+	qdel(conjured_knife?.resolve())
 	var/obj/item/rogueweapon/R = new /obj/item/rogueweapon/huntingknife/throwingknife/aetherknife(user.drop_location())
 	R.AddComponent(/datum/component/conjured_item, null, FALSE, user, src)
 
@@ -48,21 +47,16 @@
 		R.force = R.force + int_scaling
 		R.throwforce = R.throwforce + int_scaling * 2
 		R.name = "aetherknife +[int_scaling]"
-	src.conjured_knife = R
-	RegisterSignal(R, COMSIG_QDELETING, PROC_REF(on_conjured_knife_deleted))
 	user.put_in_hands(R)
+	conjured_knife = WEAKREF(R)
 	return TRUE
 
-/datum/action/cooldown/spell/aetherknife/proc/on_conjured_knife_deleted(datum/source)
-	SIGNAL_HANDLER
-	UnregisterSignal(source, COMSIG_QDELETING)
-	if(conjured_knife == source)
-		conjured_knife = null
-
 /datum/action/cooldown/spell/aetherknife/Destroy()
-	if(src.conjured_knife)
-		conjured_knife.visible_message(span_warning("[conjured_knife] disintegrates into glittering motes!"))
-		QDEL_NULL(conjured_knife)
+	var/obj/item/knife = conjured_knife?.resolve()
+	conjured_knife = null
+	if(knife)
+		knife.visible_message(span_warning("[knife] disintegrates into glittering motes!"))
+		qdel(knife)
 	return ..()
 
 /obj/item/rogueweapon/huntingknife/throwingknife/aetherknife

@@ -6,7 +6,7 @@
 	var/runtimes_before = GLOB.total_runtimes
 	for(var/use_decay in list(FALSE, TRUE))
 		TEST_ASSERT(spell.cast(caster), "Aetherknife must still conjure a blade.")
-		var/obj/item/knife = spell.conjured_knife
+		var/obj/item/knife = spell.conjured_knife?.resolve()
 		TEST_ASSERT_NOTNULL(knife, "The spell must remember its conjured blade.")
 		TEST_ASSERT(caster.is_holding(knife), "Aetherknife must still put its blade in a free hand.")
 		if(use_decay)
@@ -19,7 +19,7 @@
 		else
 			qdel(knife)
 		TEST_ASSERT(QDELETED(knife), "Both destruction paths must delete the knife.")
-		TEST_ASSERT_NULL(spell.conjured_knife, "Aetherknife must release a blade destroyed independently of its next cast.")
+		TEST_ASSERT_NULL(spell.conjured_knife?.resolve(), "Aetherknife must release a blade destroyed independently of its next cast.")
 		TEST_ASSERT(refcount(knife) <= baseline_refs(), "A destroyed conjured knife must not be retained by its spell or deletion subscription (decay: [use_decay], refs: [refcount(knife)], baseline: [baseline_refs()]).")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Deleting and decaying conjured knives must not leave stale callbacks.")
 
@@ -30,15 +30,15 @@
 	spell.Grant(caster)
 	var/runtimes_before = GLOB.total_runtimes
 	TEST_ASSERT(spell.cast(caster), "The initial Aetherknife cast must succeed.")
-	var/obj/item/first = spell.conjured_knife
+	var/obj/item/first = spell.conjured_knife?.resolve()
 	TEST_ASSERT(spell.cast(caster), "Recasting Aetherknife must replace the first blade.")
-	var/obj/item/replacement = spell.conjured_knife
+	var/obj/item/replacement = spell.conjured_knife?.resolve()
 	TEST_ASSERT(QDELETED(first), "Recasting must delete the previous knife.")
 	TEST_ASSERT(replacement && replacement != first && !QDELETED(replacement), "Recasting must leave one live replacement knife.")
 	TEST_ASSERT(refcount(first) <= baseline_refs(), "A replaced knife must not keep its old deletion subscription.")
 	qdel(spell)
 	TEST_ASSERT(QDELETED(replacement), "Forgetting Aetherknife must still dispel its current knife.")
-	TEST_ASSERT_NULL(spell.conjured_knife, "A deleted spell must not retain its last knife.")
+	TEST_ASSERT_NULL(spell.conjured_knife?.resolve(), "A deleted spell must not retain its last knife.")
 	TEST_ASSERT(refcount(replacement) <= baseline_refs(), "Forgetting Aetherknife must leave the knife collectable.")
 	TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Recasting and forgetting Aetherknife must clean up without duplicate deletion callbacks.")
 

@@ -238,7 +238,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	// Converting the admin's own observer can delete usr; src is the surviving client.
 	var/href_token = "admin_token=[holder.href_token]"
 	
-	var/body = "<html><head><title>Loadout Manager - [H.name]</title>"
+	var/body = "<html><head><title>Loadout Manager - [log_normalize_html(H.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -247,7 +247,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	body += "</head>"
 	body += "<body>"
 	
-	body += "<b>Loadout Manager: [H.name]</b><br><br>"
+	body += "<b>Loadout Manager: [log_normalize_html(H.name)]</b><br><br>"
 	
 	// Current job display
 	var/selected_job_path = GLOB.loadout_selected_jobs[REF(H)]

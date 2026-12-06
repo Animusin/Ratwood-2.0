@@ -4,6 +4,7 @@
  * @license MIT
  */
 
+import DOMPurify from 'dompurify';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { TooltipHTML } from 'tgui/components/TooltipHTML';
@@ -21,6 +22,9 @@ import {
   MAX_PERSISTED_MESSAGES,
   MAX_VISIBLE_MESSAGES,
   MESSAGE_PRUNE_INTERVAL,
+  MESSAGE_TYPE_ADMINCHAT,
+  MESSAGE_TYPE_ADMINLOG,
+  MESSAGE_TYPE_ADMINPM,
   MESSAGE_TYPE_INTERNAL,
   MESSAGE_TYPE_UNKNOWN,
   MESSAGE_TYPES,
@@ -29,6 +33,29 @@ import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
 
 const logger = createLogger('chatRenderer');
+
+const adminMessages = new Set([
+  MESSAGE_TYPE_ADMINCHAT,
+  MESSAGE_TYPE_ADMINLOG,
+  MESSAGE_TYPE_ADMINPM,
+]);
+const adminHtmlConfig = {
+  USE_PROFILES: { html: true },
+  FORBID_TAGS: [
+    'base',
+    'embed',
+    'form',
+    'iframe',
+    'link',
+    'meta',
+    'object',
+    'style',
+  ],
+  FORBID_ATTR: ['srcdoc', 'style'],
+  // Ordinary browser URLs, relative resources, and authenticated BYOND Topic links.
+  ALLOWED_URI_REGEXP:
+    /^(?:(?:https?|mailto):|byond:\/\/\?|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+};
 
 // We consider this as the smallest possible scroll offset
 // that is still trackable.
@@ -398,7 +425,15 @@ class ChatRenderer {
         }
         // Payload is HTML
         else if (message.html) {
-          node.innerHTML = message.html;
+          if (!adminMessages.has(message.type)) {
+            node.innerHTML = message.html;
+          } else if (DOMPurify.isSupported) {
+            message.html = DOMPurify.sanitize(message.html, adminHtmlConfig);
+            node.innerHTML = message.html;
+          } else {
+            // Old webviews without a sanitizer can still show the message as text.
+            node.textContent = message.html;
+          }
         } else {
           logger.error('Error: message is missing text payload', message);
         }

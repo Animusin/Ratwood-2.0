@@ -631,8 +631,9 @@ GLOBAL_LIST_INIT(binary, list("0","1"))
 	t = replacetext(t, "$-", "$")
 
 	if(hyperlink)
-		testing("t is [t]")
-		t = replacetext(t, regex(@"https?:\/\/[^\s$.?#].[^\s]*", "gi"), "<a href=\"$0\">$0</a>")
+		// Match escaped text only. Never copy the formatting tags generated above into href attributes.
+		var/static/regex/http_link = regex("https?://\[^\\s<>\"'\]+", "gi")
+		t = http_link.Replace(t, "<a href=\"$0\">$0</a>")
 
 	return t
 

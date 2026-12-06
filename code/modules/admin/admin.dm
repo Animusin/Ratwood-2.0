@@ -53,7 +53,8 @@
 	body += "}"
 
 	body += "window.onload = function() {"
-	body += "    var activeSection = \"[clicked_flag]\";"
+	var/active_section = (clicked_flag in list("skills", "languages", "stats", "patron")) ? clicked_flag : ""
+	body += "    var activeSection = \"[active_section]\";"
 	body += "    if (activeSection !== \"0\" && activeSection !== \"\") {"
 	body += "        toggleSection(activeSection);"
 	body += "    }"
@@ -63,7 +64,7 @@
 	body +="</head>"
 	body += "<body><div id='container'>"
 	body += "<div id='left'>"
-	body += "<body>Options panel for <b>[M]</b>"
+	body += "<body>Options panel for <b>[log_normalize_html("[M]")]</b>"
 	if(M.client)
 		body += " played by <b>[M.client]</b> "
 		body += "\[<A href='?_src_=holder;[HrefToken()];editrights=[(GLOB.admin_datums[M.client.ckey] || GLOB.deadmins[M.client.ckey]) ? "rank" : "add"];key=[M.key]'>[M.client.holder ? M.client.holder.rank : "Player"]</A>\]"
@@ -295,7 +296,7 @@
 	if(!isliving(M))
 		return
 
-	var/body = "<html><head><title>Heal - [M.name]</title>"
+	var/body = "<html><head><title>Heal - [log_normalize_html(M.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -303,7 +304,7 @@
 	body += "</style>"
 	body +="</head><body>"
 	
-	body += "<b>Heal Panel: [M.name]</b><br><br>"
+	body += "<b>Heal Panel: [log_normalize_html(M.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];heal_target=[REF(M)]'>Full Heal</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];heal_revive=[REF(M)]'>Revive</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];heal_refresh=[REF(M)]'>Refresh</A>"
@@ -336,7 +337,7 @@
 			if(BP.status == BODYPART_ROBOTIC)
 				limb_name += " (prosthetic)"
 			body += "<tr>"
-			body += "<td>[limb_name]</td>"
+			body += "<td>[log_normalize_html(limb_name)]</td>"
 			body += "<td>BRUTE:<A href='?_src_=holder;[HrefToken()];heal_edit_damage=[REF(M)];bodypart=[REF(BP)];damage_type=brute'>[BP.brute_dam]</A></td>"
 			body += "<td>BURN:<A href='?_src_=holder;[HrefToken()];heal_edit_damage=[REF(M)];bodypart=[REF(BP)];damage_type=burn'>[BP.burn_dam]</A></td>"
 			body += "<td>"
@@ -373,8 +374,8 @@
 				var/obj/item/bodypart/BP = wound_data["bodypart"]
 				var/datum/wound/W = wound_data["wound"]
 				body += "<tr>"
-				body += "<td>[BP.name]</td>"
-				body += "<td>[W.name]</td>"
+				body += "<td>[log_normalize_html(BP.name)]</td>"
+				body += "<td>[log_normalize_html(W.name)]</td>"
 				body += "<td><A href='?_src_=holder;[HrefToken()];heal_remove_wound=[REF(M)];wound=[REF(W)]'>Remove</A></td>"
 				body += "</tr>"
 			body += "</table>"
@@ -460,7 +461,7 @@
 		to_chat(usr, "<span class='warning'>I seem to be selecting a mob that doesn't exist anymore.</span>")
 		return
 	
-	var/body = "<html><head><title>Inventory Panel - [M.name]</title>"
+	var/body = "<html><head><title>Inventory Panel - [log_normalize_html(M.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -469,7 +470,7 @@
 	body +="</head>"
 	body += "<body>"
 	
-	body += "<b>Inventory Panel: [M.name]</b><br><br>"
+	body += "<b>Inventory Panel: [log_normalize_html(M.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=repair_all'>Repair All</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=refresh'>Refresh</A>"
 	body += "<br><br>"
@@ -502,7 +503,7 @@
 			body += "<tr>"
 			body += "<td><img src='data:image/png;base64,[icon2base64(icon(I.icon, I.icon_state))]' width=32 height=32></td>"
 			body += "<td>"
-			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(I)]'>[I.name]</A>"
+			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(I)]'>[log_normalize_html(I.name)]</A>"
 			
 			// Check if item has contents
 			if(I.contents.len > 0)
@@ -533,7 +534,7 @@
 	if(!M || !container)
 		return
 	
-	var/body = "<html><head><title>Contents - [container.name]</title>"
+	var/body = "<html><head><title>Contents - [log_normalize_html(container.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -542,7 +543,7 @@
 	body += "</head>"
 	body += "<body>"
 	
-	body += "<b>Contents of: [container.name]</b><br><br>"
+	body += "<b>Contents of: [log_normalize_html(container.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=view_contents;item=[REF(container)]'>Refresh</A>"
 	body += "<br><br>"
 	
@@ -561,7 +562,7 @@
 			body += "<tr>"
 			body += "<td><img src='data:image/png;base64,[icon2base64(icon(O.icon, O.icon_state))]' width=32 height=32></td>"
 			body += "<td>"
-			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(O)]'>[O.name]</A>"
+			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(O)]'>[log_normalize_html(O.name)]</A>"
 			
 			// If this item also has contents, show contents button
 			if(istype(O, /obj/item) && O.contents.len > 0)

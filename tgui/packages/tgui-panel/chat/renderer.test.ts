@@ -61,6 +61,27 @@ describe('chat message types', () => {
     expect(chatRenderer.visibleMessages).toHaveLength(1);
   });
 
+  it('filters live admin markup and preserves staff action links', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          type: 'adminlog',
+          html: '<b style="color: red">Ticket</b><a href="?admin_token=fixture">Open</a><a href="byond://?admin_token=fixture">Inspect</a><form><button>Untrusted controls</button></form>',
+        },
+      ],
+      { notifyListeners: false },
+    );
+    const message = chatRenderer.rootNode;
+    expect(message.querySelector('form')).toBeNull();
+    expect(message.querySelector('b')?.getAttribute('style')).toBeNull();
+    expect(message.querySelector('b')?.textContent).toBe('Ticket');
+    expect(
+      Array.from(message.querySelectorAll('a'), (link) =>
+        link.getAttribute('href'),
+      ),
+    ).toEqual(['?admin_token=fixture', 'byond://?admin_token=fixture']);
+  });
+
   it('preserves explicit types and always displays internal messages', () => {
     chatRenderer.page.acceptedTypes.ooc = false;
     chatRenderer.processBatch(

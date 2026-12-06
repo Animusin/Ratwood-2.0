@@ -492,7 +492,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][url]</font>")
+			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][html_encode(url)]</font>")
 			// Notify the player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>[key_name_ahelp(user)] embedded a [embed_type] in your ticket.</b>"))
@@ -1004,11 +1004,12 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		// Detect embedded media — EMBED_IMAGE: and EMBED_VIDEO: are 12 chars each,
 		// so the URL starts at position 13.
 		var/raw_msg = msg_data["message"]
-		if(raw_msg && findtext_char(raw_msg, "EMBED_IMAGE:") == 1)
+		var/is_admin_embed = findtext_char(rest, "<font color='blue'>PM from ") == 1 && findtext_char(raw_msg, "https://", 13) == 13
+		if(is_admin_embed && findtext_char(raw_msg, "EMBED_IMAGE:") == 1)
 			msg_data["embed_type"] = "image"
 			msg_data["embed_url"] = copytext_char(raw_msg, 13)
 			msg_data["message"] = "(image embed)"
-		else if(raw_msg && findtext_char(raw_msg, "EMBED_VIDEO:") == 1)
+		else if(is_admin_embed && findtext_char(raw_msg, "EMBED_VIDEO:") == 1)
 			msg_data["embed_type"] = "video"
 			msg_data["embed_url"] = copytext_char(raw_msg, 13)
 			msg_data["message"] = "(video embed)"
@@ -1057,7 +1058,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][url]</font>")
+			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][html_encode(url)]</font>")
 			if(initiator)
 				to_chat(initiator, span_adminhelp("<b>[key_name_ahelp(usr)] embedded a [embed_type] in your ticket.</b>"))
 			log_admin_private("Ticket #[id]: [key_name(usr)] embedded [embed_type]: [url]")

@@ -86,6 +86,7 @@
 
 // BEGIN_INCLUDE
 #include "admin_antags.dm"
+#include "admin_html_safety.dm"
 #include "admin_job_slots.dm"
 #include "anchored_mobs.dm"
 #include "animal_dryad_orders.dm"

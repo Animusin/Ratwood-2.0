@@ -31,7 +31,7 @@
 		else
 			no_icon = TRUE
 
-	title = "[D] ([REF(D)]) = [type]"
+	title = "[log_normalize_html("[D]")] ([REF(D)]) = [type]"
 	var/formatted_type = replacetext("[type]", "/", "<wbr>/")
 
 	var/sprite_text
@@ -272,4 +272,7 @@ datumrefresh=[refid];[HrefToken()]'>Refresh</a>
 	src << browse(html, "window=variables[refid];size=475x650")
 
 /client/proc/vv_update_display(datum/D, span, content)
+	// Status markers are fixed server markup. Ordinary labels may contain player text.
+	if(!(span in list("marked", "varedited", "deleted")))
+		content = log_normalize_html("[content]")
 	src << output("[span]:[content]", "variables[REF(D)].browser:replace_span")

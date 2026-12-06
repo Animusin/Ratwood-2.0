@@ -26,7 +26,7 @@
 			occupant = "brain, no mind"
 		if(severed.brainkill)
 			occupant += " (BRAINKILLED)"
-		dat += "<tr><td>[M.name] [ADMIN_VV(severed)]</td><td>[M.key ? M.key : "no key"]</td><td>[occupant]</td><td>[where], [ADMIN_VERBOSEJMP(head_turf)]</td></tr>"
+		dat += "<tr><td>[log_normalize_html(M.name)] [ADMIN_VV(severed)]</td><td>[M.key ? M.key : "no key"]</td><td>[occupant]</td><td>[log_normalize_html(where)], [ADMIN_VERBOSEJMP(head_turf)]</td></tr>"
 	if(!found)
 		dat += "<tr><td colspan=4>No severed player heads.</td></tr>"
 	dat += "</table>"

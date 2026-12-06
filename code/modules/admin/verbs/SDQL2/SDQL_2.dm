@@ -724,25 +724,25 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/SDQL2_VV_all, new(null
 
 /datum/SDQL2_query/proc/SDQL_print(object, list/text_list, print_nulls = TRUE, line_break = TRUE)
 	if(is_proper_datum(object))
-		text_list += "<A HREF='?_src_=vars;[HrefToken(TRUE)];Vars=[REF(object)]'>[REF(object)]</A> : [object]"
+		text_list += "<A HREF='?_src_=vars;[HrefToken(TRUE)];Vars=[REF(object)]'>[REF(object)]</A> : [log_normalize_html("[object]")]"
 		if(istype(object, /atom))
 			var/atom/A = object
 			var/turf/T = A.loc
 			var/area/a
 			if(istype(T))
-				text_list += " <font color='gray'>at</font> [T] [ADMIN_COORDJMP(T)]"
+				text_list += " <font color='gray'>at</font> [log_normalize_html("[T]")] [ADMIN_COORDJMP(T)]"
 				a = T.loc
 			else
 				var/turf/final = get_turf(T)		//Recursive, hopefully?
 				if(istype(final))
-					text_list += " <font color='gray'>at</font> [final] [ADMIN_COORDJMP(final)]"
+					text_list += " <font color='gray'>at</font> [log_normalize_html("[final]")] [ADMIN_COORDJMP(final)]"
 					a = final.loc
 				else
 					text_list += " <font color='gray'>at</font> nonexistant location"
 			if(a)
-				text_list += " <font color='gray'>in</font> area [a]"
+				text_list += " <font color='gray'>in</font> area [log_normalize_html("[a]")]"
 				if(T.loc != a)
-					text_list += " <font color='gray'>inside</font> [T]"
+					text_list += " <font color='gray'>inside</font> [log_normalize_html("[T]")]"
 		if(line_break)
 			text_list += "<br>"
 	else if(islist(object))
@@ -766,7 +766,8 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/SDQL2_VV_all, new(null
 			if(print_nulls)
 				text_list += line_break? "NULL<br>" : "NULL"
 		else
-			text_list += line_break? "[object]<br>" : "[object]"
+			var/display_value = html_encode("[object]")
+			text_list += line_break ? "[display_value]<br>" : display_value
 
 /datum/SDQL2_query/CanProcCall()
 	if(!allow_admin_interact)

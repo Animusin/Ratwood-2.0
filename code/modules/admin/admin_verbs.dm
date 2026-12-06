@@ -1091,7 +1091,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	src << browse_rsc('html/book.png')
 
 	// Book text is the formatted paper HTML that players see in-game; the metadata is escaped separately.
-	var/content = "<h3>[player_archive_display_text(book["book_title"], file_name)]</h3><p>By [player_archive_display_text(book["author"])] ([player_archive_display_text(book["author_ckey"])]), written [player_archive_display_text(book["ic_date"])]<br>Category: [player_archive_display_text(book["category"])]</p>[book["text"]]"
+	var/content = "<h3>[player_archive_display_text(book["book_title"], file_name)]</h3><p>By [player_archive_display_text(book["author"])] ([player_archive_display_text(book["author_ckey"])]), written [player_archive_display_text(book["ic_date"])]<br>Category: [player_archive_display_text(book["category"])]</p>[sanitize_paper_html(book["text"])]"
 	var/dat = {"
 	<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">
 	<html>

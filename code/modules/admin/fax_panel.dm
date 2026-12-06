@@ -142,7 +142,7 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	if(world.time < kingsfield_popup_times[sender_ckey])
 		return
 	kingsfield_popup_times[sender_ckey] = world.time + 1 MINUTES
-	var/message = "[capitalize(kind)] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])"
+	var/message = "[capitalize(kind)] from [mail.mailer]<br>Sent by [html_encode(sender.real_name)] ([sender_ckey])"
 	for(var/client/C in GLOB.admins)
 		if(check_rights_for(C, R_ADMIN))
 			show_kingsfield_popup(C.mob, id, message)
@@ -175,8 +175,9 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		return
 	message_admins("[key_name_admin(user)] has opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
 	log_admin("[key_name(user)] opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
+	var/content = sanitize_paper_html(mail["content"])
 	user << browse_rsc('html/book.png')
-	user << browse("<html><head><meta charset='utf-8'><style type='text/css'>body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>[mail["content"]]</body></html>", "window=kingsfield_mail;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
+	user << browse("<html><head><meta charset='utf-8'><style type='text/css'>body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>[content]</body></html>", "window=kingsfield_mail;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
 	ui_interact(user)
 
 /datum/fax_panel/Topic(href, href_list)

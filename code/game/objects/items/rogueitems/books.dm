@@ -622,7 +622,7 @@ GLOBAL_LIST_INIT(player_book_categories, list(
 	desc = "By [player_book_author][player_book_date ? ", written [player_book_date]" : ""]"
 	icon_state = "[player_book_icon]_0"
 	base_icon_state = "[player_book_icon]"
-	pages = list("<b3><h3>Title: [player_archive_display_text(player_book_title)]<br>Author: [player_archive_display_text(player_book_author)][player_book_date ? "<br>Written: [player_archive_display_text(player_book_date)]" : ""]</b><h3>[player_book_text]")
+	pages = list("<b3><h3>Title: [player_archive_display_text(player_book_title)]<br>Author: [player_archive_display_text(player_book_author)][player_book_date ? "<br>Written: [player_archive_display_text(player_book_date)]" : ""]</b><h3>[sanitize_paper_html(player_book_text)]")
 
 /obj/item/book/rogue/playerbook/Initialize(mapload, in_round_player_generated, mob/living/in_round_player_mob, text, archive_file_name)
 	. = ..()
@@ -743,7 +743,7 @@ GLOBAL_LIST_INIT(player_book_categories, list(
 			<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style type=\"text/css\">
 					body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>"}
 		for(var/I in page_texts)
-			dat += "<p>[I]</p>"
+			dat += "<p>[sanitize_paper_html(I)]</p>"
 		dat += "<br>"
 		dat += "</body></html>"
 		user << browse(dat, "window=reading;size=1000x700;can_close=1;can_minimize=0;can_maximize=0;can_resize=0;titlebar=1")

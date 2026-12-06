@@ -134,6 +134,7 @@
 #include "npc_processing.dm"
 #include "ooze_forms.dm"
 #include "organ_owner_retention.dm"
+#include "paper_html_security.dm"
 #include "particle_weather.dm"
 #include "performance_cleanup_blood.dm"
 #include "performance_cleanup_forensics.dm"

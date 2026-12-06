@@ -461,8 +461,6 @@
 /datum/config_entry/string/game_alert_role_id
 	default = null
 
-/datum/config_entry/flag/debug_admin_hrefs
-
 /datum/config_entry/number/mc_tick_rate/base_mc_tick_rate
 	integer = FALSE
 	config_entry_value = 1

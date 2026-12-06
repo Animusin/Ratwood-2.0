@@ -245,9 +245,9 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			
 			switch(action)
 				if("jump_to")
-					user.client.holder.Topic(null, list("adminplayerobservejump" = "[REF(ticket.initiator.mob)]", "_src_" = "holder"))
+					user.client.holder.Topic(null, list("adminplayerobservejump" = "[REF(ticket.initiator.mob)]", "admin_token" = RawHrefToken()))
 				if("observe")
-					user.client.holder.Topic(null, list("adminplayerobservefollow" = "[REF(ticket.initiator.mob)]", "_src_" = "holder"))
+					user.client.holder.Topic(null, list("adminplayerobservefollow" = "[REF(ticket.initiator.mob)]", "admin_token" = RawHrefToken()))
 				if("pm")
 					user.client.cmd_ahelp_reply(ticket.initiator)
 			return TRUE

@@ -44,15 +44,10 @@ if ! { [ -x "$has_git" ] && [ -x "$has_cmake" ] && [ -x "$has_gpp" ] && [ -f "/u
 	fi
 fi
 
-#update rust-g
+# Prepare the cache for the Ratwood rust-g source.
 if [ ! -d "rust-g" ]; then
 	echo "Cloning rust-g..."
-	git clone https://github.com/tgstation/rust-g
-else
-	echo "Fetching rust-g..."
-	cd rust-g
-	git fetch
-	cd ..
+	git clone --no-checkout https://github.com/Rotwood-Vale/rust-g
 fi
 
 #update BSQL
@@ -68,7 +63,8 @@ fi
 
 echo "Deploying rust-g..."
 cd rust-g
-git checkout $RUST_G_VERSION
+git fetch https://github.com/Rotwood-Vale/rust-g "$RUST_G_VERSION"
+git checkout --detach FETCH_HEAD
 ~/.cargo/bin/cargo build --release
 mv target/release/librust_g.so $1/rust_g
 cd ..

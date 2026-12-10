@@ -541,7 +541,7 @@ SUBSYSTEM_DEF(job)
 	unassigned = shuffle(unassigned)
 
 	var/list/villain_jobs = GLOB.villain_positions
-	if(locate(/datum/round_event_control/antagonist/solo/bandits/ratwood) in SSgamemode.rolled_villain_events)
+	if(locate(/datum/round_event_control/antagonist/solo/ratwood_bandits) in SSgamemode.rolled_villain_events)
 		queue_roundstart_villains(list(ROLE_BANDIT), check_availability = TRUE)
 		villain_jobs = villain_jobs - ROLE_BANDIT
 	queue_roundstart_villains(villain_jobs)

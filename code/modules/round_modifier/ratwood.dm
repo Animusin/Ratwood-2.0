@@ -162,7 +162,7 @@
 /datum/round_modifier/ratwood/major/bandits
 	name = "Bandits"
 	minimum_cost = 2
-	villain_event_type = /datum/round_event_control/antagonist/solo/bandits/ratwood
+	villain_event_type = /datum/round_event_control/antagonist/solo/ratwood_bandits
 
 /datum/round_modifier/ratwood/major/bandits/prepare(datum/controller/subsystem/gamemode/mode, remaining_budget)
 	if(remaining_budget < minimum_cost)
@@ -219,10 +219,14 @@
 	minimum_cost = 3
 	villain_event_type = /datum/round_event_control/antagonist/solo/lich/ratwood
 
-/datum/round_event_control/antagonist/solo/bandits/ratwood
+/datum/round_event_control/antagonist/solo/ratwood_bandits
 	name = "Ratwood: Bandits"
 	round_modifier_label = "Bandits"
 	round_modifier_only = TRUE
+	roundstart = TRUE
+	earliest_start = 0 SECONDS
+	max_occurrences = 0
+	antag_flag = ROLE_BANDIT
 	typepath = /datum/round_event/antagonist/ratwood_bandits
 
 // These event controls inherit upstream candidate and spawn behavior.

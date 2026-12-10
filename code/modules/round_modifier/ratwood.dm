@@ -162,10 +162,13 @@
 /datum/round_modifier/ratwood/major/bandits
 	name = "Bandits"
 	minimum_cost = 2
-	priority_villain_job = "Bandit"
+	villain_event_type = /datum/round_event_control/antagonist/solo/bandits/ratwood
 
 /datum/round_modifier/ratwood/major/bandits/prepare(datum/controller/subsystem/gamemode/mode, remaining_budget)
-	return remaining_budget >= minimum_cost
+	if(remaining_budget < minimum_cost)
+		return FALSE
+	villain_events = list(villain_event_type)
+	return TRUE
 
 /datum/round_modifier/ratwood/major/masquerade
 	name = "Masquerade"
@@ -216,7 +219,13 @@
 	minimum_cost = 3
 	villain_event_type = /datum/round_event_control/antagonist/solo/lich/ratwood
 
-// Round-modifier-only event controls inherit all upstream candidate and spawn behavior.
+/datum/round_event_control/antagonist/solo/bandits/ratwood
+	name = "Ratwood: Bandits"
+	round_modifier_label = "Bandits"
+	round_modifier_only = TRUE
+	typepath = /datum/round_event/antagonist/ratwood_bandits
+
+// These event controls inherit upstream candidate and spawn behavior.
 /datum/round_event_control/antagonist/solo/masquerade/ratwood
 	name = "Ratwood: Masquerade"
 	round_modifier_label = "Masquerade"

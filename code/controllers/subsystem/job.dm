@@ -473,6 +473,39 @@ SUBSYSTEM_DEF(job)
 			putty -= player
 	return newlist
 
+/datum/controller/subsystem/job/proc/queue_roundstart_villains(list/job_titles, check_availability = FALSE)
+	for(var/level in level_order)
+		for(var/mob/dead/new_player/player in unassigned)
+			var/hi_tier = FALSE
+			for(var/pref_title in player.client.prefs.job_preferences)
+				if(player.client.prefs.job_preferences[pref_title] > level)
+					hi_tier = TRUE
+					break
+			if(hi_tier)
+				continue
+			for(var/job_title in job_titles)
+				if(player.client.prefs.job_preferences[job_title] != level)
+					continue
+				var/datum/job/villain_job = GetJob(job_title)
+				if(!villain_job)
+					continue
+				var/slot_limit = villain_job.get_position_limit(FALSE)
+				var/queued_for_job = SSgamemode.count_queued_villains(job_title)
+				if(slot_limit >= 0 && villain_job.current_positions + queued_for_job >= slot_limit)
+					continue
+				if(check_availability)
+					if(player.IsJobUnavailable(job_title) != JOB_AVAILABLE)
+						continue
+				else if(is_banned_from(player.ckey, job_title))
+					continue
+				var/current_villain_weight = get_roundstart_antag_weight() + SSgamemode.get_queued_villain_weight()
+				if(!SSgamemode.can_add_antag_weight(villain_job.antag_cap_weight, current_villain_weight))
+					continue
+				SSgamemode.queued_villains[player.ckey] = job_title
+				unassigned -= player
+				player.ready = PLAYER_NOT_READY
+				break
+
 /** Proc DivideOccupations
  *  fills var "assigned_role" for all ready players.
  *  This proc must not have any side effect besides of modifying "assigned_role".
@@ -507,48 +540,11 @@ SUBSYSTEM_DEF(job)
 	//Shuffle players and jobs
 	unassigned = shuffle(unassigned)
 
-	var/list/priority_jobs = list()
-	for(var/datum/round_modifier/modifier in SSgamemode.active_modifiers)
-		if(modifier.priority_villain_job in GLOB.villain_positions)
-			priority_jobs |= modifier.priority_villain_job
-
-	var/list/job_groups = list(GLOB.villain_positions)
-	if(length(priority_jobs))
-		job_groups = list(priority_jobs, GLOB.villain_positions - priority_jobs)
-
-	for(var/list/jobs in job_groups)
-		var/priority_pass = (jobs == priority_jobs)
-		for(var/level in level_order)
-			for(var/mob/dead/new_player/player in unassigned)
-				var/hi_tier = FALSE
-				for(var/pref_title in player.client.prefs.job_preferences)
-					if(player.client.prefs.job_preferences[pref_title] > level)
-						hi_tier = TRUE
-						break
-				if(hi_tier)
-					continue
-				for(var/job_title in jobs)
-					if(player.client.prefs.job_preferences[job_title] != level)
-						continue
-					var/datum/job/villain_job = GetJob(job_title)
-					if(!villain_job)
-						continue
-					var/slot_limit = villain_job.get_position_limit(FALSE)
-					var/queued_for_job = SSgamemode.count_queued_villains(job_title)
-					if(slot_limit >= 0 && villain_job.current_positions + queued_for_job >= slot_limit)
-						continue
-					if(priority_pass)
-						if(player.IsJobUnavailable(job_title) != JOB_AVAILABLE)
-							continue
-					else if(is_banned_from(player.ckey, job_title))
-						continue
-					var/current_villain_weight = get_roundstart_antag_weight() + SSgamemode.get_queued_villain_weight()
-					if(!SSgamemode.can_add_antag_weight(villain_job.antag_cap_weight, current_villain_weight))
-						continue
-					SSgamemode.queued_villains[player.ckey] = job_title
-					unassigned -= player
-					player.ready = PLAYER_NOT_READY
-					break
+	var/list/villain_jobs = GLOB.villain_positions
+	if(locate(/datum/round_event_control/antagonist/solo/bandits/ratwood) in SSgamemode.rolled_villain_events)
+		queue_roundstart_villains(list(ROLE_BANDIT), check_availability = TRUE)
+		villain_jobs = villain_jobs - ROLE_BANDIT
+	queue_roundstart_villains(villain_jobs)
 
 	HandleFeedbackGathering()
 

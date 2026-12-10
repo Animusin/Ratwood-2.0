@@ -10,6 +10,8 @@
 	var/list/villain_events
 	var/list/trigger_events
 	var/list/job_slots
+	/// Villain job considered before other villain jobs at roundstart.
+	var/priority_villain_job
 	var/list/weather_weights
 
 /datum/round_modifier/adventure

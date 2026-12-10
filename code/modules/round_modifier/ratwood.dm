@@ -1,7 +1,9 @@
 #define RATWOOD_CHAOS_ZERO "Zero Chaos"
 #define RATWOOD_CHAOS_LOW "Low Chaos"
+#define RATWOOD_CHAOS_MEDIUM "Medium Chaos"
 #define RATWOOD_CHAOS_HIGH "High Chaos"
 #define RATWOOD_LOW_DIVISOR 15
+#define RATWOOD_MEDIUM_DIVISOR 12
 #define RATWOOD_HIGH_DIVISOR 7
 #define RATWOOD_LOW_CAP_FLAT 1
 
@@ -15,9 +17,9 @@
 	return
 
 /datum/round_modifier_policy/upstream/handle_vote(datum/controller/subsystem/gamemode/mode, winner)
-	mode.chaos_mode_name = (winner in list(RATWOOD_CHAOS_ZERO, RATWOOD_CHAOS_HIGH)) ? winner : RATWOOD_CHAOS_LOW
+	mode.chaos_mode_name = (winner in list(RATWOOD_CHAOS_ZERO, RATWOOD_CHAOS_MEDIUM, RATWOOD_CHAOS_HIGH)) ? winner : RATWOOD_CHAOS_LOW
 	mode.antagonists_disabled = mode.chaos_mode_name == RATWOOD_CHAOS_ZERO
-	mode.level = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? 3 : 1)
+	mode.level = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? 3 : (mode.chaos_mode_name == RATWOOD_CHAOS_MEDIUM ? 2 : 1))
 	mode.chaos_divisor = ANTAG_CAP_DENOMINATOR
 	mode.roundstart_antag_allocation_complete = TRUE
 
@@ -28,10 +30,10 @@
 	id = "ratwood"
 
 /datum/round_modifier_policy/ratwood/handle_vote(datum/controller/subsystem/gamemode/mode, winner)
-	mode.chaos_mode_name = (winner in list(RATWOOD_CHAOS_ZERO, RATWOOD_CHAOS_HIGH)) ? winner : RATWOOD_CHAOS_LOW
+	mode.chaos_mode_name = (winner in list(RATWOOD_CHAOS_ZERO, RATWOOD_CHAOS_MEDIUM, RATWOOD_CHAOS_HIGH)) ? winner : RATWOOD_CHAOS_LOW
 	mode.antagonists_disabled = mode.chaos_mode_name == RATWOOD_CHAOS_ZERO
-	mode.level = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? 3 : 1)
-	mode.chaos_divisor = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? RATWOOD_HIGH_DIVISOR : RATWOOD_LOW_DIVISOR)
+	mode.level = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? 3 : (mode.chaos_mode_name == RATWOOD_CHAOS_MEDIUM ? 2 : 1))
+	mode.chaos_divisor = mode.antagonists_disabled ? 0 : (mode.chaos_mode_name == RATWOOD_CHAOS_HIGH ? RATWOOD_HIGH_DIVISOR : (mode.chaos_mode_name == RATWOOD_CHAOS_MEDIUM ? RATWOOD_MEDIUM_DIVISOR : RATWOOD_LOW_DIVISOR))
 	// Snapshot all connected players. The live cap switches back to the same online-player
 	// formula after roundstart allocation finishes.
 	mode.roundstart_population_snapshot = length(GLOB.clients)
@@ -44,7 +46,7 @@
 /datum/round_modifier_policy/ratwood/select_modifiers(datum/controller/subsystem/gamemode/mode)
 	if(mode.roundstart_antag_allocation_complete)
 		handle_vote(mode, RATWOOD_CHAOS_LOW)
-	mode.budget = mode.roundstart_cap_snapshot
+	mode.budget = mode.get_remaining_antag_capacity()
 	var/list/pool = get_major_modifier_pool(mode.chaos_mode_name)
 	var/list/available_modes = list()
 	for(var/datum/round_modifier/ratwood/major/modifier as anything in pool)
@@ -70,6 +72,7 @@
 	if(chaos_mode == RATWOOD_CHAOS_ZERO)
 		return list()
 	var/list/pool = list(
+		new /datum/round_modifier/ratwood/major/bandits,
 		new /datum/round_modifier/ratwood/major/masquerade,
 		new /datum/round_modifier/ratwood/major/rebellion,
 		new /datum/round_modifier/ratwood/major/dreamwalker,
@@ -155,6 +158,14 @@
 
 /datum/round_modifier/ratwood/major/proc/get_planning_limit(online_players)
 	return prepared_event.get_desired_antag_amount(online_players)
+
+/datum/round_modifier/ratwood/major/bandits
+	name = "Bandits"
+	minimum_cost = 2
+	priority_villain_job = "Bandit"
+
+/datum/round_modifier/ratwood/major/bandits/prepare(datum/controller/subsystem/gamemode/mode, remaining_budget)
+	return remaining_budget >= minimum_cost
 
 /datum/round_modifier/ratwood/major/masquerade
 	name = "Masquerade"
@@ -297,7 +308,9 @@
 
 #undef RATWOOD_CHAOS_ZERO
 #undef RATWOOD_CHAOS_LOW
+#undef RATWOOD_CHAOS_MEDIUM
 #undef RATWOOD_CHAOS_HIGH
 #undef RATWOOD_LOW_DIVISOR
+#undef RATWOOD_MEDIUM_DIVISOR
 #undef RATWOOD_HIGH_DIVISOR
 #undef RATWOOD_LOW_CAP_FLAT

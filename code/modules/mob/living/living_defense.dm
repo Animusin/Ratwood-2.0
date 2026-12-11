@@ -85,7 +85,12 @@
 	var/on_hit_state = P.on_hit(src, armor)
 	var/nodmg = FALSE
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
-		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
+		var/proj_damage = P.damage
+		var/proj_armor = armor
+		if(REALISTIC_COMBAT_ENABLED && hit_ctx?.effective_d_type == "lightning" && ishuman(src) && hit_ctx.conductivity_mult > 1.0)
+			proj_damage = round(max(P.damage - armor, 0) * hit_ctx.conductivity_mult, 0.5)
+			proj_armor = 0
+		if(!apply_damage(proj_damage, P.damage_type, def_zone, proj_armor))
 			nodmg = TRUE
 			if(!hit_ctx?.feedback_msg)
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
@@ -93,11 +98,6 @@
 				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, def_zone, 0))
 					var/obj/item/bodypart/BP = H_target.get_bodypart(check_zone(def_zone))
 					BP?.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, null, def_zone, crit_message = TRUE, weapon = P, armor_penetration = 0)
-		else if(REALISTIC_COMBAT_ENABLED && hit_ctx?.effective_d_type == "lightning" && ishuman(src) && hit_ctx.conductivity_mult > 1.0)
-			var/net_dam = max(P.damage - armor, 0)
-			var/extra_shock = round(net_dam * (hit_ctx.conductivity_mult - 1.0), 0.5)
-			if(extra_shock > 0)
-				apply_damage(extra_shock, BURN, def_zone, 0)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)

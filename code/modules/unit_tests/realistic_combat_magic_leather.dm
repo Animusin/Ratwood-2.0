@@ -204,6 +204,7 @@
 	TEST_ASSERT_EQUAL(GLOB.material_baseline_prices[/obj/item/natural/hide/troll], 35, "Troll hide baseline must be 35.")
 	TEST_ASSERT_EQUAL(GLOB.material_baseline_prices[/obj/item/natural/hide/cured/troll], 22, "Cured troll hide baseline must be 22.")
 	TEST_ASSERT(GLOB.derived_sellprices[/obj/item/clothing/suit/roguetown/armor/leather/heavy] > GLOB.derived_sellprices[/obj/item/clothing/suit/roguetown/armor/leather], "Derived sellprice of T2 hardened leather must exceed T1 leather.")
+	TEST_ASSERT(GLOB.derived_sellprices[/obj/item/clothing/suit/roguetown/armor/leather/studded] > GLOB.derived_sellprices[/obj/item/clothing/suit/roguetown/armor/leather/heavy], "Derived sellprice of T3 studded leather must exceed T2 hardened leather.")
 
 	// ============================================================
 	// 3. F17: Magic Combat Realism (Projectiles, Case M, Conductivity, Pain)
@@ -300,14 +301,38 @@
 	TEST_ASSERT(cond_unpad.combat_shock > 0, "Thunderstrike-level electrocute_act must add combat_shock.")
 	TEST_ASSERT_NOTNULL(cond_unpad.has_status_effect(/datum/status_effect/buff/combat_adrenaline), "High electrocute_act must trigger combat_adrenaline.")
 
-	// Bolt of Lightning must NOT double-shock from cosmetic electrocute_act(1)
+	// Bolt of Lightning uses LIGHTNING shock profile (matching electrocute_act(40) == 33) and does NOT double/triple-shock from cosmetic electrocute_act(1)
 	var/mob/living/carbon/human/consistent/bolt_target = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	bolt_target.set_species(/datum/species/human/northern)
 	bolt_target.mind_initialize()
 	bolt_target.STACON = 12
+	equip_full_plate(bolt_target, TRUE)
+	bolt_target.stamina = 0
 	var/obj/projectile/magic/lightning/p_lbolt = allocate(/obj/projectile/magic/lightning)
 	bolt_target.bullet_act(p_lbolt, BODY_ZONE_CHEST)
-	TEST_ASSERT(bolt_target.combat_shock > 0 && bolt_target.combat_shock < 60, "Bolt of Lightning shock ([bolt_target.combat_shock]) must trigger once cleanly without double-shocking.")
+	TEST_ASSERT_EQUAL(bolt_target.combat_shock, 33, "Bolt of Lightning (40 dmg) vs padded plate must apply LIGHTNING shock profile (33), got [bolt_target.combat_shock].")
+	TEST_ASSERT_EQUAL(bolt_target.stamina, 16, "Bolt of Lightning vs padded plate must not add cosmetic +1 stamina from electrocute_act(1), got [bolt_target.stamina].")
+
+	var/mob/living/carbon/human/consistent/wet_bolt_target = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	wet_bolt_target.set_species(/datum/species/human/northern)
+	wet_bolt_target.mind_initialize()
+	wet_bolt_target.STACON = 12
+	wet_bolt_target.physiology.siemens_coeff = 2.0
+	equip_full_plate(wet_bolt_target, FALSE)
+	wet_bolt_target.stamina = 0
+	var/obj/projectile/magic/lightning/p_wet_lbolt = allocate(/obj/projectile/magic/lightning)
+	wet_bolt_target.bullet_act(p_wet_lbolt, BODY_ZONE_CHEST)
+	TEST_ASSERT_EQUAL(wet_bolt_target.combat_shock, 44.55, "Wet unpadded plate Bolt of Lightning must apply single scaled LIGHTNING shock (44.55) without triple-shocking, got [wet_bolt_target.combat_shock].")
+
+	var/mob/living/carbon/human/consistent/frost_target = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	frost_target.set_species(/datum/species/human/northern)
+	frost_target.mind_initialize()
+	frost_target.STACON = 12
+	frost_target.stamina = 0
+	var/obj/projectile/magic/frostbolt/p_fbolt = allocate(/obj/projectile/magic/frostbolt)
+	frost_target.bullet_act(p_fbolt, BODY_ZONE_CHEST)
+	TEST_ASSERT(frost_target.combat_shock > 0 && frost_target.combat_shock <= 4, "FrostBolt must apply COLD shock profile (<= 4), got [frost_target.combat_shock].")
+	TEST_ASSERT(frost_target.stamina >= 7, "FrostBolt must apply cold stamina drain (>= 7), got [frost_target.stamina].")
 
 	// ============================================================
 	// 4. F19: Magical Armor, Barriers, TRAIT_MAGEARMOR & Stoneskin
@@ -334,6 +359,7 @@
 	var/list/slash_ward_layers = ward_mob.get_layered_armor(BODY_ZONE_CHEST, "slash")
 	var/list/blunt_ward_layers = ward_mob.get_layered_armor(BODY_ZONE_CHEST, "blunt")
 	TEST_ASSERT_EQUAL(slash_ward_layers["outer"], w_fw, "fate_weaver must promote over gambeson for slash.")
+	TEST_ASSERT_EQUAL(slash_ward_layers["under"], w_gamb, "fate_weaver promotion must demote SLOT_ARMOR gambeson to underlayer.")
 	TEST_ASSERT_EQUAL(blunt_ward_layers["outer"], w_gamb, "gambeson must beat fate_weaver for blunt.")
 
 	// TRAIT_MAGEARMOR expiry reset & light-armor gating + check_scale_armor fix

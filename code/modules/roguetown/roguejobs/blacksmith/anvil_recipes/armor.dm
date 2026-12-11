@@ -807,8 +807,8 @@
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/studded
-	name = "Studded Leather Armor (+ Leather Armor)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/leather)
+	name = "Studded Leather Armor (+ Hardened Leather Armor)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy)
 	created_item = /obj/item/clothing/suit/roguetown/armor/leather/studded
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 

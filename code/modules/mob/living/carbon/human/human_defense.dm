@@ -468,7 +468,7 @@
 	//Don't go further if the shock was blocked/too weak.
 	if(!.)
 		return
-	if(REALISTIC_COMBAT_ENABLED && !(flags & SHOCK_ILLUSION))
+	if(REALISTIC_COMBAT_ENABLED && !(flags & SHOCK_ILLUSION) && shock_damage >= 2)
 		if(!HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
 			stamina_add(max(1, round(. * LIGHTNING_STAMINA_DRAIN_RATIO * (cond_mult >= 1.25 ? 1.25 : 1.0))))
 		if(. >= 2)
@@ -978,6 +978,9 @@
 	var/obj/item/clothing/outer = null
 	var/outer_best_rigidity = -1
 	var/outer_best_rating = -1
+	var/obj/item/clothing/demoted_from_ward = null
+	var/demoted_ward_rigidity = -1
+	var/demoted_ward_rating = -1
 	var/is_magic_lookup = (d_type == "magic")
 	for(var/bp in outer_slots)
 		if(!istype(bp, /obj/item/clothing))
@@ -1003,6 +1006,10 @@
 			if(val <= 0)
 				continue
 			if(!outer || (outer_best_rigidity < ARMOR_RIGIDITY_MAILLE && val > outer_best_rating))
+				if(outer && !outer.is_magical_ward)
+					demoted_from_ward = outer
+					demoted_ward_rigidity = outer_best_rigidity
+					demoted_ward_rating = outer_best_rating
 				outer_best_rigidity = rig
 				outer_best_rating = val
 				outer = C
@@ -1058,6 +1065,19 @@
 			second_under = C
 			second_best_rigidity = rig
 			second_best_rating = val
+
+	if(!is_magic_lookup && demoted_from_ward && demoted_from_ward != outer)
+		if(demoted_ward_rigidity > under_best_rigidity || (demoted_ward_rigidity == under_best_rigidity && demoted_ward_rating > under_best_rating))
+			second_under = under
+			second_best_rigidity = under_best_rigidity
+			second_best_rating = under_best_rating
+			under = demoted_from_ward
+			under_best_rigidity = demoted_ward_rigidity
+			under_best_rating = demoted_ward_rating
+		else if(demoted_ward_rigidity > second_best_rigidity || (demoted_ward_rigidity == second_best_rigidity && demoted_ward_rating > second_best_rating))
+			second_under = demoted_from_ward
+			second_best_rigidity = demoted_ward_rigidity
+			second_best_rating = demoted_ward_rating
 
 	if(!outer && under)
 		outer = under
@@ -1297,6 +1317,7 @@
 		var/magic_prot = min(90, outer_magic + round(under_magic * 0.5))
 
 		if(istype(used_weapon, /obj/projectile/magic/aoe/fireball) || istype(used_weapon, /obj/projectile/magic/astratablast))
+			ctx.effective_d_type = "burn"
 			var/obj/item/clothing/fire_item = get_best_worn_armor(def_zone, "fire")
 			var/fire_prot = fire_item?.armor ? fire_item.armor.getRating("fire") : 0
 			var/list/phys_layers = get_layered_armor(def_zone, "blunt")
@@ -1320,6 +1341,8 @@
 				magic_prot = min(90, magic_prot + round(max(0, damage - magic_prot) * (1.0 - ctx.conductivity_mult)))
 			else if(ctx.conductivity_mult > 1.0)
 				ctx.feedback_msg = " <span class='warning'>Lightning arcs violently through the unpadded metal!</span>"
+		else if(istype(used_weapon, /obj/projectile/magic/frostbolt) || istype(used_weapon, /obj/projectile/energy/ice_shard))
+			ctx.effective_d_type = "cold"
 
 		if(outer && outer_magic > 0)
 			apply_realistic_armor_wear(outer, max(1, round(damage * 0.35)) * intdamfactor, d_type, used_weapon, TRUE)

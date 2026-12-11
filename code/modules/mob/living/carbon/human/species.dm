@@ -2178,7 +2178,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			else
 				H.adjustFireLoss(damage_amount)
 			if(REALISTIC_COMBAT_ENABLED && damage_amount > 0)
-				H.apply_realistic_trauma_shock(damage_amount, "burn")
+				var/datum/realistic_hit_context/burn_ctx = (H.active_hit_context && H.active_hit_context.world_time == world.time) ? H.active_hit_context : null
+				var/burn_eff_type = burn_ctx?.effective_d_type || "burn"
+				H.apply_realistic_trauma_shock(damage_amount, burn_eff_type)
 		if(TOX)
 			var/damage_amount = forced ? damage : damage * hit_percent * H.physiology.tox_mod
 			H.adjustToxLoss(damage_amount)

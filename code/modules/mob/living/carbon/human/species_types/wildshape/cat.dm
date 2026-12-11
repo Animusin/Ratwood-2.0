@@ -108,7 +108,7 @@
 	attack_verb = list("claws", "cuts", "scratches")
 	animname = "cut"
 	hitsound = "genslash"
-	penfactor = 10
+	penfactor = PEN_LIGHT
 	miss_text = "slashes the air!"
 	miss_sound = "bluntswoosh"
 	item_d_type = "slash"
@@ -212,10 +212,12 @@
 				return
 		if(!do_after(user, 7 SECONDS, target = target))
 			return
+		if(QDELETED(user) || QDELETED(target) || !target.reagents)
+			return
 		var/ramount = 20
 		var/rid = /datum/reagent/medicine/healthpot
 		target.reagents.add_reagent(rid, ramount)
-		if(target.mind.has_antag_datum(/datum/antagonist/werewolf))
+		if(target.mind?.has_antag_datum(/datum/antagonist/werewolf))
 			target.visible_message(span_green("[user] is licking [target]'s wounds with its tongue!"), span_notice("My kin has covered my wounds..."))
 			rid = /datum/reagent/water
 			target.reagents.add_reagent(rid, ramount)
@@ -223,7 +225,8 @@
 			target.visible_message(span_green("[user] is licking [target]'s wounds with its tongue!"), span_notice("That thing... Did it lick my wounds?"))
 			rid = /datum/reagent/water
 			target.reagents.add_reagent(rid, ramount)
-			if(prob(10))
+			// Cats share this healing spell, but only a lycanthropic caster can spread the curse.
+			if(user.mind?.has_antag_datum(/datum/antagonist/werewolf) && prob(10))
 				for(var/obj/item/bodypart/BP in target.bodyparts)
 					if(!BP?.wounds)
 						continue

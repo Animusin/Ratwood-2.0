@@ -8,6 +8,9 @@
 			update_ghost_protection_visibility()
 	//Mind updates
 	sync_mind()
+	// Underworld spirits and projected vessels do not replace the character's physical body.
+	if(!istype(src, /mob/living/carbon/spirit) && !respawn_body_override)
+		register_respawn_body()
 	mind.show_memory(src, 0)
 
 	update_a_intents()
@@ -31,9 +34,8 @@
 	if(ranged_ability)
 		ranged_ability.deactivate()
 	
-	last_logout_time = 0
-	cancel_disconnected_admin_alert()
-	set_ssd_indicator(FALSE)
+	clear_disconnected()
+	mind?.update_spawn_refund_indicator()
 
 /mob/living/proc/login_fade()
 	set waitfor = FALSE

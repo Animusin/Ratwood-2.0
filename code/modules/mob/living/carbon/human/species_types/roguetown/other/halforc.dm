@@ -4,6 +4,7 @@
 /datum/species/halforc
 	name = "Half Orc"
 	id = "halforc"
+	race_groups = list("Humen", "Ogroid")
 	desc = "<b>Half Orcs</b><br>\
 	With the Ironmask clan on a centuries-long warpath to consolidate all orcs beneath their banner, \
 	crushed orc tribes have lost their menfolk, and war-widows have been scattered to the hinterlands. \
@@ -97,7 +98,7 @@
 		/datum/customizer/organ/vagina/human_anthro,
 		/datum/customizer/bodypart_feature/pubes,
 		/datum/customizer/bodypart_feature/pits,
-		/datum/customizer/organ/horns/tusks,
+		/datum/customizer/organ/tusks/humanoid,
 		/datum/customizer/organ/ears/halforc,
 		)
 	languages = list(

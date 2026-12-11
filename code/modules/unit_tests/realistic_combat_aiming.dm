@@ -406,6 +406,10 @@
 	TEST_ASSERT(parry_vuln < parry_normal, "Aimed vulnerability must reduce parry success rate (normal=[parry_normal]/150, vuln=[parry_vuln]/150).")
 
 	// Dodge trial: normal vs vulnerable
+	var/saved_def_spd = defender.STASPD
+	var/saved_att_spd = attacker.STASPD
+	defender.STASPD = 16
+	attacker.STASPD = 10
 	defender.d_intent = INTENT_DODGE
 	defender.aimed_vuln_until = 0
 	var/dodge_normal = 0
@@ -434,6 +438,8 @@
 	defender.dodge_sanity = FALSE
 	defender.forceMove(east_turf)
 	defender.aimed_vuln_until = 0
+	defender.STASPD = saved_def_spd
+	attacker.STASPD = saved_att_spd
 	TEST_ASSERT(dodge_vuln < dodge_normal, "Aimed vulnerability must reduce dodge success rate (normal=[dodge_normal]/150, vuln=[dodge_vuln]/150).")
 	defender.dropItemToGround(def_ls, TRUE)
 
@@ -508,15 +514,13 @@
 	TEST_ASSERT(t_eaglebeak.can_aimed_strike(), "Eaglebeak must allow aimed strike.")
 	TEST_ASSERT(t_katar.can_aimed_strike(), "Katar must allow aimed strike.")
 
-	// Disallowed intents on eligible weapons (cleave, blunt/mordhau, peel)
+	// Disallowed intents on eligible weapons (cleave, blunt/mordhau)
 	var/obj/item/rogueweapon/greatsword/t_gs = allocate(/obj/item/rogueweapon/greatsword)
 	var/datum/intent/gs_cleave = new /datum/intent/sword/cut/zwei/cleave()
 	var/datum/intent/mordhau_int = new /datum/intent/sword/strike/mordhau()
-	var/datum/intent/peel_int = new /datum/intent/sword/peel()
-	allocated += list(gs_cleave, mordhau_int, peel_int)
+	allocated += list(gs_cleave, mordhau_int)
 	TEST_ASSERT_EQUAL(t_gs.can_aimed_strike(gs_cleave), FALSE, "Cleave intent must be rejected for aimed strike.")
 	TEST_ASSERT_EQUAL(ls.can_aimed_strike(mordhau_int), FALSE, "Blunt/Mordhau intent must be rejected for aimed strike.")
-	TEST_ASSERT_EQUAL(ls.can_aimed_strike(peel_int), FALSE, "Peel intent must be rejected for aimed strike.")
 
 	// Disallowed weapon classes
 	var/list/disallowed_types = list(
@@ -551,7 +555,7 @@
 	var/obj/item/rogueweapon/halberd/bardiche/t_bardiche = allocate(/obj/item/rogueweapon/halberd/bardiche)
 	ADD_TRAIT(t_bardiche, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
 	attacker.put_in_hands(t_bardiche)
-	select_intent_type(attacker, /datum/intent/spear/thrust/eaglebeak/oneh)
+	select_intent_type(attacker, /datum/intent/spear/thrust/bad)
 	attacker.rmb_intent = aim_rmb
 	attacker.stamina = 0
 	var/bardiche_rej = t_bardiche.attack(defender, attacker)
@@ -604,11 +608,11 @@
 	t_spear.forceMove(base_turf)
 	t_spear.throwforce = 20
 	t_spear.thrown_bclass = BCLASS_STAB
-	t_spear.thrownby = attacker
+	t_spear.thrownby_ref = WEAKREF(attacker)
 	attacker.rmb_intent = aim_rmb
 	defender.last_hit_context = null
 	defender.hitby(t_spear, damage_flag = "piercing")
-	t_spear.thrownby = null
+	t_spear.thrownby_ref = null
 	TEST_ASSERT(defender.last_hit_context, "Thrown spear hitby() must populate last_hit_context.")
 	TEST_ASSERT_EQUAL(defender.last_hit_context?.is_aimed_strike, FALSE, "Thrown spear under rmb_intent/aimed must set is_aimed_strike == FALSE.")
 	defender.fully_heal()
@@ -731,8 +735,8 @@
 	ADD_TRAIT(ls2, TRAIT_NOEMBED, TRAIT_SOURCE_UNIT_TESTS)
 	attacker.put_in_hands(ls)
 	attacker.put_in_hands(ls2)
-	select_intent_type(attacker, /datum/intent/sword/cut)
 	select_offhand_intent_type(attacker, /datum/intent/sword/cut)
+	select_intent_type(attacker, /datum/intent/sword/cut)
 	attacker.possible_rmb_intents = list(/datum/rmb_intent/strong, /datum/rmb_intent/aimed)
 	attacker.rmb_intent = aim_rmb
 	attacker.next_move = 0
@@ -765,9 +769,13 @@
 	attacker.next_lmove = 0
 	attacker.next_rmove = 0
 	attacker.stamina = 0
-	attacker.last_used_double_attack = 0
+	attacker.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
+	attacker.used_intent = attacker.a_intent
+	attacker.dualwield_attack_count = 0
+	attacker.dualwield_resets_in = 0
+	var/prev_hand_idx = attacker.active_hand_index
 	attacker.ClickOn(defender, "left=1")
-	TEST_ASSERT(attacker.last_used_double_attack > world.time, "Dual-wielder after switching away from interrupted aimed stance must trigger offhand strike.")
+	TEST_ASSERT(attacker.dualwield_resets_in > world.time || attacker.active_hand_index != prev_hand_idx, "Dual-wielder after switching away from interrupted aimed stance must trigger dualwield follow-up.")
 
 	// Dual-wielder dropping active weapon mid-windup while holding offhand weapon must abort
 	attacker.rmb_intent = aim_rmb

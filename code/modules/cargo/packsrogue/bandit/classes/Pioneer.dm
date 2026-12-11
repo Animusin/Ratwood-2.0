@@ -110,7 +110,15 @@
 	cost = 35
 	contains = list(/obj/item/rogueweapon/stoneaxe/woodcut/pick)
 
-/datum/supply_pack/rogue/Pioneer/
+/datum/supply_pack/rogue/Pioneer/saperka
+	name = "Saperka"
+	cost = 30
+	contains = list(/obj/item/rogueweapon/shovel/saperka)
+
+/datum/supply_pack/rogue/Pioneer/dolabra
+	name = "Eleonora"
+	cost = 150
+	contains = list(/obj/item/rogueweapon/pick/woodcutter/dolabra/pioneer)
 
 //Tools of the trade.
 
@@ -337,3 +345,41 @@
 	name = "Quiver of Bolts"
 	cost = 30
 	contains = list(/obj/item/quiver/bolts)
+
+// construction supplies
+
+/datum/supply_pack/rogue/Pioneer/iron
+	name = "Iron bar"
+	cost = 3
+	contains = list(/obj/item/ingot/iron)
+
+/datum/supply_pack/rogue/Pioneer/bronze
+	name = "Bronze bar"
+	cost = 7
+	contains = list(/obj/item/ingot/bronze)
+
+/datum/supply_pack/rogue/Pioneer/rocks
+	name = "A bunch of rocks"
+	cost = 10
+	contains = list(/obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/rock,
+	/obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/stone, /obj/item/natural/rock)
+
+/datum/supply_pack/rogue/Pioneer/logs
+	name = "A bunch of logs"
+	cost = 10
+	contains = list(/obj/item/grown/log/tree, /obj/item/grown/log/tree, /obj/item/grown/log/tree, /obj/item/grown/log/tree, /obj/item/grown/log/tree, /obj/item/grown/log/tree)
+
+/datum/supply_pack/rogue/Pioneer/fibers
+	name = "A bunch of fibers"
+	cost = 10
+	contains = list(/obj/item/natural/bundle/fibers/full, /obj/item/natural/bundle/fibers/full, /obj/item/natural/bundle/fibers/full, /obj/item/natural/bundle/fibers/full)
+
+/datum/supply_pack/rogue/Pioneer/coal
+	name = "A bunch of coal"
+	cost = 10
+	contains = list(/obj/item/rogueore/coal, /obj/item/rogueore/coal, /obj/item/rogueore/coal, /obj/item/rogueore/coal)
+
+/datum/supply_pack/rogue/Pioneer/cart
+	name = "A cart to carry all that"
+	cost = 15
+	contains = list(/obj/structure/handcart)

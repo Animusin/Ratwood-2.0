@@ -7,6 +7,7 @@
 /datum/species/dullahan
 	name = "Revenant"
 	id = "revenant"
+	race_groups = list("Humen", "Beastvolk")
 	desc = "<b>Revenant</b><br>\
 	Revenants are those that have died, returning from death to continue 'living' in a manner to speak. Their origins are not entirely known, yet many strongly believe them to have originated from the rot and decay of Psydonia. \
 	Unable to truly rest, yet entirely sane of mind. Capable of detaching their heads through unknown arcyne means, they are oft wanderers due to their unknown origins and being ostracized by both the Church and many of the common masses around the lands."
@@ -75,9 +76,10 @@
 		/datum/customizer/organ/snout/anthro/dullahan,
 		/datum/customizer/organ/horns/demihuman,
 		/datum/customizer/organ/wings/anthro,
-		/datum/customizer/organ/horns/tusks,
+		/datum/customizer/organ/tusks/humanoid,
 		/datum/customizer/organ/soul/fire,
 		/datum/customizer/organ/tail/dullahan,
+		/datum/customizer/organ/tail/manticore,
 		/datum/customizer/organ/ears/dullahan,
 		/datum/customizer/organ/testicles/anthro,
 		/datum/customizer/organ/penis/anthro,
@@ -258,7 +260,9 @@
 /datum/species/dullahan/proc/on_aheal(datum/source, full_heal, admin_revive)
 	if(!admin_revive)
 		return
-	var/mob/living/carbon/user = my_head.original_owner
+	var/mob/living/carbon/user = my_head?.original_owner
+	if(QDELETED(user))
+		return
 	if(!headless)
 		return
 
@@ -272,8 +276,8 @@
 // Butchering a head permas their user as the organs don't drop, that is bad.
 // I'll not fix that as it may be on purpose in some codebases.
 /datum/species/dullahan/proc/on_head_destroyed()
-	var/mob/living/carbon/user = my_head.original_owner
-	if(!(user.status_flags & GODMODE))
+	var/mob/living/carbon/user = my_head?.original_owner
+	if(!QDELETED(user) && !(user.status_flags & GODMODE))
 		user.death()
 
 	UnregisterSignal(my_head, COMSIG_QDELETING)
@@ -288,7 +292,9 @@
 	QDEL_NULL(mob_light_obj)
 
 /datum/species/dullahan/proc/on_say_postprocess(datum/source, list/speech_args)
-	var/mob/living/carbon/human/human = my_head.original_owner
+	var/mob/living/carbon/human/human = my_head?.original_owner
+	if(QDELETED(human))
+		return
 
 	if(!headless)
 		return
@@ -347,7 +353,9 @@
 
 /datum/species/dullahan/proc/get_nodrop_head()
 	var/obj/item/bodypart/head/dullahan/head = my_head
-	var/mob/living/carbon/human/user = head.original_owner
+	var/mob/living/carbon/human/user = head?.original_owner
+	if(QDELETED(user))
+		return FALSE
 	for(var/obj/item/equipped_item in user.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
 		if(HAS_TRAIT(equipped_item, TRAIT_NODROP))
 			if(equipped_item.slot_flags & (ITEM_SLOT_MOUTH | ITEM_SLOT_HEAD | ITEM_SLOT_NECK | ITEM_SLOT_MASK))

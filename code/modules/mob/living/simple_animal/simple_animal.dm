@@ -217,6 +217,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		AddSpell(newspell)
 
 /mob/living/simple_animal/Destroy()
+	set_animal_owner(null)
 	// Clear every status list rather than the one AIStatus names. Remove() takes out a single copy
 	// starting from the end, so one subtraction against a stale status or a duplicated entry
 	// leaves a reference behind and the mob hard deletes.
@@ -367,7 +368,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				apply_status_effect(/datum/status_effect/buff/mount_apple_healing, 1)
 				if(istype(src, /mob/living/simple_animal/hostile/retaliate))
 					var/mob/living/simple_animal/hostile/retaliate/retaliating_mount = src
-					if(retaliating_mount.enemies.len)
+					if(LAZYLEN(retaliating_mount.enemies))
 						retaliating_mount.clear_enemies()
 						visible_message(span_notice("[src] calms down."))
 						retaliating_mount.LoseTarget()
@@ -386,10 +387,41 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	INVOKE_ASYNC(src, PROC_REF(emote), "lower_head", null, null, null, TRUE)
 	tame = TRUE
 	stop_automated_movement_when_pulled = TRUE
-	if(ismob(user)) // some callers pass TRUE rather than a mob; SEND_SIGNAL on a non-mob reads <num>.comp_lookup
-		owner = user
+	if(ismob(user) && set_animal_owner(user)) // some callers pass TRUE rather than a mob
 		SEND_SIGNAL(user, COMSIG_ANIMAL_TAMED, src)
 	return
+
+/// Keep ownership cleanup separate from enemies, which also subscribes to mob deletion.
+/mob/living/simple_animal/proc/set_animal_owner(mob/new_owner)
+	if(!isnull(new_owner) && (!ismob(new_owner) || QDELETED(new_owner) || QDELETED(src)))
+		return FALSE
+	if(owner == new_owner)
+		return TRUE
+	qdel(GetComponent(/datum/component/simple_animal_owner))
+	owner = new_owner
+	if(owner)
+		AddComponent(/datum/component/simple_animal_owner, owner)
+	return TRUE
+
+/datum/component/simple_animal_owner
+	var/mob/tracked_owner
+
+/datum/component/simple_animal_owner/Initialize(mob/new_owner)
+	if(!istype(parent, /mob/living/simple_animal) || !ismob(new_owner) || QDELETED(new_owner))
+		return COMPONENT_INCOMPATIBLE
+	tracked_owner = new_owner
+	RegisterSignal(tracked_owner, COMSIG_QDELETING, PROC_REF(on_owner_deleted))
+
+/datum/component/simple_animal_owner/Destroy()
+	var/mob/living/simple_animal/animal = parent
+	if(istype(animal) && animal.owner == tracked_owner)
+		animal.owner = null
+	tracked_owner = null
+	return ..()
+
+/datum/component/simple_animal_owner/proc/on_owner_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
 
 //mob/living/simple_animal/examine(mob/user)
 //	. = ..()
@@ -651,8 +683,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/perfect_count = 0
 	var/normal_count = 0
 
-	for(var/path in butcher_results)
-		var/amount = butcher_results[path]
+	for(var/path in butcher_results?.Copy())
 		if(!do_after(user, time_per_cut, target = src))
 			if(botch_count || normal_count || perfect_count)
 				to_chat(user, "<span class='notice'>I stop butchering: [butcher_summary(botch_count, normal_count, perfect_count, botch_chance, perfect_chance)].</span>")
@@ -660,6 +691,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				to_chat(user, "<span class='notice'>I stop butchering for now.</span>")
 			break
 
+		// Another butcher can consume this entry while do_after yields.
+		if(!(path in butcher_results))
+			continue
+		var/amount = butcher_results[path]
+		if(!isnum(amount))
+			continue
 		// Check for botch first
 		if(prob(botch_chance))
 			botch_count++
@@ -739,10 +776,6 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		remove_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE)
 	add_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE, 100, multiplicative_slowdown = speed, override = TRUE)
 
-/mob/living/simple_animal/Stat()
-	..()
-	return //RTCHANGE
-
 /mob/living/simple_animal/proc/drop_loot()
 	for(var/i in loot) // If someone puts a turf in this list I'm going to kill you.
 		new i(loc)
@@ -783,7 +816,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			return FALSE
 	if (isliving(the_target))
 		var/mob/living/L = the_target
-		if(L.stat == DEAD)
+		if(L.looks_dead())
 			return FALSE
 	return TRUE
 
@@ -793,7 +826,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 ///mob/living/simple_animal/extinguish_mob()
 //	return
 
-/mob/living/simple_animal/revive(full_heal = FALSE, admin_revive = FALSE)
+/mob/living/simple_animal/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
 	if(..()) //successfully ressuscitated from death
 		icon = initial(icon)
 		icon_state = icon_living
@@ -884,7 +917,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		walk(src, 0) //stop mid walk
 
 	update_transform()
-	update_action_buttons_icon()
+	update_mob_action_buttons()
 
 /mob/living/simple_animal/update_transform()
 	var/matrix/ntransform = matrix(transform) //aka transform.Copy()
@@ -941,7 +974,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode()
+		execute_mode()
 
 /mob/living/simple_animal/swap_hand(hand_index)
 	if(!dextrous)
@@ -1081,7 +1114,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				new_delay -= 1
 				if(loc != oldloc)
 					var/turf/open/T = loc
-					if(!do_footstep && T.footstep)
+					if(!do_footstep && istype(T) && T.footstep)
 						do_footstep = TRUE
 						playsound(loc,pick('sound/foley/footsteps/hoof/horserun (1).ogg','sound/foley/footsteps/hoof/horserun (2).ogg','sound/foley/footsteps/hoof/horserun (3).ogg'), 100, TRUE)
 					else
@@ -1089,7 +1122,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 			else
 				if(loc != oldloc)
 					var/turf/open/T = loc
-					if(!do_footstep && T.footstep)
+					if(!do_footstep && istype(T) && T.footstep)
 						do_footstep = TRUE
 						playsound(loc,pick('sound/foley/footsteps/hoof/horsewalk (1).ogg','sound/foley/footsteps/hoof/horsewalk (2).ogg','sound/foley/footsteps/hoof/horsewalk (3).ogg'), 100, TRUE)
 					else
@@ -1100,6 +1133,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 					new_delay -= 5 + amt/6
 				else
 					new_delay -= 3
+			if(HAS_TRAIT(user, TRAIT_STEPPE_RIDER))
+				new_delay -= 0.25
 			var/health_deficiency = getBruteLoss() + getFireLoss()
 			if(!HAS_TRAIT(src, TRAIT_IGNOREDAMAGESLOWDOWN) && (health <= round(maxHealth * 0.5) || health_deficiency >= round(maxHealth * 0.5)))
 				new_delay = max(new_delay, initial(move_to_delay) + 2)

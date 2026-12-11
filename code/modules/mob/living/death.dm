@@ -100,10 +100,8 @@ GLOBAL_LIST_EMPTY(last_words)
 	stat = DEAD
 	unset_machine()
 	timeofdeath = world.time
-	if(!was_dead_before)
-		var/respawn_ckey = ckey(key || mind?.key)
-		if(respawn_ckey)
-			GLOB.respawntimes[respawn_ckey] = timeofdeath
+	if(!was_dead_before && !istype(src, /mob/living/carbon/spirit) && !respawn_body_override)
+		record_respawn_death()
 	tod = station_time_timestamp()
 //	var/turf/T = get_turf(src)
 	for(var/obj/item/I in contents)
@@ -126,9 +124,10 @@ GLOBAL_LIST_EMPTY(last_words)
 	set_drugginess(0)
 	set_disgust(0)
 	SetSleeping(0, 0)
+	set_sunder(0) //So deadites aren't PSzsghdhrfrliorfing almost post-death
 	reset_perspective(null)
 	reload_fullscreen()
-	update_action_buttons_icon()
+	update_mob_action_buttons()
 	update_damage_hud()
 	update_health_hud()
 	update_mobility()
@@ -136,6 +135,7 @@ GLOBAL_LIST_EMPTY(last_words)
 
 	. = ..()
 
+	mind?.forfeit_spawn_triumph_refund()
 	SEND_SIGNAL(src, COMSIG_LIVING_DEATH, gibbed) 
 	if(client)
 		client.move_delay = initial(client.move_delay)
@@ -149,7 +149,7 @@ GLOBAL_LIST_EMPTY(last_words)
 		mob_timers["lastdied"] = world.time
 //		addtimer(CALLBACK(client, PROC_REF(ghostize), 1, src), 150)
 		add_client_colour(/datum/client_colour/monochrome)
-		client.verbs.Add(GLOB.ghost_verbs)
+		add_verb(client, list(GLOB.ghost_verbs))
 		if(last_words)
 			GLOB.last_words |= last_words
 

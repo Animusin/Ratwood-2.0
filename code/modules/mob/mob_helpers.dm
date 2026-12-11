@@ -45,6 +45,7 @@
 
 	return zone
 
+///Returns a TRUE / FALSE if the zone is a FACE / HEAD coverage subzone. Used mainly by accuracy_check & bait.
 /proc/check_face_subzone(zone, check_head = TRUE, include_neck = FALSE)
 	if(!zone)
 		return FALSE
@@ -61,6 +62,9 @@
 			return TRUE
 		if(BODY_ZONE_PRECISE_SKULL)
 			return TRUE
+		if(BODY_ZONE_HEAD)
+			if(check_head)
+				return TRUE
 		if(BODY_ZONE_PRECISE_NECK)
 			return include_neck
 
@@ -69,6 +73,52 @@
 /// Returns TRUE for critical head/face/neck subzones under realistic targeting (M3).
 /proc/is_critical_target_zone(zone)
 	return check_face_subzone(zone, TRUE, TRUE)
+
+/proc/check_bait_subzone(zone)
+	if(!zone)
+		return FALSE
+	if(check_face_subzone(zone))
+		return BODY_ZONE_HEAD
+	return zone
+
+/proc/check_bind_subzone(zone_def)
+	if(!zone_def)
+		return FALSE
+	if(check_face_subzone(zone_def))
+		return BIND_HEAD
+	switch(zone_def)
+		if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
+			return BIND_HANDS
+		if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+			return BIND_FEET
+		if(BODY_ZONE_PRECISE_GROIN, BODY_ZONE_PRECISE_STOMACH, BODY_ZONE_CHEST)
+			return BIND_TORSO
+		if(BODY_ZONE_PRECISE_NECK)
+			return BIND_NECK
+	return FALSE
+
+/proc/check_bind(bindzone, attzone)
+	if(!bindzone || !attzone)
+		return FALSE
+	switch(bindzone)
+		if(BIND_HEAD)
+			return check_face_subzone(attzone, check_head = FALSE)
+		if(BIND_HANDS)
+			switch(attzone)
+				if(BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
+					return TRUE
+		if(BIND_FEET)
+			switch(attzone)
+				if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
+					return TRUE
+		if(BIND_TORSO)
+			switch(attzone)
+				if(BODY_ZONE_PRECISE_STOMACH, BODY_ZONE_PRECISE_GROIN)
+					return TRUE
+		if(BIND_NECK)
+			if(attzone == BODY_ZONE_PRECISE_NECK)
+				return TRUE
+	return FALSE
 
 /// Returns the targeting zone equivalent of a given bodypart. Kudos to you if you find a use for this.
 /proc/bodypart_to_zone(part)
@@ -188,6 +238,7 @@
 	return newphrase
 
 /// Makes you talk like you got cult stunned, which is slurring but with some dark messages
+// Except up, its Psyphied so this is what you get from being sundered instead, thank you whoever left this, I will cook.
 /proc/cultslur(n) // Inflicted on victims of a stun talisman
 	var/phrase = STRIP_HTML_SIMPLE(n,MAX_MESSAGE_LEN)
 	var/leng = length_char(phrase)
@@ -206,14 +257,13 @@
 			if(LOWER_TEXT(newletter)=="u")
 				newletter="oo"
 			if(LOWER_TEXT(newletter)=="c")
-				newletter=" NAR "
+				newletter="lr"
+			if(LOWER_TEXT(newletter)=="e")
+				newletter="do"
+			if(LOWER_TEXT(newletter)=="zizo") //YOU WISH
+				newletter="psy"
 			if(LOWER_TEXT(newletter)=="s")
-				newletter=" SIE "
-		if(prob(25))
-			if(newletter==" ")
-				newletter=" no hope... "
-			if(newletter=="H")
-				newletter=" IT COMES... "
+				newletter="zr"
 
 		switch(rand(1,15))
 			if(1)
@@ -223,9 +273,9 @@
 			if(3)
 				newletter="fth"
 			if(4)
-				newletter="nglu"
+				newletter="zghl"
 			if(5)
-				newletter="glor"
+				newletter="psyzl"
 			else
 				;;
 		newphrase+="[newletter]";counter-=1
@@ -527,13 +577,15 @@
 	if(hud_used?.action_intent)
 		hud_used.action_intent.switch_intent(r_index,l_index,oactive)
 
-/mob/proc/update_hand_intent(active = TRUE)
+/mob/proc/update_hand_intent(active = TRUE, list/reusable_intents)
 	var/list/intents
 	var/obj/item/Masteritem = active ? get_active_held_item() : get_inactive_held_item()
 	if(Masteritem)
-		var/list/effective_alt = Masteritem.get_effective_alt_intents()
-		if(Masteritem.altgripped && length(effective_alt))
-			intents = effective_alt
+		if(Masteritem.altgripped)
+			if(Masteritem.has_altgrip_modes() || !length(Masteritem.get_effective_alt_intents()))
+				intents = Masteritem.get_altgrip_intents()
+			else
+				intents = Masteritem.get_effective_alt_intents()
 		else if(Masteritem.wielded)
 			intents = Masteritem.gripped_intents
 		else
@@ -550,16 +602,35 @@
 	for(var/defintent in intents)
 		if(!defintent)
 			continue
-		. += new defintent(src, Masteritem)
-	
+		var/datum/intent/reused_intent
+		if(!Masteritem)
+			for(var/datum/intent/candidate as anything in reusable_intents)
+				if(candidate.type == defintent)
+					reused_intent = candidate
+					reusable_intents -= candidate
+					break
+		. += reused_intent || new defintent(src, Masteritem)
 /mob/proc/update_a_intents()
 	stop_attack()
-	QDEL_LIST(possible_a_intents)
-	QDEL_LIST(possible_offhand_intents)
+	// These exact bare-hand intents have no charge resources or per-use state.
+	// Keep them local to this mob; weapon and custom intents still get fresh instances.
+	var/list/reusable_intents = list()
+	for(var/datum/intent/old_intent as anything in possible_a_intents + possible_offhand_intents)
+		if(!QDELETED(old_intent) && !old_intent.masteritem && old_intent.mastermob == src)
+			switch(old_intent.type)
+				if(INTENT_HELP, INTENT_DISARM, INTENT_GRAB, INTENT_HARM)
+					reusable_intents += old_intent
+					continue
+		qdel(old_intent)
+	possible_a_intents.Cut()
+	possible_offhand_intents.Cut()
 	if(QDELETED(src))
+		QDEL_LIST(reusable_intents)
 		return
-	possible_a_intents = update_hand_intent(active = TRUE)
-	possible_offhand_intents = update_hand_intent(active = FALSE)
+	possible_a_intents = update_hand_intent(active = TRUE, reusable_intents = reusable_intents)
+	possible_offhand_intents = update_hand_intent(active = FALSE, reusable_intents = reusable_intents)
+	// Equipping an item or changing species can leave old bare-hand intents unused.
+	QDEL_LIST(reusable_intents)
 	if(hud_used?.action_intent)
 		if(active_hand_index == 1)
 			hud_used.action_intent.update_icon(possible_a_intents,possible_offhand_intents,oactive)
@@ -591,6 +662,10 @@
 	if(input != QINTENT_SPELL)
 		if(ranged_ability)
 			ranged_ability.deactivate()
+		// Also clear new-style cooldown spells set on click_intercept
+		var/datum/action/cooldown/active_cooldown = click_intercept
+		if(istype(active_cooldown))
+			active_cooldown.unset_click_ability(src, refund_cooldown = TRUE)
 	switch(input)
 		if(QINTENT_KICK)
 			if(mmb_intent?.type == INTENT_KICK)
@@ -598,20 +673,23 @@
 				input = null
 				mmb_intent = null
 			else
+				qdel(mmb_intent)
 				mmb_intent = new INTENT_KICK(src)
-		if(QINTENT_STEAL)
-			if(mmb_intent?.type == INTENT_STEAL)
+		if(QINTENT_SPECIAL)
+			if(mmb_intent?.type == INTENT_SPECIAL)
 				qdel(mmb_intent)
 				input = null
 				mmb_intent = null
 			else
-				mmb_intent = new INTENT_STEAL(src)
+				qdel(mmb_intent)
+				mmb_intent = new INTENT_SPECIAL(src)
 		if(QINTENT_BITE)
 			if(mmb_intent?.type == INTENT_BITE)
 				qdel(mmb_intent)
 				input = null
 				mmb_intent = null
 			else
+				qdel(mmb_intent)
 				mmb_intent = new INTENT_BITE(src)
 		if(QINTENT_JUMP)
 			if(mmb_intent?.type == INTENT_JUMP)
@@ -619,6 +697,7 @@
 				input = null
 				mmb_intent = null
 			else
+				qdel(mmb_intent)
 				mmb_intent = new INTENT_JUMP(src)
 		if(QINTENT_GIVE)
 			if(mmb_intent?.type == INTENT_GIVE)
@@ -626,6 +705,7 @@
 				input = null
 				mmb_intent = null
 			else
+				qdel(mmb_intent)
 				mmb_intent = new INTENT_GIVE(src)
 		if(QINTENT_SPELL)
 			if(mmb_intent)
@@ -680,6 +760,8 @@
 			cmode = FALSE
 			SSdroning.kill_droning(client)
 			SSdroning.play_area_sound(get_area(src), client)
+			// The area loop as well, which entering the area skipped in combat mode
+			SSdroning.play_loop(get_area(src), client)
 		if(hud_used)
 			if(hud_used.cmode_button)
 				hud_used.cmode_button.update_icon()
@@ -689,6 +771,8 @@
 		cmode = FALSE
 		SSdroning.kill_droning(client)
 		SSdroning.play_area_sound(get_area(src), client)
+		// The area loop as well, which entering the area skipped in combat mode
+		SSdroning.play_loop(get_area(src), client)
 		clear_fullscreen("CMODE")
 		if(client && HAS_TRAIT(src, TRAIT_SCREENSHAKE))
 			animate(client, pixel_y)
@@ -891,7 +975,7 @@
 			orbit_link = " <a href='?src=[REF(O)];follow=[REF(source)]'>(Orbit)</a>"
 		to_chat(O, span_ghostalert("[message][(enter_link) ? " [enter_link]" : ""][orbit_link]"))
 		if(ghost_sound)
-			SEND_SOUND(O, sound(ghost_sound, volume = notify_volume))
+			SEND_SOUND(O, sound(ghost_sound, volume = overall_volume(O, notify_volume)))
 		if(flashwindow)
 			window_flash(O.client)
 		if(source)
@@ -1005,6 +1089,9 @@
 	if(!LAZYLEN(message))
 		stack_trace("Empty message")
 		return
+
+	if(log_globally && (message_type in list(LOG_EMOTE, LOG_SAY, LOG_WHISPER)))
+		SSemote_relay?.queue_character_event(src, message, message_type, meta?["herald_custom_emote"])
 
 	// Cannot use the list as a map if the key is a number, so we stringify it (thank you BYOND)
 	var/smessage_type = num2text(message_type)

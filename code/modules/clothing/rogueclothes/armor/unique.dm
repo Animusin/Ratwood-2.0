@@ -2,9 +2,8 @@
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "spellsinger robes"
 	desc = "A set of reinforced, leather-padded robes worn by spellblades."
-	body_parts_covered = COVERAGE_FULL
-	armor = ARMOR_SPELLSINGER
-	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
+	armor = ARMOR_LEATHER
 	armor_class = ARMOR_CLASS_LIGHT
 	icon_state = "spellcasterrobe"
 	icon = 'icons/roguetown/clothing/armor.dmi'
@@ -26,11 +25,9 @@
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
-	body_parts_covered = COVERAGE_FULL
-	armor = ARMOR_SPELLSINGER
-	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
+	armor = ARMOR_LEATHER
 	blocksound = SOFTHIT
-	blade_dulling = DULLING_BASHCHOP
 	sewrepair = TRUE
 	nodismemsleeves = TRUE
 	sellprice = 28
@@ -46,7 +43,7 @@
 	desc = "A dopo robe with a red tassel. Leather inlays are sewn in. It looks sturdier than a simple robe."
 	icon_state = "eastsuit2"
 	item_state = "eastsuit2"
-	armor = ARMOR_LEATHER_STUDDED // Makes it the equivalence of studded with less integrity and better armor 
+	armor = ARMOR_LEATHER // Makes it the equivalence of studded with less integrity and better armor 
 	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
 	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
@@ -60,7 +57,7 @@
 	icon_state = "eastsuit1"
 	item_state = "eastsuit1"
 	sleeved = 'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi'
-	armor = ARMOR_LEATHER_STUDDED 
+	armor = ARMOR_LEATHER 
 	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
 	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM
@@ -70,7 +67,6 @@
 	desc = "An old dopo robe worn purely for its eastern style."
 	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 0, "acid" = 0)
 	armor_rigidity = ARMOR_RIGIDITY_NONE
-	prevent_crits = null
 
 
 /obj/item/clothing/suit/roguetown/armor/basiceast/captainrobe
@@ -78,7 +74,7 @@
 	desc = "Flower-styled robes, said to have been infused with magical protection. The Merchant Guild says that this is from the southern Kazengite region."
 	icon_state = "eastsuit4"
 	item_state = "eastsuit4"
-	armor = list("blunt" = 75, "slash" = 85, "stab" = 65, "piercing" = 50, "fire" = 0, "acid" = 0, "magic" = 25)
+	armor = list("blunt" = DR_ULTRA, "slash" = DBLOCK_MEDIUM, "stab" = DBLOCK_MEDIUM, "piercing" = DBLOCK_HEAVY, "fire" = DR_MEDIUM, "acid" = DR_NONE, "bullet" = DR_NONE, "magic" = 25)
 	armor_rigidity = ARMOR_RIGIDITY_REINFORCED_LEATHER
 	has_metal_reinforcement = FALSE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 25 // Head Honcho gets a buff
@@ -89,7 +85,6 @@
 	desc = "Flower-styled robes worn purely for their eastern style."
 	armor = list("blunt" = 0, "slash" = 0, "stab" = 0, "piercing" = 0, "fire" = 0, "acid" = 0)
 	armor_rigidity = ARMOR_RIGIDITY_NONE
-	prevent_crits = null
 
 // this robe spawns on a role that offers no leg protection nor further upgrades to the loadout, in exchange for better roundstart gear
 
@@ -99,8 +94,7 @@
 	allowed_race = list(/datum/species/elf/wood, /datum/species/human/halfelf, /datum/species/elf/dark, /datum/species/elf)
 	armor = ARMOR_BLACKOAK
 	armor_rigidity = ARMOR_RIGIDITY_CLOTH_LEATHER
-	prevent_crits = list(BCLASS_BLUNT, BCLASS_TWIST, BCLASS_PICK, BCLASS_SMASH)
-	body_parts_covered = COVERAGE_FULL
+	body_parts_covered = COVERAGE_ALL_BUT_HANDFEET
 	icon = 'icons/roguetown/clothing/special/race_armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/race_armor.dmi'
 	icon_state = "welfchest"
@@ -139,11 +133,10 @@
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "Kurche"
 	desc = "Pieces of Iron Plates and Leathers that protect the vitals."
-	body_parts_covered = COVERAGE_ALL_BUT_LEGS
+	body_parts_covered = COVERAGE_ALL_BUT_HANDLEGS
 	icon_state = "kurche"
-	armor = ARMOR_CUIRASS	//Essentially really good stab/slash prot, some prot against projectiles too
+	armor = ARMOR_PLATE	//Essentially really good stab/slash prot, some prot against projectiles too
 	armor_rigidity = ARMOR_RIGIDITY_PLATE
-	prevent_crits = list(BCLASS_CUT, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_STAB)
 	blocksound = PLATEHIT
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	max_integrity = 325	//Oh Lord 25 More Integrity Egads !
@@ -156,13 +149,11 @@
 	desc = "Armor made of leather plates."
 	icon_state = "huus"
 	item_state = "huus"
-	armor = ARMOR_LEATHER_GOOD
+	armor = ARMOR_LEATHER
 	armor_rigidity = ARMOR_RIGIDITY_THICK_LEATHER
 	realistic_slowdown = 0.15
-	prevent_crits = list(BCLASS_CUT,BCLASS_BLUNT)
 	blocksound = SOFTHIT
 	slot_flags = ITEM_SLOT_ARMOR
-	blade_dulling = DULLING_BASHCHOP
 	body_parts_covered = CHEST|GROIN|LEGS|VITALS
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'

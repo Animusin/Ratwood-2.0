@@ -47,8 +47,8 @@
 /mob/living/carbon/spirit/Initialize(mapload, cubespawned=FALSE, mob/spawner)
 	set_light(2, 2, l_color= "#547fa4")
 	coin_upkeep()
-	verbs += /mob/living/proc/mob_sleep
-	verbs += /mob/living/proc/lay_down
+	add_verb(src, /mob/living/proc/mob_sleep)
+	add_verb(src, /mob/living/proc/lay_down)
 	ADD_TRAIT(src, TRAIT_PACIFISM, TRAIT_GENERIC)
 	var/first_part = pick("Sorrowful", "Forlorn", "Regretful", "Piteous", "Rueful", "Dejected", "Desolate", "Mournful", "Melancholic", "Woeful")
 	var/second_part = pick("Wanderer", "Traveler", "Pilgrim", "Vagabond", "Nomad", "Wayfarer", "Spirit", "Specter", "Wraith", "Phantom")
@@ -105,12 +105,10 @@
 			slow += (health_deficiency / 25)
 	add_movespeed_modifier(MOVESPEED_ID_SPIRIT_HEALTH_SPEEDMOD, TRUE, 100, override = TRUE, multiplicative_slowdown = slow)
 
-/mob/living/carbon/spirit/Stat()
-	..()
-	if(statpanel("Status"))
-		stat(null, "Intent: [a_intent]")
-		stat(null, "Move Mode: [m_intent]")
-	return
+/mob/living/carbon/spirit/get_status_tab_items()
+	. = ..()
+	. += "Intent: [a_intent]"
+	. += "Move Mode: [m_intent]"
 
 /mob/living/carbon/spirit/toggle_move_intent(mob/user) // Override so they can't run.
 	return
@@ -123,11 +121,7 @@
 
 /mob/living/carbon/spirit/returntolobby()
 	set name = "{RETURN TO LOBBY}"
-	set category = "Options"
 	set hidden = 1
-
-	if(ckey && !GLOB.respawntimes[ckey])
-		GLOB.respawntimes[ckey] = world.time
 
 	log_game("[key_name(usr)] respawned from underworld")
 
@@ -209,8 +203,12 @@
 
 /// Proc that sends the client associated with a given corpse to the lobby, if possible
 /proc/pacify_corpse(mob/living/corpse, mob/user, coin_pq = PQ_GAIN_BURIAL_COIN)
-	if((corpse.stat != DEAD) || !corpse.mind)
+	if(QDELETED(corpse) || corpse.stat != DEAD)
 		return FALSE
+	// Release the current life even when its player is disconnected or already in the lobby.
+	var/current_life = corpse.clear_respawn_cooldown_for_burial()
+	if(!corpse.mind)
+		return current_life
 	var/attacker_ckey = corpse.lastattackerckey || TRUE
 	if(ishuman(corpse))
 		var/mob/living/carbon/human/human_corpse = corpse
@@ -230,7 +228,11 @@
 					qdel(human_corpse.mouth)
 					human_corpse.update_inv_mouth()
 					break
-	corpse.mind.remove_antag_datum(/datum/antagonist/zombie)
+	if(corpse.mind.current == corpse)
+		corpse.mind.remove_antag_datum(/datum/antagonist/zombie)
+	// An old corpse must not find and displace the spirit of a newer life with the same ckey.
+	if(!current_life)
+		return FALSE
 	var/mob/dead/observer/ghost
 	//Try to find a lost ghost if there is no client
 	if(!corpse.client)
@@ -251,13 +253,10 @@
 		burial_rite_return_ghost_to_lobby(ghost)
 		return TRUE
 
-	testing("pacify_corpse fail ([corpse.mind?.key || "no key"])")
-	return FALSE
+	testing("pacify_corpse released cooldown without a ghost ([corpse.mind?.key || "no key"])")
+	return current_life
 
 /proc/burial_rite_return_ghost_to_lobby(mob/dead/observer/ghost)
-	if(ghost.ckey && !GLOB.respawntimes[ghost.ckey])
-		GLOB.respawntimes[ghost.ckey] = world.time
-
 	log_game("[key_name(ghost)] returned to lobby from burial rites.")
 
 	if(!ghost.client)

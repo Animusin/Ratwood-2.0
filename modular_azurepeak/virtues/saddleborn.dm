@@ -3,7 +3,7 @@
 	desc = "I am skilled at riding animals of all kinds, and have an especially strong bond with one, allowing me to call it from afar and send it away as needed. Should my treasured companion ever die, my mood will not recover."
 	custom_text = "Provides an ability that allows you to select a type of mount to call to your side, and additionally name. Noble characters are able to choose horses. Gains two abilities to send the mount away and call it back as needed (outdoors only). If the chosen mount dies, -10 to mood for the rest of the round (cannot be recovered from in any circumstance)."
 	added_traits = list(TRAIT_EQUESTRIAN)
-	added_stashed_items = list("Saddle" = /obj/item/natural/saddle)
+	added_stashed_items = list("Saddle" = /obj/item/natural/saddle, "Apple" = /obj/item/reagent_containers/food/snacks/grown/apple)
 	added_skills = list(
 		list(/datum/skill/misc/riding, SKILL_LEVEL_APPRENTICE, SKILL_LEVEL_APPRENTICE)
 	)
@@ -69,7 +69,10 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 	RegisterSignal(parent, COMSIG_MOB_DEATH, PROC_REF(precious_died))
 
 /datum/component/precious_creature/proc/precious_died()
-	var/mob/living/our_owner = owner.resolve()
+	SIGNAL_HANDLER
+	var/mob/living/our_owner = owner?.resolve()
+	if(QDELETED(our_owner))
+		return
 	to_chat(our_owner, span_boldwarning("A quavering pang of loneliness streaks through your chest like cold lightning, sinking to the pit of your stomach. THEY ARE GONE!"))
 	our_owner.add_stress(/datum/stressevent/precious_mob_died)
 
@@ -117,7 +120,7 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 	var/list/choices = list()
 
 	var/list/mount_choices = GLOB.virtue_mount_choices.Copy()
-	if (HAS_TRAIT(user, TRAIT_NOBLE))
+	if(HAS_TRAIT(user, TRAIT_NOBLE) || HAS_TRAIT(user, TRAIT_DISGRACED_NOBLE))
 		to_chat(user, span_info("As an anointed noble, your steed can also come from pedigree stock."))
 		mount_choices += GLOB.virtue_mount_choices_noble
 
@@ -149,7 +152,7 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 		the_real_honse = new our_chosen_honse(user.loc, fogbeast_color_choice)
 	else
 		the_real_honse = new our_chosen_honse(user.loc)
-	the_real_honse.owner = user
+	the_real_honse.set_animal_owner(user)
 	the_real_honse.AddComponent(/datum/component/precious_creature, user)
 	user.saddleborn_mount = WEAKREF(the_real_honse)
 
@@ -191,6 +194,7 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 	user.AddSpell(new /obj/effect/proc_holder/spell/self/saddleborn/sendaway)
 	user.AddSpell(new /obj/effect/proc_holder/spell/self/saddleborn/whistle)
 	qdel(src)
+	return FALSE
 
 /obj/effect/proc_holder/spell/self/saddleborn/proc/get_mount(mob/living/carbon/human/user)
 	return user.saddleborn_mount?.resolve()

@@ -2,11 +2,11 @@
 	if(!message || !subject)
 		return
 	var/F = file("[GLOB.log_directory]/[subject].html")
-	WRITE_FILE(F, "[time_stamp()] [REF(src)] ([x],[y],[z]) || [src] [message]<br>")
+	WRITE_FILE(F, "[time_stamp()] [REF(src)] ([x],[y],[z]) || [log_normalize_html("[src]")] [sanitize_paper_html(message)]<br>")
 
 /client/proc/investigate_show()
 	set name = "Investigate"
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	if(!holder)
 		return
 
@@ -39,4 +39,4 @@
 	if(!fexists(F))
 		to_chat(src, span_danger("No [selected] logfile was found."))
 		return
-	src << browse(F,"window=investigate[selected];size=800x300")
+	src << browse(sanitize_paper_html(file2text(F)), "window=investigate[selected];size=800x300")

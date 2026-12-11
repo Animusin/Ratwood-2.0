@@ -1,4 +1,3 @@
-#define INIT_ORDER_GAMEMODE 70
 ///the duration into the round for which roundstart events are still valid to run
 #define ROUNDSTART_VALID_TIMEFRAME 3 MINUTES
 /// A town combatant role counts as 1 + this value towards effective population
@@ -6,12 +5,10 @@
 
 SUBSYSTEM_DEF(gamemode)
 	name = "Gamemode"
-	init_order = INIT_ORDER_GAMEMODE
 	runlevels = RUNLEVEL_GAME
-	flags = SS_BACKGROUND | SS_KEEP_TIMING
+	ss_flags = SS_BACKGROUND | SS_KEEP_TIMING
 	priority = 20
 	wait = 2 SECONDS
-	lazy_load = FALSE
 
 	///world.time of our last devotion check we add 2 minutes to this to determine if we should switch storytellers
 	var/last_devotion_check = 0
@@ -210,10 +207,10 @@ SUBSYSTEM_DEF(gamemode)
 	var/roundvoteend = FALSE
 	var/reb_end_time = 0
 
-/datum/controller/subsystem/gamemode/Initialize(time, zlevel)
+/datum/controller/subsystem/gamemode/Initialize()
 #if defined(UNIT_TESTS) || defined(AUTOWIKI) // lazy way of doing this but idc
-	flags |= SS_NO_FIRE
-	return ..()
+	ss_flags |= SS_NO_FIRE
+	return SS_INIT_SUCCESS
 #endif
 
 	// Populate event pools
@@ -250,7 +247,7 @@ SUBSYSTEM_DEF(gamemode)
 	load_roundstart_data()
 
 	check_roundstart_gods_rankings()
-	. = ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/gamemode/fire(resumed = FALSE)
 	if(last_devotion_check < world.time)
@@ -309,7 +306,7 @@ SUBSYSTEM_DEF(gamemode)
 		return roundstart_cap_snapshot
 	var/cap_population = get_antag_cap_population()
 	if(round_modifier_policy_name == "ratwood")
-		return calculate_ratwood_antag_cap(cap_population, chaos_divisor)
+		return calculate_ratwood_antag_cap(cap_population, chaos_divisor, chaos_mode_name)
 	return calculate_antag_cap_from_population(cap_population, ANTAG_CAP_DENOMINATOR)
 
 /// Gets the population used by the live antagonist cap after roundstart allocation.
@@ -577,7 +574,7 @@ SUBSYSTEM_DEF(gamemode)
 	garrison = 0
 	antag_cap_excluded_players = 0
 	for(var/mob/player_mob as anything in GLOB.player_list)
-		if(!player_mob.client)
+		if(!player_mob?.client)
 			continue
 		if(player_mob.stat) //If they're alive
 			continue
@@ -844,7 +841,7 @@ SUBSYSTEM_DEF(gamemode)
 		if(antagonists_disabled)
 			dat += "<BR>Roundstart Snapshot: [roundstart_population_snapshot] online; antagonists disabled = 0"
 		else
-			dat += "<BR>Roundstart Snapshot: [roundstart_population_snapshot] online / [chaos_divisor] + [ANTAG_CAP_FLAT] = [roundstart_cap_snapshot]"
+			dat += "<BR>Roundstart Snapshot: [roundstart_population_snapshot] online / [chaos_divisor] + [get_ratwood_antag_cap_flat(chaos_mode_name)] = [roundstart_cap_snapshot]"
 		dat += "<BR>Roundstart Allocation Complete: [roundstart_antag_allocation_complete ? "Yes" : "No"]"
 		dat += "<BR>Outstanding Major Reserve: [roundstart_reserved_antag_weight]"
 	var/chaos_name = "Medium"
@@ -1351,7 +1348,7 @@ SUBSYSTEM_DEF(gamemode)
 			var/mob/living/carbon/human/human_mob = client.mob
 			record_round_statistic(STATS_TOTAL_POPULATION)
 			for(var/obj/item/clothing/neck/current_item in human_mob.get_equipped_items(TRUE))
-				if(current_item.type in list(/obj/item/clothing/neck/roguetown/psicross, /obj/item/clothing/neck/roguetown/psicross/wood, /obj/item/clothing/neck/roguetown/psicross/decrepit, /obj/item/clothing/neck/roguetown/psicross/silver,	/obj/item/clothing/neck/roguetown/psicross/g))
+				if(current_item.type in list(/obj/item/clothing/neck/roguetown/psicross, /obj/item/clothing/neck/roguetown/psicross/wood, /obj/item/clothing/neck/roguetown/psicross/decrepit, /obj/item/clothing/neck/roguetown/psicross/silver, /obj/item/clothing/neck/roguetown/psicross/silver/sojourner,	/obj/item/clothing/neck/roguetown/psicross/g))
 					record_round_statistic(STATS_PSYCROSS_USERS)
 					break
 			switch(human_mob.pronouns)

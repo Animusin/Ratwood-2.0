@@ -107,8 +107,15 @@
 	if(mob.force_moving)
 		return FALSE
 
+	var/mob/living/sliding_mob = mob
+	var/datum/status_effect/ice_slide/ice_sliding = sliding_mob.has_status_effect(/datum/status_effect/ice_slide)
+	if(ice_sliding)
+		ice_sliding.steer(direct)
+		return FALSE
+
 	if(mob.shifting)
-		mob.pixel_shift(direct)
+		var/mob/pose_target = mob.get_pixel_shift_target()
+		pose_target?.pixel_shift(direct)
 		return FALSE
 	else if(mob.is_shifted)
 		mob.unpixel_shift()
@@ -183,6 +190,11 @@
 				L.toggle_rogmove_intent(MOVE_INTENT_WALK)
 				// Reset our sprint counter if we change direction
 				L.sprinted_tiles = 0
+
+	var/glide_delay = add_delay
+	if(NSCOMPONENT(direct) && EWCOMPONENT(direct))
+		glide_delay *= 2
+	mob.set_glide_size(DELAY_TO_GLIDE_SIZE(glide_delay))
 
 	. = ..()
 
@@ -600,6 +612,10 @@
 			rogue_sneaking = FALSE
 		return
 
+	// Ordinary movement has no visibility transition to calculate.
+	if(!reset && !rogue_sneaking && !sneak_faded && m_intent != MOVE_INTENT_SNEAK)
+		return
+
 	var/turf/T = get_turf(src)
 
 	if(!T) //if the turf they're headed to is invalid
@@ -609,10 +625,11 @@
 
 	var/used_time = 50
 	var/light_threshold = rogue_sneaking_light_threshhold
-	var/held_invis_value = (SEE_INVISIBLE_LIVING + (get_skill_level(/datum/skill/misc/sneaking) * 0.55))+1 //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
+	var/sneaking_skill = get_skill_level(/datum/skill/misc/sneaking)
+	var/held_invis_value = (SEE_INVISIBLE_LIVING + (sneaking_skill * 0.55))+1 //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
 	if(mind)
-		used_time = max(used_time - (get_skill_level(/datum/skill/misc/sneaking) * 8), 0)
-		light_threshold += (get_skill_level(/datum/skill/misc/sneaking) / 20)
+		used_time = max(used_time - (sneaking_skill * 8), 0)
+		light_threshold += (sneaking_skill / 20)
 
 	if(!reset && m_intent != MOVE_INTENT_SNEAK && sneak_faded) // prevents funny bugs with getting stuck transparent
 		if(!wallpressed)
@@ -717,6 +734,8 @@
 					if(H.m_intent != MOVE_INTENT_RUN)
 						H.visible_message(span_notice("[H] steadies atop [animal_mount], preparing to break into a run."))
 						animal_mount.emote("aggro")
+						if(HAS_TRAIT(H, TRAIT_STEPPE_RIDER))
+							mounted_intent_swap_time *= 0.5
 						if(do_after(H, mounted_intent_swap_time))
 							H.m_intent = MOVE_INTENT_RUN
 				if(MOVE_INTENT_SNEAK)
@@ -803,29 +822,24 @@
 					return FALSE
 	return TRUE
 
-/mob/living/proc/check_dodge_skill()
+/mob/living/proc/check_dodge_skill(check_trait = TRUE)
 	return TRUE
 
-/mob/living/carbon/human/check_dodge_skill()
-	if(!HAS_TRAIT(src, TRAIT_DODGEEXPERT))
-		return FALSE
+/mob/living/carbon/human/check_dodge_skill(check_trait = TRUE)
+	if(check_trait)
+		if(!HAS_TRAIT(src, TRAIT_DODGEEXPERT))
+			return FALSE
 	if(istype(src.wear_armor, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_armor
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	if(istype(src.wear_shirt, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_shirt
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	if(istype(src.wear_pants, /obj/item/clothing))
 		var/obj/item/clothing/CL = src.wear_pants
-		if(CL.armor_class == ARMOR_CLASS_HEAVY)
-			return FALSE
-		if(CL.armor_class == ARMOR_CLASS_MEDIUM)
+		if(CL.armor_class > ARMOR_CLASS_LIGHT)
 			return FALSE
 	return TRUE
 
@@ -881,9 +895,17 @@
 	else
 		fixedeye = 1
 		nodirchange = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-		eyet.update_icon(src)
+	update_eye_intent_hud()
 	playsound_local(src, 'sound/misc/click.ogg', 100)
+
+/mob/proc/update_eye_intent_hud()
+	hud_used?.eye_intent?.update_icon()
+
+/mob/proc/set_tempfixeye(value)
+	if(tempfixeye == value)
+		return
+	tempfixeye = value
+	update_eye_intent_hud()
 ///Moves a mob upwards in z level
 
 /mob/proc/ghost_up()
@@ -919,3 +941,26 @@
 // for mobs that are floating, flying, intangible, etc.
 /mob/proc/is_floor_hazard_immune()
 	return throwing || (movement_type & (FLYING|FLOATING))
+
+/// Input-only forwarding: exhaustion and other internal intent changes stay local.
+/mob/proc/request_movement_intent(intent)
+	return toggle_rogmove_intent(intent)
+
+/mob/living/request_movement_intent(intent)
+	var/mob/living/carbon/human/mount = get_mountable_mount()
+	if(!mount)
+		return ..()
+	var/datum/component/riding/human/riding = mount.GetComponent(/datum/component/riding)
+	return riding?.handle_movement_intent(src, intent)
+
+/mob/proc/get_controlled_movement_intent()
+	return m_intent
+
+/mob/living/get_controlled_movement_intent()
+	var/mob/living/carbon/human/mount = get_mountable_mount()
+	return mount ? mount.m_intent : m_intent
+
+/mob/proc/refresh_movement_buttons()
+	if(hud_used?.static_inventory)
+		for(var/atom/movable/screen/rogmove/selector in hud_used.static_inventory)
+			selector.update_icon()

@@ -39,7 +39,7 @@
 			if(ismob(target))
 				var/mob/living/victim = target
 				def_zone = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG, BODY_ZONE_CHEST, BODY_ZONE_HEAD)
-				victim.apply_damage(rock_damage, BRUTE, def_zone, victim.run_armor_check(def_zone, "stab", damage = rock_damage))
+				victim.apply_damage(rock_damage, BRUTE, def_zone, victim.run_armor_check(def_zone, "stab", armor_penetration = PEN_NONE, damage = rock_damage))
 				victim.next_attack_msg.Cut()
 				victim.clear_active_hit_context()
 				victim.Paralyze(5)

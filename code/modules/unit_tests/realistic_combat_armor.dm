@@ -49,7 +49,7 @@
 	var/obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt/rig_heartfelt = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/heartfelt)
 	var/obj/item/clothing/suit/roguetown/armor/brigandine/light/rig_brig_light = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/light)
 	var/obj/item/clothing/suit/roguetown/armor/brigandine/captain/rig_brig_cap = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/captain)
-	var/obj/item/clothing/suit/roguetown/armor/brigandine/gronn/rig_brig_gronn = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/gronn)
+	var/obj/item/clothing/suit/roguetown/armor/brigandine/hammerhold/rig_brig_gronn = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/hammerhold)
 	var/obj/item/clothing/suit/roguetown/armor/brigandine/agha/rig_brig_agha = allocate(/obj/item/clothing/suit/roguetown/armor/brigandine/agha)
 	var/obj/item/clothing/under/roguetown/splintlegs/rig_splintlegs = allocate(/obj/item/clothing/under/roguetown/splintlegs)
 	var/obj/item/clothing/wrists/roguetown/splintarms/rig_splintarms = allocate(/obj/item/clothing/wrists/roguetown/splintarms)
@@ -208,7 +208,7 @@
 
 	var/obj/projectile/bullet/reusable/bolt/heavyblunt/van_hblunt = allocate(/obj/projectile/bullet/reusable/bolt/heavyblunt)
 	TEST_ASSERT_EQUAL(van_hblunt.flag, "piercing", "heavyblunt bolt must retain vanilla flag == piercing.")
-	TEST_ASSERT_EQUAL(van_hblunt.armor_penetration, 50, "heavyblunt bolt must retain vanilla armor_penetration == 50.")
+	TEST_ASSERT_EQUAL(van_hblunt.armor_penetration, PEN_HEAVY, "heavyblunt bolt must retain vanilla armor_penetration == PEN_HEAVY.")
 	defender.bullet_act(van_hblunt, BODY_ZONE_CHEST)
 	TEST_ASSERT(isnull(defender.last_hit_context), "Vanilla bullet_act must not create last_hit_context.")
 	qdel(van_hblunt)
@@ -250,17 +250,21 @@
 	REMOVE_TRAIT(attacker, TRAIT_LONGSWORDSMAN, TRAIT_SOURCE_UNIT_TESTS)
 	ls.update_master_training(attacker, TRUE)
 
+	attacker.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
 	ls.rmb_self(attacker)
 	TEST_ASSERT(ls.altgripped, "rmb_self must engage altgripped on longsword.")
 	attacker.update_a_intents() // Verifies mob_helpers.dm checks altgripped before wielded
-	var/datum/intent/halfsword_intent = select_intent_type(attacker, /datum/intent/sword/thrust/long/halfsword)
-	var/datum/intent/mordhau_intent = select_intent_type(attacker, /datum/intent/sword/strike/mordhau)
-	TEST_ASSERT(halfsword_intent, "Half-sword intent must be present in longsword alt_intents.")
-	TEST_ASSERT_EQUAL(halfsword_intent.blade_class, BCLASS_HALFSWORD, "Half-sword intent must use BCLASS_HALFSWORD.")
-	TEST_ASSERT_EQUAL(halfsword_intent.item_d_type, "stab", "Half-sword intent must use stab d_type.")
-	TEST_ASSERT(mordhau_intent, "Mordhau intent must be present in longsword alt_intents.")
+	var/datum/intent/mordhau_intent = select_intent_type(attacker, /datum/intent/sword/strike/bash/mordhau)
+	TEST_ASSERT(mordhau_intent, "Mordhau intent must be present in longsword first altgrip.")
 	TEST_ASSERT_EQUAL(mordhau_intent.blade_class, BCLASS_BLUNT, "Mordhau intent must use BCLASS_BLUNT.")
 	TEST_ASSERT_EQUAL(mordhau_intent.item_d_type, "blunt", "Mordhau intent must use blunt d_type.")
+	ls.rmb_self(attacker)
+	TEST_ASSERT(ls.altgripped, "Second rmb_self must cycle longsword to half-sword altgrip.")
+	attacker.update_a_intents()
+	var/datum/intent/halfsword_intent = select_intent_type(attacker, /datum/intent/sword/thrust/long/halfsword)
+	TEST_ASSERT(halfsword_intent, "Half-sword intent must be present in longsword half-sword altgrip.")
+	TEST_ASSERT_EQUAL(halfsword_intent.blade_class, BCLASS_HALFSWORD, "Half-sword intent must use BCLASS_HALFSWORD.")
+	TEST_ASSERT_EQUAL(halfsword_intent.item_d_type, "stab", "Half-sword intent must use stab d_type.")
 
 	// Test BCLASS_HALFSWORD creates puncture wound on unarmored human
 	var/mob/living/carbon/human/consistent/bare_target = allocate(/mob/living/carbon/human/consistent, get_step(run_loc_floor_bottom_left, SOUTH))
@@ -285,15 +289,15 @@
 	attacker.dropItemToGround(arming, TRUE)
 
 	// No-alt-grip outliers must not crash or gain half-sword/mordhau
-	var/obj/item/rogueweapon/greatsword/elf/elf_gs = allocate(/obj/item/rogueweapon/greatsword/elf)
-	TEST_ASSERT(!(null in elf_gs.get_effective_alt_intents()), "greatsword/elf must never emit null in get_effective_alt_intents().")
-	TEST_ASSERT_EQUAL(elf_gs.can_halfsword, FALSE, "greatsword/elf must have can_halfsword == FALSE.")
-	TEST_ASSERT_EQUAL(elf_gs.can_mordhau, FALSE, "greatsword/elf must have can_mordhau == FALSE.")
-	TEST_ASSERT(!length(elf_gs.get_effective_alt_intents()), "greatsword/elf must have empty effective alt intents.")
+	var/obj/item/rogueweapon/greatsword/elvish/elf_gs = allocate(/obj/item/rogueweapon/greatsword/elvish)
+	TEST_ASSERT(!(null in elf_gs.get_effective_alt_intents()), "greatsword/elvish must never emit null in get_effective_alt_intents().")
+	TEST_ASSERT_EQUAL(elf_gs.can_halfsword, FALSE, "greatsword/elvish must have can_halfsword == FALSE.")
+	TEST_ASSERT_EQUAL(elf_gs.can_mordhau, FALSE, "greatsword/elvish must have can_mordhau == FALSE.")
+	TEST_ASSERT(!length(elf_gs.get_effective_alt_intents()), "greatsword/elvish must have empty effective alt intents.")
 	attacker.put_in_hands(elf_gs)
 	elf_gs.rmb_self(attacker)
 	attacker.update_a_intents()
-	TEST_ASSERT_EQUAL(elf_gs.altgripped, FALSE, "greatsword/elf must not enter altgripped.")
+	TEST_ASSERT_EQUAL(elf_gs.altgripped, FALSE, "greatsword/elvish must not enter altgripped.")
 	attacker.dropItemToGround(elf_gs, TRUE)
 
 	var/obj/item/rogueweapon/sword/long/elf/stalker/drow_sabre = allocate(/obj/item/rogueweapon/sword/long/elf/stalker)
@@ -676,7 +680,11 @@
 			continue
 		swept_count++
 		var/rig = C.get_armor_rigidity()
-		var/max_phys = C.armor ? max(C.armor.getRating("slash"), C.armor.getRating("stab"), C.armor.getRating("blunt")) : 0
+		var/max_phys = C.armor ? max(
+			normalize_realistic_armor_rating(C.armor.getRating("slash"), "slash"),
+			normalize_realistic_armor_rating(C.armor.getRating("stab"), "stab"),
+			normalize_realistic_armor_rating(C.armor.getRating("blunt"), "blunt"),
+		) : 0
 		if(rig >= ARMOR_RIGIDITY_PLATE)
 			if(C.blocksound == SOFTHIT || C.blocksound == CHAINHIT)
 				TEST_FAIL("[T] has PLATE rigidity ([rig]) with soft/chain blocksound ([C.blocksound]).")

@@ -152,7 +152,7 @@
 //	if(force)
 //		user.emote("attackgrunt")
 	user.mob_timers[MT_SNEAKATTACK] = world.time
-	var/swingdelay = user.used_intent.swingdelay
+	var/swingdelay = user.used_intent?.swingdelay
 	var/_swingdelay_mod = SEND_SIGNAL(src, COMSIG_LIVING_SWINGDELAY_MOD)
 	if(_swingdelay_mod)
 		swingdelay += _swingdelay_mod
@@ -214,11 +214,16 @@
 		user.aimed_strike_executing = TRUE
 	else
 		user.aimed_windup_interrupted = null
-		if(swingdelay)
-			if(!user.used_intent.noaa && isnull(user.mind))
-				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
-					user.do_attack_animation(M, user.used_intent.animname, user.used_intent.masteritem, used_intent = user.used_intent, simplified = TRUE)
-			sleep(swingdelay)
+		if(swingdelay && cached_intent.swingdelay_type)
+			if(user.add_swingdelay(cached_intent))
+				sleep(cached_intent.swingdelay)
+
+		// Getting struck w/ /disrupt swingdelay type sets our swing_state to false. 
+		// If we had the effect, but not the bool, we were interrupted. (Or something else went wrong.)
+		if(user.is_swinging() && !user.swing_state)
+			return
+
+		user.swing_state = FALSE
 		if(user.a_intent != cached_intent)
 			return
 		if(QDELETED(src) || QDELETED(M) || QDELETED(user))
@@ -232,13 +237,21 @@
 			return
 		if(user.incapacitated())
 			return
+	var/dualwield_armed = FALSE
+	if(!is_aimed_attempt && HAS_TRAIT(user, TRAIT_DUALWIELDER))
+		dualwield_armed = user.process_dualwield(src)
 	if((M.mobility_flags & MOBILITY_STAND))
 		if(M.checkmiss(user))
 			if(!swingdelay && !user.used_intent?.cleave && !is_aimed_attempt)
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 					user.do_attack_animation(M, user.used_intent.animname, used_item = src, used_intent = user.used_intent, simplified = TRUE)
 			user.aimed_strike_executing = FALSE
+			if(dualwield_armed)
+				user.complete_dualwield_attack(M, null)
 			return
+
+	M.on_attacked_as_pacifist(user)
+
 	// Release drain on attacks besides unarmed attacks/grabs is 1, so it'll just be whatever the penalty is + 1.
 	// Unarmed attacks are the only ones right now that have differing releasedrain, see unarmed attacks for their calc.
 	user.stamina_add(user.get_melee_stamina_cost(user.used_intent))
@@ -254,6 +267,8 @@
 			IU = user.used_intent.masteritem
 		HM.process_clash(user, IM, IU)
 		user.aimed_strike_executing = FALSE
+		if(dualwield_armed)
+			user.complete_dualwield_attack(M, null)
 		return
 	if(bad_guard)
 		if(ishuman(user))
@@ -287,6 +302,8 @@
 	_attacker_signal = SEND_SIGNAL(user, COMSIG_MOB_ITEM_ATTACK_POST_SWINGDELAY, M, user, src)
 	if(_attacker_signal & COMPONENT_ITEM_NO_ATTACK)
 		user.aimed_strike_executing = FALSE
+		if(dualwield_armed)
+			user.complete_dualwield_attack(M, null)
 		return FALSE
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
@@ -294,6 +311,8 @@
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
 			user.aimed_strike_executing = FALSE
+			if(dualwield_armed)
+				user.complete_dualwield_attack(M, null)
 			return
 
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SUCCESS, M, user)
@@ -309,6 +328,8 @@
 			M.visible_message(span_notice("[user] disarms [M]!"), \
 							span_boldwarning("I'm disarmed by [user]!"))
 			user.aimed_strike_executing = FALSE
+			if(dualwield_armed)
+				user.complete_dualwield_attack(M, null)
 			return
 
 	if(user.zone_selected == BODY_ZONE_PRECISE_L_INHAND)
@@ -322,22 +343,28 @@
 			M.visible_message(span_notice("[user] disarms [M]!"), \
 							span_boldwarning("I'm disarmed by [user]!"))
 			user.aimed_strike_executing = FALSE
+			if(dualwield_armed)
+				user.complete_dualwield_attack(M, null)
 			return
 
 	var/attack_landed = M.attacked_by(src, user)
 	if(!QDELETED(user))
 		user.aimed_strike_executing = FALSE
 	if(attack_landed)
-		if(user.used_intent == cached_intent)
-			var/tempsound = user.used_intent.hitsound
-			if(tempsound)
-				playsound(M.loc,  tempsound, 100, FALSE, -1)
-			else
-				playsound(M.loc,  "nodmg", 100, FALSE, -1)
+		M.on_hit_as_pacifist(user)
+
+		var/tempsound = cached_intent?.hitsound
+		if(tempsound)
+			playsound(M.loc, tempsound, 100, FALSE, -1)
+		else
+			playsound(M.loc, "nodmg", 100, FALSE, -1)
 
 	log_combat(user, M, "attacked", src.name, "(INTENT: [uppertext(user.used_intent.name)]) (DAMTYPE: [uppertext(damtype)]) (AIMED: [uppertext(parse_zone(user.zone_selected))])")
 
 	execute_cleave(user, get_turf(M), M)
+
+	if(dualwield_armed)
+		user.complete_dualwield_attack(M, null)
 
 	add_fingerprint(user)
 
@@ -354,6 +381,8 @@
 
 /obj/item/proc/attack_turf(turf/T, mob/living/user, multiplier)
 	execute_cleave(user, T)
+	if(SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_TURF, T, user) & COMPONENT_NO_ATTACK_OBJ)
+		return
 	if(T.max_integrity)
 		if(T.attacked_by(src, user, multiplier))
 			user.mob_timers[MT_SNEAKATTACK] = world.time
@@ -562,6 +591,8 @@
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong))
 		newforce += (I.force_dynamic * STRONG_STANCE_DMG_BONUS)
 
+	newforce = CLAMP(newforce, user.used_intent.min_intent_damage, user.used_intent.max_intent_damage)
+
 	if(REALISTIC_COMBAT_ENABLED && iscarbon(user))
 		var/tendon_arm = (user.active_hand_index == 1 && HAS_TRAIT(user, TRAIT_TENDON_ARM_L)) || (user.active_hand_index == 2 && HAS_TRAIT(user, TRAIT_TENDON_ARM_R))
 		if(tendon_arm)
@@ -572,10 +603,30 @@
 
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
+	if(I.damtype == BURN && (obj_flags & CLAMP_BREAK))
+		var/do_melt = FALSE
+		var/need_scrap = FALSE
+		if(obj_broken)
+			do_melt = TRUE
+		if(isitem(src))
+			var/obj/item/IS = src
+			if(IS.anvilrepair && IS.smeltresult == /obj/item/ingot/iron)
+				do_melt = TRUE
+				need_scrap = TRUE
+		if(do_melt)
+			user.visible_message(span_warningbig("[user] begins melting and deforming \the [src] with [I]!"))
+			if(do_after(user, 8 SECONDS, TRUE, target = src, same_direction = TRUE, no_interrupt = TRUE))
+				var/target_name = "\the [src]"
+				obj_destruction(need_scrap ? BRUTE : BURN)
+				if(QDELETED(src))
+					user.visible_message(span_warning("[user] destroys [target_name] with [I]!"))
+				else
+					to_chat(user, span_warning("I can't destroy [target_name]."))
+			return TRUE
+
 	var/newforce = get_complex_damage(I, user, blade_dulling)
-	if(isclothing(src) || istype(src, /obj/item/rogueweapon))
-		newforce = min(newforce, 5)
-	newforce *= I.demolition_mod
+	if(!(obj_flags & CLAMP_BREAK))
+		newforce *= user.used_intent.demolition_mod
 	if(!newforce)
 		testing("dam33")
 		return 0
@@ -598,8 +649,33 @@
 	take_damage(newforce, I.damtype, I.d_type, 1)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
+	try_damage_pushback(user)
+
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_OBJ, I, user)
 	return TRUE
+
+/// Pushback when attacking an object. Only applies if the object has the CLAMP_BREAK flag and is not anchored.
+/obj/proc/try_damage_pushback(mob/user)
+	if(!(obj_flags & CLAMP_BREAK) || density || anchored || !isturf(loc))
+		return
+	var/dist = 1
+	if(istype(user.rmb_intent, /datum/rmb_intent/strong))
+		dist++
+	if(obj_broken)
+		dist++
+	var/current_turf = get_turf(src)
+	var/throwdir = get_dir(get_turf(user), current_turf)
+	var/target_turf = get_ranged_target_turf(current_turf, throwdir, dist)
+	if(hit_sound)
+		playsound(current_turf, pick(hit_sound), 100, TRUE)
+	throw_at(target_turf, dist, 12, user, FALSE)
+
+/obj/item/clothing/try_damage_pushback(mob/user)
+	. = ..()
+	if(material_category != ARMOR_MAT_PLATE && material_category != ARMOR_MAT_CHAINMAIL)
+		return
+	if(prob(50))
+		do_sparks(2, TRUE, get_turf(src))
 
 /turf/proc/attacked_by(obj/item/I, mob/living/user, multiplier)
 	var/newforce = get_complex_damage(I, user, blade_dulling)
@@ -630,7 +706,6 @@
 	take_damage(newforce, I.damtype, I.d_type, 1)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
-	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_TURF, I, user)
 	return TRUE
 
 /mob/living/proc/simple_limb_hit(zone)
@@ -684,6 +759,36 @@
 /obj/item/proc/funny_attack_effects(mob/living/target, mob/living/user, nodmg)
 	pass()
 
+#define TAKE_DAMAGE_PIXEL_DIFF 3
+#define TAKE_DAMAGE_ANIMATION_TIME 0.75
+/mob/living/proc/got_attacked_effects(obj/item/I, mob/living/user)
+	var/attack_dir = get_dir(user, src)
+	var/pixel_x_diff = 0
+	var/pixel_y_diff = 0
+	var/turn_dir = 1
+
+	if(attack_dir & NORTH)
+		pixel_y_diff = TAKE_DAMAGE_PIXEL_DIFF + rand(1, 2)
+		turn_dir = prob(50) ? -1 : 1
+	else if(attack_dir & SOUTH)
+		pixel_y_diff = -TAKE_DAMAGE_PIXEL_DIFF + rand(1, 2)
+		turn_dir = prob(50) ? -1 : 1
+
+	if(attack_dir & EAST)
+		pixel_x_diff = TAKE_DAMAGE_PIXEL_DIFF + rand(1, 2)
+	else if(attack_dir & WEST)
+		pixel_x_diff = -TAKE_DAMAGE_PIXEL_DIFF + rand(1, 2)
+		turn_dir = -1
+
+	var/matrix/initial_transform = matrix(transform)
+	var/matrix/rotated_transform = transform.Turn(rand(5, 8) * turn_dir)
+	animate(src, time = TAKE_DAMAGE_ANIMATION_TIME, flags = ANIMATION_PARALLEL)
+	animate(pixel_x = pixel_x + pixel_x_diff, pixel_y = pixel_y + pixel_y_diff, transform = rotated_transform, time = TAKE_DAMAGE_ANIMATION_TIME, easing = LINEAR_EASING)
+	animate(pixel_x = pixel_x - pixel_x_diff, pixel_y = pixel_y - pixel_y_diff, transform = initial_transform, time = TAKE_DAMAGE_ANIMATION_TIME * 2, easing = SINE_EASING)
+	shake_camera(src, 1, 1)
+#undef TAKE_DAMAGE_PIXEL_DIFF
+#undef TAKE_DAMAGE_ANIMATION_TIME
+
 /obj/item/proc/do_special_attack_effect(user, obj/item/bodypart/affecting, intent, mob/living/victim, selzone, thrown = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
 	SEND_SIGNAL(victim, COMSIG_ITEM_ATTACK_EFFECT, user, affecting, intent, selzone, src)
@@ -694,11 +799,11 @@
 		var/datum/component/silverbless/blesscomp = GetComponent(/datum/component/silverbless)
 		if(blesscomp?.is_blessed)
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
-				to_chat(victim, span_danger("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
+				to_chat(victim, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		else
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-				to_chat(victim, span_danger("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
+				to_chat(victim, span_silver("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder)
 		victim.ignite_mob()
 
@@ -706,6 +811,7 @@
 	var/hitlim = simple_limb_hit(user.zone_selected)
 	testing("[src] attacked_by")
 	I.funny_attack_effects(src, user)
+	got_attacked_effects(I, user)
 	if(I.force_dynamic)
 		var/newforce = get_complex_damage(I, user)
 		apply_damage(newforce, I.damtype, def_zone = hitlim)
@@ -785,17 +891,6 @@
 	var/verb_appendix
 	if(!I.force_dynamic)
 		return
-	if(bladec == BCLASS_PEEL)
-		if(ishuman(src))
-			var/mob/living/carbon/human/H = src
-			var/obj/item/used = H.get_best_worn_armor(hit_area, user.used_intent.item_d_type)
-			if(used)
-				if(used.peel_count)
-					verb_appendix =	" <font color ='#e7e7e7'>(\Roman[used.peel_count])</font>"
-				else
-					use_override = TRUE
-			else
-				use_override = TRUE
 	var/message_hit_area = ""
 	hit_area = parse_zone(hit_area, BP)
 	if(user.used_intent)
@@ -816,3 +911,20 @@
 		span_danger("[attack_message_local][next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
 	next_attack_msg.Cut()
 	return 1
+
+/mob/living/proc/on_attacked_as_pacifist(mob/living/attacker)
+	if(!HAS_TRAIT(src, TRAIT_PACIFISM))
+		return
+	// The pacifist's Clash cooldown is reduced when attacked.
+	reduce_intent_cooldown(src, /datum/status_effect/debuff/clashcd, amount = 5 SECONDS)
+
+/mob/living/proc/on_hit_as_pacifist(mob/living/attacker)
+	if(!HAS_TRAIT(src, TRAIT_PACIFISM))
+		return
+	// The person who hit the pacifist feels remorse.
+	if(HAS_TRAIT(attacker, TRAIT_NOMOOD))
+		return
+	if(attacker.patron?.type in ALL_INHUMEN_PATRONS)
+		attacker.add_stress(/datum/stressevent/remorse_evil)
+	else
+		attacker.add_stress(/datum/stressevent/remorse)

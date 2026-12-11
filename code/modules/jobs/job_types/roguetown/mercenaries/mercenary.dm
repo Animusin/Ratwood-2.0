@@ -1,15 +1,16 @@
-#define MERCENARY_POPULATION_RATIO 0.08
+#define MERCENARY_POPULATION_RATIO 0.05
 #define MERCENARY_MIN_POSITIONS 2
-#define MERCENARY_MAX_POSITIONS 8
+#define MERCENARY_MAX_POSITIONS 5
 
 /datum/job/roguetown/mercenary
 	townie_contract_gate_exempt = TRUE
 	title = "Mercenary"
+	triumph_entry_cost = ADVENTURER_MERCENARY_ENTRY_COST
 	flag = WANDERERS
 	department_flag = WANDERERS
 	faction = "Station"
-	total_positions = 8
-	spawn_positions = 8
+	total_positions = 5
+	spawn_positions = 5
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_ALL_KINDS
 	tutorial = "Blood stains your hands and the coins you hold. You are a sell-sword, a mercenary, a contractor of war. Where you come from, what you are, who you serve.. none of it matters. What matters is that the mammon flows to your pocket."
@@ -49,10 +50,15 @@
 		/datum/advclass/mercenary/grenzelhoft/halberdier,
 		/datum/advclass/mercenary/grenzelhoft/crossbowman,
 		/datum/advclass/mercenary/grenzelhoft/mage,
-	    /datum/advclass/mercenary/gronnheavy,
+		/datum/advclass/mercenary/gronn/warrior,
+		/datum/advclass/mercenary/gronn/heavy,
+		/datum/advclass/mercenary/hammerhold,
+		/datum/advclass/mercenary/hammerhold_heavy,
 		/datum/advclass/mercenary/routier,
 		/datum/advclass/mercenary/rumaclan,
 		/datum/advclass/mercenary/rumaclan/sasu,
+		/datum/advclass/mercenary/hangyaku,
+		/datum/advclass/mercenary/chonin,
 		/datum/advclass/mercenary/steppesman,
 		/datum/advclass/mercenary/warscholar,
 		/datum/advclass/mercenary/warscholar/pontifex,

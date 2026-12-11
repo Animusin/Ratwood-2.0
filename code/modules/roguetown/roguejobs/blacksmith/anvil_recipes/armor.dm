@@ -209,7 +209,7 @@
 /datum/anvil_recipe/armor/bronze/skirt
 	name = "Chainskirt, Bronze (+1 Cured Leather)"
 	additional_items = list(/obj/item/natural/hide/cured)
-	created_item = /obj/item/clothing/under/roguetown/heavy_leather_pants/bronzeskirt
+	created_item = /obj/item/clothing/under/roguetown/chainlegs/skirt/bronze
 	display_category = ITEM_CAT_ARMOR_LEGS
 
 /datum/anvil_recipe/armor/bronze/mask
@@ -272,7 +272,7 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/bronze/mailleskirt
-	name = "Chainmaille Skirt, Bronze"
+	name = "Chainmaille Kilt, Bronze"
 	created_item = /obj/item/clothing/under/roguetown/chainlegs/kilt/bronze
 	display_category = ITEM_CAT_ARMOR_LEGS
 
@@ -614,6 +614,13 @@
 	max_progress = 165
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
+/datum/anvil_recipe/armor/iron/bandedarmor
+	name = "Banded Armor, Iron (+1 Metal Scrap Kit, +2 Fur, +2 Cured Leather)"
+	req_bar = /obj/item/ingot/iron
+	additional_items = list(/obj/item/repair_kit/metal/bad, /obj/item/natural/fur, /obj/item/natural/fur, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/iron/banded
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
 /datum/anvil_recipe/armor/iron/fullplate
 	name = "Full-Plate, Iron (+1 Iron Half-Plate, +1 Iron, +3 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/iron, /obj/item/ingot/iron, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
@@ -636,6 +643,13 @@
 	craftdiff = SKILL_LEVEL_EXPERT
 	hard_skill_gate = TRUE
 	max_progress = 150
+	display_category = ITEM_CAT_ARMOR_GLOVES
+
+/datum/anvil_recipe/armor/iron/bandedgauntlets
+	name = "Banded Gauntlets, Iron (+2 Fur, + 1 Leather Gloves)"
+	req_bar = /obj/item/ingot/iron
+	additional_items = list(/obj/item/natural/fur, /obj/item/natural/fur, /obj/item/clothing/gloves/roguetown/leather)
+	created_item = /obj/item/clothing/gloves/roguetown/plate/iron/banded
 	display_category = ITEM_CAT_ARMOR_GLOVES
 
 /datum/anvil_recipe/armor/iron/chainleg
@@ -687,6 +701,16 @@
 	createditem_num = 2
 	display_category = ITEM_CAT_ARMOR_MASKS
 
+/datum/anvil_recipe/armor/iron/maskmaille
+	name = "Maille Mask, Iron"
+	created_item = /obj/item/clothing/mask/rogue/facemask/maille
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/iron/maskmaillefluted
+	name = "Fluted Maille Mask, Iron"
+	created_item = /obj/item/clothing/mask/rogue/facemask/maille/fluted
+	display_category = ITEM_CAT_ARMOR_MASKS
+
 /datum/anvil_recipe/armor/iron/splintarms
 	name = "Splinted Bracers (+1 Leather Bracers)" //you modify the bracers to have splints and cover the arm way more
 	additional_items = list(/obj/item/clothing/wrists/roguetown/bracers/leather)
@@ -732,6 +756,13 @@
 /datum/anvil_recipe/armor/iron/sallet
 	name = "Sallet Helmet, Iron"
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/iron
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/iron/todd
+	name = "Banded Helmet, Iron (+1 Metal Scrap Kit, +2 Bones)"
+	req_bar = /obj/item/ingot/iron
+	additional_items = list(/obj/item/repair_kit/metal/bad, /obj/item/natural/bone, /obj/item/natural/bone)
+	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/iron/banded
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/iron/sallet/visor
@@ -814,6 +845,7 @@
 
 /datum/anvil_recipe/armor/studdedbikini
 	name = "Studded Leather Corslet (+ Leather Corslet)"
+	req_bar = /obj/item/ingot/iron
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/leather/bikini)
 	created_item = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
@@ -988,6 +1020,12 @@
 	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_LEGS
 
+/datum/anvil_recipe/armor/steel/kneelpad
+	name = "Poleyns, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/under/roguetown/splintlegs/kneelpad
+	display_category = ITEM_CAT_ARMOR_LEGS
+
 /datum/anvil_recipe/armor/steel/platelegs
 	name = "Plated Chausses, Steel (+2 Steel, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
@@ -1092,6 +1130,12 @@
 	max_progress = 150
 	display_category = ITEM_CAT_ARMOR_NECK
 
+/datum/anvil_recipe/armor/steel/saventail
+	name = "Aventail, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/neck/roguetown/gorget/aventail
+	display_category = ITEM_CAT_ARMOR_NECK
+
 /datum/anvil_recipe/armor/iron/cursed_collar
 	name = "Lesser Cursed Collar"
 	created_item = /obj/item/clothing/neck/roguetown/gorget/cursed_collar
@@ -1113,6 +1157,23 @@
 	craftdiff = SKILL_LEVEL_EXPERT
 	hard_skill_gate = TRUE
 	max_progress = 160
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/helmetbarbute
+	name = "Barbute, Steel"
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/barbute
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/helmetbarbutevisor
+	name = "Barbute, Visored, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/helmetbarbutedunk
+	name = "Barbute, Great, Steel (+1 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/great
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetsallv_snouted
@@ -1185,6 +1246,18 @@
 	craftdiff = SKILL_LEVEL_EXPERT
 	hard_skill_gate = TRUE
 	max_progress = 160
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/aventailbascinet
+	name = "Bascinet, Aventailed, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/head/roguetown/helmet/bascinet/aventail
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/heavyaventailbascinet
+	name = "Visored Bascinet, Aventailed, Steel (+2 Steel, +1 Cured Leather)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/aventail
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
 /datum/anvil_recipe/armor/steel/helmetknight
@@ -1269,6 +1342,24 @@
 	max_progress = 160
 	display_category = ITEM_CAT_ARMOR_HELMETS
 
+/datum/anvil_recipe/armor/steel/helmetowl
+	name = "Strigidae Armet, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/owl
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/helmetknightarmetgreatplume
+	name = "Knight's Greatplumed Armet, Steel (+1 Steel)"
+	additional_items = list(/obj/item/ingot/steel)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/greatplume
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/steel/frogmouthgreatplume
+	name = "Froggemund Helmet With Greatplume, Steel (+2 Steel)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth/greatplume
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
 /datum/anvil_recipe/armor/steel/plateboot
 	name = "Plated Boots, Steel (+1 Steel, +1 Cured Leather)"
 	additional_items = list(/obj/item/ingot/steel, /obj/item/natural/hide/cured)
@@ -1297,6 +1388,16 @@
 	name = "Duelist Goggles, Steel"
 	created_item = /obj/item/clothing/mask/rogue/spectacles/duelist/steel
 	createditem_num = 2
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/steel/maillemask
+	name = "Maille Mask, Steel"
+	created_item = /obj/item/clothing/mask/rogue/facemask/steel/maille
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/steel/maillemaskfluted
+	name = "Fluted Maille Mask, Steel"
+	created_item = /obj/item/clothing/mask/rogue/facemask/steel/maille/fluted
 	display_category = ITEM_CAT_ARMOR_MASKS
 
 /datum/anvil_recipe/armor/steel/astratahelm
@@ -1556,7 +1657,7 @@
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 /datum/anvil_recipe/armor/blessedsilver/psyfullplatealt
-	name = "Psydonic Full-Plate, Hauberked (+Psydonic Hauberk, +2 Blessed Silver, +2 Cured Leather)"
+	name = "Psydonic Full-Plate (+Psydonic Hauberk, +2 Blessed Silver, +2 Cured Leather)"
 	additional_items = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/ornate, /obj/item/ingot/silverblessed, /obj/item/ingot/silverblessed, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/ornate
 	max_progress = 200
@@ -1602,11 +1703,72 @@
 /datum/anvil_recipe/armor/decorated/belt
 	name = "Plated Belt, Gold"
 	created_item = /obj/item/storage/belt/rogue/leather/plaquegold
+	display_category = ITEM_CAT_ARMOR_BELTS
 
 /datum/anvil_recipe/armor/decorated/mask
 	name = "Mask, Gold"
 	created_item = /obj/item/clothing/mask/rogue/facemask/goldmask
 	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/decorated/gilded_sallet
+	name = "Sallet, Decorated (+1 Steel Sallet, +1 Silk)"
+	additional_items = list(/obj/item/clothing/head/roguetown/helmet/sallet, /obj/item/natural/silk)
+	created_item = /obj/item/clothing/head/roguetown/helmet/sallet/visored/gilded
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/decorated/gilded_knighthelm
+	name = "Knight's Helmet, Decorated (+1 Steel Knight's Helmet, +1 Silk)"
+	additional_items = list(/obj/item/clothing/head/roguetown/helmet/heavy/knight, /obj/item/natural/silk)
+	created_item = /obj/item/clothing/head/roguetown/helmet/heavy/knight/gilded
+	display_category = ITEM_CAT_ARMOR_HELMETS
+
+/datum/anvil_recipe/armor/decorated/gilded_chestplate
+	name = "Fencer Cuirass, Decorated (+1 Steel Cuirass, +1 Steel, +2 Silk)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half, /obj/item/ingot/steel, /obj/item/natural/silk, /obj/item/natural/silk)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fencer/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_cuirass
+	name = "Fluted Cuirass, Decorated (+1 Steel Cuirass, +1 Steel)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half, /obj/item/ingot/steel)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_halfplate
+	name = "Fluted Halfplate, Decorated (+1 Steel Halfplate, +1 Steel)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_fullplate
+	name = "Fluted Plate Armor, Decorated (+1 Steel Plate Armor, +1 Steel)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/full, /obj/item/ingot/steel)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_chestplatefluted
+	name = "Fencer Cuirass, Decorated (+1 Fencer's Cuirass)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fencer)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fencer/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_cuirassfluted
+	name = "Fluted Cuirass, Decorated (+1 Fluted Cuirass)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fluted)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/half/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_halfplatefluted
+	name = "Fluted Halfplate, Decorated (+1 Fluted Halfplate)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/fluted)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
+
+/datum/anvil_recipe/armor/decorated/gilded_fullplatefluted
+	name = "Fluted Plate Armor, Decorated (+1 Fluted Plate Armor)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate/full/fluted)
+	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/fluted/decorated
+	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
 // GOLD
 
@@ -1749,3 +1911,24 @@
 	additional_items = list(/obj/item/natural/hide/cured)
 	created_item = /obj/item/clothing/shoes/roguetown/boots/blacksteel/plateboots
 	display_category = ITEM_CAT_ARMOR_BOOTS
+
+/datum/anvil_recipe/armor/mask_rogue_facemask_xylixmask
+	name = "xylixian mask"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/mask/rogue/facemask/xylixmask
+	craftdiff = 2
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/mask_rogue_spectacles_sglasses
+	name = "smokey onyxa spectacles"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/mask/rogue/spectacles/sglasses
+	craftdiff = 2
+	display_category = ITEM_CAT_ARMOR_MASKS
+
+/datum/anvil_recipe/armor/mask_rogue_spectacles_thin
+	name = "thin-lensed spectacles"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/mask/rogue/spectacles/thin
+	craftdiff = 2
+	display_category = ITEM_CAT_ARMOR_MASKS

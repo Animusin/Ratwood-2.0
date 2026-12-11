@@ -25,9 +25,9 @@ SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = FIRE_PRIORITY_GARBAGE
 	wait = 2 SECONDS
-	flags = SS_POST_FIRE_TIMING|SS_BACKGROUND|SS_NO_INIT
+	ss_flags = SS_POST_FIRE_TIMING|SS_BACKGROUND|SS_NO_INIT
+	init_stage = INITSTAGE_FIRST
 	runlevels = RUNLEVELS_DEFAULT | RUNLEVEL_LOBBY
-	init_order = INIT_ORDER_GARBAGE
 
 	var/list/collection_timeout = list(GC_FILTER_QUEUE, GC_CHECK_QUEUE, GC_DEL_QUEUE) // deciseconds to wait before moving something up in the queue to the next level
 
@@ -36,6 +36,8 @@ SUBSYSTEM_DEF(garbage)
 	var/gcedlasttick = 0			// number of things that gc'ed last tick
 	var/totaldels = 0
 	var/totalgcs = 0
+	/// GC failures left alive instead of hard deleted. See [/datum/config_entry/flag/gc_failure_hard_deletes].
+	var/totalleaks = 0
 
 	var/highest_del_time = 0
 	var/highest_del_tickusage = 0
@@ -57,13 +59,7 @@ SUBSYSTEM_DEF(garbage)
 
 
 /datum/controller/subsystem/garbage/PreInit()
-	queues = new(GC_QUEUE_COUNT)
-	pass_counts = new(GC_QUEUE_COUNT)
-	fail_counts = new(GC_QUEUE_COUNT)
-	for(var/i in 1 to GC_QUEUE_COUNT)
-		queues[i] = list()
-		pass_counts[i] = 0
-		fail_counts[i] = 0
+	InitQueues()
 
 /datum/controller/subsystem/garbage/stat_entry(msg)
 	var/list/counts = list()
@@ -76,7 +72,7 @@ SUBSYSTEM_DEF(garbage)
 	else
 		msg += "[round((gcedlasttick/(delslasttick+gcedlasttick))*100, 0.01)]%|"
 
-	msg += "TD:[totaldels]|TG:[totalgcs]|"
+	msg += "TD:[totaldels]|TG:[totalgcs]|TL:[totalleaks]|"
 	if (!(totaldels+totalgcs))
 		msg += "n/a|"
 	else
@@ -216,6 +212,14 @@ SUBSYSTEM_DEF(garbage)
 				testing("GC: -- \ref[D] | [type] was unable to be GC'd --")
 				#endif
 				trash.failures++
+				if(leave_failure_alive(D, refcount(D) - REFS_WE_EXPECT))
+					#ifdef REFERENCE_TRACKING
+					if(ref_searching)
+						return
+					#endif
+					if (MC_TICK_CHECK)
+						return
+					continue
 			if (GC_QUEUE_HARDDELETE)
 				HardDelete(D)
 				if (MC_TICK_CHECK)
@@ -250,6 +254,81 @@ SUBSYSTEM_DEF(garbage)
 	// we add gc_destroyed so that we can rule out false matches
 	queue[++queue.len] = list(queue_time, D, D.gc_destroyed) // not += for byond reasons
 
+/// del() makes the engine walk every object in the world to clear the dangling references. On a
+/// populated server that is a 0.2-1 s freeze per object, so by default a collection failure is
+/// logged and left to its remaining references instead. It has been through Destroy() already,
+/// and BYOND still frees it if those references ever go away. Returns TRUE when left alive.
+/datum/controller/subsystem/garbage/proc/leave_failure_alive(datum/failed, dangling_references)
+	if(CONFIG_GET(flag/gc_failure_hard_deletes))
+		return FALSE
+	++totalleaks
+	var/list/clues = failed.gc_failure_clues()
+	log_qdel("GC failure left alive: [failed.type] ([text_ref(failed)]), [dangling_references] dangling reference(s)[length(clues) ? "; [clues.Join("; ")]" : ""]; world.time=[world.time].")
+	return TRUE
+
+#define GC_CLUE_LIMIT 5
+
+/// Cheap facts about a destroyed object that hint at what still refers to it. Reads the object only,
+/// nothing here searches the world. A listener or timer added after Destroy() is the usual culprit:
+/// the other side of each of these keeps a reference back to this object.
+/datum/proc/gc_failure_clues()
+	. = list()
+	if(length(signal_procs))
+		var/list/targets = list()
+		for(var/datum/target as anything in signal_procs)
+			if(length(targets) >= GC_CLUE_LIMIT)
+				break
+			var/list/signals = signal_procs[target]
+			targets += "[target?.type] ([islist(signals) ? signals.Join(",") : ""])"
+		. += "still listening to [length(signal_procs)] target(s): [targets.Join(", ")]"
+	if(length(comp_lookup))
+		var/list/signals = list()
+		for(var/signal in comp_lookup)
+			if(length(signals) >= GC_CLUE_LIMIT)
+				break
+			signals += "[signal]"
+		. += "still has [length(comp_lookup)] signal(s) listened to: [signals.Join(",")]"
+	if(length(active_timers))
+		var/list/callbacks = list()
+		for(var/datum/timedevent/timer as anything in active_timers)
+			if(length(callbacks) >= GC_CLUE_LIMIT)
+				break
+			callbacks += "[timer?.callBack?.delegate]"
+		. += "[length(active_timers)] timer(s): [callbacks.Join(",")]"
+	if(length(datum_components))
+		. += "[length(datum_components)] component slot(s)"
+	if(length(open_uis))
+		. += "[length(open_uis)] open ui(s)"
+
+/atom/gc_failure_clues()
+	. = ..()
+	if(loc)
+		. += "inside [loc.type]"
+	if(length(contents))
+		. += "holds [length(contents)] object(s)"
+	if(orbiters)
+		. += "has orbiters"
+
+/atom/movable/gc_failure_clues()
+	. = ..()
+	if(pulledby)
+		. += "pulled by [pulledby.type]"
+	if(length(vis_locs))
+		. += "in vis_contents of [length(vis_locs)] atom(s)"
+
+/mob/gc_failure_clues()
+	. = ..()
+	if(key)
+		. += "has a key"
+	if(client)
+		. += "has a client"
+	if(mind)
+		. += "mind attached[mind.current == src ? " as its current body" : ""]"
+	if(buckled)
+		. += "buckled to [buckled.type]"
+
+#undef GC_CLUE_LIMIT
+
 //this is mainly to separate things profile wise.
 /datum/controller/subsystem/garbage/proc/HardDelete(datum/to_delete)
 	var/time = world.timeofday
@@ -267,10 +346,15 @@ SUBSYSTEM_DEF(garbage)
 	del(to_delete)
 
 	tick = (TICK_USAGE-tick+((world.time-ticktime)/world.tick_lag*100))
-
+	var/delete_time_ms = TICK_DELTA_TO_MS(tick)
+	if(Master.lag_recorder && delete_time_ms >= 20)
+		Master.lag_recorder.record_sample("hard_delete", "[type]", delete_time_ms, ticktime)
 
 	trash.hard_deletes++
-	trash.hard_delete_time += TICK_DELTA_TO_MS(tick)
+	trash.hard_delete_time += delete_time_ms
+	// Short stalls matter too; keep them in qdel.log without flooding admin chat.
+	if(delete_time_ms >= 100)
+		log_qdel("Slow hard delete: [type] ([refID]), [round(delete_time_ms, 0.1)] ms; world.time=[ticktime].")
 
 
 	if (tick > highest_del_tickusage)
@@ -285,7 +369,18 @@ SUBSYSTEM_DEF(garbage)
 		message_admins("Error: [type]([refID]) took longer than 1 second to delete (took [time/(1 SECONDS)] seconds to delete).")
 		postpone(time)
 
+/datum/controller/subsystem/garbage/proc/InitQueues()
+	if (isnull(queues)) // Only init the queues if they don't already exist, prevents overriding of recovered lists
+		queues = new(GC_QUEUE_COUNT)
+		pass_counts = new(GC_QUEUE_COUNT)
+		fail_counts = new(GC_QUEUE_COUNT)
+		for(var/i in 1 to GC_QUEUE_COUNT)
+			queues[i] = list()
+			pass_counts[i] = 0
+			fail_counts[i] = 0
+
 /datum/controller/subsystem/garbage/Recover()
+	InitQueues() //We first need to create the queues before recovering data
 	if (istype(SSgarbage.queues))
 		for (var/i in 1 to SSgarbage.queues.len)
 			queues[i] |= SSgarbage.queues[i]

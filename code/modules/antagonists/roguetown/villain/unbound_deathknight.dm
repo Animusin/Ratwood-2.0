@@ -22,7 +22,7 @@
 		owner.current.set_species(/datum/species/human/northern)
 
 	var/mob/living/carbon/human/L = owner.current
-	QDEL_NULL(L.charflaw)
+	L.delete_legacy_charflaw()
 	L.hairstyle = "Bald"
 	L.facial_hairstyle = "Shaved"
 	L.mob_biotypes = MOB_UNDEAD
@@ -51,7 +51,6 @@
 	ADD_TRAIT(L, TRAIT_NOSLEEP, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_SHOCKIMMUNE, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
-	ADD_TRAIT(L, TRAIT_ARCYNE_T2, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_SELF_SUSTENANCE, TRAIT_GENERIC)
 	ADD_TRAIT(L, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
@@ -118,7 +117,7 @@
 		else
 			lordscommandment = new /datum/objective/assassinate
 
-		lordscommandment.target = poor_sod.mind
+		lordscommandment.set_target_mind(poor_sod.mind)
 		lordscommandment.owner = owner
 		lordscommandment.update_explanation_text()
 		objectives += lordscommandment
@@ -147,7 +146,6 @@
 	H.adjust_skillrank(/datum/skill/misc/climbing, 3, TRUE)
 	H.adjust_skillrank(/datum/skill/magic/arcane, 3, TRUE)
 	H.adjust_skillrank(/datum/skill/combat/shields, 4, TRUE)
-	H.mind.adjust_spellpoints(9)
 	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/bonechill)
 
 	beltl = /obj/item/rogueweapon/scabbard/sword/noble

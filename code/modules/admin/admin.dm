@@ -53,7 +53,8 @@
 	body += "}"
 
 	body += "window.onload = function() {"
-	body += "    var activeSection = \"[clicked_flag]\";"
+	var/active_section = (clicked_flag in list("skills", "languages", "stats", "patron")) ? clicked_flag : ""
+	body += "    var activeSection = \"[active_section]\";"
 	body += "    if (activeSection !== \"0\" && activeSection !== \"\") {"
 	body += "        toggleSection(activeSection);"
 	body += "    }"
@@ -63,7 +64,7 @@
 	body +="</head>"
 	body += "<body><div id='container'>"
 	body += "<div id='left'>"
-	body += "<body>Options panel for <b>[M]</b>"
+	body += "<body>Options panel for <b>[log_normalize_html("[M]")]</b>"
 	if(M.client)
 		body += " played by <b>[M.client]</b> "
 		body += "\[<A href='?_src_=holder;[HrefToken()];editrights=[(GLOB.admin_datums[M.client.ckey] || GLOB.deadmins[M.client.ckey]) ? "rank" : "add"];key=[M.key]'>[M.client.holder ? M.client.holder.rank : "Player"]</A>\]"
@@ -149,6 +150,10 @@
 		body += "<A href='?_src_=holder;[HrefToken()];newbankey=[M.key]'>Ban</A> | "
 
 	body += "<A href='?_src_=holder;[HrefToken()];showmessageckey=[M.ckey]'>Notes | Messages | Watchlist</A> | "
+	if(isliving(M))
+		var/mob/living/fartravel_target = M
+		if(fartravel_target.get_real_body())
+			body += "<A href='?_src_=holder;[HrefToken()];fartravel=[REF(M)]'>Fartravel</A> | "
 	if(M.client)
 		body += "\ <A href='?_src_=holder;[HrefToken()];sendbacktolobby=[REF(M)]'>Send back to Lobby</A> | "
 		var/muted = M.client.prefs.muted
@@ -174,6 +179,8 @@
 	//body += "<A href='?_src_=holder;[HrefToken()];languagemenu=[REF(M)]'>Language Menu</A>"
 	body += "<br><A href='?_src_=holder;[HrefToken()];heal_panel=[REF(M)]'>Heal Panel</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];inventory_panel=[REF(M)]'>Inventory Panel</A>"
+	if(ishuman(M) && M.client)
+		body += " | <A href='?_src_=holder;[HrefToken()];pref_refresh=[REF(M)]'>Pref Refresh</A>"
 
 	body += "</div>"
 
@@ -273,7 +280,7 @@
 
 /datum/admins/proc/admin_heal(mob/living/M in GLOB.mob_list)
 	set name = "Show Health Panel"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 
 	if(!check_rights(R_ADMIN))
 		return
@@ -286,10 +293,10 @@
 /datum/admins/proc/show_heal_panel(mob/living/M)
 	log_admin("[key_name(usr)] opened heal panel for [key_name(M)]")
 	
-	if(!M)
+	if(!isliving(M))
 		return
 
-	var/body = "<html><head><title>Heal - [M.name]</title>"
+	var/body = "<html><head><title>Heal - [log_normalize_html(M.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -297,7 +304,7 @@
 	body += "</style>"
 	body +="</head><body>"
 	
-	body += "<b>Heal Panel: [M.name]</b><br><br>"
+	body += "<b>Heal Panel: [log_normalize_html(M.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];heal_target=[REF(M)]'>Full Heal</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];heal_revive=[REF(M)]'>Revive</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];heal_refresh=[REF(M)]'>Refresh</A>"
@@ -330,7 +337,7 @@
 			if(BP.status == BODYPART_ROBOTIC)
 				limb_name += " (prosthetic)"
 			body += "<tr>"
-			body += "<td>[limb_name]</td>"
+			body += "<td>[log_normalize_html(limb_name)]</td>"
 			body += "<td>BRUTE:<A href='?_src_=holder;[HrefToken()];heal_edit_damage=[REF(M)];bodypart=[REF(BP)];damage_type=brute'>[BP.brute_dam]</A></td>"
 			body += "<td>BURN:<A href='?_src_=holder;[HrefToken()];heal_edit_damage=[REF(M)];bodypart=[REF(BP)];damage_type=burn'>[BP.burn_dam]</A></td>"
 			body += "<td>"
@@ -367,8 +374,8 @@
 				var/obj/item/bodypart/BP = wound_data["bodypart"]
 				var/datum/wound/W = wound_data["wound"]
 				body += "<tr>"
-				body += "<td>[BP.name]</td>"
-				body += "<td>[W.name]</td>"
+				body += "<td>[log_normalize_html(BP.name)]</td>"
+				body += "<td>[log_normalize_html(W.name)]</td>"
 				body += "<td><A href='?_src_=holder;[HrefToken()];heal_remove_wound=[REF(M)];wound=[REF(W)]'>Remove</A></td>"
 				body += "</tr>"
 			body += "</table>"
@@ -454,7 +461,7 @@
 		to_chat(usr, "<span class='warning'>I seem to be selecting a mob that doesn't exist anymore.</span>")
 		return
 	
-	var/body = "<html><head><title>Inventory Panel - [M.name]</title>"
+	var/body = "<html><head><title>Inventory Panel - [log_normalize_html(M.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -463,7 +470,7 @@
 	body +="</head>"
 	body += "<body>"
 	
-	body += "<b>Inventory Panel: [M.name]</b><br><br>"
+	body += "<b>Inventory Panel: [log_normalize_html(M.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=repair_all'>Repair All</A> | "
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=refresh'>Refresh</A>"
 	body += "<br><br>"
@@ -496,7 +503,7 @@
 			body += "<tr>"
 			body += "<td><img src='data:image/png;base64,[icon2base64(icon(I.icon, I.icon_state))]' width=32 height=32></td>"
 			body += "<td>"
-			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(I)]'>[I.name]</A>"
+			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(I)]'>[log_normalize_html(I.name)]</A>"
 			
 			// Check if item has contents
 			if(I.contents.len > 0)
@@ -527,7 +534,7 @@
 	if(!M || !container)
 		return
 	
-	var/body = "<html><head><title>Contents - [container.name]</title>"
+	var/body = "<html><head><title>Contents - [log_normalize_html(container.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -536,7 +543,7 @@
 	body += "</head>"
 	body += "<body>"
 	
-	body += "<b>Contents of: [container.name]</b><br><br>"
+	body += "<b>Contents of: [log_normalize_html(container.name)]</b><br><br>"
 	body += "<A href='?_src_=holder;[HrefToken()];target=[REF(M)];inventory_action=view_contents;item=[REF(container)]'>Refresh</A>"
 	body += "<br><br>"
 	
@@ -555,7 +562,7 @@
 			body += "<tr>"
 			body += "<td><img src='data:image/png;base64,[icon2base64(icon(O.icon, O.icon_state))]' width=32 height=32></td>"
 			body += "<td>"
-			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(O)]'>[O.name]</A>"
+			body += "<A href='?_src_=vars;[HrefToken()];Vars=[REF(O)]'>[log_normalize_html(O.name)]</A>"
 			
 			// If this item also has contents, show contents button
 			if(istype(O, /obj/item) && O.contents.len > 0)
@@ -765,7 +772,7 @@
 
 /datum/admins/proc/admin_show_inventory(mob/living/M in GLOB.mob_list)
 	set name = "Show Inventory Panel"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 
 	if(!check_rights(R_ADMIN))
 		return
@@ -776,7 +783,7 @@
 	holder?.show_inventory_panel(M)
 
 /datum/admins/proc/show_player_panel(mob/M in GLOB.mob_list)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Show Player Panel"
 	set desc="Edit player (respawn, ban, heal, etc)"
 
@@ -799,7 +806,7 @@
 		to_chat(usr, span_warning("The selected mob has no player attached."))
 		return
 
-	GLOB.respawntimes -= M.ckey
+	reset_respawn_cooldown_for_ckey(M.ckey)
 	to_chat(M, span_notice("An admin has reset my respawn cooldown."))
 	message_admins(span_adminnotice("[key_name_admin(usr)] reset [key_name_admin(M)]'s respawn cooldown."))
 	log_admin("[key_name(usr)] reset [key_name(M)]'s respawn cooldown.")
@@ -816,11 +823,11 @@
 	var/target_ckey = ckey(input(usr, "Enter the player's ckey.", "Reset Respawn Cooldown") as null|text)
 	if(!target_ckey)
 		return
-	if(!(target_ckey in GLOB.respawntimes))
+	if(!(target_ckey in GLOB.respawn_states))
 		to_chat(usr, span_warning("[target_ckey] has no active respawn cooldown."))
 		return
 
-	GLOB.respawntimes -= target_ckey
+	reset_respawn_cooldown_for_ckey(target_ckey)
 	var/client/target_client = GLOB.directory[target_ckey]
 	if(target_client)
 		to_chat(target_client, span_notice("An admin has reset my respawn cooldown."))
@@ -831,7 +838,7 @@
 /datum/admins/proc/admin_revive(mob/living/M in GLOB.mob_list)
 	set name = "Mob - Revive"
 	set desc = "Resuscitate a mob"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 
 	if(!check_rights())
 		return
@@ -857,7 +864,7 @@
 /datum/admins/proc/admin_sleep(mob/living/M in GLOB.mob_list)
 	set name = "Toggle Sleeping"
 	set desc = "Toggle a mob's sleeping state"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 
 	if(!check_rights())
 		return
@@ -874,7 +881,7 @@
 /datum/admins/proc/start_vote()
 	set name = "Start Vote"
 	set desc = "Start a vote"
-	set category = "-Server-"
+	set category = "Server"
 
 	if(!check_rights(R_POLL))
 		to_chat(usr, span_warning("You do not have the rights to start a vote."))
@@ -897,7 +904,6 @@
 /datum/admins/proc/adjustpq(mob/living/M in GLOB.mob_list)
 	set name = "Adjust PQ of Anything"
 	set desc = "Adjust a player's PQ"
-	set category = "-GameMaster-"
 	set hidden = 1
 
 	if(!check_rights())
@@ -958,7 +964,7 @@
 
 
 /datum/admins/proc/restart()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "Reboot World"
 	set desc="Restarts the world immediately"
 	if (!usr.client.holder)
@@ -993,7 +999,7 @@
 					world.TgsEndProcess()
 
 /datum/admins/proc/end_round()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "End Round"
 	set desc = ""
 
@@ -1008,7 +1014,7 @@
 
 
 /datum/admins/proc/announce()
-	set category = "-Special Verbs-"
+	set category = "Admin.Special"
 	set name = "Announce"
 	set desc="Announce your desires to the world"
 	if(!check_rights(0))
@@ -1023,7 +1029,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Announce") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/set_admin_notice()
-	set category = "-Server-"
+	set category = "Server"
 	set name = "Set Admin Notice"
 	set desc ="Set an announcement that appears to everyone who joins the server. Only lasts this round"
 	if(!check_rights(0))
@@ -1046,7 +1052,7 @@
 	return
 
 /datum/admins/proc/toggleooc()
-	set category = "-Server-"
+	set category = "Server"
 	set desc="Toggle dis bitch"
 	set name="Toggle OOC"
 	toggle_ooc()
@@ -1055,7 +1061,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle OOC", "[GLOB.ooc_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleoocdead()
-	set category = "-Server-"
+	set category = "Server"
 	set desc="Toggle dis bitch"
 	set name="Toggle Dead OOC"
 	toggle_dooc()
@@ -1065,7 +1071,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Dead OOC", "[GLOB.dooc_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/startnow()
-	set category = "-Server-"
+	set category = "Server"
 	set desc="Start the round RIGHT NOW"
 	set name="Start Now"
 	if(SSticker.current_state == GAME_STATE_PREGAME || SSticker.current_state == GAME_STATE_STARTUP)
@@ -1085,7 +1091,7 @@
 	return 0
 
 /datum/admins/proc/toggleenter()
-	set category = "-Server-"
+	set category = "Server"
 	set desc="People can't enter"
 	set name="Toggle Entering"
 	GLOB.enter_allowed = !( GLOB.enter_allowed )
@@ -1099,7 +1105,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Entering", "[GLOB.enter_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleAI()
-	set category = "-Server-"
 	set desc="People can't be AI"
 	set name="Toggle AI"
 	set hidden = 1
@@ -1114,7 +1119,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle AI", "[!alai ? "Disabled" : "Enabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleaban()
-	set category = "-Server-"
 	set desc="Respawn basically"
 	set name="Toggle Respawn"
 	set hidden = 1
@@ -1130,7 +1134,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Respawn", "[!new_nores ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/delay()
-	set category = "-Server-"
+	set category = "Server"
 	set desc="Delay the game start"
 	set name="Delay pre-game"
 
@@ -1150,7 +1154,7 @@
 		SSblackbox.record_feedback("tally", "admin_verb", 1, "Delay Game Start") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/unprison(mob/M in GLOB.mob_list)
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Unprison"
 	if (is_centcom_level(M.z))
 		SSjob.SendToLateJoin(M)
@@ -1163,9 +1167,9 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////ADMIN HELPER PROCS
 
 /datum/admins/proc/spawn_atom(object as text)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set desc = ""
-	set name = "Spawn..."
+	set name = "Spawn"
 
 	if(!check_rights(R_SPAWN) || !object)
 		return
@@ -1236,7 +1240,7 @@
 
 
 /datum/admins/proc/show_traitor_panel(mob/M in GLOB.mob_list)
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set desc = ""
 	set name = "Show Traitor Panel"
 
@@ -1265,7 +1269,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Tinted Welding Helmets", "[GLOB.tinted_weldhelh ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleguests()
-	set category = "-Server-"
 	set desc="Guests can't enter"
 	set name="Toggle guests"
 	set hidden = 1
@@ -1399,30 +1402,50 @@
 
 
 /client/proc/returntolobby()
-	set category = "-Special Verbs-"
+	set category = "Admin.Special"
 	set name = "Back to Lobby"
 
 	mob?.admin_send_back_to_lobby(usr)
 
 
-/mob/proc/admin_send_back_to_lobby(mob/admin, delete_character = FALSE)
+/// only_if_present leaves players who have moved to another body in that body.
+/mob/proc/admin_send_back_to_lobby(mob/admin, delete_character = FALSE, only_if_present = FALSE)
 	if(isnewplayer(src))
 		to_chat(admin || src, span_notice("Already in the lobby."))
 		return FALSE
+	var/datum/respawn_state/returned_life
+	if(isliving(src))
+		var/mob/living/returned_body = src
+		if(returned_body.respawn_state?.is_current_body(returned_body))
+			returned_life = returned_body.respawn_state
+		else if(client && (istype(returned_body, /mob/living/carbon/spirit) || returned_body.respawn_body_override))
+			returned_life = GLOB.respawn_states[ckey]
+	else if(isobserver(src) && client)
+		returned_life = GLOB.respawn_states[ckey]
 	if(!ishuman(src))
 		if(!client)
 			return FALSE
+		var/client/returning_client = client
 		returntolobby()
+		if(!isnewplayer(returning_client?.mob))
+			return FALSE
+		if(returned_life?.is_current())
+			returned_life.waive()
 		return TRUE
 	var/datum/job/mob_job
-	var/target_job = SSrole_class_handler.get_advclass_by_name(advjob)
-	var/player_key = key ? key : mind?.key
-	if(!player_key)
+	var/mob/living/carbon/human/character = src
+	// Wildshape and werewolf forms carry the character's original body inside them.
+	var/mob/living/carbon/human/body = character.get_real_body()
+	if(!returned_life && body.respawn_state?.is_current_body(body))
+		returned_life = body.respawn_state
+	var/target_job = SSrole_class_handler.get_advclass_by_name(body.advjob)
+	var/player_key = key ? key : (only_if_present ? null : mind?.key)
+	if(!player_key && !only_if_present)
 		to_chat(admin, span_warning("[src] has no key to return to the lobby."))
 		return FALSE
-	SSrole_class_handler.cancel_class_handler(ckey(player_key))
+	if(player_key)
+		SSrole_class_handler.cancel_class_handler(ckey(player_key))
 	mind?.clear_queued_admin_antag()
-	var/mob/living/carbon/human/character = src
 	character.admin_antag_spawn = FALSE
 	character.admin_antag_setup_pending = FALSE
 	if(mind)
@@ -1431,20 +1454,25 @@
 			mob_job.current_positions = max(0, mob_job.current_positions - 1)
 		if(target_job)
 			SSrole_class_handler.adjust_class_amount(target_job, -1)
+		mind.remove_antag_datum(/datum/antagonist/zizocultist)
 		mind.unknow_all_people()
 		for(var/datum/mind/MF in get_minds())
 			mind.become_unknown_to(MF)
 		for(var/datum/bounty/removing_bounty in GLOB.head_bounties)
-			if(removing_bounty.target == real_name)
+			if(removing_bounty.target == body.real_name)
 				GLOB.head_bounties -= removing_bounty
 	else if(admin)
 		to_chat(admin, span_warning("Target has no mind!"))
-	GLOB.chosen_names -= real_name
+	GLOB.chosen_names -= body.real_name
 	if(!mob_job)
-		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], mobid)
+		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], body.mobid)
 	else
-		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(mob_job.department_flag, mob_job.obsfuscated_job)], mobid)
-	LAZYREMOVE(GLOB.roleplay_ads, mobid)
+		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(mob_job.department_flag, mob_job.obsfuscated_job)], body.mobid)
+	LAZYREMOVE(GLOB.roleplay_ads, body.mobid)
+	if(delete_character)
+		body.far_travel_cleanup(mind, player_key && ckey(player_key))
+		if(body != src)
+			character.far_travel_cleanup() // The form's own embedded objects.
 	if(client)
 		SStgui.close_user_uis(src)
 		SSdroning.kill_droning(client)
@@ -1453,17 +1481,56 @@
 	if(player_key)
 		var/mob/dead/new_player/NP = new()
 		NP.key = player_key
-	else if(admin)
+	else if(admin && !only_if_present)
 		to_chat(admin, span_warning("[src] has no key to return to the lobby."))
 	if(delete_character)
 		mind?.remove_all_antag_datums()
+		if(body != src)
+			character.stored_mob = null
+			qdel(body)
 		qdel(src)
+	// Destruction can record a death; the explicit admin exemption must apply afterwards.
+	// Never reset an account's newer life when this operation targeted an obsolete corpse.
+	if(returned_life?.is_current())
+		returned_life.waive()
 	return TRUE
+
+/// Clears what outlives a character leaving the round for good: mercenary statue listings, the lord omen and embedded objects.
+/// The mind and ckey may come from the form the player is in rather than this body.
+/mob/living/carbon/human/proc/far_travel_cleanup(datum/mind/departing_mind, departing_ckey)
+	if(departing_mind && departing_ckey)
+		if(departing_mind.assigned_role == "Mercenary")
+			var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
+			if(!statue && length(SSroguemachine.mercenary_statues))
+				statue = SSroguemachine.mercenary_statues[1]
+			if(statue)
+				statue.mercenary_status -= real_name
+		// If departure is a lord, remove them from found_lords to prevent false omen triggers
+		if(departing_mind.assigned_role == "Grand Duke" || departing_mind.assigned_role == "Grand Duchess")
+			if(GLOB.found_lords[departing_ckey])
+				GLOB.found_lords -= departing_ckey
+	if(has_embedded_objects())
+		for(var/thing in get_embedded_objects())
+			QDEL_NULL(thing)
+
+/// Removes this character from the round as far travel does: job slot freed, character and everything on it deleted.
+/// A player still in the body, connected or slumbering, goes to the lobby. Returns FALSE if there is no character.
+/mob/living/proc/admin_fartravel(mob/admin)
+	var/obj/shapeshift_holder/holder = get_shapeshift_holder()
+	if(holder)
+		var/mob/living/carbon/human/caster = holder.stored
+		// Revert the spell shapeshift so the mind, and any player's key, are back in the caster's body.
+		holder.restore()
+		return caster.admin_send_back_to_lobby(admin, TRUE, TRUE)
+	if(!ishuman(src))
+		return FALSE
+	var/mob/living/carbon/human/H = src
+	return H.admin_send_back_to_lobby(admin, TRUE, TRUE)
 
 
 /datum/admins/proc/sleep_view()
 	set name = "inview Sleep"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))
@@ -1478,7 +1545,7 @@
 
 /datum/admins/proc/wake_view()
 	set name = "inview Wake"
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))
@@ -1497,7 +1564,7 @@
 GLOBAL_VAR_INIT(extend_round_timestamp, 0)
 /datum/admins/proc/extend_round()
 	set name = "Extend Round"
-	set category = "-Server-"
+	set category = "Server"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))

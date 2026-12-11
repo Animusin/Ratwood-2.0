@@ -19,6 +19,7 @@
 /mob/living/carbon/human
 	var/leprosy = 2
 	var/allmig_reward = 0
+	var/last_sleep
 
 /mob/living/carbon/human/Life()
 	if (notransform)
@@ -40,19 +41,23 @@
 	if(advsetup)
 		Stun(50)
 
-	if(mind)
+	// mind/Destroy() only detaches the body it considers current, so a body can be left pointing at a deleted mind
+	// (its sleep advancement and antag datums are already gone). Nothing is left to process for it.
+	if(mind && !QDELETED(mind))
 		mind.sleep_adv.add_stress_cycle(get_stress_amount())
 		for(var/datum/antagonist/A as anything in mind.antag_datums)
 			A.on_life(src)
 
+	handle_curses()
 	handle_vamp_dreams()
 	if(IsSleeping())
 		if(health > 0)
-			if(has_status_effect(/datum/status_effect/debuff/sleepytime))
-				remove_status_effect(/datum/status_effect/debuff/sleepytime)
-				remove_stress(/datum/stressevent/sleepytime)
-				if(mind)
-					mind.sleep_adv.advance_cycle()
+			if(has_status_effect(/datum/status_effect/debuff/sleepytime) || has_status_effect(/datum/status_effect/debuff/sleepytime/t2) || has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
+				if(world.time > last_sleep + 35 SECONDS) //35 seconds of delay for every progress, letting people wake up before the second sleep removal happens
+					last_sleep = world.time
+					remove_sleep_depravation()
+					if(mind && !QDELETED(mind))
+						mind.sleep_adv.advance_cycle()
 	if(leprosy == 1)
 		adjustToxLoss(2)
 	else if(leprosy == 2)
@@ -79,10 +84,6 @@
 	else if(charflaw && !charflaw.ephemeral && mind)
 		charflaw.flaw_on_life(src)
 
-	// Redolent quirk scent processing
-	if(mind && HAS_TRAIT(src, TRAIT_REDOLENT))
-		handle_redolent_scent()
-	
 	if(health <= 0)
 		adjustOxyLoss(0.5)
 	if(mode == NPC_AI_OFF && !client && !HAS_TRAIT(src, TRAIT_NOSLEEP))
@@ -216,7 +217,7 @@
 							'sound/items/confessormask4.ogg', 'sound/items/confessormask5.ogg', 'sound/items/confessormask6.ogg',
 							'sound/items/confessormask7.ogg', 'sound/items/confessormask8.ogg', 'sound/items/confessormask9.ogg',
 							'sound/items/confessormask10.ogg')
-			playsound(src, mask_sound, 90, FALSE, 4, 0)
+			playsound(src, mask_sound, 90, FALSE, 4)
 			return
 
 
@@ -402,7 +403,8 @@
 	if(coffin.opened)
 		return
 	remove_status_effect(/datum/status_effect/debuff/vamp_dreams)
-	mind.sleep_adv.advance_cycle()
+	if(mind && !QDELETED(mind))
+		mind.sleep_adv.advance_cycle()
 
 #undef THERMAL_PROTECTION_HEAD
 #undef THERMAL_PROTECTION_CHEST

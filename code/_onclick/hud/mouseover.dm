@@ -25,12 +25,16 @@
 	if(istype(usr?.client?.click_intercept, /datum/buildmode))
 		var/datum/buildmode/buildmode = usr.client.click_intercept
 		buildmode.update_spawn_preview(src)
-	if(!nomouseover && name && ismob(usr))
-		handle_mouseover(location, control, params)
+	if(!nomouseover && name && ismob(usr) && usr.client)
+		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
 
 /atom/MouseExited(params)
 	. = ..()
 	if(!nomouseover && ismob(usr))
+		if(usr.client)
+			var/list/pending = SSmouse_entered.hovers[usr.client]
+			if(pending && pending[1] == src)
+				SSmouse_entered.hovers[usr.client] = null
 		handle_mouseexit(params)
 
 /atom/proc/handle_mouseover(location, control, params)
@@ -39,8 +43,10 @@
 		return FALSE
 	if(!p)
 		return FALSE
-	if(p.client)
+	if(p?.client)
 		var/atom/AT = get_turf(p.client.eye)
+		if(!AT)
+			return FALSE
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -63,8 +69,10 @@
 
 /obj/structure/handle_mouseover(location, control, params)
 	var/mob/p = usr
-	if(p.client)
+	if(p?.client)
 		var/atom/AT = get_turf(p.client.eye)
+		if(!AT)
+			return FALSE
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -94,7 +102,7 @@
 
 /atom/proc/handle_mouseexit(params)
 	var/mob/p = usr
-	if(p.client)
+	if(p?.client)
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -126,8 +134,10 @@
 	var/mob/p = usr
 	if(QDELETED(src))
 		return FALSE
-	if(p.client)
+	if(p?.client)
 		var/atom/AT = get_turf(p.client.eye)
+		if(!AT)
+			return FALSE
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -150,8 +160,10 @@
 	var/mob/p = usr
 	if(QDELETED(src))
 		return FALSE
-	if(p.client)
+	if(p?.client)
 		var/atom/AT = get_turf(p.client.eye)
+		if(!AT)
+			return FALSE
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -169,8 +181,10 @@
 	var/mob/p = usr
 	if(QDELETED(src))
 		return FALSE
-	if(p.client)
+	if(p?.client)
 		var/atom/AT = get_turf(p.client.eye)
+		if(!AT)
+			return FALSE
 		if(!p.client.mouseovertext)
 			p.client.genmouseobj()
 			return FALSE
@@ -204,8 +218,9 @@
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer)
 	var/mousecolor = "#c1aaaa"
-	if(voice_color && name == real_name)
-		mousecolor = "#[voice_color]"
+	if(voice_color && !HAS_TRAIT(src, TRAIT_ANONYMOUS))
+		if(name == real_name)
+			mousecolor = "#[voice_color]"
 
 	// Shapeshifted human bodies use stored_mob and visually represent animals.
 	if(viewer?.client?.prefs?.show_mouseover_role && !stored_mob && get_face_name(""))

@@ -1,3 +1,12 @@
+/mob/living/proc/ancestor_reroll(prob2defend)
+	if(!HAS_TRAIT(src, TRAIT_ANCESTOR_GUARDIAN) || mob_timers["ancestor_reroll"] == GLOB.dayspassed)
+		return FALSE
+	mob_timers["ancestor_reroll"] = GLOB.dayspassed
+	if(!prob(prob2defend))
+		return FALSE
+	visible_message(span_warning("[src]'s movements are supernaturally quick!"), span_notice("Ancestors guide my hand!"))
+	return TRUE
+
 /mob/living/carbon/human/proc/calculate_sentinel_bonus()
 	if(STAINT > 10)
 		var/fakeint = STAINT
@@ -18,13 +27,13 @@
 	else
 		return 0
 
-/// Gets the "true" value of a stat on a human mob by eliminating all status effect modifiers that affect that stat.
+/// Gets a stat without positive status-effect bonuses; penalties remain in effect.
 /mob/living/proc/get_true_stat(stat)
 	var/fakestat = get_stat(stat)
-	if(status_effects.len)
+	if(length(status_effects))
 		for(var/S in status_effects)
 			var/datum/status_effect/status = S
-			if(status.effectedstats.len)
+			if(length(status.effectedstats))
 				if(status.effectedstats[stat])
 					if(status.effectedstats[stat] > 0)
 						fakestat -= status.effectedstats[stat]

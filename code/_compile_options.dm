@@ -7,9 +7,8 @@
 //#define TESTSERVER //UNCOMMENT TO ENABLE IN-GAME INHAND TRANSFORMATION EDITING AND OTHER DEBUG OPTIONS
 #define ALLOWPLAY
 
-#define RESPAWNTIME (10 MINUTES)
-// Applied only to players who are not in config/roguetown/wl_mat.txt.
-#define NON_WHITELISTED_RESPAWNTIME (30 MINUTES)
+#define RESPAWNTIME (30 MINUTES)
+#define RESPAWN_BYPASS_COST 20
 //0 test
 //12 minutes norma
 //#define ROUNDTIMERBOAT (300 MINUTES)
@@ -72,11 +71,11 @@
 // #define NO_DUNGEON //comment this to load dungeons.
 
 //Update this whenever you need to take advantage of more recent byond features
-#define MIN_COMPILER_VERSION 514
+#define MIN_COMPILER_VERSION 516
 #if DM_VERSION < MIN_COMPILER_VERSION
 //Don't forget to update this part
 #error Your version of BYOND is too out-of-date to compile this project. Go to https://secure.byond.com/download and update.
-#error You need version 513 or higher
+#error You need version 516 or higher
 #endif
 
 //Additional code for the above flags.

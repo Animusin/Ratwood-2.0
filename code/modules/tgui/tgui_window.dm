@@ -91,6 +91,9 @@
 	// Inject assets
 	var/inline_assets_str = ""
 	for(var/datum/asset/asset in assets)
+		if(!client)
+			status = TGUI_WINDOW_CLOSED
+			return
 		var/mappings = asset.get_url_mappings()
 		for(var/name in mappings)
 			var/url = mappings[name]
@@ -99,6 +102,9 @@
 				inline_assets_str += "Byond.loadCss('[url]', true);\n"
 			else if(copytext(name, -3) == ".js")
 				inline_assets_str += "Byond.loadJs('[url]', true);\n"
+		if(!client)
+			status = TGUI_WINDOW_CLOSED
+			return
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
@@ -115,7 +121,14 @@
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
 	// Open the window
+	// Asset preparation may yield while the owning client disconnects.
+	if(!client)
+		status = TGUI_WINDOW_CLOSED
+		return
 	client << browse(html, "window=[id];[options]")
+	if(!client)
+		status = TGUI_WINDOW_CLOSED
+		return
 	// Detect whether the control is a browser
 	is_browser = winexists(client, id) == "BROWSER"
 	// Instruct the client to signal UI when the window is closed.
@@ -380,14 +393,16 @@
 			client << link(href_list["url"])
 		if("cacheReloaded")
 			reinitialize()
-		// if("chat/resend")
-		// 	SSchat.handle_resend(client, payload)
+		if("chat/resend")
+			SSchat.handle_resend(client, payload)
 		if("oversizedPayloadRequest")
 			var/payload_id = payload["id"]
 			var/chunk_count = payload["chunkCount"]
 			var/permit_payload = chunk_count <= TGUI_MAX_CHUNKS
 			if(permit_payload)
 				create_oversized_payload(payload_id, payload["type"], chunk_count)
+			else
+				to_chat(client, span_warning("That was too long to send. Shorten it and try again."))
 			send_message("oversizePayloadResponse", list("allow" = permit_payload, "id" = payload_id))
 		if("payloadChunk")
 			var/payload_id = payload["id"]

@@ -20,6 +20,8 @@
 	var/last_aggro_loss = null
 	var/wander = TRUE
 	var/ai_when_client = FALSE
+	/// Preserve custom base-turn behavior that needs to run without nearby clients.
+	var/ai_process_while_sleeping = FALSE
 	var/next_idle = 0
 	var/next_seek = 0
 	var/next_passive_detect = 0
@@ -97,6 +99,13 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/process_ai()
+	// Keep sleepers registered so direct commands and state changes wake them on the next turn.
+	// Custom process_ai overrides still run; only the idle base behavior is skipped.
+	if(mode == NPC_AI_SLEEP && !ai_process_while_sleeping && !client && stat == CONSCIOUS && health > 0 && \
+		!target && !pathfinding_target && !length(myPath) && !is_currently_pathing && !pickupTarget && \
+		!doing && !resisting && !pickpocketing && !on_fire && !buckled && \
+		(mobility_flags & MOBILITY_STAND) && (mobility_flags & MOBILITY_FLAGS_INTERACTION) && !restrained(ignore_grab = FALSE))
+		return FALSE
 	if(IsDeadOrIncap())
 		walk_to(src,0)
 		return stat == DEAD // only stop processing if we're dead-dead
@@ -116,7 +125,7 @@
 		resisting = TRUE
 		walk_to(src,0)
 		NPC_THINK("Starting to resist!")
-		resist()
+		execute_resist()
 		resisting = FALSE
 		return // Resisting passes your turn, you can't attack.
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
@@ -131,7 +140,7 @@
 	// Special case: Taunt people hiding in trees directly above us.
 	var/turf/my_turf = get_turf(src)
 	var/turf/their_turf = get_turf(target)
-	if(!IsDeadOrIncap() && !length(myPath) && their_turf && my_turf.z < their_turf.z && my_turf.Distance_cardinal_3d(their_turf, src) == 1 && istransparentturf(their_turf))
+	if(!length(myPath) && my_turf && their_turf && my_turf.z < their_turf.z && my_turf.Distance_cardinal_3d(their_turf, src) == 1 && istransparentturf(their_turf) && !IsDeadOrIncap())
 		// They're directly above us, now are they in a tree?
 		var/obj/structure/flora/newbranch/the_branch = locate() in their_turf
 		var/should_try_taunt = prob(5) // this is a var so that when debugging i can just set it to TRUE
@@ -198,7 +207,7 @@
 	if(aggressive)
 		for(var/mob/living/L in view(3)) // scan for enemies
 			if( should_target(L) && (L != src))
-				if(L.stat != DEAD)
+				if(!L.looks_dead())
 					retaliate(L)
 					return FALSE
 	if(!target)
@@ -316,6 +325,8 @@
 
 /// unsets my_path if it's not valid. that's it that's the proc
 /mob/living/carbon/human/proc/validate_path()
+	if(!length(myPath))
+		return FALSE
 	var/give_up = FALSE
 	if(pathing_frustration > 8)
 		NPC_THINK("Giving up on this path because of frustration!")
@@ -345,6 +356,8 @@
 			pathing_frustration++
 			NPC_THINK("TOO FAR! Strike [pathing_frustration]!")
 			return 0
+	if(QDELETED(src) || !length(myPath))
+		return 0
 	// var/move_started = world.time
 	var/old_pathfinding_target = pathfinding_target
 	var/steps_to_take = maxStepsTick - steps_moved_this_turn // if this isn't our first movement step, limit how many we can take
@@ -352,12 +365,16 @@
 		if(!length(myPath))
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Path complete!")
 			return
+		var/list/current_path = myPath
 		// Try jumping prior to validation to avoid losing our path from being too far away.
 		// Basically a catch-up step. Won't run every time.
 		if(npc_try_jump())
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Jumped, waiting 1ds!")
 			sleep(1)
 			continue
+		// Jumping can yield while another action clears or replaces our route.
+		if(QDELETED(src) || myPath != current_path)
+			return
 		if(!validate_path())
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Path invalidated!")
 			return
@@ -380,14 +397,17 @@
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Out of time to move!")
 			return */
 		var/turf/next_path_turf = myPath[1]
-		var/move_dir = get_dir(src, myPath[1])
+		var/move_dir = get_dir(src, next_path_turf)
 		var/turf/next_step = get_step(src, move_dir)
 		if(next_path_turf.z != z) // if moving up or down z-levels, need specific checks
 			var/obj/structure/stairs/the_stairs = locate() in get_turf(src)
 			if(!the_stairs && HAS_TRAIT(src, TRAIT_ZJUMP)) // do a fancy Z-jump!
-				if(npc_try_jump_to(next_path_turf))
+				var/did_jump = npc_try_jump_to(next_path_turf)
+				if(QDELETED(src) || myPath != current_path || pathfinding_target != old_pathfinding_target || LAZYACCESS(myPath, 1) != next_path_turf)
+					return
+				if(did_jump)
 					pathing_frustration = 0
-					myPath -= myPath[1]
+					myPath.Cut(1, 2)
 					NPC_THINK("MOVEMENT TURN [movement_turn]: Z-jump succeeded, movement on cooldown for [movespeed/10] seconds!")
 					sleep(movespeed) // wait until next move
 				else
@@ -417,6 +437,8 @@
 				return
 			var/did_jump = npc_try_jump_to(jump_turf)
 			m_intent = old_m_intent
+			if(QDELETED(src) || myPath != current_path || pathfinding_target != old_pathfinding_target || LAZYACCESS(myPath, 1) != next_path_turf)
+				return
 			if(did_jump)
 				myPath.Cut(1, 3)
 				pathing_frustration = 0
@@ -434,6 +456,8 @@
 					NPC_THINK("MOVEMENT TURN [movement_turn]: Trying to climb over [O]!")
 					O.climb_structure(src)
 					break
+		if(QDELETED(src) || myPath != current_path || pathfinding_target != old_pathfinding_target || LAZYACCESS(myPath, 1) != next_path_turf)
+			return
 		if(loc != next_step) // movement failed and so did climb_structure
 			pathing_frustration++
 			NPC_THINK("MOVEMENT TURN [movement_turn]: Move failed! Strike [pathing_frustration]!")
@@ -450,6 +474,7 @@
 		back_to_idle()
 		return FALSE
 	pathfinding_target = new_target
+	watch_target(new_target)
 	var/turf/turf_of_target = get_turf(new_target)
 	if(!turf_of_target)
 		back_to_idle()
@@ -531,7 +556,8 @@
 	if(!is_in_zweb(src.z,L.z))
 		return FALSE
 
-	if(L.stat == DEAD)
+	// a body that looks dead is left alone, whether or not it really is
+	if(L.looks_dead())
 		return FALSE
 
 	if(L.InFullCritical())
@@ -540,7 +566,7 @@
 	if(L.name in friends)
 		return FALSE
 
-	if(enemies[L])
+	if(L in enemies)
 		return TRUE
 
 	if(aggressive && !faction_check_mob(L))
@@ -567,7 +593,7 @@
 	if(L.name in friends)
 		return FALSE
 
-	if(enemies[L])
+	if(L in enemies)
 		return TRUE
 
 	if(faction_check_mob(L))
@@ -602,7 +628,7 @@
 		NPC_THINK("Failed juke roll ([base_juke_chance + juke_spd_bonus]%)!")
 		return FALSE
 	NPC_THINK("Succeeded juke roll ([base_juke_chance + juke_spd_bonus]%)!")
-	tempfixeye = TRUE //Change icon to 'target' red eye
+	set_tempfixeye(TRUE) //Change icon to 'target' red eye
 	if(!fixedeye) //If fixedeye isn't already enabled, we need to set this var
 		nodirchange = TRUE
 	var/list/newPath = list()
@@ -624,7 +650,7 @@
 	pathfinding_target = myPath[1]
 	steps_moved_this_turn += move_along_path()
 	pathfinding_target = old_pathfinding_target
-	tempfixeye = FALSE
+	set_tempfixeye(FALSE)
 	if(!fixedeye)
 		nodirchange = FALSE
 	return TRUE // juke succeeded
@@ -730,6 +756,7 @@
 					// don't flee from a cow or chicken just because you hate them
 					if(should_flee_from(bystander))
 						target = bystander // We're trying to run from this person now
+						watch_target(target)
 			if(!target || get_dist(src, target) >= NPC_FLEE_DISTANCE)
 				NPC_THINK("Done fleeing!")
 				back_to_idle()
@@ -744,6 +771,16 @@
 
 	return IsStandingStill()
 
+
+/mob/living/carbon/human/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(source == target)
+		target = null
+	if(source == pathfinding_target)
+		clear_path()
+
+/mob/living/carbon/human/is_watched_target(datum/thing)
+	return thing == target || thing == pathfinding_target
 
 /mob/living/carbon/human/proc/back_to_idle()
 	last_aggro_loss = world.time
@@ -1007,10 +1044,11 @@
 
 // get angry at a mob
 /mob/living/carbon/human/proc/retaliate(mob/living/L)
+	// Environmental projectiles may have no living attacker to pursue.
+	if(QDELETED(src) || !isliving(L) || QDELETED(L) || L == src)
+		return
 	if(!wander)
 		wander = TRUE
-	if(L == src)
-		return
 	if(mode != NPC_AI_OFF)
 		if(L.alpha == 0 && L.rogue_sneaking)
 			// we just got hit by something hidden so try and find them
@@ -1031,7 +1069,8 @@
 		target = L
 		if(pathfinding_target != target)
 			clear_path() // Cancel pathfinding so that we can pursue our new enemy.
-		add_enemy(L)
+		if(faction_check_mob(L)) // only remember allies that attacked us, anyone outside our faction is already a target
+			add_enemy(L)
 
 
 /mob/living/carbon/human/attackby(obj/item/W, mob/user, params)

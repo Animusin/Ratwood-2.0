@@ -174,17 +174,26 @@
 	var/datum/heritage/family
 	var/list/parents = list() // Direct parents (max 2)
 	var/list/children = list() // Direct children
+	var/list/siblings = list()
 	var/list/spouses = list() // Current spouses
 	var/list/former_spouses = list() // Divorced spouses
+	var/list/other_relations = list()
+	var/datum/family_member/lover
 	var/adoption_status = FALSE // TRUE if adopted into family
 	var/generation = 0 // 0 = founder, 1 = their children, etc.
 	var/tmp/recalculating_generation = FALSE
 	var/mutable_appearance/cloned_look
+	/// Historical identity retained after the associated body is deleted.
+	var/person_deleted = FALSE
+	var/removed_person_name
+	var/removed_person_pronouns
 
 /datum/family_member/New(mob/living/carbon/human/new_person, datum/heritage/new_family)
 	person = new_person
 	family = new_family
 	person?.family_member_datum = src
+	if(person)
+		RegisterSignal(person, COMSIG_QDELETING, PROC_REF(on_person_deleted))
 	var/old_dir = person?.dir
 	var/old_inivisiity = person?.invisibility
 	person?.invisibility = 0
@@ -192,6 +201,34 @@
 	cloned_look = new_person?.appearance
 	person?.dir = old_dir
 	person?.invisibility = old_inivisiity
+
+/// Preserve the genealogy while releasing the removed body and its world-space indicators.
+/datum/family_member/proc/on_person_deleted(mob/living/carbon/human/deleted_person)
+	SIGNAL_HANDLER
+	if(person != deleted_person)
+		return
+	person_deleted = TRUE
+	removed_person_name = person.real_name
+	removed_person_pronouns = person.pronouns
+	family?.RemoveFamilyIcon(person)
+	for(var/datum/family_member/spouse as anything in (spouses | former_spouses))
+		if(!ishuman(spouse.person))
+			continue
+		if(spouse.person.spouse_mob == person)
+			spouse.person.spouse_mob = null
+		if(spouse.person.spouse_indicator?.loc == person)
+			spouse.person.clear_spouse_indicator()
+	if(ishuman(person))
+		person.spouse_mob = null
+		person.clear_spouse_indicator()
+	UnregisterSignal(person, COMSIG_QDELETING)
+	person = null
+
+/datum/family_member/proc/get_recorded_name()
+	return person ? person.real_name : removed_person_name
+
+/datum/family_member/proc/get_recorded_pronouns()
+	return person ? person.pronouns : removed_person_pronouns
 
 /datum/family_member/proc/AddParent(datum/family_member/parent, skip_reciprocal = FALSE)
 	if(!parent || (parent in parents))
@@ -255,12 +292,28 @@
 	child.RecalculateGeneration()
 	return TRUE
 
+/datum/family_member/proc/UpdateAdoption()
+	adoption_status = TRUE
+	for(var/datum/family_member/parent in parents)
+		if(length(parent.person.dna.species.race_groups & person.dna.species.race_groups))
+			adoption_status = FALSE
+
+/datum/family_member/proc/AddSibling(datum/family_member/sibling)
+	if(!sibling || sibling == src || (sibling in siblings))
+		return FALSE
+	siblings += sibling
+	sibling.siblings += src
+	return TRUE
+
 /datum/family_member/proc/AddSpouse(datum/family_member/spouse, skip_reciprocal = FALSE)
 	if(!spouse || (spouse in spouses))
 		return FALSE
 
 	spouses += spouse
-	person.spouse_mob = spouse.person
+	// person is declared as a human but is only a tmp reference to whatever body was registered; only humans
+	// have spouse_mob (an observer here caused "undefined variable /mob/dead/observer/rogue/var/spouse_mob").
+	if(ishuman(person) && ishuman(spouse.person))
+		person.spouse_mob = spouse.person
 
 	// Only add reciprocal relationship if not already doing so
 	if(!skip_reciprocal && !(src in spouse.spouses))
@@ -363,17 +416,20 @@
 	if(!other || other == src)
 		return null
 
+	if(other_relations[other])
+		return other_relations[other]
+
 	// Direct relationships
 	if(other in parents)
-		return other.person?.pronouns == HE_HIM ? "father" : "mother"
+		return other.get_recorded_pronouns() == HE_HIM ? "father" : "mother"
 	if(other in children)
-		return other.person?.pronouns == HE_HIM ? "son" : "daughter"
+		return other.get_recorded_pronouns() == HE_HIM ? "son" : "daughter"
 	if(other in spouses)
-		return other.person?.pronouns == HE_HIM ? "husband" : "wife"
+		return other.get_recorded_pronouns() == HE_HIM ? "husband" : "wife"
 
 	// Sibling check
 	if(AreSiblings(other))
-		return other.person?.pronouns == HE_HIM ? "brother" : "sister"
+		return other.get_recorded_pronouns() == HE_HIM ? "brother" : "sister"
 
 	// Grandparent/Grandchild
 	var/grandparent_rel = GetGrandparentRelation(other)
@@ -414,32 +470,35 @@
 	for(var/datum/family_member/spouse in spouses)
 		// Check direct relationships to spouse's family
 		if(other in spouse.parents)
-			return other.person?.pronouns == HE_HIM ? "father-in-law" : "mother-in-law"
+			return other.get_recorded_pronouns() == HE_HIM ? "father-in-law" : "mother-in-law"
 		if(other in spouse.children)
-			return other.person?.pronouns == HE_HIM ? "son-in-law" : "daughter-in-law"
+			return other.get_recorded_pronouns() == HE_HIM ? "son-in-law" : "daughter-in-law"
 		if(spouse.AreSiblings(other))
-			return other.person?.pronouns == HE_HIM ? "brother-in-law" : "sister-in-law"
+			return other.get_recorded_pronouns() == HE_HIM ? "brother-in-law" : "sister-in-law"
 
 		// Check spouse's grandparents
 		for(var/datum/family_member/spouse_parent in spouse.parents)
 			if(other in spouse_parent.parents)
-				return other.person?.pronouns == HE_HIM ? "grandfather-in-law" : "grandmother-in-law"
+				return other.get_recorded_pronouns() == HE_HIM ? "grandfather-in-law" : "grandmother-in-law"
 
 	// Check if other is married to our sibling
 	for(var/datum/family_member/member in family.members)
 		if(AreSiblings(member) && (other in member.spouses))
-			return other.person?.pronouns == HE_HIM ? "brother-in-law" : "sister-in-law"
+			return other.get_recorded_pronouns() == HE_HIM ? "brother-in-law" : "sister-in-law"
 
 	// Check if other is married to our child (son/daughter-in-law)
 	for(var/datum/family_member/child in children)
 		if(other in child.spouses)
-			return other.person?.pronouns == HE_HIM ? "son-in-law" : "daughter-in-law"
+			return other.get_recorded_pronouns() == HE_HIM ? "son-in-law" : "daughter-in-law"
 
 	return null
 
 /datum/family_member/proc/AreSiblings(datum/family_member/other)
 	if(!other || other == src)
 		return FALSE
+	// this kinda fucks up parents but it's Needed
+	if(other in siblings)
+		return TRUE
 	if(!parents.len || !other.parents.len)
 		return FALSE
 
@@ -453,14 +512,14 @@
 	// Check if other is aunt/uncle of src (sibling of parent)
 	for(var/datum/family_member/parent in parents)
 		if(other.AreSiblings(parent) && other != parent)
-			return other.person?.pronouns == HE_HIM ? "uncle" : "aunt"
+			return other.get_recorded_pronouns() == HE_HIM ? "uncle" : "aunt"
 	return null
 
 /datum/family_member/proc/GetNieceNephewRelation(datum/family_member/other)
 	// Check if other is niece/nephew of src (child of sibling)
 	for(var/datum/family_member/sibling in family.members)
 		if(AreSiblings(sibling) && (sibling != src) && (other in sibling.children))
-			return other.person?.pronouns == HE_HIM ? "nephew" : "niece"
+			return other.get_recorded_pronouns() == HE_HIM ? "nephew" : "niece"
 	return null
 
 
@@ -468,7 +527,7 @@
 	// Check if other is grandparent of src
 	for(var/datum/family_member/parent in parents)
 		if(other in parent.parents)
-			if(other.person?.pronouns == HE_HIM)
+			if(other.get_recorded_pronouns() == HE_HIM)
 				return "grandfather"
 			else
 				return "grandmother"
@@ -478,7 +537,7 @@
 	// Check if other is grandchild of src
 	for(var/datum/family_member/child in children)
 		if(other in child.children)
-			if(other.person?.pronouns == HE_HIM)
+			if(other.get_recorded_pronouns() == HE_HIM)
 				return "grandson"
 			else
 				return "granddaughter"
@@ -501,7 +560,7 @@
 	for(var/datum/family_member/parent in parents)
 		for(var/datum/family_member/grandparent in parent.parents)
 			if(other in grandparent.parents)
-				if(other.person?.pronouns == HE_HIM)
+				if(other.get_recorded_pronouns() == HE_HIM)
 					return "great-grandfather"
 				else
 					return "great-grandmother"
@@ -510,14 +569,14 @@
 	for(var/datum/family_member/child in children)
 		for(var/datum/family_member/grandchild in child.children)
 			if(other in grandchild.children)
-				if(other.person?.pronouns == HE_HIM)
+				if(other.get_recorded_pronouns() == HE_HIM)
 					return "great-grandson"
 				else
 					return "great-granddaughter"
 
 	return null
 
-/datum/heritage/New(mob/living/carbon/human/founder_person, new_name, majority_species)
+/datum/heritage/New(mob/living/carbon/human/founder_person, new_name, majority_species, mob/living/carbon/human/other_person)
 	if(majority_species)
 		dominant_species = majority_species
 		var/datum/species/S = new majority_species()
@@ -528,7 +587,7 @@
 		founder.generation = 0
 
 		if(!new_name)
-			housename = SurnameFormatting(founder_person)
+			housename = SurnameFormatting(founder_person, other_person)
 		else
 			housename = new_name
 
@@ -537,7 +596,7 @@
 			dominant_species = founder_person?.dna?.species?.type
 
 /datum/heritage/proc/CreateFamilyMember(mob/living/carbon/human/person)
-	if(!ishuman(person))
+	if(!ishuman(person) || QDELETED(person))
 		return null
 
 	// Check if already in family
@@ -545,12 +604,18 @@
 		if(existing.person == person)
 			return existing
 
+	if(!person.pronouns)
+		if(person.gender == MALE)
+			person.pronouns = HE_HIM
+		else
+			person.pronouns = SHE_HER
 	var/datum/family_member/new_member = new(person, src)
 	members += new_member
 	person?.family_datum = src
 
 	AddFamilyIcon(person)
 	LateJoinAddToUI(person)
+	person.ShowFamilyUI()
 
 	return new_member
 
@@ -600,6 +665,8 @@
 	return TRUE
 
 /datum/heritage/proc/GetFamilyMember(mob/living/carbon/human/person)
+	if(!person)
+		return null
 	for(var/datum/family_member/member in members)
 		if(member.person == person)
 			return member
@@ -622,7 +689,7 @@
 	var/p_He = lookee.p_they(TRUE)
 	var/relationship_text = "[p_He] is my [relationship]"
 
-	if(lookee_member.adoption_status && (relationship in list("son", "daughter", "child")))
+	if(lookee_member.adoption_status && (relationship in list("son", "daughter", "child", "brother", "sister")))
 		relationship_text += " (adopted)"
 
 	return span_love(span_bold("[relationship_text]."))
@@ -663,6 +730,12 @@
 						name_color = "FFD700"
 					if("husband", "wife")
 						name_color = "FF69B4"
+					if("lover")
+						name_color = "DC143C"
+					if("cousin")
+						name_color = "FFA500"
+					if("friend")
+						name_color = "40E0D0"
 			if(member.adoption_status)
 				status_text = " (Adopted)"
 			if(member.spouses.len)
@@ -670,17 +743,19 @@
 				for(var/datum/family_member/spouse in member.spouses)
 					if(spouse_names)
 						spouse_names += ", "
-					spouse_names += spouse.person?.real_name
+					spouse_names += spouse.get_recorded_name()
 				status_text += " (Married to: [spouse_names])"
 			relation_text = uppertext(relation_text)
 
 			. += "<B><font color=#[name_color];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>\
-				[member.person?.real_name]</font></B> <B>[relation_text]</B> [status_text]<BR>"
+				[member.get_recorded_name()]</font></B> <B>[relation_text]</B> [status_text]<BR>"
 		. += "<BR>"
 
 	. += "----------<br>"
 
 /datum/heritage/proc/GetMemberForPerson(mob/living/carbon/human/P)
+	if(!P)
+		return null
 	for(var/datum/family_member/member in members)
 		if(member.person == P)
 			return member
@@ -712,9 +787,9 @@
 	popup.open()
 
 /datum/heritage/proc/SpeciesCalculation(mob/living/carbon/human/child, mob/living/carbon/human/parent1, mob/living/carbon/human/parent2)
-	var/datum/species/child_species = child.dna?.species
-	var/datum/species/dad_species = parent1.dna?.species
-	var/datum/species/mom_species = parent2.dna?.species
+	var/datum/species/child_species = child?.dna?.species
+	var/datum/species/dad_species = parent1?.dna?.species
+	var/datum/species/mom_species = parent2?.dna?.species
 
 	if(!child_species || !dad_species || !mom_species)
 		return FALSE
@@ -746,18 +821,15 @@
 
 	return FALSE
 
-/datum/heritage/proc/SurnameFormatting(mob/living/carbon/human/person)
-	var/surname2use
-	var/index = findtext(person?.real_name, " ")
+GLOBAL_LIST_INIT(name_titles, list("Ser", "Dame", "Sister", "Brother", "Prelate", "Devotee", "Votary", "Lord", "Lady"))
+
+/datum/heritage/proc/SurnameFormatting(mob/living/carbon/human/person, mob/living/carbon/human/other)
 	person?.original_name = person?.real_name
-	if(!index)
-		surname2use = person?.dna?.species?.random_surname()
-	else
-		if(findtext(person?.real_name, " of ") || findtext(person?.real_name, " the "))
-			surname2use = person?.dna?.species?.random_surname()
-		else
-			surname2use = copytext(person?.real_name, index)
-	return surname2use
+	for(var/mob/living/carbon/human/candidate in list(person, other))
+		var/index = findlasttext(candidate.real_name, " ")
+		if(index && !(copytext(candidate.real_name, 1, index) in GLOB.name_titles) && !findtext(candidate.real_name, " of ") && !findtext(candidate.real_name, " the "))
+			return copytext(candidate.real_name, index)
+	return person?.dna?.species?.random_surname()
 
 /datum/heritage/proc/ApplyUI(mob/living/carbon/human/iconer, toggle_true = FALSE)
 	if(!iconer.client)
@@ -773,7 +845,7 @@
 /datum/heritage/proc/LateJoinAddToUI(mob/living/carbon/human/new_fam)
 	for(var/datum/family_member/member in members)
 		var/mob/living/carbon/human/H = member.person
-		if(H && H.family_UI && H.client && H != new_fam)
+		if(H && H.client && H != new_fam)
 			if(new_fam in family_icons)
 				H.client.images.Add(family_icons[new_fam])
 
@@ -785,11 +857,27 @@
 	var/icon_state = member.adoption_status ? "adopted" : "related"
 	var/image/I = new('icons/relations.dmi', loc = famicon, icon_state = icon_state)
 
-	if(famicon in family_icons)
-		family_icons.Remove(famicon)
+	RemoveFamilyIcon(famicon)
 	family_icons[famicon] = I
 
 	return TRUE
+
+/datum/heritage/proc/RemoveFamilyIcon(mob/living/carbon/human/famicon)
+	var/image/old_icon = family_icons[famicon]
+	family_icons -= famicon
+	clear_family_indicator(old_icon)
+
+/// Viewers may have changed bodies since the image was shown. Remove this image only, from every client.
+/proc/clear_family_indicator(image/indicator)
+	if(!indicator)
+		return
+	for(var/client/viewer in GLOB.clients)
+		viewer.images -= indicator
+	indicator.loc = null
+
+/mob/living/carbon/human/proc/clear_spouse_indicator()
+	clear_family_indicator(spouse_indicator)
+	spouse_indicator = null
 
 /mob/living/carbon/human/verb/ReturnFamilyList()
 	set name = "List Family"
@@ -800,29 +888,17 @@
 		if(istype(role, /datum/job))
 			var/datum/job/J = role
 			title = J.get_informed_title(spouse_mob)
-		to_chat(src, span_info("[spouse_mob.real_name] the [spouse_mob.dna.species.name] [title] is your lover."))
+		to_chat(src, span_info("[spouse_mob.real_name] the [spouse_mob.dna?.species?.name] [title] is your lover."))
 	if(family_datum)
 		family_datum.ListFamily(src)
 	else
 		to_chat(src, "You're not part of any notable family.")
 
-/mob/living/carbon/human/verb/ToggleFamilyUI()
-	set name = "Family UI"
-	set category = "IC"
-	ShowFamilyUI(FALSE)
-
-/mob/living/carbon/human/proc/ShowFamilyUI(silent)
+/mob/living/carbon/human/proc/ShowFamilyUI()
 	if(spouse_mob)
-		ApplySpouseUI(family_UI)
+		ApplySpouseUI()
 	if(family_datum)
-		family_datum.ApplyUI(src, family_UI)
-	else if(!silent)
-		to_chat(src, "You're not part of any notable family.")
-
-	family_UI = !family_UI
-
-	if(!silent)
-		to_chat(src, "FamilyUI Toggled [family_UI ? "On" : "Off"]")
+		family_datum.ApplyUI(src)
 
 /mob/living/carbon/human/proc/ApplySpouseUI(toggle_true = FALSE)
 	if(!spouse_mob || !client)

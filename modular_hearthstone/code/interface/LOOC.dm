@@ -92,8 +92,13 @@
 				recipient_choices += L
 
 	var/recipient_choice = input(src, "Pick a target?", "SLOOC") in recipient_choices
-	if(!recipient_choice)
+	// The sender can disconnect or change bodies while the recipient picker is open.
+	if(!src || QDELETED(S) || mob != S || S.client != src || !recipient_choice)
 		return
+	if(ismob(recipient_choice))
+		var/mob/recipient_mob = recipient_choice
+		if(QDELETED(recipient_mob))
+			return
 
 	mob.log_talk(msg, LOG_LOOC)
 
@@ -114,14 +119,14 @@
 			recipient_admin_label = recipient_label
 
 	// Both links, so a SLOOC line can shut down SLOOC alone or LOOC alongside it
-	var/mute_slooc_link = "<A href='?_src_=holder;[HrefToken()];mute=[s_ckey];mute_type=[MUTE_SLOOC]'><font color='[(prefs.muted & MUTE_SLOOC) ? "red" : "blue"]'>\[MUTE SLOOC\]</font></a>"
-	var/mute_looc_link = "<A href='?_src_=holder;[HrefToken()];mute=[s_ckey];mute_type=[MUTE_LOOC]'><font color='[(prefs.muted & MUTE_LOOC) ? "red" : "blue"]'>\[MUTE LOOC\]</font></a>"
+	var/mute_slooc_link = "<A href='?_src_=holder;[HrefToken(TRUE)];mute=[s_ckey];mute_type=[MUTE_SLOOC]'><font color='[(prefs.muted & MUTE_SLOOC) ? "red" : "blue"]'>\[MUTE SLOOC\]</font></a>"
+	var/mute_looc_link = "<A href='?_src_=holder;[HrefToken(TRUE)];mute=[s_ckey];mute_type=[MUTE_LOOC]'><font color='[(prefs.muted & MUTE_LOOC) ? "red" : "blue"]'>\[MUTE LOOC\]</font></a>"
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)] [mute_slooc_link] [mute_looc_link]"
 	var/prefix_text = span_prefix("[pfx]:")
 
-	var/msg_reg = "<font color='#9DCCFF'><b>[prefix_text] <EM>[s_name] → [recipient_label]:</EM> <span class='message'>[msg]</span></b></font>"
-	var/msg_adm = "<font color='#9DCCFF'><b>[prefix_text] <EM>[s_name][admin_info] → [recipient_admin_label]:</EM> <span class='message'>[msg]</span></b></font>"
-	var/msg_rem = "<font color='#2F74A8'><b>(R) [prefix_text] <EM>[s_name][admin_info] → [recipient_admin_label]:</EM> <span class='message'>[msg]</span></b></font>"
+	var/msg_reg = span_slooc("[prefix_text] [s_name] → [recipient_label]: [msg]")
+	var/msg_adm = span_adminobserverslooc("[prefix_text] [s_name][admin_info] → [recipient_admin_label]: [msg]")
+	var/msg_rem = span_adminslooc("(R) [prefix_text] [s_name][admin_info] → [recipient_admin_label]: [msg]")
 
 	var/list/seen = list()
 
@@ -137,7 +142,7 @@
 			SEND_SOUND(C, sound('sound/misc/subtle_looc.ogg', volume = max(C.prefs.mastervol * 0.5, 0)))
 			seen[C] = TRUE
 			var/outgoing_msg = ((C in GLOB.admins) && (C.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
-			to_chat(C, outgoing_msg)
+			to_chat(C, outgoing_msg, MESSAGE_TYPE_SLOOC)
 	else
 		var/mob/target = recipient_choice
 		if(get_dist(get_turf(target), get_turf(S)) > distance)
@@ -148,19 +153,19 @@
 			SEND_SOUND(target_client, sound('sound/misc/subtle_looc.ogg', volume = max(target_client.prefs.mastervol * 0.5, 0)))
 			seen[target_client] = TRUE
 			var/target_msg = ((target_client in GLOB.admins) && (target_client.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
-			to_chat(target_client, target_msg)
+			to_chat(target_client, target_msg, MESSAGE_TYPE_SLOOC)
 
 		if((prefs.chat_toggles & CHAT_OOC) && !(src in seen))
 			SEND_SOUND(src, sound('sound/misc/subtle_looc.ogg', volume = max(prefs.mastervol * 0.5, 0)))
 			seen[src] = TRUE
 			var/self_msg = ((src in GLOB.admins) && (prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
-			to_chat(src, self_msg)
+			to_chat(src, self_msg, MESSAGE_TYPE_SLOOC)
 
 	for(var/client/C in GLOB.admins)
 		if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
 			continue
 
-		to_chat(C, msg_rem)
+		to_chat(C, msg_rem, MESSAGE_TYPE_SLOOC)
 
 /client/proc/do_looc(msg as text, wp)
 	if(!msg)
@@ -226,9 +231,9 @@
 
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)] <A href='?_src_=holder;[HrefToken()];mute=[s_ckey];mute_type=[MUTE_LOOC]'><font color='[(prefs.muted & MUTE_LOOC) ? "red" : "blue"]'>\[MUTE\]</font></a>"
 
-	var/msg_reg = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name]:</EM> <span class='message'>[msg]</span></b></font>"
-	var/msg_adm = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
-	var/msg_rem = "<font color='#003458'><b>(R) <span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
+	var/msg_reg = span_looc("[pfx]: [s_name]: [msg]")
+	var/msg_adm = span_adminobserverlooc("[pfx]: [s_name][admin_info]: [msg]")
+	var/msg_rem = span_adminlooc("(R)[pfx]: [s_name][admin_info]: [msg]")
 
 	var/list/hearers = wp ? get_hearers_in_range(7, S) : get_hearers_in_view(7, S)
 	var/list/seen = list()
@@ -240,10 +245,10 @@
 		
 		seen[C] = TRUE
 		var/outgoing_msg = ((C in GLOB.admins) && (C.prefs.admin_chat_toggles & CHAT_ADMINLOOC)) ? msg_adm : msg_reg
-		to_chat(C, outgoing_msg)
+		to_chat(C, outgoing_msg, MESSAGE_TYPE_LOOC)
 
 	for(var/client/C in GLOB.admins)
 		if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
 			continue
 		
-		to_chat(C, msg_rem)
+		to_chat(C, msg_rem, MESSAGE_TYPE_LOOC)

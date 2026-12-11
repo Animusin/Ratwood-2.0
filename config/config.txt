@@ -5,6 +5,7 @@ $include dbconfig.txt
 $include comms.txt
 $include antag_rep.txt
 $include resources.txt
+$include sound.txt
 
 # You can use the @ character at the beginning of a config option to lock it from being edited in-game
 # Example usage:
@@ -304,10 +305,6 @@ ALLOW_HOLIDAYS
 ## Uncomment to show the names of the admin sending a pm from IRC instead of showing as a stealthmin.
 #SHOW_IRC_NAME
 
-## Defines the ticklimit for subsystem initialization (In percents of a byond tick). Lower makes world start smoother. Higher makes it faster.
-##This is currently a testing optimized setting. A good value for production would be 98.
-TICK_LIMIT_MC_INIT 98
-
 ##Defines the ticklag for the world. Ticklag is the amount of time between game ticks (aka byond ticks) (in 1/10ths of a second).
 ##	This also controls the client network update rate, as well as the default client fps
 TICKLAG 0.5
@@ -485,9 +482,6 @@ MINUTE_CLICK_LIMIT 400
 
 #CHANNEL_ANNOUNCE_NEW_GAME_MESSAGE A new round is beggining!!
 
-## Allow admin hrefs that don't use the new token system, will eventually be removed
-DEBUG_ADMIN_HREFS
-
 ###Master Controller High Pop Mode###
 
 ##The Master Controller(MC) is the primary system controlling timed tasks and events in SS13 (lobby timer, game checks, lighting updates, atmos, etc)
@@ -514,6 +508,29 @@ RESUME_AFTER_INITIALIZATIONS
 ## Uncomment to set the number of /world/Reboot()s before the DreamDaemon restarts itself. 0 means restart every round. Requires tgstation server tools.
 ROUNDS_UNTIL_HARD_RESTART 0
 
+## Enable automatic profiling - Byond 513.1506 and newer only.
+#AUTO_PROFILE
+
+## Determines the interval between each saved profiler snapshot (in deciseconds).
+#PROFILER_INTERVAL 3000
+
+## Threshold (in deciseconds) for real time between ticks before we start dumping profiles
+DRIFT_DUMP_THRESHOLD 40
+
+## How long to wait (in deciseconds) after a profile dump before logging another tickdrift sourced one
+DRIFT_PROFILE_DELAY 150
+
+## Tick-dilation percentage over the last 1s above which we start the sustained-TD timer.
+## Measured as (drift growth per real second) x world.tick_lag x 100.
+## 20 means "game advancing <=80% as fast as wall-clock" - egregious by our standards.
+SUSTAINED_TD_THRESHOLD_PCT 20
+
+## How long (in deciseconds) TD% must stay above SUSTAINED_TD_THRESHOLD_PCT before we dump a profile.
+SUSTAINED_TD_DURATION 200
+
+## Minimum gap (in deciseconds) between sustained-TD profile dumps. Set long to avoid the dump itself worsening the stall.
+SUSTAINED_TD_DELAY 1200
+
 
 ##Default view size, in tiles.
 ##	By default, this is 15x15, which gets simplified to 7 by byond
@@ -537,6 +554,10 @@ DEFAULT_VIEW_SQUARE 15x15
 ## 2 Puts Border Control into 'enforcing mode' and will have it deny connections that are not already whitelisted.
 BORDER_CONTROL 0
 
+## An object that fails to garbage collect is logged to qdel.log and left alive by default, because a hard
+## delete freezes the whole server while BYOND searches every object for references to it.
+## Uncomment to hard delete GC failures again, for example while hunting leaks on a test server.
+#GC_FAILURE_HARD_DELETES
+
 ## Uncomment to enable realistic combat mechanics (layered armor, armor gaps, aimed strikes, visor penalties, contextual crits, 4-stage paincrit).
 #REALISTIC_COMBAT
-

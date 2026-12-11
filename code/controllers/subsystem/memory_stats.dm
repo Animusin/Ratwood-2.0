@@ -3,16 +3,16 @@
 SUBSYSTEM_DEF(memory_stats)
 	name = "Memory Stats"
 	wait = 30 SECONDS
-	flags = SS_BACKGROUND
+	ss_flags = SS_BACKGROUND
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
 	/// RSS (in MB) of the last sample, so admins/log readers can see the delta
 	var/last_rss_mb = 0
 	/// RSS in raw bytes of the last sample (float precision, ~256 byte granularity at the 4GB scale)
 	var/last_rss_bytes = 0
 
-/datum/controller/subsystem/memory_stats/Initialize(start_timeofday)
+/datum/controller/subsystem/memory_stats/Initialize()
 	can_fire = !CONFIG_GET(flag/disable_memory_stats)
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/memory_stats/fire(resumed)
 	log_memory_stats()
@@ -57,18 +57,34 @@ SUBSYSTEM_DEF(memory_stats)
 	var/delta = (isnull(rss_after) || isnull(rss_before)) ? "unknown" : round((rss_after - rss_before) / (1024 * 1024), 0.1)
 	WRITE_LOG(GLOB.world_mem_log, "MEMMAP: [stage] [map_path] delta_mb=[delta] time_s=[(REALTIMEOFDAY - start_time) / 10]")
 
+/**
+ * Writes process memory and point ambience cache counts to the memory log.
+ *
+ * Process working set includes more than the sound system. Cache entry and key counts describe
+ * cache size, not allocated bytes.
+ */
 /datum/controller/subsystem/memory_stats/proc/log_memory_stats()
 	var/list/out = list()
 
 	var/rss_bytes = get_process_rss_bytes()
 	if(!isnull(rss_bytes))
 		var/rss = round(rss_bytes / (1024 * 1024), 0.1)
+		out += "rss_scope=[world.system_type == UNIX ? "this_process" : "all_dd_processes"]"
 		out += "rss_mb=[rss]"
 		out += "rss_bytes=[num2text(rss_bytes, 12)]"
 		if(last_rss_mb && rss - last_rss_mb > 250)
 			message_admins("MEMORY: process RSS jumped [round(rss - last_rss_mb)]MB in [wait / (1 SECONDS)]s (now [rss]MB)")
 		last_rss_mb = rss
 		last_rss_bytes = rss_bytes
+
+	// Keep the controller's engine measurements next to queue sizes for transient lag reports.
+	// These are sampled values, not the peak or average over this logger's 30-second interval.
+	out += "world_time_ds=[world.time]"
+	out += "cpu_pct=[round(world.cpu, 0.1)]"
+	out += "map_cpu_pct=[round(world.map_cpu, 0.1)]"
+	out += "mc_iteration=[Master.iteration]"
+	out += "gc_cost_ms=[round(SSgarbage.cost, 0.1)]"
+	out += "mobs_cost_ms=[round(SSmobs.cost, 0.1)]"
 
 	out += "world_contents=[length(world.contents)]"
 	out += "clients=[length(GLOB.clients)]"
@@ -87,9 +103,21 @@ SUBSYSTEM_DEF(memory_stats)
 
 	// garbage: failed hard deletes pin memory; a growing queue means qdel's harddelling too much
 	out += "gc_totaldels=[SSgarbage.totaldels]"
+	out += "gc_totalleaks=[SSgarbage.totalleaks]"
 	out += "gc_totalgcs=[SSgarbage.totalgcs]"
 	for(var/i in 1 to length(SSgarbage.queues))
 		out += "gc_queue[i]=[length(SSgarbage.queues[i])]"
+
+	out += "pa_tile_keys=[length(SSpoint_ambience.tile_cache)]"
+	out += "pa_tile_live=[SSpoint_ambience.tile_cache_entries]"
+	out += "pa_history_fields=[length(SSpoint_ambience.source_change_history)]"
+	out += "pa_fading=[length(SSpoint_ambience.fading)]"
+	out += "pa_dirty_clients=[length(SSpoint_ambience.dirty_clients)]"
+	var/pa_index_cells = 0
+	for(var/list/floor_buckets as anything in SSpoint_ambience.buckets_by_z)
+		if(islist(floor_buckets))
+			pa_index_cells += length(floor_buckets)
+	out += "pa_index_cells=[pa_index_cells]"
 
 	// timers
 	out += "timer_buckets=[SStimer.bucket_count]"

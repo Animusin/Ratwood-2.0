@@ -197,7 +197,7 @@
 
 /datum/supply_pack/rogue/zybantine/makhaira
 	name = "Makhaira"
-	cost = 300
-	contains = list(/obj/item/rogueweapon/sword/short/messer)
+	cost = 105
+	contains = list(/obj/item/rogueweapon/sword/short/messer/bronze)
 	ship_qty_min = 2
 	ship_qty_max = 3

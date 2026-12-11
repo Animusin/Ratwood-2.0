@@ -3,6 +3,9 @@
  * SPDX-License-Identifier: MIT
  */
 
+/// How long a new window gets to load and send ready before we close it
+#define TGUI_WINDOW_STARTUP_TIMEOUT (30 SECONDS)
+
 /**
  * tgui datum (represents a UI).
  */
@@ -25,8 +28,8 @@
 	var/autoupdate = TRUE
 	/// If the UI has been initialized yet.
 	var/initialized = FALSE
-	/// Time of opening the window.
-	var/opened_at
+	/// The world.time this UI has to finish its first handshake by, set once in open()
+	var/initialization_deadline
 	/// Stops further updates when close() was called.
 	var/closing = FALSE
 	/// The status/visibility of the UI.
@@ -86,7 +89,7 @@
  * return bool - TRUE if a new pooled window is opened, FALSE in all other situations including if a new pooled window didn't open because one already exists.
  */
 /datum/tgui/proc/open()
-	if(!user.client)
+	if(closing || QDELETED(user) || QDELETED(src_object) || !user.client)
 		return FALSE
 	var/client/opening_client = user.client
 	if(window)
@@ -97,9 +100,9 @@
 	window = SStgui.request_pooled_window(user)
 	if(!window)
 		return FALSE
-	opened_at = world.time
 	window.acquire_lock(src)
 	if(!window.is_ready())
+		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
 		window.initialize(
 			strict_mode = TRUE,
 			fancy = TRUE, // user.client.prefs.read_preference(/datum/preference/toggle/tgui_fancy),
@@ -107,6 +110,7 @@
 				get_asset_datum(/datum/asset/simple/tgui),
 			))
 	else
+		initialization_deadline = world.time + TGUI_PING_TIMEOUT
 		window.send_message("ping")
 	if(QDELETED(src) || closing)
 		return FALSE
@@ -160,10 +164,11 @@
 		// the error message properly.
 		window.release_lock()
 		window.close(can_be_suspended)
-		src_object.ui_close(user)
+		if(!QDELETED(src_object))
+			src_object.ui_close(user)
 		SStgui.on_close(src)
 
-		if(user.client)
+		if(user?.client)
 			terminate_byondui_elements()
 
 	state = null
@@ -225,7 +230,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_full_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(closing || QDELETED(user) || QDELETED(src_object) || QDELETED(window) || !user.client || !initialized)
 		return
 	if(!COOLDOWN_FINISHED(src, refresh_cooldown))
 		refreshing = TRUE
@@ -248,7 +253,7 @@
  * optional force bool Send an update even if UI is not interactive.
  */
 /datum/tgui/proc/send_update(custom_data, force)
-	if(!user.client || !initialized || closing)
+	if(closing || QDELETED(user) || QDELETED(src_object) || QDELETED(window) || !user.client || !initialized)
 		return
 	var/should_update_data = force || status >= UI_UPDATE
 	window.send_message("update", get_payload(
@@ -275,16 +280,16 @@
 		"window" = list(
 			"key" = window_key,
 			"size" = window_size,
-			"fancy" = user.client.prefs.tgui_fancy,
-			"locked" = user.client.prefs.tgui_lock,
-			"theme" = user.client.prefs.tgui_theme,
-			"parchment_skin" = user.client.prefs.parchment_skin,
+			"fancy" = user.client?.prefs?.tgui_fancy,
+			"locked" = user.client?.prefs?.tgui_lock,
+			"theme" = user.client?.prefs?.tgui_theme,
+			"parchment_skin" = user.client?.prefs?.parchment_skin,
 			"scale" = TRUE,
 		),
 		"client" = list(
-			"ckey" = user.client.ckey,
-			"address" = user.client.address,
-			"computer_id" = user.client.computer_id,
+			"ckey" = user.client?.ckey,
+			"address" = user.client?.address,
+			"computer_id" = user.client?.computer_id,
 		),
 		"user" = list(
 			"name" = "[user]",
@@ -310,13 +315,16 @@
 /datum/tgui/process(seconds_per_tick, force = FALSE)
 	if(closing)
 		return
+	if(QDELETED(src_object) || QDELETED(user) || QDELETED(window))
+		close(can_be_suspended = FALSE)
+		return
 	var/datum/host = src_object.ui_host(user)
 	// If the object or user died (or something else), abort.
 	if(QDELETED(src_object) || QDELETED(host) || QDELETED(user) || QDELETED(window))
 		close(can_be_suspended = FALSE)
 		return
 	// Validate ping
-	if(!initialized && world.time - opened_at > TGUI_PING_TIMEOUT)
+	if(!initialized && world.time > initialization_deadline)
 		log_tgui(user, "Error: Zombie window detected, closing.",
 			window = window,
 			src_object = src_object)
@@ -341,7 +349,10 @@
  */
 /datum/tgui/proc/process_status()
 	var/prev_status = status
-	status = src_object.ui_status(user, state)
+	if(closing || QDELETED(src_object) || QDELETED(user))
+		status = UI_CLOSE
+	else
+		status = src_object.ui_status(user, state)
 	return prev_status != status
 
 /**
@@ -350,6 +361,8 @@
  * Callback for handling incoming tgui messages.
  */
 /datum/tgui/proc/on_message(type, list/payload, list/href_list)
+	if(closing || QDELETED(src_object) || QDELETED(user))
+		return FALSE
 	// Pass act type messages to ui_act
 	if(type && copytext(type, 1, 5) == "act/")
 		var/act_type = copytext(type, 5)
@@ -357,8 +370,7 @@
 			window = window,
 			src_object = src_object)
 		process_status()
-		on_act_message(act_type, payload, state)
-		// DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(on_act_message), act_type, payload, state))
+		DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(on_act_message), act_type, payload, state))
 		return FALSE
 	switch(type)
 		if("ready")
@@ -400,3 +412,5 @@
 		return
 	if(src_object.ui_act(act_type, payload, src, state))
 		SStgui.update_uis(src_object)
+
+#undef TGUI_WINDOW_STARTUP_TIMEOUT

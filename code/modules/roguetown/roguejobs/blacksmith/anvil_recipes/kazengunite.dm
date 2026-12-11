@@ -34,9 +34,9 @@
 	display_category = ITEM_CAT_ARMOR_NECK
 
 /datum/anvil_recipe/kazengunite/samsibsa
-	name = "Samsibsa Scaleplate (+1 Half-Plate, Steel, +2 Steel, +2 Cured Leather)"
-	additional_items = list(/obj/item/clothing/suit/roguetown/armor/plate, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/natural/hide/cured, /obj/item/natural/hide/cured)
-	created_item = /obj/item/clothing/suit/roguetown/armor/plate/full/samsibsa
+	name = "Samsibsa Scaleplate (+1 Hansimhae Cuirass, +1 Steel, +2 Cloth)"
+	additional_items = list(/obj/item/clothing/suit/roguetown/armor/brigandine/haraate, /obj/item/ingot/steel, /obj/item/natural/cloth, /obj/item/natural/cloth)
+	created_item = /obj/item/clothing/suit/roguetown/armor/brigandine/samsibsa
 	max_progress = 200
 	display_category = ITEM_CAT_ARMOR_CHESTPIECES
 
@@ -53,6 +53,15 @@
 	i_type = "Weapons"
 	req_blade = /obj/item/blade/steel_sword
 	created_item = /obj/item/rogueweapon/sword/long/kriegmesser/ssangsudo
+	display_category = ITEM_CAT_WEAPONS_SWORDS
+
+/datum/anvil_recipe/kazengunite/nodachi
+	name = "Nodachi (+2 Steel)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel)
+	appro_skill = /datum/skill/craft/weaponsmithing
+	i_type = "Weapons"
+	req_blade = /obj/item/blade/steel_sword
+	created_item = /obj/item/rogueweapon/greatsword/nodachi
 	display_category = ITEM_CAT_WEAPONS_SWORDS
 
 // I do not know why the kazen craftbook is so limited, so here is some more stuff because YAAAY more kazen stuff! //

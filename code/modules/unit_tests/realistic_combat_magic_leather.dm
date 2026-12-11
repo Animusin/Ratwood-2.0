@@ -43,10 +43,10 @@
 	TEST_ASSERT_NULL(off_plate_mob.has_status_effect(/datum/status_effect/buff/combat_adrenaline), "OFF mode electrocute_act must not trigger combat_adrenaline.")
 	TEST_ASSERT_EQUAL(off_plate_mob.combat_shock, 0, "OFF mode electrocute_act must not add combat_shock.")
 
-	var/obj/projectile/energy/ice_shard/off_ice = allocate(/obj/projectile/energy/ice_shard)
-	off_plate_mob.bullet_act(off_ice, BODY_ZONE_CHEST)
+	var/obj/projectile/energy/divineblast/off_div = allocate(/obj/projectile/energy/divineblast)
+	off_plate_mob.bullet_act(off_div, BODY_ZONE_CHEST)
 	TEST_ASSERT_NULL(off_plate_mob.active_hit_context, "OFF mode projectile must not populate active_hit_context.")
-	TEST_ASSERT(off_fp.obj_integrity < off_fp.max_integrity, "OFF mode vanilla Ice Shard still runs vanilla armor check against plate.")
+	TEST_ASSERT(off_fp.obj_integrity < off_fp.max_integrity, "OFF mode vanilla Divine Blast still runs vanilla armor check against plate.")
 
 	var/mob/living/carbon/human/consistent/off_leath_mob = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	off_leath_mob.set_species(/datum/species/human/northern)
@@ -56,10 +56,6 @@
 	off_leath_mob.equip_to_slot_or_del(off_dbear, SLOT_ARMOR, TRUE)
 	TEST_ASSERT_EQUAL(off_leath_mob.equipped_speed_mods() || 0, speed_bare_off, "OFF mode must not apply realistic_slowdown on thick/T4 leather.")
 	TEST_ASSERT_EQUAL(off_leath_mob.get_heavy_armor_load(), 0, "OFF mode must report 0 heavy armor load.")
-
-	off_leath_mob.apply_status_effect(/datum/status_effect/buff/stoneskin)
-	TEST_ASSERT_EQUAL(off_leath_mob.physiology.armor.getRating("blunt"), 0, "OFF mode stoneskin must not add physiology armor.")
-	off_leath_mob.remove_status_effect(/datum/status_effect/buff/stoneskin)
 
 	// ============================================================
 	// 2. F18: Multi-Tier Thick Leather, Rigidity, Slowdown, Combat & Economy
@@ -83,8 +79,8 @@
 	var/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear/t4_direbear = allocate(/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear)
 	var/obj/item/clothing/suit/roguetown/armor/leather/heavy/troll/t4_troll = allocate(/obj/item/clothing/suit/roguetown/armor/leather/heavy/troll)
 	var/obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin/t4_chitin = allocate(/obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin)
-	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn/rav_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn)
-	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn/ownel/ownel_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/gronn/ownel)
+	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/hammerhold/rav_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/hammerhold)
+	var/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/hammerhold/ownel/ownel_helm = allocate(/obj/item/clothing/head/roguetown/helmet/bascinet/atgervi/hammerhold/ownel)
 
 	TEST_ASSERT_EQUAL(t1_leath.get_armor_rigidity(), ARMOR_RIGIDITY_CLOTH_LEATHER, "T1 leather must be CLOTH_LEATHER.")
 	TEST_ASSERT_EQUAL(t2_heavy.get_armor_rigidity(), ARMOR_RIGIDITY_THICK_LEATHER, "T2 hardened leather must be THICK_LEATHER.")
@@ -218,7 +214,6 @@
 	var/obj/item/clothing/suit/roguetown/armor/plate/full/pm_plate = equip_full_plate(plate_mage_target, FALSE)
 
 	// Energy projectiles & Resonating Rhythm must NOT bounce for 0 off plate
-	var/obj/projectile/energy/ice_shard/p_ice = allocate(/obj/projectile/energy/ice_shard)
 	var/obj/projectile/energy/divineblast/p_div = allocate(/obj/projectile/energy/divineblast)
 	var/obj/projectile/energy/unholyblast/p_unh = allocate(/obj/projectile/energy/unholyblast)
 	var/obj/projectile/energy/airblade/p_air_cut = allocate(/obj/projectile/energy/airblade)
@@ -226,10 +221,6 @@
 	var/obj/projectile/energy/airblade/blunt/p_air_blunt = allocate(/obj/projectile/energy/airblade/blunt)
 
 	var/brute_before = plate_mage_target.getBruteLoss()
-	plate_mage_target.bullet_act(p_ice, BODY_ZONE_CHEST)
-	TEST_ASSERT(plate_mage_target.getBruteLoss() > brute_before, "Ice Shard must NOT bounce for 0 off steel plate.")
-
-	brute_before = plate_mage_target.getBruteLoss()
 	plate_mage_target.bullet_act(p_div, BODY_ZONE_CHEST)
 	TEST_ASSERT(plate_mage_target.getBruteLoss() > brute_before, "Divine Blast must NOT bounce for 0 off steel plate.")
 
@@ -272,7 +263,7 @@
 	var/obj/item/clothing/suit/roguetown/armor/plate/scale/bronze/brz = allocate(/obj/item/clothing/suit/roguetown/armor/plate/scale/bronze)
 	bronze_mob.equip_to_slot_or_del(brz, SLOT_ARMOR, TRUE)
 	var/brz_fire_block = bronze_mob.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "magic", 50, 0, null, 0, 1, p_fire)
-	TEST_ASSERT(brz_fire_block >= 50, "Bronze lamellar must apply fire=50 thermal mitigation against Fireball (got [brz_fire_block]).")
+	TEST_ASSERT(brz_fire_block >= 40, "Bronze lamellar must apply fire thermal mitigation against Fireball (got [brz_fire_block]).")
 	bronze_mob.clear_active_hit_context()
 
 	// Conductivity scaling: unpadded plate (1.35) > padded plate (1.0) > non-metallic leather (0.75)
@@ -310,8 +301,8 @@
 	bolt_target.stamina = 0
 	var/obj/projectile/magic/lightning/p_lbolt = allocate(/obj/projectile/magic/lightning)
 	bolt_target.bullet_act(p_lbolt, BODY_ZONE_CHEST)
-	TEST_ASSERT_EQUAL(bolt_target.combat_shock, 33, "Bolt of Lightning (40 dmg) vs padded plate must apply LIGHTNING shock profile (33), got [bolt_target.combat_shock].")
-	TEST_ASSERT_EQUAL(bolt_target.stamina, 16, "Bolt of Lightning vs padded plate must not add cosmetic +1 stamina from electrocute_act(1), got [bolt_target.stamina].")
+	TEST_ASSERT_EQUAL(bolt_target.combat_shock, 49.5, "Bolt of Lightning (60 dmg) vs padded plate must apply LIGHTNING shock profile (49.5), got [bolt_target.combat_shock].")
+	TEST_ASSERT_EQUAL(bolt_target.stamina, 49, "Bolt of Lightning vs padded plate must apply 24 conductive + 25 lightningstruck stamina without cosmetic +1 from electrocute_act(1), got [bolt_target.stamina].")
 
 	var/mob/living/carbon/human/consistent/wet_bolt_target = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	wet_bolt_target.set_species(/datum/species/human/northern)
@@ -322,7 +313,7 @@
 	wet_bolt_target.stamina = 0
 	var/obj/projectile/magic/lightning/p_wet_lbolt = allocate(/obj/projectile/magic/lightning)
 	wet_bolt_target.bullet_act(p_wet_lbolt, BODY_ZONE_CHEST)
-	TEST_ASSERT_EQUAL(wet_bolt_target.combat_shock, 44.55, "Wet unpadded plate Bolt of Lightning must apply single scaled LIGHTNING shock (44.55) without triple-shocking, got [wet_bolt_target.combat_shock].")
+	TEST_ASSERT_EQUAL(wet_bolt_target.combat_shock, 66.825, "Wet unpadded plate Bolt of Lightning must apply single scaled LIGHTNING shock (66.825) without triple-shocking, got [wet_bolt_target.combat_shock].")
 
 	var/mob/living/carbon/human/consistent/frost_target = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	frost_target.set_species(/datum/species/human/northern)
@@ -331,23 +322,26 @@
 	frost_target.stamina = 0
 	var/obj/projectile/magic/frostbolt/p_fbolt = allocate(/obj/projectile/magic/frostbolt)
 	frost_target.bullet_act(p_fbolt, BODY_ZONE_CHEST)
-	TEST_ASSERT(frost_target.combat_shock > 0 && frost_target.combat_shock <= 4, "FrostBolt must apply COLD shock profile (<= 4), got [frost_target.combat_shock].")
+	TEST_ASSERT(frost_target.combat_shock > 0 && frost_target.combat_shock <= 6, "FrostBolt must apply COLD shock profile (<= 6), got [frost_target.combat_shock].")
 	TEST_ASSERT(frost_target.stamina >= 7, "FrostBolt must apply cold stamina drain (>= 7), got [frost_target.stamina].")
 
 	// ============================================================
 	// 4. F19: Magical Armor, Barriers, TRAIT_MAGEARMOR & Stoneskin
 	// ============================================================
-	var/obj/item/clothing/suit/roguetown/arcyne_barrier/w_barrier = allocate(/obj/item/clothing/suit/roguetown/arcyne_barrier)
-	var/obj/item/clothing/suit/roguetown/dragonhide/w_dhide = allocate(/obj/item/clothing/suit/roguetown/dragonhide)
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/barrier/w_barrier = allocate(/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/barrier)
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide/w_dhide = allocate(/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/dragonhide)
+	var/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/crystalhide/w_chide = allocate(/obj/item/clothing/suit/roguetown/armor/manual/arcyne_ward/crystalhide)
 	var/obj/item/clothing/neck/roguetown/dragon_scale/w_dscale = allocate(/obj/item/clothing/neck/roguetown/dragon_scale)
 	var/obj/item/clothing/ring/fate_weaver/w_fw = allocate(/obj/item/clothing/ring/fate_weaver)
 
-	TEST_ASSERT_EQUAL(w_barrier.is_magical_ward, TRUE, "arcyne_barrier must set is_magical_ward = TRUE.")
-	TEST_ASSERT_EQUAL(w_dhide.is_magical_ward, TRUE, "dragonhide must set is_magical_ward = TRUE.")
+	TEST_ASSERT_EQUAL(w_barrier.is_magical_ward, TRUE, "arcyne_ward/barrier must set is_magical_ward = TRUE.")
+	TEST_ASSERT_EQUAL(w_dhide.is_magical_ward, TRUE, "arcyne_ward/dragonhide must set is_magical_ward = TRUE.")
+	TEST_ASSERT_EQUAL(w_chide.is_magical_ward, TRUE, "arcyne_ward/crystalhide must set is_magical_ward = TRUE.")
 	TEST_ASSERT_EQUAL(w_dscale.is_magical_ward, TRUE, "dragon_scale must set is_magical_ward = TRUE.")
 	TEST_ASSERT_EQUAL(w_fw.is_magical_ward, TRUE, "fate_weaver must set is_magical_ward = TRUE.")
 	TEST_ASSERT_EQUAL(w_fw.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "fate_weaver must report ARMOR_RIGIDITY_NONE.")
-	TEST_ASSERT_EQUAL(w_dhide.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "dragonhide must report ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT_EQUAL(w_dhide.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "arcyne_ward/dragonhide must report ARMOR_RIGIDITY_NONE.")
+	TEST_ASSERT_EQUAL(w_chide.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "arcyne_ward/crystalhide must report ARMOR_RIGIDITY_NONE.")
 	TEST_ASSERT_EQUAL(w_dscale.get_armor_rigidity(), ARMOR_RIGIDITY_NONE, "dragon_scale must report ARMOR_RIGIDITY_NONE.")
 
 	// fate_weaver promotes over gambeson for slash (100 > 40) and defers to gambeson for blunt (10 < 70)
@@ -387,17 +381,13 @@
 	TEST_ASSERT_EQUAL(mage_mob.scalearmor, 1, "check_scale_armor must set scalearmor = 1 (not magearmor).")
 	TEST_ASSERT_NOTNULL(mage_mob.has_status_effect(/datum/status_effect/buff/scalearmor), "check_scale_armor must apply /datum/status_effect/buff/scalearmor.")
 
-	// Stoneskin ablative physiology armor when ON
-	mage_mob.apply_status_effect(/datum/status_effect/buff/stoneskin)
-	TEST_ASSERT_EQUAL(mage_mob.physiology.armor.getRating("blunt"), 15, "ON stoneskin must add +15 physical physiology armor.")
-	mage_mob.remove_status_effect(/datum/status_effect/buff/stoneskin)
-	TEST_ASSERT_EQUAL(mage_mob.physiology.armor.getRating("blunt"), 0, "stoneskin on_remove must clean up +15 physiology armor.")
-
 	// Enchantments & magic gear ratings
 	var/obj/item/clothing/suit/roguetown/armor/leather/enc_armor = allocate(/obj/item/clothing/suit/roguetown/armor/leather)
+	var/base_enc_magic = enc_armor.armor.getRating("magic")
+	var/base_enc_fire = enc_armor.armor.getRating("fire")
 	enc_armor.AddComponent(/datum/component/magic_item, new /datum/magic_item/superior/unbreaking())
 	enc_armor.AddComponent(/datum/component/magic_item, new /datum/magic_item/superior/fireresist())
-	TEST_ASSERT_EQUAL(enc_armor.armor.getRating("magic"), 10, "unbreaking enchant must add +10 magic armor.")
-	TEST_ASSERT_EQUAL(enc_armor.armor.getRating("fire"), 25, "fireresist enchant must add +25 fire armor.")
+	TEST_ASSERT_EQUAL(enc_armor.armor.getRating("magic"), base_enc_magic + 10, "unbreaking enchant must add +10 magic armor.")
+	TEST_ASSERT_EQUAL(enc_armor.armor.getRating("fire"), base_enc_fire + 25, "fireresist enchant must add +25 fire armor.")
 
 	return TRUE

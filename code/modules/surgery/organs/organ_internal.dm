@@ -48,8 +48,8 @@
 	var/organ_dna_type = /datum/organ_dna
 	/// What food typepath should be used when eaten
 	var/food_type = /obj/item/reagent_containers/food/snacks/organ
-	/// Original owner of the organ, the one who had it inside them last
-	var/mob/living/carbon/last_owner = null
+	/// Internal-only organs delete when moved after insertion; no former body reference is needed.
+	var/has_been_owned = FALSE
 	/// Whether or not this organ should be regenerated at /datum/job/proc/equip() in _job.dm via /mob/living/carbon/proc/apply_organ_stuff()
 	var/should_regenerate = FALSE
 	/// Branded enslavement mark on this organ
@@ -75,7 +75,7 @@
 			qdel(replaced)
 
 	owner = M
-	last_owner = M
+	has_been_owned = TRUE
 	M.internal_organs |= src
 	M.internal_organs_slot[slot] = src
 	moveToNullspace()
@@ -91,7 +91,8 @@
 
 //Special is for instant replacement like autosurgeons
 /obj/item/organ/proc/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
-	SEND_SIGNAL(owner, COMSIG_MOB_ORGAN_REMOVED, src, special, drop_if_replaced)
+	if(owner)
+		SEND_SIGNAL(owner, COMSIG_MOB_ORGAN_REMOVED, src, special, drop_if_replaced)
 	owner = null
 	if(M)
 		M.internal_organs -= src
@@ -110,7 +111,7 @@
 //	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/forceMove(atom/destination)
-	if((organ_flags & ORGAN_INTERNAL_ONLY) && last_owner)
+	if((organ_flags & ORGAN_INTERNAL_ONLY) && has_been_owned)
 		qdel(src)
 		return
 	..()
@@ -226,7 +227,6 @@
 		// The special flag is important, because otherwise mobs can die
 		// while undergoing transformation into different mobs.
 		Remove(owner, special=TRUE)
-	last_owner = null
 	STOP_PROCESSING(SSobj, src)
 	return ..()
 
@@ -313,7 +313,7 @@
 		return
 
 	if(accessory_type)
-		var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+		var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(get_render_accessory_type())
 		var/list/appearances = accessory?.get_appearance(src, bodypart, accessory_colors)
 		if(!appearances)
 			return
@@ -334,13 +334,17 @@
 		bodypart_overlays(organ_overlay)
 		return organ_overlay
 
+/// Rendering may select body-compatible art without rewriting the organ's saved appearance.
+/obj/item/organ/proc/get_render_accessory_type()
+	return accessory_type
+
 /obj/item/organ/proc/get_icon_cache_key(obj/item/bodypart/bodypart)
 	return jointext(list(
 		bodypart_icon,
 		bodypart_icon_state,
 		bodypart_layer,
 		color,
-		accessory_type,
+		get_render_accessory_type(),
 		accessory_colors
 	), "-")
 

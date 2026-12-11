@@ -106,6 +106,8 @@
 	var/list/peopleknowme = list()
 
 	var/plevel_req = 0
+	/// Paid once when a character is created, not when preferences or slots are selected.
+	var/triumph_entry_cost = 0
 	var/min_pq = 0
 	var/max_pq = 0
 	var/round_contrib_points = 0 //Each 10 contributor points counts as 1 PQ, up to 10 PQ.
@@ -238,6 +240,9 @@
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
 
+	var/mob/living/carbon/human/human_mob = H
+	human_mob.check_secret_passphrases(M)
+
 	if(length(job_stats))
 		for(var/stat in job_stats)
 			H.change_stat(stat, job_stats[stat])
@@ -291,7 +296,7 @@
 			SStreasury.grant_estate_income(H, noble_income, TRUE)
 
 	if(show_in_credits)
-		SScrediticons.processing += H
+		SScrediticons.queue_capture(H)
 
 	if(cmode_music)
 		H.cmode_music = cmode_music
@@ -300,8 +305,8 @@
 		H.social_rank = social_rank
 	if(istype(H, /mob/living/carbon/human))
 		var/mob/living/carbon/human/Hu = H
-		if(Hu.familytree_pref != FAMILY_NONE && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H, Hu.familytree_pref), 5 SECONDS)
+		if(Hu.family_id && !Hu.family_datum)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)
@@ -321,29 +326,6 @@
 		hugboxify_for_class_selection(H)
 
 	log_admin("[department] >> [H.key]/([H.real_name]) has joined as [H.mind.assigned_role].")
-
-/mob/living/carbon/human/proc/add_credit(generate_for_adv_class = FALSE) //Evil code to get the proper image for adv classes after they spawn in.
-	if(!mind || !client)
-		return
-	var/thename = "[real_name]"
-	var/datum/job/J = SSjob.GetJob(mind.assigned_role)
-	var/used_title = get_role_title()
-
-	GLOB.credits_icons[thename] = list()
-	var/client/C = client
-	var/datum/preferences/P = C.prefs
-	var/icon/I
-	if(generate_for_adv_class)
-		I = get_flat_human_icon(null, J, P, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH), human_gear_override = src)
-	else if (P)
-		I = get_flat_human_icon(null, J, P, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH))
-	if(I)
-		var/icon/female_s = icon("icon"='icons/mob/clothing/under/masking_helpers.dmi', "icon_state"="credits")
-		I.Blend(female_s, ICON_MULTIPLY)
-		I.Scale(96,96)
-		GLOB.credits_icons[thename]["title"] = used_title
-		GLOB.credits_icons[thename]["icon"] = I
-		GLOB.credits_icons[thename]["vc"] = voice_color
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 
@@ -365,6 +347,13 @@
 /// Automatic/configured limit before any administrator override.
 /datum/job/proc/get_default_position_limit(latejoin = FALSE)
 	return latejoin ? total_positions : spawn_positions
+
+/// Exact job types only: Court Agent and other descendants do not inherit this perk.
+/datum/job/proc/supports_scientist_slot_bypass()
+	return type == /datum/job/roguetown/adventurer || type == /datum/job/roguetown/mercenary
+
+/datum/job/proc/can_bypass_position_limit(client/player, refresh = FALSE)
+	return supports_scientist_slot_bypass() && player?.has_scientist_subscription(refresh)
 
 /datum/job/proc/set_admin_position_limit(new_limit)
 	if(!isnum(new_limit))
@@ -582,8 +571,6 @@
 					for(var/stat in adv_ref.adv_stat_ceiling)
 						dat += "["[capitalize(stat)]: <b>\Roman[adv_ref.adv_stat_ceiling[stat]]</b>"] | "
 					dat += "<i><br>Regardless of your statpacks or race choice, you will not be able to exceed these stats on spawn.</i></font>"
-				if(adv_ref.subclass_spellpoints > 0)
-					dat += "<font color = '#a3a7e0'>Starting Spellpoints: <b>[adv_ref.subclass_spellpoints]</b></font>"
 				if(length(adv_ref.subclass_languages))
 					dat += "<details><summary><i>Known Languages</i></summary>"
 					for(var/i in 1 to length(adv_ref.subclass_languages))
@@ -674,14 +661,75 @@
 		var/datum/browser/popup = new(usr, "classhelp", "<div style='text-align: center'>[title]</div>", nwidth = 475, nheight = height)
 		popup.set_content(dat.Join())
 		popup.open(FALSE)
-		if(winexists(usr, "classhelp"))
-			winset(usr, "classhelp", "focus=true")
+		// winexists() yields for the client's reply, during which a lobby player can join (leaving this mob) or disconnect.
+		// Talk to the client directly and re-check it afterwards.
+		var/client/viewer = usr?.client
+		if(viewer && winexists(viewer, "classhelp") && viewer)
+			winset(viewer, "classhelp", "focus=true")
+	if(href_list["jobsubclassinfo"])
+		var/list/dat = list()
+		for(var/adv in get_all_subclass_types())
+			var/datum/advclass/advpath = adv
+			var/datum/advclass/subclass = SSrole_class_handler.get_advclass_by_name(initial(advpath.name))
+			if(subclass.maximum_possible_slots != -1)
+				dat += "[subclass.name] — <b>"
+				if(subclass.total_slots_occupied >= subclass.maximum_possible_slots)
+					dat += "FULL!"
+				else
+					dat += "[subclass.total_slots_occupied] / [subclass.maximum_possible_slots]"
+				dat += "</b><br>"
+		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>[title]</div>", nwidth = 200, nheight = 300)
+		popup.set_content(dat.Join())
+		popup.open(FALSE)
+		var/client/viewer = usr?.client // see classhelp above: winexists() yields
+		if(viewer && winexists(viewer, "subclassslots") && viewer)
+			winset(viewer, "subclassslots", "focus=true")
+	if(href_list["jobadvincomp"])
+		var/mob/dead/D = usr
+		if(!isdead(D) || !D.client)
+			return
+		var/list/dat = list()
+		var/list/blocked = get_blocked_subclasses(D.client)
+		for(var/subname in blocked)
+			dat += "<font color = '#e4e1e1'><b>[subname]</b></font><br>"
+			for(var/pick in blocked[subname])
+				dat += "[pick]<br>"
+		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>Subclass Incompatibilities</div>", nwidth = 200, nheight = 300)
+		popup.set_content(dat.Join())
+		popup.open(FALSE)
+		var/client/viewer = usr?.client // see classhelp above: winexists() yields
+		if(viewer && winexists(viewer, "subclassslots") && viewer)
+			winset(viewer, "subclassslots", "focus=true")
 	. = ..()
 
+/datum/job/proc/get_blocked_subclasses(client/player)
+	. = list()
+	var/datum/preferences/prefs = player?.prefs
+	if(!prefs)
+		return
+	var/list/picks = list(prefs.virtue, prefs.virtuetwo)
+	for(var/adv in get_all_subclass_types())
+		var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[adv]
+		if(!length(subclass?.virtue_restrictions))
+			continue
+		var/list/hits = list()
+		for(var/datum/virtue/virtue as anything in picks)
+			for(var/restricted in subclass.virtue_restrictions)
+				if(istype(virtue, restricted))
+					hits |= virtue.name
+		if(length(hits))
+			.[subclass.name] = hits
+
+/datum/job/proc/get_all_subclass_types()
+	if(length(job_subclasses))
+		return job_subclasses
+	. = list()
+	for(var/ctag in advclass_cat_rolls)
+		for(var/datum/advclass/ctag_class as anything in SSrole_class_handler.sorted_class_categories[ctag])
+			. += ctag_class.type
+
 /datum/job/proc/has_limited_subclasses()
-	if(length(job_subclasses) <= 0)
-		return FALSE
-	for(var/adv in job_subclasses)
+	for(var/adv in get_all_subclass_types())
 		var/datum/advclass/subclass = adv
 		if(initial(subclass.maximum_possible_slots) != -1)
 			return TRUE

@@ -173,7 +173,8 @@
 	var/is_bled = FALSE
 	var/obj/effect/decal/cleanable/roguerune/rune_to_scribe = null
 	var/chosen_keyword
-
+	smeltresult = null
+	
 /obj/item/rogueweapon/huntingknife/idagger/silver/arcyne/Initialize(mapload)
 	. = ..()
 	filter(type="drop_shadow", x=0, y=0, size=2, offset=1, color=rgb(128, 0, 128, 1))
@@ -362,12 +363,27 @@
 	activate(user)
 
 /obj/item/clothing/ring/active/shimmeringlens/activate(mob/user)
-	ADD_TRAIT(user, TRAIT_XRAY_VISION, "[type]")
+	if(isliving(user))
+		var/mob/living/recipient = user
+		recipient.apply_status_effect(/datum/status_effect/shimmering_lens)
 
 /obj/item/clothing/ring/active/shimmeringlens/demagicify()
-	var/mob/living/user = usr
-	REMOVE_TRAIT(user, TRAIT_XRAY_VISION, "[type]")
 	active = FALSE
+
+// The recipient owns the duration, so losing or deleting the lens cannot strand X-ray vision.
+/datum/status_effect/shimmering_lens
+	id = "shimmering_lens"
+	duration = 30 SECONDS
+	tick_interval = -1
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = null
+
+/datum/status_effect/shimmering_lens/on_apply()
+	ADD_TRAIT(owner, TRAIT_XRAY_VISION, REF(src))
+	return TRUE
+
+/datum/status_effect/shimmering_lens/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_XRAY_VISION, REF(src))
 
 /obj/item/sendingstonesummoner/Initialize(mapload)
 	. = ..()
@@ -487,14 +503,14 @@
 		return
 
 	var/mob/living/simple_animal/hostile/retaliate/rogue/target = captive
+	var/summoner_name = user.real_name ? user.real_name : user.name
 	target.visible_message(span_warning("[src] is trying to bind [target.real_name]"))
 	if(do_after(user, 50, target = src) && binding == FALSE)
 		if(!target.ckey) //player is not inside body or has refused, poll for candidates
 			to_chat(user, span_notice("You attempt to bind the targetted summon to this plane."))
 			binding = TRUE
 			target.visible_message(span_warning("[target.real_name]'s body is entangled by glowing chains..."), runechat_message = TRUE)
-			var/list/candidates = pollCandidatesForMob("Do you want to play as a Mage's summon?", null, null, null, 100, target, POLL_IGNORE_MAGE_SUMMON)
-
+			var/list/candidates = pollCandidatesForMob("Do you want to play as [summoner_name]'s summoned [target.real_name]?", null, null, null, 100, target, POLL_IGNORE_MAGE_SUMMON)
 			// theres at least one candidate
 			if(LAZYLEN(candidates))
 				var/mob/C = pick(candidates)
@@ -532,3 +548,6 @@
 		to_chat(awakener, span_warning("Your summon did not select a valid name! Please wait as they try again.")) // more verbose than what sanitize_name might pass in it's error message
 		return custom_name(awakener, iteration++)
 	return chosen_name
+
+/obj/item/storage/magebag/starter
+	populate_contents = list()

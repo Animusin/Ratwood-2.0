@@ -5,12 +5,62 @@
 	status_type = STATUS_EFFECT_REPLACE
 	alert_type = null
 	var/needs_update_stat = FALSE
+	/// Only populated for pin-controlled stun/immobilize/knockdown; ordinary effects are unchanged.
+	var/list/pin_holds
+	var/non_pin_expiry = 0
+
+/// Track non-pin requests even when shorter than the current pin. Returns FALSE for the
+/// ordinary upstream path so callers retain their existing behavior without active pins.
+/datum/status_effect/incapacitating/proc/update_pin_duration(amount, operation, datum/pin_hold/source, new_effect = FALSE)
+	if(!pin_holds && !source)
+		return FALSE
+	if(!pin_holds)
+		pin_holds = list()
+		non_pin_expiry = new_effect ? world.time : duration
+	if(source)
+		pin_holds[source] = max(pin_holds[source], world.time + amount)
+		source.effects |= src
+	else
+		switch(operation)
+			if("max")
+				non_pin_expiry = max(non_pin_expiry, world.time + amount)
+			if("set")
+				non_pin_expiry = world.time + amount
+			if("add")
+				non_pin_expiry = max(world.time, non_pin_expiry) + amount
+	recalculate_pin_duration()
+	return TRUE
+
+/datum/status_effect/incapacitating/proc/recalculate_pin_duration()
+	duration = non_pin_expiry
+	for(var/datum/pin_hold/hold as anything in pin_holds)
+		duration = max(duration, pin_holds[hold])
+	if(duration <= world.time)
+		qdel(src)
+
+/datum/status_effect/incapacitating/proc/remove_pin_hold(datum/pin_hold/hold)
+	if(!pin_holds || !(hold in pin_holds))
+		return
+	pin_holds -= hold
+	hold.effects -= src
+	recalculate_pin_duration()
+	if(!length(pin_holds))
+		pin_holds = null
+
+/datum/status_effect/incapacitating/Destroy()
+	for(var/datum/pin_hold/hold as anything in pin_holds)
+		hold.effects -= src
+	pin_holds = null
+	return ..()
 
 /datum/status_effect/incapacitating/on_creation(mob/living/new_owner, set_duration, updating_canmove)
 	if(isnum(set_duration))
 		duration = set_duration
 	. = ..()
 	if(.)
+		if(ishuman(owner) && (istype(src, /datum/status_effect/incapacitating/knockdown) || istype(src, /datum/status_effect/incapacitating/paralyzed)))
+			var/mob/living/carbon/human/mount = owner
+			mount.dismount_on_forced_fall()
 		if(updating_canmove)
 			owner.update_mobility()
 			if(needs_update_stat)
@@ -81,6 +131,7 @@
 	var/mob/living/carbon/carbon_owner
 	var/mob/living/carbon/human/human_owner
 	var/sleptonground = FALSE
+	var/nightmare_time = 0
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -95,6 +146,8 @@
 			carbon_owner = owner
 		if(ishuman(owner))
 			human_owner = owner
+			if(prob(50) && has_world_trait(/datum/world_trait/zizo_strand) && !is_zizo(owner) && !owner.has_status_effect(/datum/status_effect/dream_teleport))
+				nightmare_time = world.time + rand(5 SECONDS, 30 SECONDS)
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(human_owner && human_owner.client)
@@ -108,6 +161,10 @@
 	return ..()
 
 /datum/status_effect/incapacitating/sleeping/tick()
+	if(nightmare_time && world.time >= nightmare_time)
+		nightmare_time = 0
+		send_to_dream(human_owner, /datum/status_effect/dream_teleport/strand/nightmare)
+		return
 	if(owner.maxHealth)
 		var/health_ratio = owner.health / owner.maxHealth
 		var/healing = -0.2
@@ -606,11 +663,27 @@
 	desc = "I used it. I must wait."
 	icon_state = "strikecd"
 
+/datum/status_effect/debuff/bindcd
+	id = "bindcd"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/bindcd
+	duration = 15 SECONDS
+
+/datum/status_effect/debuff/bindcd/on_creation(mob/living/new_owner, new_dur)
+	if(new_dur)
+		duration = new_dur
+	return ..()
+
+/atom/movable/screen/alert/status_effect/debuff/bindcd
+	name = "Bind Cooldown"
+	desc = "Can't expect the magic to work every time."
+	icon_state = "bindcd"
+
 //---- Special CD
 /datum/status_effect/debuff/specialcd
 	id = "specialcd"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/specialcd
 	duration = 30 SECONDS
+	status_type = STATUS_EFFECT_UNIQUE
 
 /datum/status_effect/debuff/specialcd/on_creation(mob/living/new_owner, new_dur)
 	if(new_dur)
@@ -618,7 +691,7 @@
 	return ..()
 
 /atom/movable/screen/alert/status_effect/debuff/specialcd
-	name = "Precise Strike Cooldown"
+	name = "Special Manoeuvre Cooldown"
 	desc = "I used it. I must wait."
 	icon_state = "strikecd"
 
@@ -893,8 +966,7 @@
 /datum/status_effect/debuff/mishap_sleepy/on_apply()
 	. = ..()
 	owner.eyesclosed = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in owner.hud_used.static_inventory)
-		eyet.update_icon(owner)
+	owner.update_eye_intent_hud()
 	owner.become_blind("eyelids")
 	owner.Sleeping(sleeping_amount)
 
@@ -967,3 +1039,41 @@
 	name = "Knockback Cooldown"
 	desc = "I have been knocked back recently by an attack and cannot be knocked back again"
 	icon_state = "debuff" // Placeholder
+
+/datum/status_effect/debuff/cast_disrupted
+	id = "cast_disrupted"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/cast_disrupted
+	duration = EXPOSED_CAST_LOCKOUT
+	status_type = STATUS_EFFECT_UNIQUE
+
+/datum/status_effect/debuff/cast_disrupted/on_creation(mob/living/new_owner, new_dur)
+	if(new_dur)
+		duration = new_dur
+	return ..()
+
+/datum/status_effect/debuff/feinted
+	id = "feinted"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/feinted
+	mob_effect_icon = 'icons/mob/mob_effects.dmi'
+	mob_effect_icon_state = "eff_feinted"
+	mob_effect_offset_y = 10
+	mob_effect_layer = MOB_EFFECT_LAYER_FEINTED
+	duration = 30 SECONDS
+
+/datum/status_effect/debuff/feinted/on_creation(mob/living/new_owner, new_dur)
+	if(new_dur)
+		duration = new_dur
+	return ..()
+
+//Unused
+
+/atom/movable/screen/alert/status_effect/debuff/cast_disrupted
+	name = "Casting Disrupted"
+	desc = "My concentration is broken. I cannot gather magicka until I recover."
+	icon = 'icons/mob/screen_alert_combat.dmi'
+	icon_state = "castdisrupted"
+
+/atom/movable/screen/alert/status_effect/debuff/feinted
+	name = "Feinted"
+	desc = "I've been feinted. It won't happen again so soon."
+	icon_state = "feinted"

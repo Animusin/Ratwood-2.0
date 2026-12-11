@@ -26,7 +26,7 @@ Because if you select a player mob as owner it tries to do the proc for
 But you can call procs that are of type /mob/living/carbon/human/proc/ for that player.
 */
 /client/proc/cmd_admin_animalize(mob/M in GLOB.mob_list)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Make Simple Animal"
 
 	if(!SSticker.HasRoundStarted())
@@ -69,7 +69,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 		SSblackbox.record_feedback("tally", "admin_verb", 1, "Delete All") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/cmd_assume_direct_control(mob/M in GLOB.mob_list)
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Direct control..."
 	set desc = ""
 
@@ -88,7 +88,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Assume Direct Control") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/cmd_admin_areatest(on_station)
-	set category = "Mapping"
+	set category = "Debug.Mapping"
 	set name = "Test Areas"
 
 	var/list/dat = list()
@@ -201,28 +201,31 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 
 
 /client/proc/cmd_admin_areatest_station()
-	set category = "Mapping"
+	set category = "Debug.Mapping"
 	set name = "Test Areas (STATION Z)"
 	cmd_admin_areatest(TRUE)
 
 /client/proc/cmd_admin_areatest_all()
-	set category = "Mapping"
+	set category = "Debug.Mapping"
 	set name = "Test Areas (ALL)"
 	cmd_admin_areatest(FALSE)
 
 /client/proc/cmd_admin_dress(mob/M in GLOB.mob_list)
-	set category = "-GameMaster-"
+	set category = "Game Master.Misc"
 	set name = "Select Loadout"
+	if(!check_rights_for(src, R_ADMIN))
+		return
 	if(!(ishuman(M) || isobserver(M)))
 		alert("Invalid mob")
 		return
 
 	var/mob/living/carbon/human/H
 	if(isobserver(M))
+		var/target_ckey = M.ckey
 		H = M.change_mob_type(/mob/living/carbon/human, null, null, TRUE)
 		// Ensure the new human inherits the ckey from the observer
-		if(!H.ckey && M.ckey)
-			H.ckey = M.ckey
+		if(H && !H.ckey && target_ckey)
+			H.ckey = target_ckey
 	else
 		H = M
 	
@@ -230,10 +233,12 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	show_loadout_panel(H)
 
 /client/proc/show_loadout_panel(mob/living/carbon/human/H)
-	if(!H)
+	if(QDELETED(H) || !check_rights_for(src, R_ADMIN))
 		return
+	// Converting the admin's own observer can delete usr; src is the surviving client.
+	var/href_token = "admin_token=[holder.href_token]"
 	
-	var/body = "<html><head><title>Loadout Manager - [H.name]</title>"
+	var/body = "<html><head><title>Loadout Manager - [log_normalize_html(H.name)]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -242,7 +247,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	body += "</head>"
 	body += "<body>"
 	
-	body += "<b>Loadout Manager: [H.name]</b><br><br>"
+	body += "<b>Loadout Manager: [log_normalize_html(H.name)]</b><br><br>"
 	
 	// Current job display
 	var/selected_job_path = GLOB.loadout_selected_jobs[REF(H)]
@@ -267,24 +272,24 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 	
 	// Job selection
 	body += "<b>Job Selection:</b><br>"
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=select_job;target=[REF(H)]'>Select Job</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=select_advclass;target=[REF(H)]'>Select Advclass</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=copy_from_mob;target=[REF(H)]'>Copy From...</A>"
+	body += "<A href='?_src_=holder;[href_token];loadout_action=select_job;target=[REF(H)]'>Select Job</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=select_advclass;target=[REF(H)]'>Select Advclass</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=copy_from_mob;target=[REF(H)]'>Copy From...</A>"
 	body += "<br><br>"
 	
 	// Application section
 	body += "<b>Apply Components:</b><br>"
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_stats;target=[REF(H)]'>Apply Stats</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_equipment_spells;target=[REF(H)]'>Apply Equipment/Spells</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_skills;target=[REF(H)]'>Apply Skills</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_traits;target=[REF(H)]'>Apply Traits</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_examine_title;target=[REF(H)]'>Apply Examine Title</A><br>"
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=apply_all;target=[REF(H)]'>Apply All</A> | "
-	body += "<A href='?_src_=holder;[HrefToken()];loadout_action=clean_slate;target=[REF(H)]'>Clean Slate</A>"
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_stats;target=[REF(H)]'>Apply Stats</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_equipment_spells;target=[REF(H)]'>Apply Equipment/Spells</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_skills;target=[REF(H)]'>Apply Skills</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_traits;target=[REF(H)]'>Apply Traits</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_examine_title;target=[REF(H)]'>Apply Examine Title</A><br>"
+	body += "<A href='?_src_=holder;[href_token];loadout_action=apply_all;target=[REF(H)]'>Apply All</A> | "
+	body += "<A href='?_src_=holder;[href_token];loadout_action=clean_slate;target=[REF(H)]'>Clean Slate</A>"
 	
 	body += "</body></html>"
 	
-	usr << browse(body, "window=loadout_manager[REF(H)];size=500x400")
+	src << browse(body, "window=loadout_manager[REF(H)];size=500x400")
 
 // Global variables to store selected job and advclass for each target mob
 GLOBAL_LIST_EMPTY(loadout_selected_jobs)
@@ -817,10 +822,6 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 				for(var/skill in advclass_datum.subclass_skills)
 					H.adjust_skillrank(skill, advclass_datum.subclass_skills[skill], TRUE)
 			
-			// Apply advclass spell points
-			if(advclass_datum.subclass_spellpoints > 0 && H.mind)
-				H.mind.adjust_spellpoints(advclass_datum.subclass_spellpoints)
-			
 			// Apply advclass traits
 			if(advclass_datum.traits_applied)
 				for(var/trait in advclass_datum.traits_applied)
@@ -954,8 +955,6 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		// Clear spells and spell points
 		for(var/obj/effect/proc_holder/spell/S in H.mind.spell_list)
 			H.mind.RemoveSpell(S)
-		H.mind.spell_points = 0
-		H.mind.used_spell_points = 0
 	
 	// Equip the outfit if available - equipOutfit handles pre_equip and post_equip internally
 	// Note: pre_equip hooks may grant spells as part of the equipment process
@@ -978,12 +977,6 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		if(job_datum && job_datum.spells)
 			for(var/S in job_datum.spells)
 				H.mind.AddSpell(new S)
-	
-		// Apply spell points from advclass if available
-		if(advclass_path)
-			var/datum/advclass/advclass_datum = new advclass_path()
-			if(advclass_datum.subclass_spellpoints > 0)
-				H.mind.adjust_spellpoints(advclass_datum.subclass_spellpoints)
 	
 	if(actual_outfit)
 		to_chat(H, span_notice("Equipment and spells applied[is_migrant ? " from migrant role" : ""]!"))
@@ -1200,8 +1193,6 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		for(var/obj/effect/proc_holder/spell/S in H.mind.spell_list)
 			H.mind.RemoveSpell(S)
 		// Reset spell points
-		H.mind.spell_points = 0
-		H.mind.used_spell_points = 0
 	
 	// Remove from excommunicated and outlawed lists (clears examine text like "HERETIC! SHAME!")
 	// Check both real_name and name to be thorough
@@ -1425,29 +1416,141 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	set name = "Display del() Log"
 	set desc = ""
 
-	var/list/dellog = list("<B>List of things that have gone through qdel this round</B><BR><BR><ol>")
-	sortTim(SSgarbage.items, cmp=/proc/cmp_qdel_item_time, associative = TRUE)
-	for(var/path in SSgarbage.items)
-		var/datum/qdel_item/I = SSgarbage.items[path]
-		dellog += "<li><u>[path]</u><ul>"
-		if (I.failures)
-			dellog += "<li>Failures: [I.failures]</li>"
-		dellog += "<li>qdel() Count: [I.qdels]</li>"
-		dellog += "<li>Destroy() Cost: [I.destroy_time]ms</li>"
-		if (I.hard_deletes)
-			dellog += "<li>Total Hard Deletes [I.hard_deletes]</li>"
-			dellog += "<li>Time Spent Hard Deleting: [I.hard_delete_time]ms</li>"
-		if (I.slept_destroy)
-			dellog += "<li>Sleeps: [I.slept_destroy]</li>"
-		if (I.no_respect_force)
-			dellog += "<li>Ignored force: [I.no_respect_force]</li>"
-		if (I.no_hint)
-			dellog += "<li>No hint: [I.no_hint]</li>"
+	if(!check_rights(R_DEBUG) || del_log_building)
+		return
+	del_log_building = TRUE
+	var/datum/qdel_report/report = new
+	report.build(SSgarbage.items)
+	// Building may yield. A disconnected viewer must not leave a report holding any clients or mobs.
+	if(!src)
+		qdel(report)
+		return
+	del_log_building = FALSE
+	if(!holder?.check_for_rights(R_DEBUG))
+		qdel(report)
+		return
+	QDEL_NULL(del_log_report)
+	del_log_report = report
+	report.show_page(src)
+
+/client
+	var/datum/qdel_report/del_log_report
+	var/del_log_building = FALSE
+
+/// A viewer's numeric snapshot. It never owns the viewer or the live garbage statistics.
+/datum/qdel_report
+	var/list/rows = list()
+	var/page_size = 100
+	var/snapshot_time
+
+/datum/qdel_report/Destroy()
+	rows = null
+	return ..()
+
+/datum/qdel_report/proc/build(list/items)
+	snapshot_time = world.time
+	rows = list()
+	var/slice_start = TICK_USAGE
+	// New types may be added while this yields; do not reorder the live subsystem's associative list.
+	var/list/snapshot = items.Copy()
+	for(var/path in snapshot)
+		var/datum/qdel_item/item = snapshot[path]
+		rows += list(list(
+			"path" = "[path]",
+			"failures" = item.failures,
+			"qdels" = item.qdels,
+			"destroy_time" = item.destroy_time,
+			"hard_deletes" = item.hard_deletes,
+			"hard_delete_time" = item.hard_delete_time,
+			"slept_destroy" = item.slept_destroy,
+			"no_respect_force" = item.no_respect_force,
+			"no_hint" = item.no_hint,
+		))
+		if(rows.len % 32 == 0)
+			if(TICK_CHECK || TICK_USAGE_TO_MS(slice_start) >= 4)
+				stoplag()
+				slice_start = TICK_USAGE
+	snapshot = null
+	sort_rows(slice_start)
+
+/// Bottom-up stable merge: local arrays allow yielding without corrupting GLOB.sortInstance.
+/datum/qdel_report/proc/sort_rows(slice_start = TICK_USAGE)
+	var/count = length(rows)
+	if(count < 2)
+		return
+	var/list/source = rows
+	var/list/destination = new /list(count)
+	for(var/width = 1, width < count, width *= 2)
+		for(var/start = 1, start <= count, start += width * 2)
+			var/middle = min(start + width, count + 1)
+			var/end = min(start + width * 2, count + 1)
+			var/left = start
+			var/right = middle
+			for(var/index = start, index < end, index++)
+				if(left < middle && (right >= end || cmp_qdel_report_rows(source[left], source[right]) <= 0))
+					destination[index] = source[left++]
+				else
+					destination[index] = source[right++]
+				if(index % 32 == 0)
+					if(TICK_CHECK || TICK_USAGE_TO_MS(slice_start) >= 4)
+						stoplag()
+						slice_start = TICK_USAGE
+		var/list/previous = source
+		source = destination
+		destination = previous
+	rows = source
+
+/// Keep the same priority and tie breakers as cmp_qdel_item_time.
+/proc/cmp_qdel_report_rows(list/first, list/second)
+	. = second["hard_delete_time"] - first["hard_delete_time"]
+	if(!.)
+		. = second["destroy_time"] - first["destroy_time"]
+	if(!.)
+		. = second["failures"] - first["failures"]
+	if(!.)
+		. = second["qdels"] - first["qdels"]
+
+/datum/qdel_report/proc/page_html(page = 1)
+	var/page_count = max(1, CEILING(length(rows) / page_size, 1))
+	page = clamp(round(page), 1, page_count)
+	var/list/dellog = list("<b>List of things that have gone through qdel this round</b><br><br>", "[length(rows)] types. Page [page] of [page_count].<br>")
+	if(page > 1)
+		dellog += "<a href='?src=[REF(src)];page=[page - 1]'>Previous</a> "
+	if(page < page_count)
+		dellog += "<a href='?src=[REF(src)];page=[page + 1]'>Next</a>"
+	dellog += "<p>Snapshot. Reopen Display del() Log to refresh.</p><ol start='[(page - 1) * page_size + 1]'>"
+	for(var/index = (page - 1) * page_size + 1, index <= min(page * page_size, length(rows)), index++)
+		var/list/row = rows[index]
+		dellog += "<li><u>[html_encode(row["path"])]</u><ul>"
+		if(row["failures"])
+			dellog += "<li>Failures: [row["failures"]]</li>"
+		dellog += "<li>qdel() Count: [row["qdels"]]</li><li>Destroy() Cost: [row["destroy_time"]]ms</li>"
+		if(row["hard_deletes"])
+			dellog += "<li>Total Hard Deletes [row["hard_deletes"]]</li><li>Time Spent Hard Deleting: [row["hard_delete_time"]]ms</li>"
+		if(row["slept_destroy"])
+			dellog += "<li>Sleeps: [row["slept_destroy"]]</li>"
+		if(row["no_respect_force"])
+			dellog += "<li>Ignored force: [row["no_respect_force"]]</li>"
+		if(row["no_hint"])
+			dellog += "<li>No hint: [row["no_hint"]]</li>"
 		dellog += "</ul></li>"
-
 	dellog += "</ol>"
+	return dellog.Join()
 
-	usr << browse(dellog.Join(), "window=dellog")
+/datum/qdel_report/proc/show_page(client/viewer, page = 1)
+	var/start_tick = world.time
+	var/recorder_start = Master.lag_recorder ? TICK_USAGE : 0
+	viewer << browse(page_html(page), "window=dellog")
+	if(Master.lag_recorder && world.time == start_tick && TICK_USAGE_TO_MS(recorder_start) >= 4)
+		Master.lag_recorder.record_sample("admin", "Display del() Log", TICK_USAGE_TO_MS(recorder_start), start_tick)
+
+/datum/qdel_report/Topic(href, list/href_list)
+	. = ..()
+	var/client/viewer = usr?.client
+	if(viewer?.del_log_report != src || !check_rights(R_DEBUG))
+		return
+	if(href_list["page"])
+		show_page(viewer, text2num(href_list["page"]))
 
 /client/proc/cmd_display_overlay_log()
 	set category = "Debug"
@@ -1542,7 +1645,7 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	log_admin("[key_name(src)] pumped a random event.")
 
 /client/proc/start_line_profiling()
-	set category = "Profile"
+	set category = "Debug.Profile"
 	set name = "Start Line Profiling"
 	set desc = ""
 
@@ -1553,7 +1656,7 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	log_admin("[key_name(src)] started line by line profiling.")
 
 /client/proc/stop_line_profiling()
-	set category = "Profile"
+	set category = "Debug.Profile"
 	set name = "Stops Line Profiling"
 	set desc = ""
 
@@ -1564,7 +1667,7 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	log_admin("[key_name(src)] stopped line by line profiling.")
 
 /client/proc/show_line_profiling()
-	set category = "Profile"
+	set category = "Debug.Profile"
 	set name = "Show Line Profiling"
 	set desc = ""
 
@@ -1587,3 +1690,11 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		return
 	if(alert(usr, "Are you absolutely sure you want to reload the configuration from the default path on the disk, wiping any in-round modificatoins?", "Really reset?", "No", "Yes") == "Yes")
 		config.admin_reload()
+
+/client/proc/debug_statpanel()
+	set name = "Debug Stat Panel"
+	set desc = "Toggles local debug of the stat panel"
+	set category = "Debug"
+	if(!check_rights(R_DEBUG))
+		return
+	stat_panel.send_message("create_debug")

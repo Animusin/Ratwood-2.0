@@ -1,47 +1,52 @@
-/obj/effect/proc_holder/spell/invoked/mirror_transform  // Changed from targeted to invoked
+/datum/action/cooldown/spell/mirror_transform
 	name = "Mirror Transform"
 	desc = "Temporarily grants you the ability to use mirrors to change your appearance."
-	clothes_req = FALSE
-	charge_type = "recharge"
-	associated_skill = /datum/skill/magic/arcane
-	cost = 1 // Trash spell
-	xp_gain = TRUE
-	// Fix invoked spell variables
-	releasedrain = 35
-	chargedrain = 1  // Fixed from chargeddrain to chargedrain
-	chargetime = 10
-	recharge_time = 300 SECONDS
-	warnie = "spellwarning"
-	no_early_release = TRUE
-	movement_interrupt = FALSE
-	spell_tier = 1
+	button_icon = 'icons/mob/actions/mage_augmentation.dmi'
+	button_icon_state = "mirror"
+	sound = 'sound/magic/whiteflame.ogg'
+
+	click_to_activate = TRUE
+	self_cast_possible = TRUE
+
+	primary_resource_type = SPELL_COST_STAMINA
+	primary_resource_cost = SPELLCOST_CANTRIP
+
 	invocations = list("Effingo")
-	invocation_type = "whisper"
-	hide_charge_effect = TRUE
-	charging_slowdown = 3
-	chargedloop = /datum/looping_sound/wind
-	overlay_state = "mirror"
+	invocation_type = INVOCATION_WHISPER
 
-/obj/effect/proc_holder/spell/invoked/mirror_transform/ooze
-	human_req = TRUE
+	charge_required = TRUE
+	charge_time = 1 SECONDS
+	hold_drain = 1
+	charge_slowdown = 3
+	charge_sound = null
+	cooldown_time = 150 SECONDS
 
-/obj/effect/proc_holder/spell/invoked/mirror_transform/cast(list/targets, mob/user)  // Changed to match invoked spell pattern
-	if(!isliving(targets[1]))
-		return
-	var/mob/living/carbon/human/H = targets[1]
-	if(!istype(H))
-		return
+	associated_skill = /datum/skill/magic/arcane
+	point_cost = 1
+	spell_tier = 1
+	spell_impact_intensity = SPELL_IMPACT_NONE
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
-	ADD_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
-	H.visible_message(span_notice("[H]'s reflection shimmers briefly."), span_notice("You feel a connection to mirrors forming..."))
-	
-	addtimer(CALLBACK(src, PROC_REF(remove_mirror_magic), H), 5 MINUTES)
-	return TRUE  // Return TRUE for successful cast
+/datum/action/cooldown/spell/mirror_transform/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/carbon/human/user = cast_on
+	if(!istype(user))
+		return FALSE
 
-/obj/effect/proc_holder/spell/invoked/mirror_transform/proc/remove_mirror_magic(mob/living/carbon/human/H)
-	if(!QDELETED(H))
-		REMOVE_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
-		to_chat(H, span_warning("Your connection to mirrors fades away."))
+	ADD_TRAIT(user, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
+	user.visible_message(span_notice("[user]'s reflection shimmers briefly."), span_notice("You feel a connection to mirrors forming..."))
+
+	addtimer(CALLBACK(src, PROC_REF(remove_mirror_magic), user), 5 MINUTES)
+	return TRUE
+
+/datum/action/cooldown/spell/mirror_transform/proc/remove_mirror_magic(mob/living/carbon/human/user)
+	if(!QDELETED(user))
+		REMOVE_TRAIT(user, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
+		to_chat(user, span_warning("Your connection to mirrors fades away."))
+
+/datum/action/cooldown/spell/mirror_transform/ooze
+	// Oozes may customize their humanoid body, but not their blob form.
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC | SPELL_REQUIRES_HUMAN | SPELL_REQUIRES_SAME_Z
 
 /proc/perform_mirror_transform(mob/living/carbon/human/H)
 	// Handles the actual appearance changing part of the spell. For reasons unknown to man, this previously lived exclusively on the mirror object.
@@ -59,50 +64,27 @@
 
 	switch(chosen)
 		if("reset appearance")
-			if(!H.client || !H.client.prefs)
+			if(!H.client?.prefs)
 				to_chat(H, span_warning("You don't have character preferences saved!"))
 				return
-			
-			// Verify this is the same character by checking if the preference slot's name matches
-			if(H.client.prefs.real_name != H.real_name)
+			if(H.get_saved_name() != H.pref_base_name)
 				to_chat(H, span_warning("You can only reset to the appearance of the character you are currently playing!"))
 				return
-			
-			var/confirm = alert(H, "Reset your appearance to match your character preferences? This will reapply all physical features, colors, and descriptors but won't change your name, skills, or abilities.", "Reset Appearance", "Yes", "No")
-			if(confirm != "Yes")
+			if(alert(H, "Reset your appearance to match your character preferences? This will reapply all physical features, colors, and descriptors but won't change your name, skills, or abilities.", "Reset Appearance", "Yes", "No") != "Yes")
 				return
-			
-			if(!H.client || !H.client.prefs)
+			if(!H.client?.prefs)
 				return
-			
-			// Double-check after the alert (in case player switched slots)
-			if(H.client.prefs.real_name != H.real_name)
+			if(H.get_saved_name() != H.pref_base_name)
 				to_chat(H, span_warning("You can only reset to the appearance of the character you are currently playing!"))
 				return
-			
-			// Store the original name, age, and other non-physical attributes
-			var/original_name = H.real_name
+
 			var/original_age = H.age
-			
-			// Apply preferences but only physical appearance
-			// We'll manually restore what we don't want changed
-			H.client.prefs.copy_to(H, icon_updates = FALSE, roundstart_checks = FALSE, character_setup = TRUE)
-			
-			// Restore non-physical attributes
-			H.real_name = original_name
-			H.name = original_name
-			H.dna.real_name = original_name
-			if(H.mind)
-				H.mind.name = original_name
+			if(!H.reapply_preferences())
+				return
 			H.age = original_age
-			
-			// Update visuals
-			H.update_body()
-			H.update_hair()
-			H.update_body_parts(TRUE)
-			
 			to_chat(H, span_notice("Your appearance has been reset to match your character preferences."))
 			should_update = TRUE
+			force_bodypart_update = TRUE
 
 		if("hairstyle")
 			var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
@@ -540,59 +522,6 @@
 						should_update = TRUE
 						force_bodypart_update = TRUE
 
-		if("penis")
-			var/list/valid_penis_types = list("none")
-			for(var/choice_path in subtypesof(/datum/customizer_choice/organ/penis))
-				var/datum/customizer_choice/organ/penis/choice = new choice_path()
-				if(!choice?.organ_type)
-					continue
-				if(valid_penis_types[choice.name])
-					continue
-				var/accessory_type = null
-				if(length(choice.sprite_accessories))
-					accessory_type = choice.sprite_accessories[1]
-				valid_penis_types[choice.name] = list(
-					"organ_type" = choice.organ_type,
-					"accessory_type" = accessory_type,
-				)
-
-			var/new_style = input(H, "Choose your penis type", "Penis Customization") as null|anything in valid_penis_types
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
-					if(penis)
-						penis.Remove(H)
-						qdel(penis)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/list/selection = valid_penis_types[new_style]
-					var/new_organ_type = selection?["organ_type"] || /obj/item/organ/penis
-					var/new_accessory_type = selection?["accessory_type"]
-
-					var/obj/item/organ/penis/old_penis = H.getorganslot(ORGAN_SLOT_PENIS)
-					var/new_size = old_penis?.penis_size || DEFAULT_PENIS_SIZE
-					var/new_functional = isnull(old_penis) ? TRUE : old_penis.functional
-					var/new_colors = old_penis?.accessory_colors
-
-					if(old_penis)
-						old_penis.Remove(H)
-						qdel(old_penis)
-
-					var/obj/item/organ/penis/penis = new new_organ_type()
-					penis.penis_size = new_size
-					penis.functional = new_functional
-					if(new_accessory_type)
-						penis.accessory_type = new_accessory_type
-					if(new_colors)
-						penis.accessory_colors = new_colors
-					else
-						// Use build_colors_for_accessory to properly set colors from character
-						penis.build_colors_for_accessory(null)
-					penis.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-
 		if("penis color")
 			var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
 			if(penis)
@@ -620,6 +549,8 @@
 					current_colors = color_string_to_list(penis.accessory_colors)
 				if(!length(current_colors))
 					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
+				if(length(current_colors) < 2)
+					current_colors += current_colors[1]
 				var/new_color = color_pick_sanitized(H, "Choose your secondary penis color (sheath/detail)", "Penis Color 2", current_colors[2])
 				if(new_color)
 					penis.Remove(H)
@@ -631,31 +562,34 @@
 			else
 				to_chat(H, span_warning("You don't have a penis!"))
 
-		if("testicles")
-			var/list/valid_testicle_types = list("none")
-			for(var/testicle_path in subtypesof(/datum/sprite_accessory/testicles))
-				var/datum/sprite_accessory/testicles/testicles = new testicle_path()
-				valid_testicle_types[testicles.name] = testicle_path
+		if("penis", "testicles")
+			var/slot = chosen == "penis" ? ORGAN_SLOT_PENIS : ORGAN_SLOT_TESTICLES
+			var/obj/item/bodypart/taur/body = H.get_bodypart(BODY_ZONE_TAUR)
+			var/body_type = body?.type
+			var/standard_sprites = H.dna.features["standard_[slot]"]
+			var/list/options = get_mirror_genital_options(slot, body_type, standard_sprites)
+			var/list/labels = list("none")
+			var/list/label_counts = list()
+			for(var/list/option in options)
+				labels[avoid_assoc_duplicate_keys(option["name"], label_counts)] = option
 
-			var/new_style = input(H, "Choose your testicles type", "Testicles Customization") as null|anything in valid_testicle_types
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
-					if(testicles)
-						testicles.Remove(H)
-						qdel(testicles)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
-					if(!testicles)
-						testicles = new()
-						testicles.Insert(H, TRUE, FALSE)
-					testicles.accessory_type = valid_testicle_types[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					testicles.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
+			var/selection = input(H, "Choose your [LOWER_TEXT(chosen)] type", "[chosen] Customization") as null|anything in labels
+			if(!selection || QDELETED(H))
+				return
+			body = H.get_bodypart(BODY_ZONE_TAUR)
+			if(body_type != body?.type || standard_sprites != H.dna.features["standard_[slot]"])
+				return
+			if(selection == "none")
+				var/obj/item/organ/organ = H.getorganslot(slot)
+				if(!organ)
+					return
+				organ.Remove(H)
+				qdel(organ)
+			else
+				var/list/choice_data = labels[selection]
+				if(!apply_mirror_genital_appearance(H, slot, choice_data))
+					return
+			should_update = TRUE
 
 		if("testicles color")
 			var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
@@ -803,23 +737,14 @@
 					should_update = TRUE
 
 		if("penis size")
-			var/list/penis_sizes = list("small", "average", "large")
-			var/new_size = input(H, "Choose your penis size", "Penis Size") as null|anything in penis_sizes
+			var/new_size = input(H, "Choose your penis size", "Penis Size") as null|anything in GLOB.named_penis_sizes
 			if(new_size)
 				var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
 				if(penis)
-					var/size_num
-					switch(new_size)
-						if("small")
-							size_num = 1
-						if("average")
-							size_num = 2
-						if("large")
-							size_num = 3
-
-					penis.penis_size = size_num
+					penis.set_penis_size(GLOB.named_penis_sizes[new_size])
 					H.update_body()
 					should_update = TRUE
+					force_bodypart_update = TRUE
 
 		if("testicle size")
 			var/list/testicle_sizes = list("small", "average", "large")
@@ -857,10 +782,13 @@
 						should_update = TRUE
 				else
 					var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
-					if(!tail)
-						tail = new /obj/item/organ/tail/anthro()
+					var/new_accessory_type = valid_tails[new_style]
+					var/wants_tail_maw = new_accessory_type == /datum/sprite_accessory/tail/manticore || (new_accessory_type in GLOB.manticore_plain_tailmaw_accessories)
+					if(!tail || wants_tail_maw != istype(tail, /obj/item/organ/tail/manticore))
+						var/new_tail_type = wants_tail_maw ? /obj/item/organ/tail/manticore : /obj/item/organ/tail/anthro
+						tail = new new_tail_type()
 						tail.Insert(H, TRUE, FALSE)
-					tail.accessory_type = valid_tails[new_style]
+					tail.accessory_type = new_accessory_type
 					// Use build_colors_for_accessory to properly set colors from character
 					tail.build_colors_for_accessory(null)
 					H.update_body()
@@ -1381,27 +1309,27 @@
 					continue
 				var/datum/descriptor_choice/choice = DESCRIPTOR_CHOICE(choice_type)
 				descriptor_categories[choice.name] = choice_type
-			
+
 			var/chosen_category = input(H, "Which descriptor category?", "Descriptor Category") as null|anything in descriptor_categories
 			if(!chosen_category)
 				return
-			
+
 			var/datum/descriptor_choice/chosen_choice = DESCRIPTOR_CHOICE(descriptor_categories[chosen_category])
 			if(!chosen_choice)
 				return
-			
+
 			// Build list of available descriptors in this category
 			var/list/descriptor_options = list()
 			for(var/desc_type in chosen_choice.descriptors)
 				var/datum/mob_descriptor/desc = MOB_DESCRIPTOR(desc_type)
 				descriptor_options[desc.name] = desc_type
-			
+
 			var/chosen_descriptor_name = input(H, "Choose your [chosen_category]", "[chosen_category] Selection") as null|anything in descriptor_options
 			if(!chosen_descriptor_name)
 				return
-			
+
 			var/new_descriptor_type = descriptor_options[chosen_descriptor_name]
-			
+
 			// Remove old descriptor from the same slot
 			var/datum/mob_descriptor/new_desc = MOB_DESCRIPTOR(new_descriptor_type)
 			if(H.mob_descriptors)
@@ -1410,7 +1338,7 @@
 					if(old_desc.slot == new_desc.slot)
 						H.remove_mob_descriptor(old_desc_type)
 						break
-			
+
 			// Add new descriptor
 			H.add_mob_descriptor(new_descriptor_type)
 			to_chat(H, span_notice("Your [chosen_category] has been changed to [chosen_descriptor_name]."))
@@ -1467,3 +1395,96 @@
 		H.update_body_parts(force_bodypart_update)
 		if(H.sexcon)
 			H.sexcon.update_erect_state()
+
+
+/// Maps each selectable appearance to the organ to create if the slot is empty.
+/proc/get_mirror_genital_options(slot, taur_type, standard_sprites = FALSE)
+	var/list/options = list()
+	var/list/choice_types
+	var/taur_choice_base
+	if(uses_taur_genital_sprites(taur_type, standard_sprites))
+		var/datum/customizer/catalogue = slot == ORGAN_SLOT_PENIS ? CUSTOMIZER(/datum/customizer/organ/penis/taur) : CUSTOMIZER(/datum/customizer/organ/testicles/taur)
+		choice_types = catalogue.customizer_choices
+	else
+		var/choice_base = slot == ORGAN_SLOT_PENIS ? /datum/customizer_choice/organ/penis : /datum/customizer_choice/organ/testicles
+		taur_choice_base = slot == ORGAN_SLOT_PENIS ? /datum/customizer_choice/organ/penis/taur : /datum/customizer_choice/organ/testicles/taur
+		choice_types = subtypesof(choice_base)
+
+	var/list/available_accessories = list()
+	for(var/choice_type in choice_types)
+		if(taur_choice_base && ispath(choice_type, taur_choice_base))
+			continue
+		var/datum/customizer_choice/organ/choice = CUSTOMIZER_CHOICE(choice_type)
+		if(!choice || !choice.organ_type)
+			continue
+		if(!length(choice.sprite_accessories))
+			options += list(list(
+				"name" = choice.name,
+				"organ_type" = choice.organ_type,
+			))
+			continue
+		for(var/accessory_type in choice.sprite_accessories)
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+			options += list(list(
+				"name" = length(choice.sprite_accessories) > 1 ? accessory.name : choice.name,
+				"choice_type" = choice_type,
+				"organ_type" = choice.organ_type,
+				"accessory_type" = accessory_type,
+			))
+			available_accessories[accessory_type] = TRUE
+
+	if(!uses_taur_genital_sprites(taur_type, standard_sprites))
+		var/accessory_base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis : /datum/sprite_accessory/testicles
+		var/taur_accessory_base = slot == ORGAN_SLOT_PENIS ? /datum/sprite_accessory/penis/taur : /datum/sprite_accessory/testicles/taur
+		var/default_organ_type = slot == ORGAN_SLOT_PENIS ? /obj/item/organ/penis : /obj/item/organ/testicles
+		for(var/accessory_type in subtypesof(accessory_base))
+			if(ispath(accessory_type, taur_accessory_base) || available_accessories[accessory_type])
+				continue
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(accessory_type)
+			options += list(list(
+				"name" = accessory.name,
+				"organ_type" = default_organ_type,
+				"accessory_type" = accessory_type,
+			))
+	return options
+
+/proc/apply_mirror_genital_appearance(mob/living/carbon/human/target, slot, list/choice_data)
+	var/organ_type = choice_data["organ_type"]
+	var/accessory_type = choice_data["accessory_type"]
+	if(!organ_type)
+		return FALSE
+	var/obj/item/organ/organ = target.getorganslot(slot)
+	if(organ && organ.type == organ_type)
+		if(accessory_type)
+			organ.set_accessory_type(accessory_type, organ.accessory_colors)
+		return TRUE
+
+	var/obj/item/organ/new_organ = new organ_type()
+	if(organ)
+		new_organ.damage = organ.damage
+	if(istype(organ, /obj/item/organ/penis) && istype(new_organ, /obj/item/organ/penis))
+		var/obj/item/organ/penis/old_penis = organ
+		var/obj/item/organ/penis/new_penis = new_organ
+		new_penis.penis_size = old_penis.penis_size
+		new_penis.functional = old_penis.functional
+		new_penis.set_massive(old_penis.massive)
+		new_penis.branded_writing = old_penis.branded_writing
+		new_penis.sheath_type = old_penis.sheath_type
+		new_penis.erect_state = old_penis.erect_state
+	else if(istype(organ, /obj/item/organ/testicles) && istype(new_organ, /obj/item/organ/testicles))
+		var/obj/item/organ/testicles/old_testicles = organ
+		var/obj/item/organ/testicles/new_testicles = new_organ
+		new_testicles.ball_size = old_testicles.ball_size
+		new_testicles.virility = old_testicles.virility
+
+	var/old_colors = organ?.accessory_colors
+	if(accessory_type)
+		new_organ.set_accessory_type(accessory_type, old_colors)
+		if(!old_colors)
+			new_organ.build_colors_for_accessory(color_key_source_list_from_carbon(target))
+
+	if(organ)
+		organ.Remove(target)
+		qdel(organ)
+	new_organ.Insert(target, TRUE, FALSE)
+	return TRUE

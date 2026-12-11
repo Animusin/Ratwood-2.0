@@ -45,7 +45,7 @@
 /datum/proc/vv_get_header()
 	. = list()
 	if(("name" in vars) && !isatom(src))
-		. += "<b>[vars["name"]]</b><br>"
+		. += "<b>[log_normalize_html("[vars["name"]]")]</b><br>"
 
 /datum/proc/on_reagent_change(changetype)
 	return

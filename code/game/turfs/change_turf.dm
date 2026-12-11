@@ -90,7 +90,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 
 	var/old_opacity = opacity
 	var/old_dynamic_lighting = dynamic_lighting
-	var/old_lighting_object = lighting_object
+	var/datum/lighting_object/old_lighting_object = lighting_object
 	var/old_outdoor_effect = outdoor_effect
 	var/old_corners = corners
 
@@ -114,6 +114,8 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	var/list/old_comp_lookup = comp_lookup?.Copy()
 	var/list/old_signal_procs = signal_procs?.Copy()
 	var/turf/W = new path(src)
+	// Boundary blockers are marked too, so removing one can extend river reach
+	SSpoint_ambience?.river_fill?.turf_changed(W)
 
 	// WARNING WARNING
 	// Turfs DO NOT lose their signals when they get replaced, REMEMBER THIS
@@ -160,8 +162,15 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 			get_sky_and_weather_states()
 
 		recalc_atom_opacity()
-		lighting_object = old_lighting_object
+		// Turf-change callbacks can delete the saved overlay. Never restore that dead
+		// reference: corner updates would enqueue it again and stall SSlighting.
+		if(!QDELETED(old_lighting_object))
+			lighting_object = old_lighting_object
+		else if(QDELETED(lighting_object))
+			lighting_object = null
 		corners = old_corners
+		if(old_lighting_object && QDELETED(old_lighting_object) && !lighting_object && has_dynamic_lighting())
+			lighting_build_overlay()
 
 		if(lighting_object && !lighting_object.needs_update)
 			lighting_object.update()
@@ -229,7 +238,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	var/turf/newT
 	if(!length(baseturfs))
 		baseturfs = list(baseturfs)
-	
+
 	var/list/old_baseturfs = baseturfs.Copy()
 	if(!isclosedturf(src))
 		old_baseturfs += type
@@ -250,7 +259,9 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	var/list/turf/new_baseturfs = list()
 	new_baseturfs.Add(baseturfs)
 	if(isopenturf(src))
-		new_baseturfs.Add(type)
+		var/top_baseturf = islist(baseturfs) ? baseturfs[length(baseturfs)] : baseturfs
+		if(!(ispath(added_turf, /turf/open) && ispath(top_baseturf, /turf/open/floor)))
+			new_baseturfs.Add(type)
 	var/area/turf_area = loc
 	flags = turf_area.PlaceOnTopReact(new_baseturfs, added_turf, flags) // A hook so areas can modify the incoming args
 	return ChangeTurf(added_turf, new_baseturfs, flags)

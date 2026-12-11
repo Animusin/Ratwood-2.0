@@ -1,17 +1,16 @@
 SUBSYSTEM_DEF(machines)
 	name = "Machines"
-	init_order = INIT_ORDER_MACHINES
-	flags = SS_KEEP_TIMING
+	ss_flags = SS_KEEP_TIMING
 //	wait = 1
 	var/list/processing = list()
 	var/list/currentrun = list()
 
 /datum/controller/subsystem/machines/Initialize()
 	fire()
-	return ..()
+	return SS_INIT_SUCCESS
 
-/datum/controller/subsystem/machines/stat_entry()
-	..("M:[processing.len]")
+/datum/controller/subsystem/machines/stat_entry(msg)
+	return ..("M:[processing.len]")
 
 
 /datum/controller/subsystem/machines/fire(resumed = 0)
@@ -25,10 +24,9 @@ SUBSYSTEM_DEF(machines)
 	while(currentrun.len)
 		var/obj/machinery/thing = currentrun[currentrun.len]
 		currentrun.len--
-		if(!QDELETED(thing) && thing.process(seconds) != PROCESS_KILL)
-			continue
-		else
+		if(QDELETED(thing) || thing.process(seconds) == PROCESS_KILL)
 			processing -= thing
+		// Successful processors must yield too, not only machines leaving the queue.
 		if (MC_TICK_CHECK)
 			return
 

@@ -30,11 +30,11 @@
 /obj/effect/proc_holder/spell/targeted/blesscrop/update_icon()
 	if(!action)
 		return
-	action.button_icon_state = "[base_icon_state][active]"
+	action.background_icon_state = "[base_icon_state][active]"
 	if(overlay_state)
-		action.overlay_state = overlay_state
+		action.button_icon_state = overlay_state
 	action.name = name
-	action.UpdateButtonIcon()
+	action.build_all_button_icons(force = TRUE)
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/Click()
 	var/mob/living/user = usr
@@ -58,13 +58,15 @@
 	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(!modifiers["middle"])
+		return FALSE
 	. = ..()
 	if(.)
 		return TRUE
 	// Special case: targeting a lesser dryad triggers Dendor's Blessed Frenzy.
 	if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser))
 		if(!can_cast(caller))
-			deactivate(caller)
 			return TRUE
 		var/mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser/dryad = target
 		if(dryad.frenzy_timer)
@@ -83,15 +85,13 @@
 		playsound(caller, sound, 100, TRUE)
 		charge_counter--
 		after_cast(list(target), caller)
-		deactivate(caller)
 		return TRUE
 	if(ismob(target))
 		to_chat(caller, span_warning("Bless Crops must be aimed at a tree, long log, or soil plot."))
 		return TRUE
 	if(!can_cast(caller) || !cast_check(FALSE, ranged_ability_user))
 		return TRUE
-	if(perform(list(target), TRUE, user = ranged_ability_user))
-		return TRUE
+	perform(list(target), TRUE, user = ranged_ability_user)
 	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/Initialize(mapload)
@@ -127,7 +127,8 @@
 	charge_counter = 0
 	START_PROCESSING(SSfastprocess, src)
 	if(action)
-		action.UpdateButtonIcon()
+		action.build_all_button_icons()
+		action.update_all_maptext(30 SECONDS)
 
 /obj/effect/proc_holder/spell/targeted/blesscrop/proc/spend_all_bless_charges()
 	charge_counter = 0
@@ -156,8 +157,11 @@
 			charge_regen_elapsed = 0
 			charge_counter = max_bless_charges
 			if(action)
-				action.UpdateButtonIcon()
+				action.build_all_button_icons()
+				action.update_all_maptext(0)
 			STOP_PROCESSING(SSfastprocess, src)
+		else
+			action?.update_all_maptext(30 SECONDS - empty_refill_elapsed)
 		return
 	if(charge_counter < max_bless_charges)
 		charge_regen_elapsed += 2
@@ -165,9 +169,10 @@
 			charge_regen_elapsed -= 10 SECONDS
 			charge_counter++
 		if(action)
-			action.UpdateButtonIcon()
+			action.build_all_button_icons()
 		if(charge_counter >= max_bless_charges)
 			charge_counter = max_bless_charges
+			action?.update_all_maptext(0)
 			STOP_PROCESSING(SSfastprocess, src)
 		return
 	STOP_PROCESSING(SSfastprocess, src)
@@ -409,7 +414,7 @@
 	if(!animal || QDELETED(animal))
 		return FALSE
 	visible_message(span_green("[user] soothes the beastblood with Dendor's whisper."))
-	animal.tamed(TRUE)
+	animal.tamed(user)
 	if(istype(animal, /mob/living/simple_animal/hostile/retaliate))
 		var/mob/living/simple_animal/hostile/retaliate/retaliate_animal = animal
 		retaliate_animal.aggressive = FALSE
@@ -435,7 +440,7 @@
 		if(active)
 			add_ranged_ability(user, null, TRUE)
 	if(action)
-		action.UpdateButtonIcon()
+		action.build_all_button_icons()
 
 /obj/effect/proc_holder/spell/targeted/beasttame/process()
 	if(empty_refill_active)
@@ -446,7 +451,7 @@
 			charge_regen_elapsed = 0
 			charge_counter = 2
 			if(action)
-				action.UpdateButtonIcon()
+				action.build_all_button_icons()
 			STOP_PROCESSING(SSfastprocess, src)
 		return
 	if(charge_counter < 2)
@@ -455,7 +460,7 @@
 			charge_regen_elapsed -= 10 SECONDS
 			charge_counter++
 		if(action)
-			action.UpdateButtonIcon()
+			action.build_all_button_icons()
 		if(charge_counter >= 2)
 			STOP_PROCESSING(SSfastprocess, src)
 		return
@@ -796,9 +801,9 @@
 
 	var/mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser/D = new(spawn_turf, H)
 	conjured_dryad = D
-	D.summoner_spell = src
+	D.summoner_spell_ref = WEAKREF(src)
 	// Immediately follow the summoner on spawn.
-	D.follow_target = H
+	D.follow_target_ref = WEAKREF(H)
 	// Register cleanup if the dryad dies on its own
 	RegisterSignal(D, COMSIG_QDELETING, PROC_REF(on_dryad_deleted))
 	to_chat(H, span_green("A lesser dryad emerges from the roots, answering my call."))
@@ -831,11 +836,11 @@
 /obj/effect/proc_holder/spell/targeted/lesser_dryad_special/update_icon()
 	if(!action)
 		return
-	action.button_icon_state = "[base_icon_state][active]"
+	action.background_icon_state = "[base_icon_state][active]"
 	if(overlay_state)
-		action.overlay_state = overlay_state
+		action.button_icon_state = overlay_state
 	action.name = name
-	action.UpdateButtonIcon()
+	action.build_all_button_icons(force = TRUE)
 
 /obj/effect/proc_holder/spell/targeted/lesser_dryad_special/Click()
 	var/mob/living/user = usr
@@ -930,7 +935,7 @@
 /// Uses the standard minion_order cast+click targeting (same as primordials):
 /// cast and click yourself to follow, a tile to guard there, or an enemy to attack.
 /// Overrides process_minions() to drive the dryad's old-style simple_animal AI vars
-/// (follow_target / guard_turf / enemies / target) instead of ai_controller blackboard keys.
+/// (follow_target_ref / guard_turf / enemies / target) instead of ai_controller blackboard keys.
 /obj/effect/proc_holder/spell/invoked/minion_order/lesser_dryad
 	name = "Order Dryad"
 	desc = "Command your lesser dryad. Cast and click yourself to follow, a tile to guard there, or an enemy to attack."
@@ -950,7 +955,7 @@
 		return
 	switch(order_type)
 		if("goto")
-			D.follow_target = null
+			D.follow_target_ref = null
 			D.clear_enemies()
 			D.target = null
 			D.LoseTarget()
@@ -966,7 +971,7 @@
 			D.LoseTarget()
 			D.lastattacker_weakref = null
 			D.ignore_owner_defense_until = world.time + 2 SECONDS
-			D.follow_target = caster
+			D.follow_target_ref = WEAKREF(caster)
 			D.guard_turf = null
 			D.aggressive = FALSE
 			D.toggle_ai(AI_IDLE)
@@ -975,10 +980,11 @@
 				D.faction += "neutral"
 			to_chat(caster, span_notice("[D.name] will follow me."))
 		if("attack")
-			D.follow_target = null
+			D.follow_target_ref = null
 			D.guard_turf = null
 			walk(D, 0)
-			D.enemies = list(target)
+			D.clear_enemies()
+			D.add_enemy(target)
 			D.target = target
 			D.aggressive = FALSE
 			if("neutral" in D.faction)
@@ -989,12 +995,12 @@
 		if("toggle_stance")
 			// Clicking the dryad itself — toggle between follow and stand-ground.
 			if("neutral" in D.faction)
-				D.follow_target = null
+				D.follow_target_ref = null
 				D.guard_turf = get_turf(D)
 				D.faction -= "neutral"
 				to_chat(caster, span_notice("[D.name] holds its ground."))
 			else
-				D.follow_target = caster
+				D.follow_target_ref = WEAKREF(caster)
 				D.guard_turf = null
 				D.clear_enemies()
 				D.target = null
@@ -1007,7 +1013,7 @@
 				to_chat(caster, span_notice("[D.name] will follow me."))
 		if("aggressive")
 			// Clicking an ally — send dryad to their tile as a guard position.
-			D.follow_target = null
+			D.follow_target_ref = null
 			D.clear_enemies()
 			D.target = null
 			D.LoseTarget()

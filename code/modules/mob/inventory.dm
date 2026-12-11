@@ -158,7 +158,7 @@
 	return !held_items[hand_index]
 
 /mob/proc/put_in_hand(obj/item/I, hand_index, forced = FALSE, ignore_anim = TRUE)
-	if(hand_index == null || (!forced && !can_put_in_hand(I, hand_index)))
+	if(QDELETED(I) || hand_index == null || (!forced && !can_put_in_hand(I, hand_index)))
 		return FALSE
 
 	if(isturf(I.loc) && !ignore_anim)
@@ -166,7 +166,12 @@
 	if(get_item_for_held_index(hand_index) != null)
 		return FALSE
 //		dropItemToGround(get_item_for_held_index(hand_index), force = TRUE)
+	// For View Forensics. Every way into a hand ends here: clicking, quickdraw, telekinesis, pickpocketing.
+	// A null loc is a new item or one moved between my own slots, and nothing else is checked for mobs without a player
+	var/picked_up = ckey && I.loc && get(I, /mob) != src
 	I.forceMove(src)
+	if(QDELETED(I))
+		return FALSE
 	held_items[hand_index] = I
 	I.layer = ABOVE_HUD_LAYER
 	I.plane = ABOVE_HUD_PLANE
@@ -184,6 +189,8 @@
 	if(hud_used)
 		hud_used.throw_icon?.update_icon()
 		hud_used.give_intent?.update_icon()
+	if(picked_up)
+		I.add_forensic_action(src, "picked up", routine = TRUE)
 	return hand_index
 
 //Puts the item into the first available left hand if possible and calls all necessary triggers/updates. returns 1 on success.
@@ -200,7 +207,7 @@
 /mob/living/put_in_hand_check(obj/item/I)
 	if(I.twohands_required && get_inactive_held_item())
 		return FALSE
-	if((I.is_silver || I.smeltresult == /obj/item/ingot/silver) && (HAS_TRAIT(src, TRAIT_SILVER_WEAK) &&  !has_status_effect(STATUS_EFFECT_ANTIMAGIC)))
+	if((I.is_silver || I.smeltresult == /obj/item/ingot/silver) && HAS_TRAIT(src, TRAIT_SILVER_WEAK))
 		var/datum/antagonist/vampire/V_lord = mind?.has_antag_datum(/datum/antagonist/vampire)
 		if(!istype(V_lord) || V_lord?.generation < GENERATION_METHUSELAH)
 			to_chat(src, span_userdanger("I can't pick up the silver, it is my BANE!"))
@@ -228,11 +235,13 @@
 //If both fail it drops it on the floor and returns FALSE.
 //This is probably the main one you need to know :)
 /mob/proc/put_in_hands(obj/item/I, del_on_fail = FALSE, merge_stacks = TRUE, forced = FALSE)
-	if(!I)
+	if(QDELETED(I))
 		return FALSE
 
 	if(put_in_active_hand(I, forced))
 		return TRUE
+	if(QDELETED(I))
+		return FALSE
 
 	var/hand = get_empty_held_index_for_side(LEFT_HANDS)
 	if(!hand)
@@ -240,6 +249,8 @@
 	if(hand)
 		if(put_in_hand(I, hand, forced))
 			return TRUE
+	if(QDELETED(I))
+		return FALSE
 	if(del_on_fail)
 		qdel(I)
 		return FALSE
@@ -268,6 +279,8 @@
 		return FALSE
 	if(!temporarilyRemoveItemFromInventory(I, force_removal))
 		return FALSE
+	if(QDELETED(I))
+		return FALSE
 	I.remove_item_from_storage(src)
 	if(!put_in_hand(I, hand_index))
 		qdel(I)
@@ -284,7 +297,7 @@
 */
 /mob/proc/dropItemToGround(obj/item/I, force = FALSE, silent = TRUE)
 	. = doUnEquip(I, force, drop_location(), FALSE, silent = silent)
-	if(. && I) //ensure the item exists and that it was dropped properly.
+	if(. && !QDELETED(I)) // Dropping a temporary item can consume it.
 		I.pixel_x = initial(I.pixel_x) += rand(-6,6)
 		I.pixel_y = initial(I.pixel_x) += rand(-6,6)
 
@@ -308,6 +321,7 @@
 		update_a_intents()
 		return TRUE
 
+	var/destroy_cleanup = no_move && I.gc_destroyed == GC_CURRENTLY_BEING_QDELETED
 	if(HAS_TRAIT(I, TRAIT_NODROP) && !force)
 		return FALSE
 
@@ -334,12 +348,16 @@
 		I.layer = initial(I.layer)
 		I.plane = initial(I.plane)
 		I.appearance_flags &= ~NO_CLIENT_COLOR
-		if(!no_move && !(I.item_flags & DROPDEL))	//item may be moved/qdel'd immedietely, don't bother moving it
+		// Hand updates and cancelling an attack can consume the item before this point.
+		if(!QDELETED(I) && !no_move && !(I.item_flags & DROPDEL))	//item may be moved/qdel'd immedietely, don't bother moving it
 			if (isnull(newloc))
 				I.moveToNullspace()
 			else
 				I.forceMove(newloc)
-		I.dropped(src, silent)
+		// Destroy uses no_move to remove inventory effects while the item is deleting.
+		// A normal move may instead have consumed it in an Entered/Exited callback.
+		if(!QDELETED(I) || destroy_cleanup)
+			I.dropped(src, silent)
 	if(hud_used)
 		hud_used.throw_icon?.update_icon()
 		hud_used.give_intent?.update_icon()
@@ -477,6 +495,10 @@
 	set name = "quick-equip"
 	set hidden = 1
 
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_quick_equip)))
+
+///proc extender of [/mob/verb/quick_equip] used to make the verb queuable if the server is overloaded
+/mob/proc/execute_quick_equip()
 	var/obj/item/I = get_active_held_item()
 	if (I)
 		I.equip_to_best_slot(src)

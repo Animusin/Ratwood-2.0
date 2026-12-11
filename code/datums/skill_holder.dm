@@ -33,13 +33,13 @@
 	return ensure_skills().mentor
 
 /mob/proc/set_mentor(mob/living/carbon/human/M)
-	ensure_skills().mentor = M
+	ensure_skills().set_mentor(M)
 
 /mob/proc/get_apprentice()
 	return ensure_skills().my_apprentice
 
 /mob/proc/set_apprentice(mob/living/carbon/human/A)
-	ensure_skills().my_apprentice = A
+	ensure_skills().set_apprentice(A)
 
 /datum/skill_holder
 	///our current host
@@ -64,7 +64,40 @@
 
 /datum/skill_holder/Destroy()
 	current = null
+	set_mentor(null)
+	set_apprentice(null)
 	. = ..()
+
+/// Apprenticeships survive death and revival, but must not pin a body after its destruction.
+/datum/skill_holder/proc/set_mentor(mob/living/carbon/human/new_mentor)
+	if(QDELETED(new_mentor))
+		new_mentor = null
+	if(mentor == new_mentor)
+		return
+	if(mentor && mentor != my_apprentice)
+		UnregisterSignal(mentor, COMSIG_QDELETING)
+	mentor = new_mentor
+	if(mentor && mentor != my_apprentice)
+		RegisterSignal(mentor, COMSIG_QDELETING, PROC_REF(on_apprenticeship_body_deleted))
+
+/datum/skill_holder/proc/set_apprentice(mob/living/carbon/human/new_apprentice)
+	if(QDELETED(new_apprentice))
+		new_apprentice = null
+	if(my_apprentice == new_apprentice)
+		return
+	if(my_apprentice && my_apprentice != mentor)
+		UnregisterSignal(my_apprentice, COMSIG_QDELETING)
+	my_apprentice = new_apprentice
+	if(my_apprentice && my_apprentice != mentor)
+		RegisterSignal(my_apprentice, COMSIG_QDELETING, PROC_REF(on_apprenticeship_body_deleted))
+
+/datum/skill_holder/proc/on_apprenticeship_body_deleted(mob/deleted_body)
+	SIGNAL_HANDLER
+	if(mentor == deleted_body)
+		mentor = null
+	if(my_apprentice == deleted_body)
+		my_apprentice = null
+	UnregisterSignal(deleted_body, COMSIG_QDELETING)
 
 /datum/skill_holder/proc/set_current(mob/incoming)
 	if(current && current != incoming)
@@ -266,6 +299,8 @@
 			level += 1
 		if(istype(S, /datum/skill/misc/music) && HAS_TRAIT(current, TRAIT_XYLIX))
 			level += 1
+	if(S.abstract_type == /datum/skill/combat && current?.has_status_effect(/datum/status_effect/rust))
+		level -= 2
 	level = clamp(level, SKILL_LEVEL_NONE, SKILL_LEVEL_LEGENDARY)
 	return level
 
@@ -343,8 +378,8 @@
 		var/is_legendary = (skill_level >= SKILL_LEVEL_LEGENDARY)
 		var/is_capped = !is_legendary && (skill_level >= effective_cap)
 
-		var/can_advance_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 1)
-		var/capped_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 2)
+		var/can_advance_post = current?.mind?.sleep_adv?.enough_sleep_xp_to_advance(i.type, 1)
+		var/capped_post = current?.mind?.sleep_adv?.enough_sleep_xp_to_advance(i.type, 2)
 		var/rankup_postfix = capped_post ? span_nicegreen(" ★") : can_advance_post ? span_nicegreen(" ☆") : ""
 		// Progress column
 		var/progress_col
@@ -360,12 +395,13 @@
 				if(sadv)
 					var/sleep_xp = sadv.get_sleep_xp(i.type)
 					var/needed_xp = sadv.get_requried_sleep_xp_for_skill(i.type, 1)
-					if(sleep_xp > needed_xp)
-						sleep_xp -= sadv.get_requried_sleep_xp_for_skill(i.type, 1)
-						needed_xp = sadv.get_requried_sleep_xp_for_skill(i.type, 2) - sadv.get_requried_sleep_xp_for_skill(i.type, 1)
-						percent = 100 + clamp(round(sleep_xp * 100 / needed_xp), 0, 200)
-					else
-						percent = clamp(round(sleep_xp * 100 / needed_xp), 0, 200)
+					if(needed_xp > 0)
+						percent = clamp(round(sleep_xp * 100 / needed_xp), 0, 100)
+						if(sleep_xp > needed_xp)
+							var/next_needed_xp = sadv.get_requried_sleep_xp_for_skill(i.type, 2) - needed_xp
+							// A temporary skill bonus can leave banked XP above the last attainable rank.
+							if(next_needed_xp > 0)
+								percent = 100 + clamp(round((sleep_xp - needed_xp) * 100 / next_needed_xp), 0, 200)
 			else
 				// Below Apprentice, XP is tracked directly on skill_experience
 				var/list/brackets = get_xp_brackets(raw_skill_level)
@@ -387,6 +423,7 @@
 
 	msg += "</table>"
 	to_chat(user, msg)
+	return msg
 
 /mob/proc/get_inspirational_bonus()
 	return 0

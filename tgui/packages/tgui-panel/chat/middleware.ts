@@ -32,30 +32,55 @@ import {
   updateMessageCount,
 } from './actions';
 import { MAX_PERSISTED_MESSAGES, MESSAGE_SAVE_INTERVAL } from './constants';
+import { decodeChatHistory, encodeChatHistory } from './history';
 import { createMessage, serializeMessage } from './model';
 import { chatRenderer } from './renderer';
 import { selectChat, selectCurrentChatPage } from './selectors';
+import { SequenceTracker } from './sequences';
 
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 
-const saveChatToStorage = async (store: Store) => {
-  const state = selectChat(store.getState());
-  const fromIndex = Math.max(
-    0,
-    chatRenderer.messages.length - MAX_PERSISTED_MESSAGES,
-  );
-  const messages = chatRenderer.messages
-    .slice(fromIndex)
-    .map((message) => serializeMessage(message));
-  storage.set('chat-state', state);
-  storage.set('chat-messages', messages);
+function createStorageProblem(message: string) {
+  const title = document.createElement('b');
+  title.textContent = 'Chat storage problem';
+
+  const box = document.createElement('span');
+  box.className = 'warning';
+  box.append(title, document.createElement('br'), message);
+
+  return createMessage({
+    type: 'internal/storage',
+    html: box.outerHTML,
+  });
+}
+
+const CHAT_HISTORY_KEY = 'chat-messages';
+const COMPRESSED_CHAT_HISTORY_KEY = 'chat-messages-gzip';
+const MESSAGES_PER_FRAME = 64;
+
+type ChatMessage = { html?: string };
+
+const loadChatHistory = async () => {
+  try {
+    const compressed = await storage.get(COMPRESSED_CHAT_HISTORY_KEY);
+    const history = await decodeChatHistory(compressed);
+    if (history) {
+      return history;
+    }
+  } catch (error) {
+    console.warn('Failed to load compressed chat history', error);
+  }
+  return storage.get(CHAT_HISTORY_KEY).then(decodeChatHistory);
 };
 
-const loadChatFromStorage = async (store: Store) => {
+const loadChatFromStorage = async (
+  store: Store,
+  restoreHistory: (messages: ChatMessage[]) => void,
+) => {
   const [state, messages] = await Promise.all([
     storage.get('chat-state'),
-    storage.get('chat-messages'),
+    loadChatHistory(),
   ]);
   // Discard incompatible versions
   if (state && state.version <= 4) {
@@ -63,22 +88,10 @@ const loadChatFromStorage = async (store: Store) => {
     return;
   }
   if (messages) {
-    for (const message of messages) {
-      if (message.html) {
-        message.html = DOMPurify.sanitize(message.html, {
-          FORBID_TAGS,
-        });
-      }
-    }
-    const batch = [
+    restoreHistory([
       ...messages,
-      createMessage({
-        type: 'internal/reconnected',
-      }),
-    ];
-    chatRenderer.processBatch(batch, {
-      prepend: true,
-    });
+      createMessage({ type: 'internal/reconnected' }),
+    ]);
   }
   store.dispatch(loadChat(state));
 };
@@ -86,8 +99,123 @@ const loadChatFromStorage = async (store: Store) => {
 export const chatMiddleware = (store: Store) => {
   let initialized = false;
   let loaded = false;
-  const sequences: number[] = [];
-  const sequences_requested: number[] = [];
+  let saving = false;
+  let restarting = false;
+  let scheduled: number | null = null;
+  let scheduledAsFrame = false;
+  let historyPending: ChatMessage[] = [];
+  const messagesPending: ChatMessage[] = [];
+  const sequences = new SequenceTracker();
+
+  const pendingCount = () => historyPending.length + messagesPending.length;
+
+  const flushMessages = (limit = pendingCount()) => {
+    if (!loaded || !chatRenderer.isReady()) {
+      return;
+    }
+
+    if (historyPending.length) {
+      const batch = historyPending.splice(0, limit);
+      for (const message of batch) {
+        if (message.html) {
+          message.html = DOMPurify.sanitize(message.html, { FORBID_TAGS });
+        }
+      }
+      chatRenderer.processBatch(batch, { notifyListeners: false });
+      limit -= batch.length;
+    }
+
+    if (limit > 0 && messagesPending.length) {
+      chatRenderer.processBatch(messagesPending.splice(0, limit));
+    }
+  };
+
+  const scheduleMessages = () => {
+    if (!loaded || scheduled !== null || !pendingCount()) {
+      return;
+    }
+    const flushFrame = () => {
+      scheduled = null;
+      flushMessages(MESSAGES_PER_FRAME);
+      scheduleMessages();
+    };
+    scheduledAsFrame = !document.hidden;
+    scheduled = scheduledAsFrame
+      ? requestAnimationFrame(flushFrame)
+      : window.setTimeout(flushFrame, 16);
+  };
+
+  storage.subscribe((diagnostic) => {
+    if (diagnostic.level !== 'info') {
+      messagesPending.push(createStorageProblem(diagnostic.message));
+      scheduleMessages();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (scheduled !== null) {
+      if (scheduledAsFrame) {
+        cancelAnimationFrame(scheduled);
+      } else {
+        clearTimeout(scheduled);
+      }
+      scheduled = null;
+    }
+    scheduleMessages();
+  });
+
+  const saveChatToStorage = async (immediate = false) => {
+    if (
+      !loaded ||
+      !chatRenderer.isReady() ||
+      (!immediate && (saving || restarting || historyPending.length))
+    ) {
+      return;
+    }
+
+    if (immediate) {
+      flushMessages();
+    }
+    const state = selectChat(store.getState());
+    const messages = chatRenderer.messages
+      .slice(-MAX_PERSISTED_MESSAGES)
+      .map(serializeMessage);
+
+    if (immediate) {
+      // The server can disconnect this panel before compression completes.
+      restarting = true;
+    } else {
+      saving = true;
+    }
+
+    try {
+      const history = immediate ? messages : await encodeChatHistory(messages);
+      if (!immediate && restarting) {
+        return;
+      }
+
+      if (typeof history === 'string') {
+        await Promise.all([
+          storage.set('chat-state', state),
+          storage.set(COMPRESSED_CHAT_HISTORY_KEY, history),
+        ]);
+      } else {
+        await Promise.all([
+          storage.set('chat-state', state),
+          storage.set(CHAT_HISTORY_KEY, history),
+        ]);
+        // Keep the previous snapshot available until the replacement is stored.
+        await storage.remove(COMPRESSED_CHAT_HISTORY_KEY);
+      }
+    } catch (error) {
+      console.warn('Failed to save chat history', error);
+    } finally {
+      if (!immediate) {
+        saving = false;
+      }
+    }
+  };
+
   chatRenderer.events.on('batchProcessed', (countByType) => {
     // Use this flag to workaround unread messages caused by
     // loading them from storage. Side effect of that, is that
@@ -104,11 +232,18 @@ export const chatMiddleware = (store: Store) => {
     const settings = selectSettings(store.getState());
     // Load the chat once settings are loaded
     if (!initialized && settings.initialized) {
-      setInterval(() => {
-        saveChatToStorage(store);
-      }, MESSAGE_SAVE_INTERVAL);
+      setInterval(() => saveChatToStorage(), MESSAGE_SAVE_INTERVAL);
       initialized = true;
-      loadChatFromStorage(store);
+      loadChatFromStorage(store, (history) => {
+        historyPending = history;
+      }).catch(() => {
+        messagesPending.push(
+          createStorageProblem(
+            "Your saved chat couldn't be loaded, so chat is starting fresh.",
+          ),
+        );
+        store.dispatch(loadChat());
+      });
     }
     if (type === 'chat/message') {
       let payload_obj;
@@ -118,35 +253,17 @@ export const chatMiddleware = (store: Store) => {
         return;
       }
 
-      const sequence: number = payload_obj.sequence;
-      if (sequences.includes(sequence)) {
+      if (!payload_obj?.content) {
         return;
       }
-
-      const sequence_count = sequences.length;
-      seq_check: if (sequence_count > 0) {
-        if (sequences_requested.includes(sequence)) {
-          sequences_requested.splice(sequences_requested.indexOf(sequence), 1);
-          // if we are receiving a message we requested, we can stop reliability checks
-          break seq_check;
-        }
-
-        // cannot do reliability if we don't have any messages
-        const expected_sequence = sequences[sequence_count - 1] + 1;
-        if (sequence !== expected_sequence) {
-          for (
-            let requesting = expected_sequence;
-            requesting < sequence;
-            requesting++
-          ) {
-            sequences_requested.push(requesting);
-            Byond.sendMessage('chat/resend', requesting);
-          }
-        }
+      const { show, request } = sequences.receive(payload_obj.sequence);
+      for (const missing of request) {
+        Byond.sendMessage('chat/resend', missing);
       }
-
-      chatRenderer.processBatch([payload_obj.content]);
-      sequences.push(sequence);
+      if (show) {
+        messagesPending.push(payload_obj.content);
+        scheduleMessages();
+      }
       return;
     }
     if (type === loadChat.type) {
@@ -155,6 +272,7 @@ export const chatMiddleware = (store: Store) => {
       chatRenderer.changePage(page);
       chatRenderer.onStateLoaded();
       loaded = true;
+      scheduleMessages();
       return;
     }
     if (
@@ -165,12 +283,14 @@ export const chatMiddleware = (store: Store) => {
       type === moveChatPageLeft.type ||
       type === moveChatPageRight.type
     ) {
+      flushMessages();
       next(action);
       const page = selectCurrentChatPage(store.getState());
       chatRenderer.changePage(page);
       return;
     }
     if (type === rebuildChat.type) {
+      flushMessages();
       chatRenderer.rebuildChat();
       return next(action);
     }
@@ -183,6 +303,7 @@ export const chatMiddleware = (store: Store) => {
       type === updateHighlightSetting.type ||
       type === importSettings.type
     ) {
+      flushMessages();
       next(action);
       const nextSettings = selectSettings(store.getState());
       chatRenderer.setHighlight(
@@ -194,14 +315,16 @@ export const chatMiddleware = (store: Store) => {
     }
     if (type === 'roundrestart') {
       // Save chat as soon as possible
-      saveChatToStorage(store);
+      saveChatToStorage(true);
       return next(action);
     }
     if (type === saveChatToDisk.type) {
+      flushMessages();
       chatRenderer.saveToDisk();
       return;
     }
     if (type === clearChat.type) {
+      flushMessages();
       chatRenderer.clearChat();
       return;
     }

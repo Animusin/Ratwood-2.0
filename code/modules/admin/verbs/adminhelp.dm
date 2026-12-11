@@ -93,7 +93,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 /datum/admin_help_tickets/proc/stat_entry()
 	SHOULD_CALL_PARENT(TRUE)
 	var/label = "Open Ticket Manager ([active_tickets.len] active)"
-	stat(null, astatclick.update(label))
+	return list(list("", "[astatclick.update(label)]", null, REF(astatclick)))
 
 //Reassociate still open ticket if one exists
 /datum/admin_help_tickets/proc/ClientLogin(client/C)
@@ -245,9 +245,9 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			
 			switch(action)
 				if("jump_to")
-					user.client.holder.Topic(null, list("adminplayerobservejump" = "[REF(ticket.initiator.mob)]", "_src_" = "holder"))
+					user.client.holder.Topic(null, list("adminplayerobservejump" = "[REF(ticket.initiator.mob)]", "admin_token" = RawHrefToken()))
 				if("observe")
-					user.client.holder.Topic(null, list("adminplayerobservefollow" = "[REF(ticket.initiator.mob)]", "_src_" = "holder"))
+					user.client.holder.Topic(null, list("adminplayerobservefollow" = "[REF(ticket.initiator.mob)]", "admin_token" = RawHrefToken()))
 				if("pm")
 					user.client.cmd_ahelp_reply(ticket.initiator)
 			return TRUE
@@ -417,6 +417,20 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			user.client.cmd_admin_rejuvenate(ticket.initiator.mob)
 			return TRUE
 
+		if("ticket_pref_refresh")
+			var/ticket_id = params["ticket_id"]
+			var/datum/admin_help/ticket = TicketByID(ticket_id)
+			if(!ticket || !ticket.initiator || !user.client)
+				return FALSE
+			if(!check_rights(R_ADMIN))
+				return FALSE
+			var/mob/living/carbon/human/H = ticket.initiator.mob
+			if(!istype(H))
+				to_chat(user, span_warning("[ticket.initiator.mob] is not a character whose preferences can be refreshed."))
+				return FALSE
+			H.admin_pref_refresh(user)
+			return TRUE
+
 		if("ticket_pq")
 			var/ticket_id = params["ticket_id"]
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
@@ -478,7 +492,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][url]</font>")
+			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][html_encode(url)]</font>")
 			// Notify the player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>[key_name_ahelp(user)] embedded a [embed_type] in your ticket.</b>"))
@@ -531,6 +545,13 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/heard_by_no_admins = FALSE
 
 	var/list/_interactions	//use AddInteraction() or, preferably, admin_ticket_log()
+	// Typed, bounded duty observations; never parsed from rendered HTML/history.
+	var/herald_revision = 0
+	var/herald_handler = ""
+	var/herald_player_revision = 0
+	var/herald_last_duty_player_revision = 0
+	var/herald_duty_next_reply = 0
+	var/list/herald_interactions = list()
 
 	var/obj/effect/statclick/ahelp/statclick
 
@@ -596,17 +617,48 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	GLOB.ahelp_tickets.resolved_tickets -= src
 	return ..()
 
-/datum/admin_help/proc/AddInteraction(formatted_message)
+/datum/admin_help/proc/HeraldRecord(formatted_message, kind, actor, client/source_client)
+	if(!source_client)
+		source_client = usr?.client
+	if(!kind)
+		if(source_client?.holder)
+			kind = "human"
+			actor = source_client.ckey
+		else if(source_client?.ckey == initiator_ckey)
+			kind = "player"
+			actor = initiator_ckey
+		else
+			kind = "system"
+	if(!(kind in list("human", "player", "system", "duty")))
+		return
+	herald_revision++
+	if(kind == "human")
+		// A fresh native human intervention revokes an explicit Discord lease.
+		// Staff feedback in Discord is handled locally and does not call this.
+		HeraldCaseRevoke("native human intervention by [actor || "human"]")
+		herald_handler = copytext_char("[actor || "human"]", 1, 65)
+	if(kind == "player")
+		herald_player_revision = herald_revision
+	var/body = copytext_char(ahelp_relay_plaintext(formatted_message), 1, 201)
+	herald_interactions += list(list("seq" = herald_revision, "kind" = kind,
+		"actor" = copytext_char("[actor || ""]", 1, 65), "text" = body, "at" = herald_duty_now()))
+	if(length(herald_interactions) > 12)
+		herald_interactions.Cut(1, length(herald_interactions) - 11)
+
+/datum/admin_help/proc/AddInteraction(formatted_message, herald_kind, herald_actor)
+	HeraldRecord(formatted_message, herald_kind, herald_actor)
 	if(heard_by_no_admins && usr && usr.ckey != initiator_ckey)
 		heard_by_no_admins = FALSE
 		send2irc(initiator_ckey, "Ticket #[id]: Answered by [key_name(usr)]")
 	_interactions += "[time_stamp()]: [formatted_message]"
+	// Server-side HTTPS relay: independent of online admins and the desktop assistant.
+	SSahelp_relay?.queue_ticket_event(src, formatted_message)
 	// Update any open TGUI windows
 	SStgui.update_uis(src)
 
 //Removes the ahelp verb and returns it after 2 minutes
 /datum/admin_help/proc/TimeoutVerb()
-	initiator.verbs -= /client/verb/adminhelp
+	remove_verb(initiator, /client/verb/adminhelp)
 	initiator.adminhelptimerid = addtimer(CALLBACK(initiator, TYPE_PROC_REF(/client, giveadminhelpverb)), 1200, TIMER_STOPPABLE) //2 minute cooldown of admin helps
 
 //private
@@ -649,7 +701,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	// Simplified message to be sent to all admins, including title and action links
 	var/admin_msg = span_adminnotice("<font color='#c87941'><b>Ticket #[id]: [display_name] ([initiator_ckey]) - [TicketHref("Show Ticket", ref_src)][ClosureLinks(ref_src)]</b><br><span class='linkify' style='font-weight:normal;color:#c87941'>[msg]</span></font>")
 
-	AddInteraction("<font color='red'>[LinkedReplyName(ref_src)]: [msg]</font>")
+	AddInteraction("<font color='red'>[LinkedReplyName(ref_src)]: [msg]</font>", "player", initiator_ckey)
 
 	// Log full player message content in addition to title
 	log_admin_private("Ticket #[id]: [initiator_key_name] -> Admins: [msg]")
@@ -697,6 +749,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 
 //private
 /datum/admin_help/proc/RemoveActive()
+	HeraldCaseRevoke("ticket removed from active queue")
 	if(state != AHELP_ACTIVE)
 		return
 	closed_at = world.time
@@ -790,7 +843,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	msg = "Ticket [TicketHref("#[id]")] is being handled by [key_name]"
 	message_admins(msg)
 	log_admin_private(msg)
-	AddInteraction("Being handled by [display_name]")
+	AddInteraction("Being handled by [display_name]", "human", usr?.ckey || "human")
 
 //Show the ticket panel
 /datum/admin_help/proc/TicketPanel()
@@ -880,67 +933,64 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		var/iterations = 0
 		while(iterations < max_iterations)
 			iterations++
-			var/tag_start = findtext(clean_text, "<")
+			var/tag_start = findtext_char(clean_text, "<")
 			if(!tag_start || tag_start == 0)
 				break
-			var/tag_end = findtext(clean_text, ">", tag_start)
+			var/tag_end = findtext_char(clean_text, ">", tag_start)
 			if(!tag_end || tag_end == 0)
 				// Broken tag at end, just remove everything from < onwards
-				// Use copytext (byte-based) to match findtext's byte positions
-				clean_text = copytext(clean_text, 1, tag_start)
+				clean_text = copytext_char(clean_text, 1, tag_start)
 				break
 			
 			// Check if this is a link tag - extract the link text
-			// copytext uses byte positions, consistent with findtext
-			var/tag_section = copytext(clean_text, tag_start, tag_end + 1)
-			if(findtext(tag_section, "<A ") == 1 || findtext(tag_section, "<a ") == 1)
+			// Keep every search/slice in Unicode character coordinates.
+			var/tag_section = copytext_char(clean_text, tag_start, tag_end + 1)
+			if(findtext_char(tag_section, "<A ") == 1 || findtext_char(tag_section, "<a ") == 1)
 				// Find the closing </A>
-				var/close_pos = findtext(clean_text, "</A>", tag_end)
+				var/close_pos = findtext_char(clean_text, "</A>", tag_end)
 				if(!close_pos)
-					close_pos = findtext(clean_text, "</a>", tag_end)
+					close_pos = findtext_char(clean_text, "</a>", tag_end)
 				if(close_pos && close_pos > 0)
-					// Extract text between tags (all byte-based to match findtext)
-					var/link_text = copytext(clean_text, tag_end + 1, close_pos)
-					clean_text = copytext(clean_text, 1, tag_start) + link_text + copytext(clean_text, close_pos + 4)
+					var/link_text = copytext_char(clean_text, tag_end + 1, close_pos)
+					clean_text = copytext_char(clean_text, 1, tag_start) + link_text + copytext_char(clean_text, close_pos + 4)
 					continue
 			
-			// Remove this tag (byte-based to match findtext)
-			clean_text = copytext(clean_text, 1, tag_start) + copytext(clean_text, tag_end + 1)
+			clean_text = copytext_char(clean_text, 1, tag_start) + copytext_char(clean_text, tag_end + 1)
 
 		// Decode HTML entities so special characters like ', <, > display correctly
 		clean_text = html_decode(clean_text)
 		
 		// Detect message type and parse accordingly
-		if(findtext(rest, "<font color='red'>"))
+		if(findtext_char(rest, "<font color='red'>"))
 			// Uses the first colon instead. The last one truncates the message in a silly way for admins
 
 			msg_data["is_admin"] = FALSE
 			msg_data["author"] = initiator_key_name
 			var/search_from = 1 // Anchor past the initial colon, so a colon inside can't shift the boundary
-			var/name_pos = findtext(clean_text, initiator_key_name)
+			var/name_pos = findtext_char(clean_text, initiator_key_name)
 			if(name_pos)
-				search_from = name_pos + length(initiator_key_name) - 1
-			var/colon_pos = findtext(clean_text, ": ", search_from)
+				search_from = name_pos + length_char(initiator_key_name) - 1
+			var/colon_pos = findtext_char(clean_text, ": ", search_from)
 			if(colon_pos)
-				msg_data["message"] = trim(copytext(clean_text, colon_pos + 2))
+				msg_data["message"] = trim(copytext_char(clean_text, colon_pos + 2))
 			else
 				msg_data["message"] = trim(clean_text)
-		else if(findtext(rest, "<font color='blue'>") || findtext(rest, "PM from"))
+		else if(findtext_char(rest, "<font color='blue'>") || findtext_char(rest, "PM from"))
 			msg_data["is_admin"] = TRUE
 			msg_data["author"] = "Admin"
 			var/search_from = 1 // Again, like the admin shit, we want to ensure we start looking from the FIRST colon. So, we can properly truncate the incoming text field
-			if(findtext(clean_text, "PM from"))
-				var/name_start = findtext(clean_text, "PM from") + 8
-				var/name_end = findtext(clean_text, ":", name_start)
+			if(findtext_char(clean_text, "PM from"))
+				var/name_start = findtext_char(clean_text, "PM from") + 8
+				var/name_end = findtext_char(clean_text, ":", name_start)
 				if(name_end)
-					msg_data["author"] = trim(copytext(clean_text, name_start, name_end))
+					msg_data["author"] = trim(copytext_char(clean_text, name_start, name_end))
 					search_from = name_end
-			var/colon_pos = findtext(clean_text, ": ", search_from)
+			var/colon_pos = findtext_char(clean_text, ": ", search_from)
 			if(colon_pos)
-				msg_data["message"] = trim(copytext(clean_text, colon_pos + 2))
+				msg_data["message"] = trim(copytext_char(clean_text, colon_pos + 2))
 			else
 				msg_data["message"] = trim(clean_text)
-		else if(findtext(rest, "<font color='green'>"))
+		else if(findtext_char(rest, "<font color='green'>"))
 			// System message (positive/info)
 			msg_data["is_admin"] = FALSE
 			msg_data["author"] = "System"
@@ -954,13 +1004,14 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		// Detect embedded media — EMBED_IMAGE: and EMBED_VIDEO: are 12 chars each,
 		// so the URL starts at position 13.
 		var/raw_msg = msg_data["message"]
-		if(raw_msg && findtext(raw_msg, "EMBED_IMAGE:") == 1)
+		var/is_admin_embed = findtext_char(rest, "<font color='blue'>PM from ") == 1 && findtext_char(raw_msg, "https://", 13) == 13
+		if(is_admin_embed && findtext_char(raw_msg, "EMBED_IMAGE:") == 1)
 			msg_data["embed_type"] = "image"
-			msg_data["embed_url"] = copytext(raw_msg, 13)
+			msg_data["embed_url"] = copytext_char(raw_msg, 13)
 			msg_data["message"] = "(image embed)"
-		else if(raw_msg && findtext(raw_msg, "EMBED_VIDEO:") == 1)
+		else if(is_admin_embed && findtext_char(raw_msg, "EMBED_VIDEO:") == 1)
 			msg_data["embed_type"] = "video"
-			msg_data["embed_url"] = copytext(raw_msg, 13)
+			msg_data["embed_url"] = copytext_char(raw_msg, 13)
 			msg_data["message"] = "(video embed)"
 
 		data["messages"] += list(msg_data)
@@ -1007,7 +1058,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][url]</font>")
+			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][html_encode(url)]</font>")
 			if(initiator)
 				to_chat(initiator, span_adminhelp("<b>[key_name_ahelp(usr)] embedded a [embed_type] in your ticket.</b>"))
 			log_admin_private("Ticket #[id]: [key_name(usr)] embedded [embed_type]: [url]")
@@ -1042,7 +1093,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 //
 
 /client/proc/giveadminhelpverb()
-	src.verbs |= /client/verb/adminhelp
+	add_verb(src, /client/verb/adminhelp)
 	deltimer(adminhelptimerid)
 	adminhelptimerid = 0
 
@@ -1058,7 +1109,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	adminhelp(msg)
 
 /client/verb/adminhelp(msg as message)
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "Adminhelp"
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -1099,7 +1150,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	new /datum/admin_help(msg, src, FALSE)
 
 /client/verb/reopenticket()
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	set name = "View Ticket"
 	set desc = "Reopen your admin help ticket chat window"
 	
@@ -1115,7 +1166,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 
 //Use this proc when an admin takes action that may be related to an open ticket on what
 //what can be a client, ckey, or mob
-/proc/admin_ticket_log(what, message)
+/proc/admin_ticket_log(what, message, client/herald_sender, herald_kind, herald_actor)
 	var/client/C
 	var/mob/Mob = what
 	if(istype(Mob))
@@ -1124,12 +1175,14 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		C = what
 	if(istype(C) && C.current_ticket)
 		var/datum/admin_help/AH = C.current_ticket
+		AH.HeraldRecord(message, herald_kind, herald_actor, herald_sender)
 		// Only log to admin logs; do not expose as a ticket chat message
 		log_admin_private("Ticket #[AH.id]: [message]")
 		return AH
 	if(istext(what))	//ckey
 		var/datum/admin_help/AH = GLOB.ahelp_tickets.CKey2ActiveTicket(what)
 		if(AH)
+			AH.HeraldRecord(message, herald_kind, herald_actor, herald_sender)
 			// Only log to admin logs; do not expose as a ticket chat message
 			log_admin_private("Ticket #[AH.id]: [message]")
 			return AH
@@ -1277,7 +1330,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 //
 
 /client/proc/open_ticket_panel()
-	set category = "Admin"
+	set category = "Admin.Admin"
 	set name = "Open Ticket Panel"
 	
 	if(!check_rights(R_AHELP))

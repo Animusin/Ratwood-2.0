@@ -30,9 +30,10 @@
 	bloodiness = BLOOD_AMOUNT_PER_DECAL
 	beauty = -100
 	alpha = 200
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	mouse_opacity = MOUSE_OPACITY_ICON
 	appearance_flags = NO_CLIENT_COLOR
 	var/blood_timer
+	/// Compatibility flag for forensic freshness; kept in sync with the visual dried state.
 	var/is_dry = FALSE
 	/// Highest observed bleed rate category among sources added to this decal.
 	var/forensic_bleed_severity = FORENSIC_BLEED_UNKNOWN
@@ -57,7 +58,7 @@
 
 /obj/effect/decal/cleanable/blood/add_blood_DNA(list/dna)
 	if(!length(dna))
-		return FALSE
+		return ..(dna)
 	var/list/current_blood = return_blood_DNA()
 	var/current_sample_count = length(current_blood)
 	var/list/accepted_blood = list()
@@ -78,7 +79,8 @@
 	. = ..()
 	if(!.)
 		return
-	var/bleed_rate = source.get_bleed_rate()
+	// Recording evidence must not heal the source or consume their bandage a second time.
+	var/bleed_rate = source.get_bleed_rate(process_bandages = FALSE)
 	var/severity = FORENSIC_BLEED_MINOR
 	if(bleed_rate >= ARTERY_LIMB_BLEEDRATE)
 		severity = FORENSIC_BLEED_SEVERE
@@ -86,6 +88,13 @@
 		severity = FORENSIC_BLEED_SIGNIFICANT
 	forensic_bleed_severity = max(forensic_bleed_severity, severity)
 
+/obj/effect/decal/cleanable/blood/attack_hand(mob/living/user)
+	. = ..()
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		to_chat(H, "<span class='notice'>I get my hands bloody.</span>")
+		H.bloody_hands++
+		H.update_inv_gloves()
 
 /obj/effect/decal/cleanable/blood/proc/become_dry()
 	blood_timer = null
@@ -103,8 +112,8 @@
 		existing_blood.alpha = initial(alpha)
 		existing_blood.bloodiness = initial(bloodiness)
 		existing_blood.name = initial(name)
-		existing_blood.color = initial(color)
 		existing_blood.is_dry = initial(is_dry)
+		existing_blood.color = initial(color)
 		deltimer(existing_blood.blood_timer)
 		existing_blood.blood_timer = null
 		if(!existing_blood.is_dry)

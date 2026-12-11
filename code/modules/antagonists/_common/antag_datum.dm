@@ -109,6 +109,12 @@ GLOBAL_LIST_EMPTY(antagonists)
 	hud.leave_hud(mob_override)
 	set_antag_hud(mob_override, null)
 
+/// Removes this antag's own hud, unless a later antag has since moved the player onto a different one
+/datum/antagonist/proc/remove_own_antag_hud()
+	if(!owner?.current || !antag_hud_type || owner.antag_hud != GLOB.huds[antag_hud_type])
+		return
+	remove_antag_hud(antag_hud_type, owner.current)
+
 //Assign default team and creates one for one of a kind team antagonists
 /datum/antagonist/proc/create_team(datum/team/team)
 	return
@@ -148,8 +154,13 @@ GLOBAL_LIST_EMPTY(antagonists)
 		var/mob/dead/observer/C = pick(candidates)
 		to_chat(owner, "Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!")
 		message_admins("[key_name_admin(C)] has taken control of ([key_name_admin(owner)]) to replace a jobbanned player.")
+		var/mob/living/replaced_body = owner.current
+		var/datum/respawn_state/replaced_life = replaced_body.respawn_state
 		owner.current.ghostize(0)
 		owner.current.key = C.key
+		// This player was forcibly removed from the role and can no longer return to that body.
+		if(replaced_life?.is_current() && isnull(replaced_life.death_time))
+			replaced_life.waive()
 
 /datum/antagonist/proc/on_removal()
 	remove_innate_effects()

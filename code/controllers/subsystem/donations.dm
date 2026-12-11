@@ -12,23 +12,29 @@
 
 SUBSYSTEM_DEF(donations)
 	name = "Donations"
-	flags = SS_NO_FIRE
-	init_order = INIT_ORDER_DONATIONS
+	ss_flags = SS_BACKGROUND
+	wait = 1 MINUTES
+	runlevels = RUNLEVEL_LOBBY | RUNLEVEL_SETUP | RUNLEVEL_GAME | RUNLEVEL_POSTGAME
+	init_stage = INITSTAGE_EARLY
+	dependencies = list(/datum/controller/subsystem/dbcore)
 
 	var/const/FAILED_DONATION_DB_CONNECTION_CUTOFF = 5
 	var/failed_connection_timeout = 0
 	var/failed_connections = 0
 	var/last_error
 	var/connection
+	var/list/currentrun = list()
+	/// Account-wide daily quotas, stored separately from importable character preferences.
+	var/list/migrant_call_usage = list()
 
 /datum/controller/subsystem/donations/Initialize()
 	if(!CONFIG_GET(flag/sql_enabled))
 		log_sql("Donations database is disabled because SQL is disabled.")
-		return ..()
+		return SS_INIT_NO_NEED
 
 	if(!CONFIG_GET(flag/donations_enabled))
 		log_sql("Donations database is disabled by configuration.")
-		return ..()
+		return SS_INIT_NO_NEED
 
 	if(Connect())
 		log_world("Donations database connection established.")
@@ -36,10 +42,22 @@ SUBSYSTEM_DEF(donations)
 	else
 		log_sql("Your server failed to establish a connection with the donations database.")
 
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/donations/Shutdown()
 	Disconnect()
+
+/datum/controller/subsystem/donations/fire(resumed = FALSE)
+	if(!IsConfigured())
+		return
+	if(!resumed)
+		currentrun = GLOB.clients.Copy()
+	while(length(currentrun))
+		var/client/player = currentrun[currentrun.len]
+		currentrun.len--
+		update_client(player)
+		if(MC_TICK_CHECK)
+			return
 
 /datum/controller/subsystem/donations/Recover()
 	connection = SSdonations.connection
@@ -229,43 +247,58 @@ SUBSYSTEM_DEF(donations)
 /datum/controller/subsystem/donations/proc/update_client(client/player)
 	if(!player?.ckey)
 		return FALSE
-	if(!ensure_player(player.ckey))
+	var/list/info = get_donation_info(player.ckey)
+	if(!player)
+		return FALSE
+	if(!info)
+		player.donation_info_loaded = FALSE
 		return FALSE
 
-	var/list/tier_result = query({"
-		SELECT patron_types.type
-		FROM players
-		LEFT JOIN patron_types ON players.patron_type = patron_types.id
-		WHERE players.ckey = :ckey
-		LIMIT 1
-	"}, list("ckey" = player.ckey))
-
-	var/tier = DONATION_TIER_NONE
-	var/list/tier_rows = tier_result?["rows"]
-	if(length(tier_rows))
-		var/list/tier_row = tier_rows[1]
-		if(tier_row[1])
-			tier = LOWER_TEXT(tier_row[1])
-
-	var/list/opyx_result = query({"
-		SELECT COALESCE(SUM(points_transactions.`change`), 0)
-		FROM points_transactions
-		JOIN players ON players.id = points_transactions.player
-		WHERE players.ckey = :ckey
-	"}, list("ckey" = player.ckey))
-
-	var/opyxes = 0
-	var/list/opyx_rows = opyx_result?["rows"]
-	if(length(opyx_rows))
-		var/list/opyx_row = opyx_rows[1]
-		opyxes = text2num(opyx_row[1])
-
+	var/tier = info["tier"]
+	var/opyxes = info["opyxes"]
 	player.donation_tier = tier
 	player.opyxes = opyxes
 	player.is_donator = (tier != DONATION_TIER_NONE) || (opyxes > 0)
 	player.donation_info_loaded = TRUE
 	player.patreonlevel = -1
 	return TRUE
+
+/// Read the current account in one query; only create a player record when it is actually missing.
+/datum/controller/subsystem/donations/proc/get_donation_info(player_ckey)
+	if(!player_ckey)
+		return null
+	var/sql = {"
+		SELECT patron_types.type, (
+			SELECT COALESCE(SUM(points_transactions.`change`), 0)
+			FROM points_transactions
+			WHERE points_transactions.player = players.id
+		)
+		FROM players
+		LEFT JOIN patron_types ON players.patron_type = patron_types.id
+		WHERE players.ckey = :ckey
+		LIMIT 1
+	"}
+	var/list/arguments = list("ckey" = player_ckey)
+	var/list/result = query(sql, arguments)
+	if(!result)
+		return null
+	var/list/rows = result["rows"]
+	if(!length(rows))
+		if(!ensure_player(player_ckey))
+			return null
+		// Re-read after INSERT IGNORE: another connection may have created or linked the account.
+		result = query(sql, arguments)
+		rows = result?["rows"]
+		if(!length(rows))
+			return null
+	var/list/row = rows[1]
+	if(!islist(row) || length(row) < 2)
+		return null
+	var/tier = row[1] ? LOWER_TEXT(row[1]) : DONATION_TIER_NONE
+	var/opyxes = isnum(row[2]) ? row[2] : text2num(row[2])
+	if(!isnum(opyxes))
+		return null
+	return list("tier" = tier, "opyxes" = opyxes)
 
 /datum/controller/subsystem/donations/proc/get_tier_for_ckey(ckey)
 	if(!ckey)
@@ -434,6 +467,80 @@ SUBSYSTEM_DEF(donations)
 	if(!SSdonations)
 		return FALSE
 	return SSdonations.update_client(src)
+
+// Refresh at every cosmetic action so a downgrade cannot reuse a cached grant.
+/client/proc/can_use_donation_cosmetics(refresh = FALSE)
+	if(refresh && !sync_donation_info())
+		return FALSE
+	return has_scientist_subscription()
+
+/client/proc/has_scientist_subscription(refresh = FALSE)
+	if(refresh && !sync_donation_info())
+		return FALSE
+	return donation_info_loaded && donation_tier_to_patreon_level(donation_tier) >= donation_tier_to_patreon_level(DONATION_TIER_SCIENTIST)
+
+/// Respawn benefits include HoS and every subscription above it.
+/proc/donation_tier_grants_respawn_bypass(tier)
+	return donation_tier_to_patreon_level(tier) >= donation_tier_to_patreon_level(DONATION_TIER_HOS)
+
+/client/proc/has_hos_subscription(refresh = FALSE)
+	if(refresh && !sync_donation_info())
+		return FALSE
+	return donation_info_loaded && donation_tier_grants_respawn_bypass(donation_tier)
+
+/// null means the subscription could not be checked; do not charge a possible subscriber.
+/client/proc/respawn_bypass_cost(refresh = FALSE)
+	if(refresh && SSdonations?.IsConfigured() && !sync_donation_info())
+		return null
+	if(!src)
+		return null
+	return has_hos_subscription() ? 0 : RESPAWN_BYPASS_COST
+
+/datum/controller/subsystem/donations/proc/get_migrant_call_usage(target_ckey)
+	target_ckey = ckey(target_ckey)
+	if(!target_ckey)
+		return null
+	if(target_ckey in migrant_call_usage)
+		return migrant_call_usage[target_ckey]
+	var/path = "data/player_saves/[target_ckey[1]]/[target_ckey]/supporter_migrant_calls.json"
+	var/list/usage = list("day" = "", "used" = 0)
+	if(fexists(path))
+		try
+			usage = json_decode(file2text(path))
+		catch(var/exception/error)
+			log_game("Invalid supporter migrant quota for [target_ckey]: [error]")
+			return null
+	if(!islist(usage) || !istext(usage["day"]) || !isnum(usage["used"]) || usage["used"] < 0 || round(usage["used"]) != usage["used"])
+		return null
+	migrant_call_usage[target_ckey] = usage
+	return usage
+
+/// Calendar days are UTC, independent of round time and the host's local timezone.
+/datum/controller/subsystem/donations/proc/get_migrant_calls_remaining(target_ckey)
+	var/list/usage = get_migrant_call_usage(target_ckey)
+	if(!usage)
+		return 0
+	var/today = time2text(world.realtime, "YYYY-MM-DD", 0)
+	return usage["day"] == today ? max(0, SUPPORTER_MIGRANT_DAILY_LIMIT - usage["used"]) : SUPPORTER_MIGRANT_DAILY_LIMIT
+
+/// No yielding between quota validation, persistence and starting the wave.
+/datum/controller/subsystem/donations/proc/consume_migrant_call(target_ckey)
+	target_ckey = ckey(target_ckey)
+	var/remaining = get_migrant_calls_remaining(target_ckey)
+	if(remaining <= 0)
+		return FALSE
+	var/list/usage = list("day" = time2text(world.realtime, "YYYY-MM-DD", 0), "used" = SUPPORTER_MIGRANT_DAILY_LIMIT - remaining + 1)
+	var/path = "data/player_saves/[target_ckey[1]]/[target_ckey]/supporter_migrant_calls.json"
+	var/temporary_path = "[path].tmp"
+	if(fexists(temporary_path))
+		fdel(temporary_path)
+	WRITE_FILE(file(temporary_path), json_encode(usage))
+	if(!fcopy(temporary_path, path))
+		log_game("Failed to persist supporter migrant quota for [target_ckey].")
+		return FALSE
+	fdel(temporary_path)
+	migrant_call_usage[target_ckey] = usage
+	return TRUE
 
 /client/proc/get_opyxes(refresh = FALSE)
 	if(refresh)

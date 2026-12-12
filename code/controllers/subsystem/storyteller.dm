@@ -393,7 +393,7 @@ SUBSYSTEM_DEF(gamemode)
 		if(QDELETED(candidate) || !candidate.key || !candidate.client || (!observers && !candidate.mind))
 			continue
 		if(!observers)
-			if(!ready_players && !isliving(candidate))
+			if(!ready_newplayers && !isliving(candidate))
 				continue
 			if(no_antags && !isnull(candidate.mind.antag_datums))
 				var/real = FALSE

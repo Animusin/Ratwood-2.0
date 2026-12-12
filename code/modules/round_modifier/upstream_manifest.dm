@@ -35,7 +35,7 @@
 		/datum/round_event_control/antagonist/solo/vampires = "wrapped",
 		/datum/round_event_control/antagonist/solo/vampires_and_werewolves = "ignored",
 		/datum/round_event_control/antagonist/solo/werewolf = "wrapped",
-		/datum/round_event_control/antagonist/solo/zizo_cult = "ignored",
+		/datum/round_event_control/antagonist/solo/zizo_cult = "wrapped",
 		/datum/round_event_control/antagonist/solo/aspirants = "ignored",
 	)
 

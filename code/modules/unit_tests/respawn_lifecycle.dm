@@ -68,6 +68,37 @@
 	TEST_ASSERT_EQUAL(state.revision, first_revision, "An unchanged dead body must not become a different life")
 	TEST_ASSERT_EQUAL(get_respawn_time_left_for_ckey(account), 25 MINUTES, "Opening respawn later must count the time already spent dead")
 
+/datum/unit_test/respawn_contract_role/Run()
+	var/datum/respawn_test_accounts/accounts = allocate(/datum/respawn_test_accounts)
+	var/account = accounts.track("respawn_test_contract")
+	var/mob/living/carbon/human/consistent/target = allocate(/mob/living/carbon/human/consistent)
+	target.mark_contract_spawned(dust_corpse = FALSE)
+	target.mind_initialize()
+	target.mind.key = account
+	TEST_ASSERT_NULL(target.register_respawn_body(), "Taking a contract target must not register a new life.")
+	target.death(FALSE, TRUE)
+	qdel(target)
+	TEST_ASSERT_NULL(GLOB.respawn_states[account], "Death and deletion of a contract target must not start a cooldown.")
+
+/datum/unit_test/respawn_contract_preserves_prior_life/Run()
+	var/datum/respawn_test_accounts/accounts = allocate(/datum/respawn_test_accounts)
+	var/account = accounts.track("respawn_test_prior_contract")
+	var/mob/living/body = allocate(/mob/living)
+	var/datum/respawn_state/state = body.register_respawn_body(account)
+	body.death(FALSE, TRUE)
+	state.death_time = world.time - 10 MINUTES
+	var/previous_revision = state.revision
+
+	var/mob/living/carbon/human/consistent/target = allocate(/mob/living/carbon/human/consistent)
+	target.mark_contract_spawned(dust_corpse = FALSE)
+	TEST_ASSERT(!body.transfer_respawn_body(target), "A mind transfer must not move the old life to a temporary contract target.")
+	TEST_ASSERT_NULL(target.register_respawn_body(account), "Entering a contract target must not replace the previous life.")
+	TEST_ASSERT(!target.record_respawn_departure(account), "Releasing a living contract target must not start a cooldown.")
+	target.death(FALSE, TRUE)
+	TEST_ASSERT(state.is_current_body(body), "The original body must keep authority after the contract target dies.")
+	TEST_ASSERT_EQUAL(state.revision, previous_revision, "The contract role must not change the previous life.")
+	TEST_ASSERT_EQUAL(get_respawn_time_left_for_ckey(account), 20 MINUTES, "The timer must still be counted from the original death.")
+
 /datum/unit_test/respawn_living_departure/Run()
 	var/datum/respawn_test_accounts/accounts = allocate(/datum/respawn_test_accounts)
 	var/account = accounts.track("respawn_test_living_departure")

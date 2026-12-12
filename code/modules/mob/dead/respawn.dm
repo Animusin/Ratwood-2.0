@@ -83,9 +83,9 @@ GLOBAL_LIST_EMPTY(respawn_states)
 /mob/living/proc/has_respawn_player()
 	return client && client.mob == src && client.ckey == respawn_state?.player_ckey
 
-/// Called when a player actually controls this body, including a newly created undead role.
+/// Track playable lives. Temporary contract targets leave the player's previous life alone.
 /mob/living/proc/register_respawn_body(account_key = key || mind?.key)
-	if(QDELETED(src) || istype(src, /mob/living/carbon/spirit) || istype(src, /mob/living/brain) || respawn_body_override)
+	if(QDELETED(src) || contract_spawned || istype(src, /mob/living/carbon/spirit) || istype(src, /mob/living/brain) || respawn_body_override)
 		return null
 	var/player_ckey = ckey(account_key)
 	if(!player_ckey)
@@ -135,7 +135,7 @@ GLOBAL_LIST_EMPTY(respawn_states)
 		return FALSE
 	if(istype(src, /mob/living/brain))
 		return FALSE
-	if(istype(src, /mob/living/carbon/spirit) || istype(new_body, /mob/living/carbon/spirit) || respawn_body_override || new_body.respawn_body_override)
+	if(contract_spawned || new_body.contract_spawned || istype(src, /mob/living/carbon/spirit) || istype(new_body, /mob/living/carbon/spirit) || respawn_body_override || new_body.respawn_body_override)
 		return FALSE
 	if(!respawn_state?.is_current_body(src))
 		return FALSE

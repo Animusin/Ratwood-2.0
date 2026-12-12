@@ -583,7 +583,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(chest.cremation_progress >= 19)
 		//		visible_message(span_warning("[src]'s body crumbles into a pile of ash!"))
 		//		dust(TRUE, TRUE)
-				chest.skeletonized = TRUE
+				chest.set_skeletonized(TRUE)
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
 					qdel(H.underwear)
@@ -594,7 +594,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					dna.species.species_traits |= NOBLOOD
 
 	if(should_update_body)
-		update_body()
+		queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 
 /////////////////////////////////////
 //MONKEYS WITH TOO MUCH CHOLOESTROL//
@@ -657,7 +657,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(!(mobility_flags & MOBILITY_STAND))
 			energy_add(5)
-		if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		if(get_vampire_generation())
 			if(!(mobility_flags & MOBILITY_STAND))
 				energy_add(10)
 			energy_add(4)

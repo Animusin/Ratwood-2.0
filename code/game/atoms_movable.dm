@@ -1361,7 +1361,7 @@
 ///Clears the clients channel of this mob
 /mob/proc/clear_important_client_contents()
 	// Logout may run before Login registered us, or after another teardown did.
-	if(!(src in important_recursive_contents?[RECURSIVE_CONTENTS_CLIENT_MOBS]))
+	if(!(src in LAZYACCESS(important_recursive_contents, RECURSIVE_CONTENTS_CLIENT_MOBS)))
 		return
 	var/turf/our_turf = get_turf(src)
 	SSspatial_grid.remove_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)

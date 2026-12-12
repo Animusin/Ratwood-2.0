@@ -53,10 +53,13 @@
 	roundstart = TRUE
 	can_run_post_roundstart = FALSE
 	max_occurrences = 1
-	base_antags = 4
-	maximum_antags = 4
-	requires_full_planned_count = TRUE
+	base_antags = 2
 	typepath = /datum/round_event/antagonist/solo/zizo_cult/ratwood
+
+/datum/round_event_control/antagonist/solo/zizo_cult/ratwood/canSpawnEvent(players_amt, gamemode, fake_check)
+	if(!..())
+		return FALSE
+	return get_antag_amount() >= base_antags
 
 /datum/round_event_control/antagonist/solo/zizo_cult/ratwood/get_candidates()
 	var/list/candidates = ..()
@@ -73,12 +76,15 @@
 /datum/round_event/antagonist/solo/zizo_cult/ratwood/start()
 	var/datum/round_event_control/antagonist/solo/zizo_cult/ratwood/cult = control
 	var/list/candidates = cult.get_candidates()
-	var/required_cultists = cult.base_antags
-	if(cult.get_antag_amount() < required_cultists || length(candidates) < required_cultists)
+	var/planned_count = cult.get_antag_amount()
+	var/starting_count = min(planned_count, length(candidates))
+	if(starting_count < cult.base_antags)
 		SSgamemode.complete_planned_villain_event(cult)
-		message_admins("Zizo Cult cancelled because it could not fill all [required_cultists] roundstart slots.")
+		message_admins("Zizo Cult cancelled because it needs at least [cult.base_antags] roundstart cultists.")
 		return
-	for(var/participant in 1 to required_cultists)
+	if(starting_count < planned_count)
+		SSgamemode.reduce_planned_villain_event(cult, starting_count)
+	for(var/participant in 1 to starting_count)
 		var/mob/candidate = pick_n_take(candidates)
 		setup_minds += candidate.mind
 	return ..()

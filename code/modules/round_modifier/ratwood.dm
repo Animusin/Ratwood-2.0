@@ -208,13 +208,16 @@
 
 /datum/round_modifier/ratwood/major/zizo_cult
 	name = "Zizo Cult"
-	minimum_cost = 4
+	minimum_cost = 2
 	minimum_players = 40
 	villain_event_type = /datum/round_event_control/antagonist/solo/zizo_cult/ratwood
 
 /datum/round_modifier/ratwood/major/zizo_cult/has_roundstart_candidates(datum/controller/subsystem/gamemode/mode)
 	var/datum/round_event_control/antagonist/solo/zizo_cult/ratwood/cult = locate(villain_event_type) in mode.control
 	return cult && length(cult.get_candidates()) >= cult.base_antags
+
+/datum/round_modifier/ratwood/major/zizo_cult/get_planning_limit(online_players)
+	return min(..(), length(prepared_event.get_candidates()))
 
 /datum/round_modifier/ratwood/major/lich
 	name = "Lich"

@@ -80,7 +80,11 @@ SUBSYSTEM_DEF(hamlet_survey)
 				for(var/atom/movable/A in T)
 					if(istype(A,/atom/movable/openspace_backdrop))
 						continue
-					atoms += list(hm_atom(A,include_sprite))
+					// A multi-tile gate blocks every turf, but draws once at its origin.
+					var/list/record = hm_atom(A,include_sprite && A.loc == T)
+					if(A.loc != T)
+						record["origin"] = list(A.x,A.y,A.z-zstart+1)
+					atoms += list(record)
 					if(istype(A,/obj/structure/closet) || istype(A,/obj/item/storage/keyring) || istype(A,/obj/structure/bookcase) || istype(A,/obj/structure/mannequin))
 						for(var/obj/item/I in A)
 							var/list/entry = hm_atom(I,FALSE)

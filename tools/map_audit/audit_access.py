@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from access_graph import BARS, CHEST, City, KEY, LOCKED
+from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED
 from audit_smallforest import AuditFailure, require
 
 
@@ -12,6 +12,9 @@ CITY = Path("_maps/map_files/roguetown/otherz/roguehamlet.dmm")
 MARKET = (67, 56, 2)
 DRAIN = (62, 120, 1)
 BOLT = (71, 155, 2)
+ESCORT_HALL = (54, 154, 1)
+ESCORT_GATE = (54, 155, 1)
+SALT_PASSAGES = ((54, 156, 1), (61, 157, 1))
 GUARD = {"garrison", "walls", "armory", "dungeon", "manor"}
 FREE_KEYS = {"house1", "monastery", "spooky_village"}
 
@@ -42,7 +45,7 @@ def locks(city):
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
         (63, 85, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
         (57, 117, 2): "walls", (90, 114, 2): "walls", (68, 115, 1): "physician",
-        (56, 108, 1): "garrison",
+        (56, 108, 1): "garrison", ESCORT_GATE: "dungeon",
         (51, 94, 1): "crafterguild", (49, 94, 2): "crafterguild",
         (66, 144, 1): "vault", (66, 147, 1): "vault",
         (61, 84, 4): "walls", (71, 84, 4): "walls", (54, 126, 3): "walls",
@@ -52,6 +55,9 @@ def locks(city):
     }.items():
         door = city.doors.get(p, {})
         require(door.get("lockid") == key and door.get("locked"), f"Expected locked {key} door at {p}")
+    gate = city.doors[ESCORT_GATE]
+    require(gate["type"] == DOOR + "/bars" and gate.get("density") and not gate.get("door_opened"),
+            f"Expected a closed iron gate at {ESCORT_GATE}")
     require((56, 107, 1) not in city.doors, "Stacked locked doors at the garrison landing")
     for p, key in {(72, 41, 2): "house2", (44, 52, 2): "house4"}.items():
         door = city.doors.get(p, {})
@@ -100,6 +106,7 @@ def routes(city):
         ((72, 41, 2), (71, 41, 2)), ((72, 41, 2), (73, 41, 2)),
         ((44, 52, 2), (44, 51, 2)), ((44, 52, 2), (44, 53, 2)),
         ((61, 84, 4), (62, 84, 4)), ((71, 84, 4), (70, 84, 4)),
+        (ESCORT_GATE, ESCORT_HALL), (ESCORT_GATE, SALT_PASSAGES[0]),
     ):
         require(q in city.adjacent.get(p, ()) and p in city.adjacent.get(q, ()),
                 f"Unusable threshold between {p} and {q}")
@@ -144,8 +151,16 @@ def routes(city):
         require(MARKET not in escaped, f"Prisoner can walk out at {p}")
         for q, ids in city.keys.items():
             require(not (ids & GUARD and city.approach(q, escaped)), f"Prisoner in reach of keys at {q}")
+    # A guard escorting a prisoner needs a dry walking route entirely on the cell level.
+    escort = (59, 153, 1)
+    require(escort in city.starts["dungeoneer"], f"Missing dungeoneer start at {escort}")
+    for reverse in (False, True):
+        seen = city.search(escort, {"dungeon"}, reverse=reverse, allowed_z={1}, furniture=False, **ordinary)
+        for p in SALT_PASSAGES:
+            require(p in seen, f"No escort path to {p} with dungeon key (reverse={reverse})")
+    require(SALT_PASSAGES[0] not in city.search(ESCORT_HALL), f"Keyless route past {ESCORT_GATE}")
     for keys, goals in (
-        (GUARD, [(54, 156, 1), (61, 157, 1), (55, 109, 1), *city.starts["dungeoneer"], *city.starts["prisonerr"]]),
+        (GUARD, [*SALT_PASSAGES, (55, 109, 1), *city.starts["dungeoneer"], *city.starts["prisonerr"]]),
         ({"walls"}, [(60, 84, 1), (72, 84, 1), (66, 86, 3), (66, 134, 3)]),
         ({"physician"}, [(79, 120, 1), (67, 115, 1), *city.starts["apothecary"]]),
         ({"church", "graveyard", "keeper"}, [(73, 125, 2), *city.starts["druid"]]),
@@ -167,6 +182,8 @@ def jump_checks(city):
     # All gates open is the upper bound for barrier removal. A raised
     # bridge can also change the available airborne paths and landings.
     for bridge in (True, False):
+        hall = city.search(ESCORT_HALL, gates=True, bridge=bridge, jumps=2, skill=3)
+        require(SALT_PASSAGES[0] not in hall, f"Jump past {ESCORT_GATE}, bridge={bridge}")
         seen = city.search(MARKET, FREE_KEYS, gates=True, bridge=bridge, jumps=2, skill=3)
         for p in targets:
             require(not city.approach(p, seen), f"Jump bypass at {p}, bridge={bridge}")
@@ -176,6 +193,8 @@ def jump_checks(city):
                 require(not city.approach(p, seen), f"Jump to spare keys at {p}")
     # jump_action does not itself reject a mob hanging in open space.
     # This is deliberately the stricter, higher-risk bypass model.
+    hall = city.search(ESCORT_HALL, gates=True, jumps=2, skill=2, jump_from_hang=True)
+    require(SALT_PASSAGES[0] not in hall, f"Jump from a hang past {ESCORT_GATE}")
     seen = city.search(MARKET, FREE_KEYS, gates=True, jumps=2, skill=2, jump_from_hang=True)
     for p in targets:
         require(not city.approach(p, seen), f"Early jump from a hang at {p}")

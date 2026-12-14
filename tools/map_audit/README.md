@@ -146,12 +146,46 @@ python tools/map_audit/audit_hamlet_layout.py --world "$survey/city.jsonl"
 foreach ($map in 'city','forest','dungeon','dream') {
     python tools/map_audit/render_survey.py "$survey/$map.jsonl" "$survey/renders" --light
 }
+python tools/map_audit/audit_surface_visibility.py "$survey/city.jsonl" --csv "$survey/surfaces.csv" --sheets "$survey/surface-sheets"
 python tools/map_audit/audit_hamlet_spawns.py --baseline 4b539afaad
 ```
 
 The spawn audit also accepts `--worlds before.jsonl after.jsonl` for two
 offline spawn probes. The regular map survey does not create spawn probes.
 Keep the results private since they include hidden sites and key locations.
+
+### Dream Seeker screenshots
+
+In a disposable local Hamlet test world, append
+`#include "tools\map_audit\hamlet_camera.dm"` to a separate DME copy
+and compile it. Keep the camera out of the game DME. In the test world's
+working directory, supply an ordered list of local [x, y, z] positions
+before starting DreamDaemon. These six views cover the cell threshold,
+writing desk, service hatch, bunks, pantry and linen store.
+
+```powershell
+New-Item -ItemType Directory -Force tmp/production | Out-Null
+'[[54,154,1],[73,153,1],[73,149,1],[51,148,1],[59,145,1],[74,145,1]]' |
+    Set-Content -Encoding ascii -LiteralPath tmp/production/photos.json
+```
+
+Connect one local Dream Seeker client to the empty test world within
+three minutes of initialization. Stay in the lobby. The camera moves
+the local lobby viewer through the list with a 21 × 17 view and requests
+one PNG per position in the BYOND screenshots folder. Match files in
+time order with `PHOTO` lines in the server log. Wait for `PHOTO done`,
+then disconnect and stop the test world. This is a review viewpoint with
+enhanced sight, so also try normal characters for reachability and lighting.
+
+### Visibility on furniture
+
+The surface audit combines each atom's DMI layers, shifts them onto the
+map and measures how much of each sprite is still visible. It reports
+closed shutters separately. Empty furniture sprites fail the check.
+Random item offsets and overlap are prompts for visual review. Inspect
+the flagged cells in `surface-sheets` and compare against a client screenshot.
+The survey retains every occupied tile of a multi-tile gate for collision
+checks and exports its sprite once, at the origin.
 
 Use the regular PNGs for alignment and the light pass for approximate
 brightness. Check the missing-state CSVs together with the actual layers.

@@ -34,12 +34,19 @@ def audit(world, output):
         writer.writerow("map x y z type density dir icon state layers visible pixels".split())
         for tag in ("city", "dungeon", "forest", "dream"):
             counts = Counter()
+            roots = set()
+            footprints = []
             with (world / f"{tag}.jsonl").open("rb") as lines:
                 for line in lines:
                     x, y, z, _, atoms = json.loads(line)
                     for item in atoms:
                         path = item["type"]
                         if not (path.startswith("/turf/closed/") or BARRIER.search(path)):
+                            continue
+                        # One atom can occupy several turfs. Require its
+                        # rendered origin even if it is later in the file.
+                        if "origin" in item:
+                            footprints.append((x, y, z, path, item["origin"]))
                             continue
                         view = item.get("view")
                         layers = [pixels(k) for _, _, _, k in parts(view, 0, 0)] if view else []
@@ -48,8 +55,13 @@ def audit(world, output):
                         asset, state = view[:2] if view else ("", "")
                         if not sum(layers) or state == "ladder00":
                             failures.append((tag, x, y, z, path, state))
+                        if not path.startswith("/turf/"):
+                            roots.add((x, y, z, path))
                         writer.writerow([tag, x, y, z, path, item["density"], item["dir"], asset, state,
                                          len(layers), sum(map(bool, layers)), sum(layers)])
+            for x, y, z, path, origin in footprints:
+                if (*origin, path) not in roots:
+                    failures.append((tag, x, y, z, path, f"missing origin {origin}"))
             print(tag, dict(counts))
     if failures:
         raise SystemExit(f"{len(failures)} invisible barriers or disconnected ladders. First 20: {failures[:20]}")

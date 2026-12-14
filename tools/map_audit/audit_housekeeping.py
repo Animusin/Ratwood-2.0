@@ -27,13 +27,36 @@ COOKWARE = {ITEM + "cooking/pan", ITEM + "reagent_containers/glass/bucket/pot"}
 
 # Unlocked storage shared by new arrivals. Verify the contents in the
 # container after the world loads, including the tailor's spare key.
+FOOD = "reagent_containers/food/snacks/"
 SUPPLIES = {
+    (51, 149, 1): {FOOD + "rogue/crackerscooked": 1, "bedsheet/rogue/cloth": 2},
+    (60, 145, 1): {FOOD + "rogue/meat/steak": 5, FOOD + "rogue/meat/bacon": 3},
+    (60, 146, 1): {FOOD + "egg": 6, FOOD + "rogue/meat/poultry": 3},
+    (73, 145, 1): {"candle/yellow": 2, "natural/cloth": 3, "reagent_containers/glass/cup/wooden": 2},
     (66, 117, 1): {"reagent_containers/glass/bottle/alchemical": 3, "herbseed/manabloom": 1},
     (49, 102, 2): {"roguekey/tailor": 1},
     (60, 122, 2): {"flashlight/flare/torch/lantern": 2},
     (70, 53, 2): {"grown/log/tree/stick": 4, "reagent_containers/glass/bucket": 1},
     (91, 130, 2): {"seeds/treesap": 1},
 }
+
+
+# A generic support check would accept a scroll on a chair or a table
+# completely masked by prison bars. Check the actual service counters.
+DISPLAY = {
+    (73, 154, 1): "book_crafting_kit",
+    (73, 148, 1): "paper/scroll",
+    (74, 148, 1): "candle/yellow/lit",
+    (75, 144, 1): "natural/cloth",
+    (75, 145, 1): "candle/yellow",
+}
+
+
+def check_display(pos, paths):
+    require(any(path.startswith(STRUCT + "table/") for path in paths), f"Missing worktable at {pos}")
+    if pos in ((73, 148, 1), (74, 148, 1)):
+        require(STRUCT + "bars" in paths, f"Missing counter grille at {pos}")
+    require(ITEM + DISPLAY[pos] in paths, f"Missing {DISPLAY[pos]} on worktable at {pos}")
 
 
 def check_supply(pos, items, unlocked):
@@ -65,8 +88,16 @@ def loose_stock(area, turf, paths):
 
 def audit_housekeeping(city):
     loose = Counter()
+    for pos in DISPLAY:
+        check_display(pos, [a.path for a in city[pos].atoms])
+    for pos in ((50, 149, 1), (52, 149, 1), (52, 147, 1)):
+        require(any(a.path.startswith(STRUCT + "bed/") for a in city[pos].atoms), f"Lost bunk at {pos}")
     for pos, tile in city.items():
         paths = [a.path for a in tile.atoms]
+        if STRUCT + "bars" in paths and any(p.startswith(STRUCT + "table/") for p in paths):
+            grille = next(a.variables for a in tile.atoms if a.path == STRUCT + "bars")
+            require(grille.get("icon_state") == '"barsbent"' and grille.get("plane") == "-6"
+                    and grille.get("layer") == "2.81", f"Check service grille over table at {pos}")
         if pos in SUPPLIES:
             unlocked = any(a.path.startswith(STRUCT + "closet/") and a.variables.get("locked", "0") == "0"
                            for a in tile.atoms)
@@ -80,6 +111,7 @@ def audit_housekeeping(city):
 def audit_loaded_stock(capture):
     loose = Counter()
     pending = set(SUPPLIES)
+    displays = set(DISPLAY)
     with capture.open("rb") as lines:
         for line in lines:
             if b"/obj/item/" not in line:
@@ -93,8 +125,12 @@ def audit_loaded_stock(capture):
                 check_supply(pos, stored, containers)
                 pending.remove(pos)
             paths = [a["type"] for a in atoms[1:] if "container" not in a]
+            if pos in displays:
+                check_display(pos, paths)
+                displays.remove(pos)
             for item in loose_stock(area, atoms[0]["type"], paths):
                 loose[(x, y, z), item] += 1
+    require(not displays, f"Missing worktables in world capture at {displays}")
     require(not pending, f"Missing stock in world capture at {pending}")
     require(not loose, f"Loose stock after initialization: {loose.most_common(12)}")
     print("  loose_town_stock_after_init=0")

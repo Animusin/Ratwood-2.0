@@ -54,3 +54,72 @@ city access with selected job keys, verifies both dungeon branches and checks
 the economic terminals, quest coverage and trade routes. This includes the
 smallforest checks. The grid walk assumes the drawbridge can be lowered.
 See [Rogue Hamlet](../../docs/roguehamlet.md) for server checks and playtesting.
+
+## Locks and directed routes
+
+Run `python tools/map_audit/audit_access.py` from the repository root for
+a DMM preview. The full audit above includes this check. For a live capture,
+run both commands on the same post-generation city survey.
+
+```powershell
+python tools/map_audit/climb_routes.py tmp/survey/city.jsonl
+python tools/map_audit/audit_access.py tmp/survey/city.jsonl
+```
+
+The second command uses the adjacent `climbs.csv`. It checks actual lock
+hashes, source items, reserve key locations, protected controls and routes
+in both directions. The city object provides `search` for one set of keys
+and `collect` for iterative pickup. Pass `jumps=2` to include ordinary
+jumps and `team=True` to model a helper on the first climbing move.
+`jump_edges(2)` returns intermediate cells for inspecting risky crossings.
+Use `jump_from_hang=True` to test the additional upper bound where a
+character can initiate a jump while actively hanging in open space.
+The geometrical search excludes breakage, combat, and lockpicking.
+It permits waiting between actions, so a sequence of hangs still needs
+an in-game stamina check.
+
+## Engine surveys and visual checks
+
+The optional DM files in this directory are for an empty, isolated test
+server only. Keep the normal game DME unchanged. Append one of the includes
+below to a separate copy of the DME in the repository root. Compile the
+copy, select Hamlet for that temporary world, and wait for initialization.
+
+* `#include "tools\map_audit\hamlet_survey.dm"` writes one JSONL stream per
+  map and the SSjob register. Create an empty `tmp/production/capture`
+  directory first. The survey runs after map generation and icon smoothing.
+  Start a new capture in an empty directory for each comparison.
+* `#include "tools\map_audit\hamlet_slots_test.dm"` tests both ready and
+  latejoin limits from 0 to 100, a population drop and manual slot limits.
+  Check the log for `SLOTS complete` with zero failures. Expect 19 scaled
+  jobs on Hamlet and zero on Rockhill or with `HAMLET_STATIC_SLOTS` enabled.
+* `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
+  each affected procedural room and moves test characters between floors.
+  To reserve space in this test world only, omit directional helpers in
+  the test copy of hamlet_dungeon.dmm. Keep the other full-generation runs
+  independent of this fixture. Check for `LINK complete errors=0`.
+
+Run from the root with Pillow and the mapmerge2 dependencies installed.
+
+```powershell
+$survey = "tmp/production/capture"
+python tools/map_audit/climb_routes.py "$survey/city.jsonl"
+python tools/map_audit/audit_access.py "$survey/city.jsonl"
+python tools/map_audit/audit_fixtures.py "$survey/city.jsonl" --csv "$survey/fixtures.csv"
+python tools/map_audit/audit_barriers.py $survey
+foreach ($map in 'city','forest','dungeon','dream') {
+    python tools/map_audit/render_survey.py "$survey/$map.jsonl" "$survey/renders" --light
+}
+python tools/map_audit/audit_hamlet_spawns.py --baseline 4b539afaad
+```
+
+The spawn audit also accepts `--worlds before.jsonl after.jsonl` for two
+offline spawn probes. The regular map survey does not create spawn probes.
+Keep the results private since they include hidden sites and key locations.
+
+Use the regular PNGs for alignment and the light pass for approximate
+brightness. Check the missing-state CSVs together with the actual layers.
+Smoothed walls often have blank base states and visible corner overlays.
+The barrier audit checks the combined set of sprite layers for nonempty
+pixels. Client clipping, occlusion, animated frames, shaders and player
+vision still need visual inspection in Dream Seeker.

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from audit_access import audit_access
 from audit_economy import audit_economy
 from audit_smallforest import AuditFailure, OPENSPACE, audit as audit_forest, require
 from render_tgm import Tile, atom_paths, parse_tgm, placement_issue, spawn_blockers
@@ -70,6 +71,8 @@ def audit_roads(maps: dict[str, Grid]) -> None:
 
 
 def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
+    from audit_smallforest import audit_shortcuts, flood
+
     separator = "/turf/closed/dungeon_void/separator"
     boundary = {p for p, t in dungeon.items() if separator in atom_paths(t)}
     require(boundary == {(130, y, z) for y in range(1, 201) for z in (1, 2)}, "Dungeon boundary breached")
@@ -81,6 +84,39 @@ def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
                 require((pos[0] < 130) == (exit_id == "hamlet"), f"Wrong branch at {pos}")
                 exits[exit_id] += 1
     require(exits == {"hamlet": 1, "forest": 1}, f"Incorrect dungeon exits: {exits}")
+    # find_soulmate accepts only an exact dungeon_void in front of a helper.
+    # Preserve all four city sockets and both forest sockets, including the
+    # clear upper level that is occupied by a generated two-storey template.
+    sockets = {
+        (92, 107): "west", (106, 107): "east", (99, 114): "north", (99, 100): "south",
+        (153, 40): "west", (160, 47): "north",
+    }
+    directions = {"west": (-1, 0), "east": (1, 0), "north": (0, 1), "south": (0, -1)}
+    actual = Counter((p, a.path.rsplit("/", 1)[-1]) for p, t in dungeon.items() for a in t.atoms
+                     if a.path.startswith("/obj/effect/dungeon_directional_helper/"))
+    require(actual == Counter(((*p, 1), direction) for p, direction in sockets.items()),
+            f"Unexpected dungeon growth directions: {actual}")
+    for (x, y), direction in sockets.items():
+        dx, dy = directions[direction]
+        for z in (1, 2):
+            tile = dungeon[x + dx, y + dy, z]
+            require(tile.atoms[-2].path == "/turf/closed/dungeon_void",
+                    f"Insufficient clearance beyond socket {(x, y, z)}")
+    open_floor = {(x, y) for (x, y, z), tile in dungeon.items() if z == 1
+                  and tile.atoms[-2].path.startswith(FLOOR)
+                  and not any(a.path.startswith(("/obj/structure/table", "/obj/structure/closet",
+                                                 "/obj/structure/roguetent")) for a in tile.atoms)}
+    for west, landing in ((True, (99, 113)), (False, (160, 46))):
+        reachable = flood(open_floor, {landing})
+        targets = {p for p in sockets if (p[0] < 130) == west}
+        if not west:
+            targets |= {(160, 33), (160, 30), (170, 30), (170, 40), (167, 40)}
+        require(landing in open_floor and targets <= reachable, f"Isolated dungeon paths: {targets - reachable}")
+        require(all((x < 130) == west for x, y in reachable), "Dungeon branches joined")
+    audit_shortcuts(dungeon, {
+        "rhhamlet_vestry": ((102, 102, 1), (101, 102, 1), (103, 102, 1)),
+        "rhhamlet_sluice": ((163, 34, 1), (162, 34, 1), (164, 34, 1)),
+    })
     for branch, grid in (("hamlet", city), ("forest", forest)):
         entries = [p for p, t in grid.items() if f"/obj/structure/dungeon_entry/{branch}" in atom_paths(t)]
         require(len(entries) == 1, f"Expected one entrance for {branch}: {entries}")
@@ -98,7 +134,7 @@ def audit_city(city: Grid) -> None:
     walkable, ladders, stairs, locks = set(), set(), {}, {}
     barriers = defaultdict(set)
     starts = defaultdict(list)
-    blocked = ("/obj/structure/bars", "/obj/structure/roguewindow", "/obj/structure/table",
+    blocked = ("/obj/structure/roguewindow", "/obj/structure/table",
                "/obj/structure/flora/newtree", "/obj/structure/closet", "/obj/structure/fermentation_keg",
                "/obj/structure/underworld/barrier", "/obj/machinery/light/rogue/cauldron",
                "/obj/structure/rack/rogue/big", "/obj/structure/dungeon_entry")
@@ -110,7 +146,12 @@ def audit_city(city: Grid) -> None:
                       and city[x, y, z - 1].atoms[-2].path.startswith("/turf/closed/wall/"))
         # A lowered drawbridge spans otherwise empty water/air tiles.
         bridge = any(a.path.startswith("/obj/structure/floordoor/gatehatch") for a in tile.atoms)
-        if (turf.startswith(FLOOR) or auto_floor or bridge) and not any(a.path.startswith(blocked) for a in tile.atoms):
+        # Bronze pipes and floor grilles are platforms, not upright bars.
+        upright_bars = any(a.path.startswith("/obj/structure/bars")
+                           and not a.path.startswith(("/obj/structure/bars/pipe", "/obj/structure/bars/grille"))
+                           for a in tile.atoms)
+        if (turf.startswith(FLOOR) or auto_floor or bridge) and not upright_bars and not any(
+                a.path.startswith(blocked) for a in tile.atoms):
             walkable.add(pos)
         for atom in tile.atoms[:-2]:
             path = atom.path
@@ -179,10 +220,18 @@ def audit_city(city: Grid) -> None:
     missing = set(all_starts + arrivals) - flood()
     require(not missing, f"Isolated city starts: {missing}")
     public = flood(set())
+    # The salt camp roads require TRAIT_DUNGEONMASTER_LABOR_CAMP even
+    # on foot. Their approaches must serve both a new guard and an escort
+    # bringing a released prisoner back through the normal town doors.
+    escort = flood({"dungeon", "garrison", "walls", "manor", "armory"})
+    for role in ("dungeoneer", "prisonerr"):
+        require(starts[role] and set(starts[role]) <= escort, f"No guard route for {role}")
     require(not set(starts["prisonerr"]) & public, "Unsecured prison cell")
     for (x, y, z), tile in city.items():
         for atom in tile.atoms[:-2]:
-            if atom.path.startswith((TRAVEL, "/obj/effect/landmark/quest_spawner/")):
+            if atom.path == TRAVEL + "/dungeoneer":
+                require((x, y, z) in escort, f"Salt camp road unreachable for its guard at {(x, y, z)}")
+            elif atom.path.startswith((TRAVEL, "/obj/effect/landmark/quest_spawner/")):
                 require((x, y, z) in public, f"No public route to {atom.path} at {(x, y, z)}")
             elif atom.path in ("/obj/structure/dungeon_entry/hamlet", "/obj/structure/roguemachine/contractledger"):
                 require((x, y - 1, z) in public, f"No public access in front of {atom.path} at {(x, y, z)}")
@@ -229,6 +278,7 @@ def main():
     require(seats >= 50, "Insufficient dream starts for 40 refugees and 10 adventurers")
     print(f"  dream_starts={seats}")
     audit_city(city)
+    audit_access()
     audit_roads(maps)
     audit_dungeon(dungeon, city, forest)
     audit_economy(city, forest)

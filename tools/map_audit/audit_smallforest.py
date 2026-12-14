@@ -98,6 +98,94 @@ def flood(open_cells: set[tuple[int, int]], starts: set[tuple[int, int]]) -> set
     return seen
 
 
+def audit_shortcuts(tiles, expected):
+    """Each toggle wall needs a nearby control on both sides, even in a dead end."""
+    for circuit, (wall, front, back) in expected.items():
+        members = [
+            (p, a) for p, tile in tiles.items() for a in tile.atoms[:-2]
+            if a.variables.get("redstone_id", "").strip('"') == circuit
+        ]
+        walls = [(p, a) for p, a in members if a.path == "/obj/effect/mapping_helpers/secret_door_creator"]
+        levers = [p for p, a in members if a.path == "/obj/structure/lever"]
+        require(len(members) == 3 and len(walls) == 1 and len(levers) == 2, f"Broken circuit {circuit}")
+        pos, helper = walls[0]
+        require(pos == wall and tiles[pos].atoms[-2].path.startswith("/turf/closed/wall/"),
+                f"Secret wall missing or on wrong turf at {wall}")
+        require(helper.variables.get("auto_close_delay") == "0", f"Unexpected auto-close on {circuit}")
+        for side in (front, back):
+            tile = tiles[side]
+            require(tile.atoms[-2].path.startswith("/turf/open/floor/"), f"Missing landing at {side}")
+            require(not any(a.path.startswith(("/obj/structure/table", "/obj/structure/closet",
+                                               "/obj/structure/bars", "/obj/structure/rack"))
+                            for a in tile.atoms), f"Obstructed landing at {side}")
+            # Only the matching control should be reachable within a cardinal step.
+            near = [p for p in levers if p[2] == side[2] and
+                    abs(p[0] - side[0]) + abs(p[1] - side[1]) <= 1]
+            require(len(near) == 1 and tiles[near[0]].atoms[-2].path.startswith("/turf/open/floor/"),
+                    f"No usable lever for {circuit} at {side}")
+
+
+def audit_rewards(tiles):
+    """Check approaches to the two keys and guarded loot on the cave level."""
+    walkable = set()
+    for (x, y, z), tile in tiles.items():
+        if z != 1 or not tile.atoms[-2].path.startswith("/turf/open/"):
+            continue
+        for a in tile.atoms[:-2]:
+            if a.variables.get("density") == "0":
+                continue
+            if a.path.startswith(("/obj/structure/closet", "/obj/structure/table", "/obj/structure/bars",
+                                  "/obj/structure/bookcase", "/obj/structure/rack", "/obj/structure/roguewindow",
+                                  "/obj/structure/fluff/railing/fence", "/obj/structure/dungeon_entry")):
+                break
+            if a.path.startswith("/obj/structure/mineral_door") and a.variables.get("locked") == "1":
+                break
+        else:
+            walkable.add((x, y))
+
+    def at(pos, prefix):
+        found = atom(tiles[(*pos, 1)], prefix)
+        require(found is not None, f"Missing {prefix} at {pos}")
+        return found
+
+    def reach(start):
+        require(start in walkable, f"Obstructed approach at {start}")
+        return flood(walkable, {start})
+
+    def beside(pos, reached):
+        x, y = pos
+        return any((x + dx, y + dy) in reached for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+
+    for lock_id, entrance, key, key_side, lock, lock_side in (
+        ("drow", (101, 85), (106, 81), (107, 81), (108, 80), (108, 81)),
+        ("zizochurchtreasure", (44, 103), (25, 111), (25, 110), (33, 94), (33, 95)),
+    ):
+        before = reach(entrance)
+        require({key_side, lock_side} <= before, f"Key or lock for {lock_id} cannot be reached")
+        require(at(key, "/obj/item/roguekey").variables.get("lockid", "").strip('"') == lock_id,
+                f"Incorrect key for {lock_id}")
+        lock_atom = at(lock, "/obj/structure/")
+        require(lock_atom.variables.get("lockid", "").strip('"') == lock_id and
+                lock_atom.variables.get("locked") == "1", f"Unsecured {lock_id} at {lock}")
+
+    behind_bars = (108, 76)
+    require(behind_bars not in reach((101, 85)), "Free entrance to the drow cell")
+    require(not beside((107, 76), reach((101, 85))), "Drow potion reachable around the cell bars")
+    require(behind_bars in flood(walkable | {(108, 80)}, {(101, 85)}), "No way out of the drow cell")
+    require((69, 8) in reach((62, 15)), "No way into the tower workshop")
+    require(not beside((69, 9), flood(walkable - {(66, 10)}, {(62, 15)})), "Tower bookcase bypass")
+    for p in ((107, 76), (69, 9)):
+        at(p, "/obj/effect/spawner/lootdrop/potion_stats")
+        at(p, "/obj/structure/closet/crate/chest")
+    at((122, 91), "/obj/item/roguecoin/gold/pile")
+    require((122, 90) in reach((101, 85)), "Archive inaccessible from the drow shrine")
+    for x, net in ((16, "cryptdungeon4"), (20, "cryptdungeon3")):
+        require((x + 1, 96) in walkable and (x - 1, 96) in walkable, f"Blocked crypt gate at {x}")
+        for pos, part in (((x, 96), "bars/passage"), ((x - 1, 95), "lever"), ((x + 1, 95), "lever")):
+            control = at(pos, "/obj/structure/" + part)
+            require(control.variables.get("redstone_id", "").strip('"') == net, f"Broken {net} at {pos}")
+
+
 def audit(map_path: Path) -> None:
     tiles_by_z, size = parse_tgm(map_path)
     require(size == (128, 128, 3), f"expected 128x128x3, got {size}")
@@ -124,6 +212,10 @@ def audit(map_path: Path) -> None:
                 candidate.path.startswith("/mob/")
                 or "mineral_door" in candidate.path
                 or "/trap/" in candidate.path
+                or "lootdrop" in candidate.path
+                or candidate.path.startswith("/obj/item/")
+                or candidate.path.startswith(("/obj/structure/bookcase", "/obj/structure/closet",
+                                              "/obj/structure/table", "/obj/structure/bars"))
                 or "beartrap" in candidate.path
             ):
                 dangerous.append((x, y, candidate.path))
@@ -137,6 +229,11 @@ def audit(map_path: Path) -> None:
     }
     reachable = flood(open_cells, {(73, 104)})
     require(reachable == open_cells, f"{len(open_cells - reachable)} open cave cells are unreachable")
+    audit_rewards(tiles)
+    audit_shortcuts(tiles, {
+        "rhhamlet_ossuary": ((7, 94, 1), (7, 95, 1), (7, 93, 1)),
+        "rhhamlet_archive": ((122, 86, 1), (122, 85, 1), (122, 87, 1)),
+    })
 
     direction_delta = {1: (0, 1), 2: (0, -1), 4: (1, 0), 8: (-1, 0)}
     stair_pairs = []

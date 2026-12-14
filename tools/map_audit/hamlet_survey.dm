@@ -1,0 +1,111 @@
+// Optional offline world capture. Appended only to the independent test DME.
+SUBSYSTEM_DEF(hamlet_survey)
+	name = "Hamlet survey"
+	init_stage = INITSTAGE_LAST
+	ss_flags = SS_NO_FIRE
+
+/proc/hm_view(image/a, depth = 0)
+	var/list/layers
+	if(depth < 3 && (length(a.overlays) || length(a.underlays)))
+		layers = list()
+		for(var/image/I as anything in a.underlays)
+			if(I?.alpha && I.plane != LIGHTING_PLANE)
+				layers += list(list(-1,hm_view(I, depth+1)))
+		for(var/image/I as anything in a.overlays)
+			if(I?.alpha && I.plane != LIGHTING_PLANE)
+				layers += list(list(1,hm_view(I, depth+1)))
+	var/matrix/mat = a.transform
+	var/list/xform
+	if(mat && (mat.a != 1 || mat.b || mat.c || mat.d || mat.e != 1 || mat.f))
+		xform = list(mat.a,mat.b,mat.c,mat.d,mat.e,mat.f)
+	return list("[a.icon]",a.icon_state,a.dir,a.pixel_x,a.pixel_y,a.plane,a.layer,a.alpha,a.color,layers,xform,a.blend_mode)
+
+/proc/hm_atom(atom/A, include_sprite)
+	var/list/info = list("type"="[A.type]","dir"=A.dir,"density"=A.density)
+	if(A.opacity)
+		info["opacity"] = 1
+	if(isturf(A))
+		var/turf/T = A
+		var/area/place = T.loc
+		if(place.noteleport)
+			info["noteleport"] = 1
+		if(T.teleport_restricted)
+			info["restricted"] = 1
+		if(T.platform_atom_count)
+			info["platform"] = T.platform_atom_count
+		if(istype(T,/turf/closed))
+			var/turf/closed/C = T
+			info["wallclimb"] = C.wallclimb
+			info["climbdiff"] = C.climbdiff
+		if(istype(T,/turf/open/water))
+			var/turf/open/water/W = T
+			info["water_level"] = W.water_level
+		if(include_sprite && isopenturf(T))
+			info["lux"] = round(T.get_lumcount(),0.01)
+	if(isobj(A))
+		var/obj/O = A
+		if(O.obj_flags & BLOCK_Z_IN_DOWN)
+			info["block_in_down"] = 1
+		if(O.obj_flags & BLOCK_Z_OUT_UP)
+			info["block_out_up"] = 1
+		if(O.obj_flags & BLOCK_Z_IN_UP)
+			info["block_in_up"] = 1
+		if(istype(O,/obj/structure) || istype(O,/obj/item/roguekey) || istype(O,/obj/item/storage/keyring))
+			for(var/prop in list("climbable","keylock","locked","lockid","lockhash","masterkey","door_opened","gid","opened","lock_strength","grant_resident_key","lockbroken","can_be_unlocked","welded"))
+				if(!(prop in O.vars))
+					continue
+				var/value = O.vars[prop]
+				if(!isnull(value) && (isnum(value) || istext(value)))
+					info[prop] = value
+			if(istype(O,/obj/structure/mineral_door) || istype(O,/obj/structure/closet) || istype(O,/obj/item/roguekey))
+				info["name"] = O.name
+	if(include_sprite && !A.invisibility && A.alpha && (A.icon || length(A.overlays) || length(A.underlays)))
+		info["view"] = hm_view(A)
+	if(A.light_outer_range && A.light_on)
+		info["light"] = list(A.light_outer_range,A.light_power,A.light_color)
+	return info
+
+/proc/hm_dump_grid(id, width, height, zstart, levels, include_sprite)
+	var/outfile = "tmp/production/capture/[id].jsonl"
+	if(fexists(outfile))
+		CRASH("Refusing to overwrite [outfile]")
+	var/list/buffer = list()
+	for(var/z in 1 to levels)
+		for(var/y in 1 to height)
+			for(var/x in 1 to width)
+				var/turf/T = locate(x,y,zstart+z-1)
+				if(!T)
+					continue
+				var/list/atoms = list(hm_atom(T,include_sprite))
+				for(var/atom/movable/A in T)
+					if(istype(A,/atom/movable/openspace_backdrop))
+						continue
+					atoms += list(hm_atom(A,include_sprite))
+					if(istype(A,/obj/structure/closet) || istype(A,/obj/item/storage/keyring))
+						for(var/obj/item/I in A)
+							var/list/entry = hm_atom(I,FALSE)
+							entry["container"] = "[A.type]"
+							atoms += list(entry)
+				var/area/AR = T.loc
+				buffer += json_encode(list(x,y,z,"[AR.type]",atoms))
+			if(length(buffer)>=400)
+				text2file(jointext(buffer,"\n"),outfile)
+				buffer.Cut()
+				CHECK_TICK
+		log_world("SURVEY [id] level [z] from [zstart+z-1]")
+	if(length(buffer))
+		text2file(jointext(buffer,"\n"),outfile)
+
+/datum/controller/subsystem/hamlet_survey/Initialize()
+	for(var/datum/job/J as anything in SSjob.occupations)
+		text2file(json_encode(list("[J.type]", J.title,J.total_positions,J.spawn_positions)),"tmp/production/capture/jobs.jsonl")
+	var/town = SSmapping.station_start
+	var/hamlet = SSmapping.current_map.map_name == "Rogue Hamlet"
+	log_world("SURVEY [SSmapping.current_map.map_name] first z [town]")
+	hm_dump_grid("city",hamlet ? 128 : 255,hamlet ? 192 : 430,town,5,TRUE)
+	hm_dump_grid("dungeon",200,200,town+5,2,TRUE)
+	if(hamlet)
+		hm_dump_grid("forest",128,128,town+7,3,TRUE)
+		hm_dump_grid("dream",29,27,town+10,1,TRUE)
+	log_world("SURVEY complete")
+	return SS_INIT_SUCCESS

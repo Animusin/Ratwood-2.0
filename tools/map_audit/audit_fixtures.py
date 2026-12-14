@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Check Hamlet fixtures in a post-smoothing city.jsonl, with optional CSV output."""
+import argparse
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+
+S = '/obj/structure/'
+LAMP = '/obj/machinery/light/rogue/'
+TORCH = LAMP + 'torchholder'
+POST = LAMP + 'lanternpost'
+TABLE = S + 'table/'
+CHAIR = S + 'chair/wood'
+SHELF = S + 'rack/rogue/shelf'
+FENCE = S + 'fluff/railing/stonehedge'
+SIGN = S + 'fluff/'
+MOUNT = {1:(0,-1), 2:(0,1), 4:(-1,0), 8:(1,0)}
+
+
+def targets(x, y, z, offset):
+    return x + offset[0], y + offset[1], z
+
+
+def audit(capture, output):
+    walls, objects, fixtures = set(), {}, {}
+    blocked, warded = set(), set()
+    machines = {S+'roguemachine/steward': (52,140,3), S+'roguemachine/vaultbank': (66,150,1)}
+    seen = []
+    with capture.open('rb') as stream:
+        for line in stream:
+            x,y,z,area,atoms = json.loads(line)
+            p = x,y,z
+            if atoms[0].get('noteleport'):
+                warded.add(p)
+            if any(a['density'] and 'container' not in a and not a['type'].startswith('/mob/') for a in atoms):
+                blocked.add(p)
+            if atoms[0]['density']:
+                walls.add(p)
+            kinds = [a['type'] for a in atoms[1:] if 'container' not in a]
+            if kinds:
+                objects[p] = tuple(kinds)
+            for atom in atoms[1:]:
+                kind = atom['type']
+                if kind in machines:
+                    seen.append((kind, p, atom['dir']))
+                if kind.startswith((LAMP, TABLE, CHAIR, SHELF, FENCE,
+                                    SIGN+'customsign', SIGN+'sellsign', SIGN+'buysign')):
+                    fixtures.setdefault(p, []).append((kind, atom.get('view')))
+    def has(p, prefix):
+        return any(k.startswith(prefix) for k in objects.get(p, ()))
+    def faces(p, name, direction):
+        return any(t == name and v and v[2] == direction for t,v in fixtures.get(p, ()))
+    records,errors,counts = [],[],Counter()
+    if sorted(seen) != sorted((kind, p, 2) for kind,p in machines.items()):
+        errors.append(('treasury', seen, 'expected one south-facing machine at each site'))
+    for x,y,z in machines.values():
+        if (x,y-1,z) in blocked:
+            errors.append(((x,y,z),'operator','blocked access from south'))
+    if (74,39,2) in blocked:
+        errors.append(((74,39,2),'house2','blocked entry'))
+    for x in (62,70):
+        p = x,84,4
+        if not has(p, S+'bars/grille') or has(p, S+'fluff/railing/border'):
+            errors.append((p,'gatehouse','missing platform or blocked way to ladder'))
+    # Shadowstep tests every traversed area. Include the glazed side doors,
+    # windows at the vault, both cells and the landing behind each gate.
+    required = {
+        (61,153,2), (71,153,2), (71,155,2), (53,137,2), (51,138,2),
+        (63,85,1), (68,84,1), (60,84,4), (72,84,4), (66,147,1),
+        *((x,144,1) for x in range(65,68)), *((x,155,1) for x in range(56,60)),
+        *((53,y,1) for y in range(151,155)), *((x,86,3) for x in range(64,69)),
+        *((x,y,2) for x in range(65,68) for y in (85,134,146)),
+        *((x,134,3) for x in range(62,71)),
+        *((x,148,3) for x in (65,67)),
+    }
+    if required - warded:
+        errors.append(('teleport', sorted(required - warded), 'unprotected crossing'))
+    if (66,110,2) in warded:
+        errors.append(((66,110,2),'teleport','public street should stay open'))
+    counts['warded_area_checks'] = len(required)
+    for (x,y,z),items in sorted(fixtures.items()):
+        p = x,y,z
+        for kind,view in items:
+            if not view:
+                errors.append((p,kind,'no visible appearance'))
+                continue
+            asset,state,d,px,py = view[:5]
+            check = 'visual'
+            if kind.startswith(TORCH):
+                counts['sconces'] += 1
+                offset = (0, 1 if py > 0 else -1) if abs(py) >= 20 else MOUNT[d]
+                check = targets(x,y,z,offset) in walls
+            elif kind == POST:
+                counts['posts'] += 1
+                check = d in (1,2)
+            elif kind.startswith(SHELF):
+                counts['shelves'] += 1
+                # Largest racks stand on their own. The three sales counters
+                # are fixed to the merchant's shutter frame.
+                support = x,y+1,z
+                check = d == 2 and (kind.endswith('/biggest') or (
+                    py > 0 and (support in walls or has(support, S+'bars/passage/shutter'))))
+            elif kind.startswith(CHAIR):
+                counts['chairs'] += 1
+                near = {direction for direction,(dx,dy) in MOUNT.items()
+                        if has((x-dx,y-dy,z),TABLE)}
+                check = not near or d in near
+            elif kind.startswith(TABLE):
+                counts['tables'] += 1
+                if kind == TABLE+'church/m':
+                    check = faces((x-1,y,z),TABLE+'church',2) and faces((x+1,y,z),TABLE+'church',1)
+                elif kind == TABLE+'vtable':
+                    check = has((x+1,y,z), TABLE+'vtable/v2')
+                elif kind == TABLE+'vtable/v2':
+                    check = TABLE+'vtable' in objects.get((x-1,y,z), ())
+            elif kind == FENCE:
+                counts['hedges'] += 1
+                check = state == 'stonehedge'
+            elif kind.startswith(SIGN):
+                counts['signs'] += 1
+                check = bool(asset and state)
+            if check is False:
+                errors.append((p,kind,'orientation, support or sprite'))
+            records.append((*p,kind,asset,state,d,px,py,*view[5:8],check))
+    if output:
+        with output.open('w',newline='',encoding='utf-8-sig') as f:
+            writer = csv.writer(f)
+            writer.writerow('x y z type icon state dir px py plane layer alpha check'.split())
+            writer.writerows(records)
+    print(dict(counts))
+    if errors:
+        raise SystemExit(f'{len(errors)} fixture errors. First 20: {errors[:20]}')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('capture',type=Path)
+    parser.add_argument('--csv',type=Path)
+    args = parser.parse_args()
+    audit(args.capture, args.csv)

@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Check Hamlet locks, key placement, and directed paths, optionally on a BYOND survey."""
+
+import argparse
+from pathlib import Path
+
+from access_graph import BARS, CHEST, City, KEY, LOCKED
+from audit_smallforest import AuditFailure, require
+
+
+CITY = Path("_maps/map_files/roguetown/otherz/roguehamlet.dmm")
+MARKET = (67, 56, 2)
+DRAIN = (62, 120, 1)
+BOLT = (71, 155, 2)
+GUARD = {"garrison", "walls", "armory", "dungeon", "manor"}
+FREE_KEYS = {"house1", "monastery", "spooky_village"}
+
+
+def locks(city):
+    ids = {values["lockid"] for kind, values in city.defaults.by_type.items()
+           if kind.startswith(KEY) and values.get("lockid")}
+    ids.update(k for keys in city.keys.values() for k in keys)
+    for p, lock in city.doors.items():
+        if lock.get("grant_resident_key") and lock.get("resident_role") and lock.get("resident_key_type"):
+            ids.add(lock["lockid"])
+    for p, lock in city.fixtures:
+        if not lock["type"].startswith(LOCKED):
+            continue
+        kind = lock.get("lockid")
+        if not kind:
+            if lock["type"].startswith(CHEST + "/dirthole"):
+                continue  # Closed graves are dug open instead of unlocked.
+            require(not lock.get("locked") or p in city.bolts, f"Orphaned lock at {p}")
+            continue
+        require(lock.get("keylock"), f"Missing keylock for {kind} at {p}")
+        require(kind in ids, f"No key source for {kind} at {p}")
+        if city.dynamic:
+            value = lock.get("lockhash")
+            require(value and value in city.key_hashes.get(kind, {value}), f"Key mismatch at {p}")
+            city.key_hashes[kind].add(value)
+    for p, key in {
+        (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
+        (63, 85, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
+        (57, 117, 2): "walls", (90, 114, 2): "walls", (68, 115, 1): "physician",
+        (51, 94, 1): "crafterguild", (49, 94, 2): "crafterguild",
+        (66, 144, 1): "vault", (66, 147, 1): "vault",
+        (61, 84, 4): "walls", (71, 84, 4): "walls", (54, 126, 3): "walls",
+        (56, 97, 2): "shop", (61, 98, 2): "shop", (86, 115, 3): "keeper2",
+        (77, 120, 1): "physician", (89, 126, 2): "church", (84, 124, 2): "church", (81, 124, 2): "church",
+        (77, 124, 2): "church", (82, 122, 2): "inquisition",
+    }.items():
+        door = city.doors.get(p, {})
+        require(door.get("lockid") == key and door.get("locked"), f"Expected locked {key} door at {p}")
+    for p, key in {(74, 38, 2): "house2", (46, 54, 2): "house4"}.items():
+        door = city.doors.get(p, {})
+        require(door.get("grant_resident_key") and door.get("lockid") == key, f"Lost resident claim at {p}")
+    for p, key in {
+        (87, 114, 3): "keeper2",
+        (79, 146, 3): "manor", (79, 144, 3): "manor",
+        (74, 42, 3): "house2", (47, 53, 2): "house4", (90, 58, 3): "walls", (61, 117, 2): "walls",
+        (60, 77, 2): "shop", (72, 73, 2): "shop", (61, 67, 2): "shop", (72, 71, 2): "shop",
+    }.items():
+        require(city.boxes.get(p, {}).get("lockid") == key, f"Wrong chest lock at {p}")
+    for p, (lock_id, contents) in {
+        (51, 147, 1): ("garrison", {"dungeon", "walls", "armory"}),
+        (53, 136, 3): ("steward", {"vault", "hand", "tower"}),
+        (53, 137, 3): ("steward", {"steward", "shop", "dungeon"}),
+        (80, 93, 2): ("innkeep", {"tavern", "innkeep"}),
+        (67, 160, 2): ("royal", {"lord"}),
+    }.items():
+        box = city.boxes.get(p, {})
+        require(box.get("locked") and box.get("lockid") == lock_id and contents <= city.keys[p],
+                f"Check {lock_id} key storage at {p}")
+    for p in ((63, 87, 3), (69, 87, 3), (60, 85, 4), (72, 85, 4), (53, 137, 2)):
+        require(any(q == p and a["type"] == BARS and a.get("density") for q, a in city.fixtures),
+                f"Missing jump barrier at {p}")
+    require([p for p, keys in city.keys.items() if "lord" in keys] == [(67, 160, 2)],
+            "Missing or duplicate master key site")
+    bars = {p for p, a in city.fixtures if a["type"] == BARS and a.get("density")}
+    for x, y in ((45, 107), (50, 107), (46, 111), (50, 111), (53, 111), (53, 114), (94, 106)):
+        require((x, y, 1) in bars, f"Missing upright bars at {(x, y, 1)}")
+
+
+def routes(city):
+    # The upper bound merges even non-returning paths. A key on an
+    # unreachable return branch must not unlock an unguarded winch either.
+    targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),
+               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2), *city.controls}
+    for gates, bridge in ((True, True), (False, False)):
+        keys, _, reached, _ = city.collect(MARKET, one_way=True, gates=gates, bridge=bridge)
+        require(not keys - FREE_KEYS, f"Public service keys: {sorted(keys - FREE_KEYS)}")
+        for p in targets:
+            require(not city.approach(p, reached), f"Unguarded approach at {p}, gates={gates}")
+    require({(70, 114, 1), (70, 114, 2)} <= city.ladders, "Missing street entrance to the clinic")
+    for p, q in (((74, 38, 2), (74, 39, 2)), ((61, 84, 4), (62, 84, 4)), ((71, 84, 4), (70, 84, 4))):
+        require(q in city.adjacent.get(p, ()) and p in city.adjacent.get(q, ()),
+                f"Unusable threshold between {p} and {q}")
+    sewer = city.search(DRAIN, allowed_z={1})
+    for p in ((67, 84, 1), (45, 120, 1), (93, 107, 1), (70, 126, 1)):
+        require(p in sewer, f"Disconnected sewer at {p}")
+    for p in ((60, 84, 1), (72, 84, 1), (55, 109, 1), (46, 94, 1), (67, 115, 1)):
+        require(not city.approach(p, sewer), f"Free access from sewer to {p}")
+
+    # Keyless court roles can unbolt the west-facing latch without opening
+    # the adjoining manor door. They can come back through the released bolt.
+    require(city.bolts.get(BOLT) == (70, 155, 2), "Audience door bolt faces the wrong side")
+    ordinary = dict(climbing=False, water=0, windows=False)
+    leave = city.search(MARKET, reverse=True, **ordinary)
+    enter = city.search(MARKET, released={BOLT}, **ordinary)
+    for role in ("courtagent", "dt/courtslave"):
+        require(city.starts[role] and all(p in leave and p in enter for p in city.starts[role]),
+                f"No return path via audience door for {role}")
+    for p in city.starts["prisonerr"]:
+        escaped = city.search(p)
+        require(MARKET not in escaped, f"Prisoner can walk out at {p}")
+        for q, ids in city.keys.items():
+            require(not (ids & GUARD and city.approach(q, escaped)), f"Prisoner in reach of keys at {q}")
+    for keys, goals in (
+        (GUARD, [(54, 156, 1), (61, 157, 1), (55, 109, 1), *city.starts["dungeoneer"], *city.starts["prisonerr"]]),
+        ({"walls"}, [(60, 84, 1), (72, 84, 1), (66, 86, 3), (66, 134, 3)]),
+        ({"physician"}, [(79, 120, 1), (67, 115, 1), *city.starts["apothecary"]]),
+        ({"church", "graveyard", "keeper"}, [(73, 125, 2), *city.starts["druid"]]),
+        ({"keeper", "keeper2", "church", "graveyard"}, [(87, 115, 3), (88, 116, 3), *city.starts["keeper"]]),
+        ({"crafterguild"}, [(46, 94, 1), *city.starts["guildsman"], *city.starts["sapprentice"]]),
+        ({"steward", "garrison", "manor", "servant"}, [(54, 136, 3)]),
+    ):
+        for reverse in (False, True):
+            seen = city.search(MARKET, keys, reverse=reverse, **ordinary)
+            missing = set(goals) - seen.keys()
+            require(not missing, f"No {'return' if reverse else 'entry'} path for {sorted(keys)} at {missing}")
+
+
+def jump_checks(city):
+    """Include takeoff, transit and landing. A border is not an upright grille."""
+    targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),
+               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2),
+               (54, 123, 2), (57, 98, 2), (88, 116, 3), (87, 124, 2), (79, 120, 1), *city.controls}
+    # All gates open is the upper bound for barrier removal. A raised
+    # bridge can also change the available airborne paths and landings.
+    for bridge in (True, False):
+        seen = city.search(MARKET, FREE_KEYS, gates=True, bridge=bridge, jumps=2, skill=3)
+        for p in targets:
+            require(not city.approach(p, seen), f"Jump bypass at {p}, bridge={bridge}")
+        for p, ids in city.keys.items():
+            lock = city.boxes.get(p, {})
+            if ids - FREE_KEYS and not lock.get("locked"):
+                require(not city.approach(p, seen), f"Jump to spare keys at {p}")
+    # jump_action does not itself reject a mob hanging in open space.
+    # This is deliberately the stricter, higher-risk bypass model.
+    seen = city.search(MARKET, FREE_KEYS, gates=True, jumps=2, skill=2, jump_from_hang=True)
+    for p in targets:
+        require(not city.approach(p, seen), f"Early jump from a hang at {p}")
+    for p in city.starts["prisonerr"]:
+        escaped = city.search(p, jumps=2)
+        require(MARKET not in escaped, f"Prisoner can jump out at {p}")
+    print(f"  jump_routes={sum(map(len, city.jump_edges().values()))}")
+
+
+def audit_access(source=CITY):
+    city = City(source, source.with_name("climbs.csv") if source.suffix == ".jsonl" else None)
+    require(city.tile_count == 128 * 192 * 5, "Incomplete Hamlet city data")
+    locks(city)
+    routes(city)
+    if city.dynamic:
+        jump_checks(city)
+    print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("map", type=Path, nargs="?", default=CITY, help="Hamlet DMM or city.jsonl next to climbs.csv")
+    try:
+        audit_access(parser.parse_args().map)
+    except AuditFailure as error:
+        raise SystemExit(f"FAIL: {error}")

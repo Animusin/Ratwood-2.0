@@ -8,7 +8,66 @@ from audit_smallforest import require
 from render_tgm import Tile, spawn_blockers
 
 
+def audit_starter_stock(city):
+    """Check that the inputs are in the intended storage, not merely somewhere on the map."""
+    grain = "reagent_containers/food/snacks/grown/wheat"
+    supplies = {
+        (53, 66, 2): {"seeds/wheat": 8, "seeds/wheat/oat": 2},
+        (54, 66, 2): {"seeds/apple": 2, "seeds/plum": 1, "seeds/pear": 1},
+        (53, 63, 2): {"seeds/potato": 3, "seeds/onion": 2, "seeds/cabbage": 2},
+        (55, 63, 2): {grain: 2, "millstone": 1, "kitchen/rollingpin": 1},
+        (42, 93, 2): {"rogueore/coal": 4, "rogueore/iron": 4, "ingot/iron": 6},
+        (47, 93, 2): {"ingot/bronze": 8, "ingot/tin": 2, "roguegear/bronze": 8},
+        (49, 102, 2): {"natural/bundle/curred_hide": 1, "needle": 1},
+        (59, 102, 2): {"ingot/copper": 2, "roguegear/bronze": 2},
+        (60, 104, 2): {"natural/bundle/plank": 2, "natural/bundle/cloth": 1},
+        (66, 117, 1): {"pestle": 1, "reagent_containers/glass/mortar": 1, "recipe_book/alchemy": 1,
+                       "natural/bundle/cloth/bandage/full": 2, "flint": 1, "alch/symphitum": 2,
+                       "alch/urtica": 2, "alch/hypericum": 2, "alch/benedictus": 2},
+        (77, 99, 1): {"soap/bath": 4, "reagent_containers/glass/bucket": 2},
+        (80, 156, 4): {"reagent_containers/glass/mortar": 1, "reagent_containers/glass/bucket": 1,
+                       "reagent_containers/glass/bottle/alchemical": 4},
+        (81, 104, 1): {grain: 4, "millstone": 1, "kitchen/rollingpin": 1},
+        (90, 122, 2): {grain: 2, "millstone": 1, "kitchen/rollingpin": 1},
+        (60, 143, 1): {grain: 4, "millstone": 1, "kitchen/rollingpin": 1},
+    }
+    for (x, y, z), minimum in supplies.items():
+        tile = city[x, y, z]
+        containers = [a for a in tile.atoms if a.path.startswith("/obj/structure/closet/crate/")]
+        require(len(containers) == 1 and containers[0].variables.get("opened") not in ("1", "TRUE"),
+                f"Missing closed stock container at {(x, y, z)}")
+        items = Counter(a.path.removeprefix("/obj/item/") for a in tile.atoms if a.path.startswith("/obj/item/"))
+        missing = Counter(minimum) - items
+        require(not missing, f"Missing supplies at {(x, y, z)}: {missing}")
+        require(sum(items.values()) <= 30, f"Overfilled stock container at {(x, y, z)}")
+        neighbors = [city[x + dx, y + dy, z] for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+        require(any(not spawn_blockers(t) and t.atoms[-2].path.startswith("/turf/open/floor/")
+                    for t in neighbors), f"Inaccessible stock at {(x, y, z)}")
+    honey = sum(a.path == "/obj/item/reagent_containers/food/snacks/rogue/honey"
+                for tile in city.values() for a in tile.atoms)
+    require(honey == 4, f"Recheck the spider caves' honey supply: {honey}")
+    dispensary = city[68, 114, 1]
+    require(any(a.path == "/obj/structure/roguemachine/potionseller"
+                and a.variables.get("keycontrol", "").strip('"') == "physician"
+                for a in dispensary.atoms) and dispensary.atoms[-2].path.startswith("/turf/closed/wall/"),
+            "The public potion seller must use the physician key and retain its counter wall")
+    for x in (67, 69):
+        tile = city[x, 114, 1]
+        require(not spawn_blockers(tile) and tile.atoms[-2].path.startswith("/turf/open/floor/"),
+                f"Blocked dispensary contact at {(x, 114, 1)}")
+    # A loom and anvil used to occupy the entire connecting aisle. In game
+    # both are dense and leave the north forge with no tile to operate it from.
+    for x, y in ((43, 94), (44, 94), (45, 94), (46, 94), (46, 95)):
+        tile = city[x, y, 1]
+        require(not spawn_blockers(tile) and tile.atoms[-2].path.startswith("/turf/open/floor/")
+                and not any(a.path.startswith(("/obj/machinery/loom", "/obj/machinery/anvil",
+                                               "/obj/machinery/tanningrack")) for a in tile.atoms),
+                f"Blocked forge approach at {(x, y, 1)}")
+    print(f"  provisioned_stores={len(supplies)} honey={honey}")
+
+
 def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int, int, int], Tile]) -> None:
+    audit_starter_stock(city)
     def source(path: str) -> str:
         return Path(path).read_text(encoding="utf-8")
 
@@ -51,6 +110,16 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
                 elif atom.path.startswith("/obj/structure/roguemachine/"):
                     machine = atom.path.removeprefix("/obj/structure/roguemachine/")
                     machines[machine] += 1
+                    if machine in ("steward", "vaultbank"):
+                        expected = (52, 140, 3) if machine == "steward" else (66, 150, 1)
+                        require(tiles is city and pos == expected, f"Misplaced {machine} at {pos}")
+                        require(atom.variables.get("dir", "2") in ("2", "SOUTH"),
+                                f"{machine} must face south at {pos}")
+                        require(clear(city.get((tile.x, tile.y - 1, tile.z))),
+                                f"Blocked operator tile south of {machine} at {pos}")
+                        if machine == "vaultbank":
+                            require(tile.atoms[-1].path == "/area/rogue/indoors/town/vault",
+                                    f"Crown JAWBANK outside the vault at {pos}")
                     if machine == "contractledger":
                         require(clear(tiles.get((tile.x, tile.y - 1, tile.z))), f"Blocked ledger hand-in at {pos}")
                     if machine == "steward_export":
@@ -62,6 +131,7 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
     for region, capacity in ((names[grove], 5 + 3 + 3), (names[mountain], 3 + 3 + 2)):
         require(spawners[region, "generic"] >= capacity, f"Too few general quest sites in {region}")
         require(spawners[region, "defense"] >= 1, f"No dedicated blockade site in {region}")
+    require(machines["steward"] == machines["vaultbank"] == 1, "Expected one Nerve Master and one crown JAWBANK")
     required = {"contractledger", "ministry_bureau", "steward_export", "ship_fulfillment",
                 "vaultbank", "vaultbank/merchant", "vaultbank/bathhouse", "vaultbank/church",
                 "vaultbank/innkeeper", "goldface/public", "headeater", "escrow", "escrow/tailor",

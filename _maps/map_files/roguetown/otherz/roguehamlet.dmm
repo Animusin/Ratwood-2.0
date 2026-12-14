@@ -848,7 +848,10 @@
 	pixel_x = -8;
 	pixel_y = -8
 	},
-/obj/item/clothing/suit/roguetown/shirt/robe/mage,
+/obj/item/clothing/suit/roguetown/shirt/robe/mage{
+	pixel_x = 3;
+	pixel_y = 7
+	},
 /obj/structure/rack/rogue/shelf/biggest,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/shop)
@@ -3368,9 +3371,14 @@
 "cjA" = (
 /obj/structure/fluff/wallclock,
 /obj/structure/table/wood/fancy/purple,
-/obj/item/paper/scroll,
+/obj/item/paper/scroll{
+	pixel_x = -6;
+	pixel_y = 3;
+	keep_mapped_offset = 1
+	},
 /obj/item/natural/feather{
-	pixel_x = 5
+	pixel_x = 7;
+	pixel_y = -3
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/church)
@@ -3800,7 +3808,11 @@
 /area/rogue/indoors)
 "cym" = (
 /obj/structure/table/wood/fancy/black,
-/obj/item/paper,
+/obj/item/paper{
+	pixel_x = -5;
+	pixel_y = -5;
+	keep_mapped_offset = 1
+	},
 /obj/item/book/rogue/law{
 	pixel_x = 3;
 	pixel_y = 9
@@ -4337,7 +4349,11 @@
 	pixel_x = -7;
 	pixel_y = -6
 	},
-/obj/item/paper,
+/obj/item/paper{
+	pixel_x = -6;
+	pixel_y = 6;
+	keep_mapped_offset = 1
+	},
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors/town/garrison)
 "cSh" = (
@@ -6254,8 +6270,14 @@
 /area/rogue/indoors/town/magician)
 "emf" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/natural/cloth,
-/obj/item/needle/thorn,
+/obj/item/natural/cloth{
+	pixel_x = -6;
+	pixel_y = 6
+	},
+/obj/item/needle/thorn{
+	pixel_x = -4;
+	pixel_y = -6
+	},
 /obj/item/reagent_containers/glass/cup/wooden{
 	pixel_x = 9;
 	pixel_y = 3
@@ -7045,8 +7067,15 @@
 /obj/structure/table/wood/long_table{
 	dir = 1
 	},
-/obj/item/paper/scroll,
-/obj/item/natural/feather,
+/obj/item/paper/scroll{
+	pixel_x = -6;
+	pixel_y = 3;
+	keep_mapped_offset = 1
+	},
+/obj/item/natural/feather{
+	pixel_x = 7;
+	pixel_y = -3
+	},
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors)
 "eMA" = (
@@ -8365,10 +8394,13 @@
 /area/rogue/under/town/sewer)
 "fIm" = (
 /obj/structure/table/wood,
-/obj/item/pestle,
+/obj/item/pestle{
+	pixel_x = 7;
+	pixel_y = -4
+	},
 /obj/item/reagent_containers/glass/mortar{
-	pixel_x = 0;
-	pixel_y = 5
+	pixel_x = -6;
+	pixel_y = 6
 	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors)
@@ -8477,17 +8509,17 @@
 "fMR" = (
 /obj/structure/bed/rogue/shit,
 /obj/item/natural/cloth{
-	pixel_x = -7;
-	pixel_y = -6
+	pixel_x = -6;
+	pixel_y = -9
 	},
 /obj/item/rope{
 	pixel_x = 6;
-	pixel_y = 7
+	pixel_y = 1
 	},
 /obj/item/clothing/glasses/blindfold/white{
 	name = "blindfold";
 	pixel_x = -8;
-	pixel_y = 8
+	pixel_y = 2
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
@@ -9145,8 +9177,14 @@
 /area/rogue/indoors/town/manor/roguehamlet)
 "gmc" = (
 /obj/structure/rack/rogue/shelf/biggest,
-/obj/item/ingot/iron,
-/obj/item/roguegear,
+/obj/item/ingot/iron{
+	pixel_x = -6;
+	pixel_y = 5
+	},
+/obj/item/roguegear{
+	pixel_x = 6;
+	pixel_y = -6
+	},
 /obj/effect/decal/shadow_floor{
 	dir = 8
 	},
@@ -9810,6 +9848,10 @@
 /obj/structure/table/wood/large_table{
 	dir = 10
 	},
+/obj/item/clothing/cloak/apron/waist/brown{
+	pixel_x = -2;
+	pixel_y = 3
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under)
 "gKG" = (
@@ -9995,7 +10037,10 @@
 	pixel_y = 8;
 	pixel_x = 5
 	},
-/obj/item/clothing/head/peaceflower,
+/obj/item/clothing/head/peaceflower{
+	pixel_x = -6;
+	pixel_y = -6
+	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/magician)
 "gRS" = (
@@ -11350,8 +11395,10 @@
 /obj/structure/table/wood/large_table{
 	dir = 8
 	},
-/obj/item/clothing/cloak/apron/waist/brown,
-/obj/item/reagent_containers/powder/salt,
+/obj/item/reagent_containers/powder/salt{
+	pixel_x = 2;
+	pixel_y = 1
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under)
 "hPP" = (
@@ -11782,8 +11829,14 @@
 /obj/structure/table/wood/long_table{
 	dir = 4
 	},
-/obj/item/needle/thorn,
-/obj/item/natural/cloth,
+/obj/item/needle/thorn{
+	pixel_x = -6;
+	pixel_y = 4
+	},
+/obj/item/natural/cloth{
+	pixel_x = 6;
+	pixel_y = -4
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
 "ieC" = (
@@ -15679,8 +15732,15 @@
 "kOq" = (
 /obj/structure/fluff/walldeco/church/line,
 /obj/structure/table/wood/long_table,
-/obj/item/paper/scroll,
-/obj/item/natural/feather,
+/obj/item/paper/scroll{
+	pixel_x = -6;
+	pixel_y = 3;
+	keep_mapped_offset = 1
+	},
+/obj/item/natural/feather{
+	pixel_x = 7;
+	pixel_y = -3
+	},
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors)
 "kOM" = (
@@ -16074,8 +16134,14 @@
 /area/rogue/indoors/town/shop)
 "leF" = (
 /obj/structure/table/wood/long_table,
-/obj/item/reagent_containers/peppermill,
-/obj/item/reagent_containers/food/snacks/fat/salo,
+/obj/item/reagent_containers/peppermill{
+	pixel_x = -6;
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/food/snacks/fat/salo{
+	pixel_x = 6;
+	pixel_y = -5
+	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
 	},
@@ -16204,7 +16270,10 @@
 	pixel_y = 8;
 	pixel_x = -10
 	},
-/obj/item/reagent_containers/glass/cup/wooden,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = 7;
+	pixel_y = -4
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/tavern)
 "lhm" = (
@@ -17261,11 +17330,14 @@
 	pixel_x = -32
 	},
 /obj/structure/rack/rogue,
-/obj/item/clothing/cloak/stole,
+/obj/item/clothing/cloak/stole{
+	pixel_x = 7;
+	pixel_y = -5
+	},
 /obj/effect/decal/cleanable/dirt/cobweb,
 /obj/item/clothing/cloak/raincloak/brown{
 	pixel_x = -7;
-	pixel_y = 7
+	pixel_y = 1
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/town/basement)
@@ -19579,7 +19651,11 @@
 	pixel_x = -7;
 	pixel_y = -6
 	},
-/obj/item/paper,
+/obj/item/paper{
+	pixel_x = 5;
+	pixel_y = 4;
+	keep_mapped_offset = 1
+	},
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors/town/garrison)
 "nJh" = (
@@ -21413,8 +21489,14 @@
 	},
 /obj/effect/decal/cleanable/dirt/cobweb,
 /obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/glass/bottle/rogue/wine,
-/obj/item/reagent_containers/glass/bottle/rogue/wine,
+/obj/item/reagent_containers/glass/bottle/rogue/wine{
+	pixel_x = -7;
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/wine{
+	pixel_x = 7;
+	pixel_y = 4
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "oVT" = (
@@ -21497,8 +21579,15 @@
 /obj/structure/table/wood/long_table/mid{
 	dir = 1
 	},
-/obj/item/paper/scroll,
-/obj/item/natural/feather,
+/obj/item/paper/scroll{
+	pixel_x = -6;
+	pixel_y = 3;
+	keep_mapped_offset = 1
+	},
+/obj/item/natural/feather{
+	pixel_x = 7;
+	pixel_y = -3
+	},
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors)
 "oZz" = (
@@ -21530,7 +21619,10 @@
 /area/rogue/outdoors/exposed/manorgarri)
 "pao" = (
 /obj/structure/rack/rogue/shelf/biggest,
-/obj/item/flashlight/flare/torch/lantern/copper,
+/obj/item/flashlight/flare/torch/lantern/copper{
+	pixel_x = 6;
+	pixel_y = -5
+	},
 /obj/item/flint{
 	pixel_x = -7;
 	pixel_y = 7
@@ -21775,7 +21867,9 @@
 "pip" = (
 /obj/structure/table/wood/fancy/royalblue,
 /obj/item/paper{
-	pixel_y = 7
+	pixel_x = -6;
+	pixel_y = 4;
+	keep_mapped_offset = 1
 	},
 /obj/item/natural/feather{
 	pixel_x = 8;
@@ -23002,19 +23096,19 @@
 /obj/structure/rack/rogue,
 /obj/item/reagent_containers/glass/bowl{
 	pixel_x = -6;
-	pixel_y = 7
+	pixel_y = 2
 	},
 /obj/item/reagent_containers/glass/bowl{
 	pixel_x = -6;
-	pixel_y = -6
+	pixel_y = -9
 	},
 /obj/item/kitchen/spoon{
-	pixel_x = 9;
-	pixel_y = 5
+	pixel_x = 7;
+	pixel_y = 1
 	},
 /obj/item/kitchen/spoon{
-	pixel_x = 5;
-	pixel_y = -5
+	pixel_x = 6;
+	pixel_y = -9
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/church)
@@ -24297,8 +24391,9 @@
 /obj/structure/table/fine,
 /obj/machinery/light/rogue/candle/l,
 /obj/item/paper{
-	pixel_x = -4;
-	pixel_y = 1
+	pixel_x = -6;
+	pixel_y = 1;
+	keep_mapped_offset = 1
 	},
 /obj/item/natural/feather{
 	pixel_x = 6;
@@ -24459,15 +24554,18 @@
 	pixel_y = 0
 	},
 /obj/item/paper{
-	pixel_x = -5;
-	pixel_y = 5
+	pixel_x = -7;
+	pixel_y = 7;
+	keep_mapped_offset = 1
 	},
 /obj/item/paper{
-	pixel_y = 7
+	pixel_x = -6;
+	pixel_y = -6;
+	keep_mapped_offset = 1
 	},
 /obj/item/natural/feather{
-	pixel_x = 3;
-	pixel_y = 9
+	pixel_x = 7;
+	pixel_y = 2
 	},
 /turf/open/floor/carpet/red,
 /area/rogue/indoors/town/physician)
@@ -24894,7 +24992,11 @@
 	pixel_x = -8;
 	pixel_y = -7
 	},
-/obj/item/paper,
+/obj/item/paper{
+	pixel_x = 1;
+	pixel_y = 2;
+	keep_mapped_offset = 1
+	},
 /obj/item/natural/feather{
 	pixel_x = 7;
 	pixel_y = -5
@@ -31160,8 +31262,14 @@
 /area/rogue/outdoors/town/roguehamlet)
 "vZU" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/clothing/wrists/roguetown/bracers/leather,
-/obj/item/storage/belt/rogue/leather/rope,
+/obj/item/clothing/wrists/roguetown/bracers/leather{
+	pixel_x = -6;
+	pixel_y = 5
+	},
+/obj/item/storage/belt/rogue/leather/rope{
+	pixel_x = 6;
+	pixel_y = -6
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "wam" = (
@@ -33343,8 +33451,14 @@
 "xQA" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/bed/rogue/inn/wool,
-/obj/item/bedsheet/rogue/wool,
-/obj/item/grown/log/tree/stake,
+/obj/item/bedsheet/rogue/wool{
+	pixel_x = -4;
+	pixel_y = 2
+	},
+/obj/item/grown/log/tree/stake{
+	pixel_x = 8;
+	pixel_y = -5
+	},
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors/town/cell)
 "xQC" = (
@@ -33820,7 +33934,11 @@
 	pixel_x = 9;
 	pixel_y = 9
 	},
-/obj/item/paper,
+/obj/item/paper{
+	pixel_x = -6;
+	pixel_y = 7;
+	keep_mapped_offset = 1
+	},
 /obj/item/natural/feather{
 	pixel_x = -8;
 	pixel_y = -6

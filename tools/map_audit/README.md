@@ -128,6 +128,14 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   latejoin limits from 0 to 100, a population drop and manual slot limits.
   Check the log for `SLOTS complete` with zero failures. Expect 19 scaled
   jobs on Hamlet and zero on Rockhill or with `HAMLET_STATIC_SLOTS` enabled.
+* `#include "tools\map_audit\hamlet_workshop_test.dm"` uses the real map
+  supplies and consumes them. Run it in a fresh world separate from any
+  capture. It checks milling, weaving, herb processing, vial purchases,
+  merchant stock and pricing, plus rental and entry for every guest room.
+  Customers bring test coins. The test drives server-side TGUI actions
+  directly and moves actors between sites, so check the client screens
+  and travel separately. Require all ten success lines, seven distinct
+  rentals, `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
   each affected procedural room and moves test characters between floors.
   To reserve space in this test world only, omit directional helpers in

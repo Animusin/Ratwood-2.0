@@ -132,6 +132,29 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
         require(spawners[region, "generic"] >= capacity, f"Too few general quest sites in {region}")
         require(spawners[region, "defense"] >= 1, f"No dedicated blockade site in {region}")
     require(machines["steward"] == machines["vaultbank"] == 1, "Expected one Nerve Master and one crown JAWBANK")
+    # A diagonal click from the public side used to hit the locked swing
+    # door at (58,99). The machine needs clear approaches on both sides.
+    counter = {a.path for a in city[57, 100, 2].atoms}
+    require({"/obj/structure/roguemachine/vendor", "/obj/structure/bars/shop"} <= counter,
+            "Missing merchant machine or grille at the public counter")
+    require(all(clear(city[57, y, 2]) for y in (99, 101)), "Blocked merchant counter")
+    require(any(a.path == "/obj/structure/mineral_door/swing_door" and
+                a.variables.get("lockid") == '"shop"' and a.variables.get("locked") in ("1", "TRUE")
+                for a in city[58, 99, 2].atoms), "Keep the staff entrance locked")
+    # Each purchase at the tavern must correspond to one existing room.
+    require(machines["vendor/innhamlet"] == 1 and not machines["vendor/inn"] and not machines["vendor/innrockhill"],
+            "Hamlet needs its own inn inventory")
+    rooms = Counter()
+    for tile in city.values():
+        for atom in tile.atoms:
+            if not atom.path.startswith("/obj/structure/mineral_door/"):
+                continue
+            lock = atom.variables.get("lockid", "").strip('"')
+            if re.fullmatch(r"(room|fancy)[ivx]+", lock):
+                require(atom.variables.get("locked") in ("1", "TRUE"), f"Guest room starts unlocked: {lock}")
+                rooms[lock] += 1
+    require(rooms == Counter(("roomi", "roomii", "roomiii", "roomiv", "roomv", "roomvi", "fancyi")),
+            f"Review the Hamlet inn keys and prices for {rooms}")
     required = {"contractledger", "ministry_bureau", "steward_export", "ship_fulfillment",
                 "vaultbank", "vaultbank/merchant", "vaultbank/bathhouse", "vaultbank/church",
                 "vaultbank/innkeeper", "goldface/public", "headeater", "escrow", "escrow/tailor",

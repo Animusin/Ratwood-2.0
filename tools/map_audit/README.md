@@ -132,10 +132,21 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,
   merchant stock and pricing, plus rental and entry for every guest room.
-  Customers bring test coins. The test drives server-side TGUI actions
-  directly and moves actors between sites, so check the client screens
-  and travel separately. Require all ten success lines, seven distinct
-  rentals, `WORKSHOP complete errors=0` and an empty runtime error log.
+  The merchant opens both public doors and secures the staff gate. An
+  unkeyed customer walks from the farm to the vendor and back with a
+  purchased pouch. Require `farm customer paid=1 returned=1`. Customers
+  bring test coins. The test calls server-side TGUI actions directly and
+  moves actors between other sites. Check the client screens separately.
+  The law book check picks up the book diagonally from the aisle without
+  climbing over the rack. Require eleven success lines, seven distinct rentals,
+  `WORKSHOP complete errors=0` and an empty runtime error log.
+* `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
+  test farmer with Soilson skills. Use a fresh world. The farmer walks
+  from the start to the plot and back, plants, waters, harvests, mills,
+  bakes and serves a loaf using supplies from the map. Crop growth and
+  baking advance through extra processing ticks. This checks the recipe
+  and access, not elapsed round time or full outfit generation. Require
+  `FARM complete success=1 stage=serve` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
   each affected procedural room and moves test characters between floors.
   To reserve space in this test world only, omit directional helpers in
@@ -219,6 +230,9 @@ The military scenario directs 55% of first picks to the six scaled garrison
 jobs. The scarce scenario reduces the weights for care and craft to a quarter.
 `guard_limit` counts those six jobs, `garrison` includes command and other
 individual roles. `empty_*` is the fraction of trials without that service.
+`all_staffed` counts rounds with all seven services represented, as a
+fraction of trials. `unlisted_*` is the fraction with no candidate listing
+that service on any tier. A listed preference may still go unassigned.
 `no_pick` is the mean number of players without a chosen job before fallback.
 The simulation assumes eligibility and does not model lobby choices in
 response to suggestions. Check live caps and service hints separately with

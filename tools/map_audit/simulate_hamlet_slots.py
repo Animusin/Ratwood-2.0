@@ -116,7 +116,12 @@ def allocate(ballots, cap):
                      no_pick=len(ballots) - len(chosen), titles=len(seats))
     result.update({k: sum(seats[r] for r in names) for k, names in POOLS.items()})
     result.update({"empty_" + k: int(not any(seats[r] for r in names)) for k, names in ESSENTIAL.items()})
-    result["empty"] = sum(not any(seats[r] for r in names) for names in ESSENTIAL.values())
+    result["empty"] = sum(result["empty_" + k] for k in ESSENTIAL)
+    result["all_staffed"] = int(result["empty"] == 0)
+    # A missing service can reflect demand even when the role has open seats.
+    # An unlisted service cannot be filled from these ballots before fallback.
+    listed = {role for choices in ballots for role in choices}
+    result.update({"unlisted_" + k: int(listed.isdisjoint(names)) for k, names in ESSENTIAL.items()})
     result["scaled_guard"] = sum(seats[r] for r in GARRISON)
     return result
 

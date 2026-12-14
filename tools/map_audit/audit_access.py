@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED
+from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED, STEP, fits, offset
 from audit_smallforest import AuditFailure, require
 
 
@@ -49,7 +49,7 @@ def locks(city):
         (51, 94, 1): "crafterguild", (49, 94, 2): "crafterguild",
         (66, 144, 1): "vault", (66, 147, 1): "vault",
         (61, 84, 4): "walls", (71, 84, 4): "walls", (54, 126, 3): "walls",
-        (56, 97, 2): "shop", (61, 98, 2): "shop", (86, 115, 3): "keeper2",
+        (59, 93, 2): "shop", (56, 97, 2): "shop", (61, 98, 2): "shop", (86, 115, 3): "keeper2",
         (77, 120, 1): "physician", (89, 126, 2): "church", (84, 124, 2): "church", (81, 124, 2): "church",
         (77, 124, 2): "church", (82, 122, 2): "inquisition",
     }.items():
@@ -174,6 +174,46 @@ def routes(city):
             require(not missing, f"No {'return' if reverse else 'entry'} path for {sorted(keys)} at {missing}")
 
 
+def farm_routes(city):
+    """Check dry, two-way walks for each Soilson using only the starting keyring."""
+    keys = {"farm", "stable1", "stable2"}
+    stops = {
+        "seeds": (53, 66, 2), "bucket": (49, 64, 2), "well": (45, 64, 2),
+        "compost": (47, 70, 2), "second composter": (47, 71, 2),
+        "wheat plot": (48, 70, 2), "water": (54, 68, 2), "millstone": (55, 63, 2),
+        "worktable": (56, 63, 2), "oven": (55, 66, 2), "inn": (73, 101, 2),
+        "shop entrance": (59, 92, 2),
+    }
+    starts = set(city.starts["farmer"])
+    require(len(starts) == 4, f"Check farmer starts: {starts}")
+    options = dict(water=0, climbing=False, windows=False, furniture=False, crawling=False)
+    # The stone hedge at the end of the water path has density=0 but blocks
+    # standing movement. A shopper must be able to use the gate both ways.
+    inside, outside = (58, 69, 2), (59, 69, 2)
+    for start, end in ((inside, outside), (outside, inside)):
+        walk = city.search(start, keys, **options)
+        require(end in walk and walk[end] != start and (59, 72, 2) in walk,
+                f"Check farm hedge and gate from {start}")
+    # Staff unlock only the street and lobby doors. Never give the customer a shop key.
+    public = {(59, 93, 2), (56, 97, 2)}
+    counter, staff = (57, 99, 2), (57, 101, 2)
+    for start in sorted(starts):
+        out = city.search(start, keys, **options)
+        back = city.search(start, keys, reverse=True, **options)
+        for label, p in stops.items():
+            near = [p] if label in ("inn", "shop entrance") else [p, *(offset(p, d) for d in STEP)]
+            require(fits(city.boxes.get(p, {}), keys), f"Locked farm supply at {p}")
+            require(any(q in out and q in back and p not in city.denied.get(q, ())
+                        and p not in city.crawl_edges.get(q, ()) for q in near),
+                    f"No round trip from {start} to {label} at {p}")
+        require(counter not in out, f"Closed shop reachable from {start}")
+        for reverse in (False, True):
+            trading = city.search(start, keys, reverse=reverse, released=public, **options)
+            require(counter in trading, f"Open shop route blocked for {start}, reverse={reverse}")
+            require(staff not in trading, f"Shop staff route accessible for {start}, reverse={reverse}")
+    print(f"  farm_starts={len(starts)} farm_round_trips={len(starts) * (len(stops) + 1)}")
+
+
 def jump_checks(city):
     """Include takeoff, transit and landing. A border is not an upright grille."""
     targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),
@@ -209,6 +249,7 @@ def audit_access(source=CITY):
     require(city.tile_count == 128 * 192 * 5, "Incomplete Hamlet city data")
     locks(city)
     routes(city)
+    farm_routes(city)
     if city.dynamic:
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")

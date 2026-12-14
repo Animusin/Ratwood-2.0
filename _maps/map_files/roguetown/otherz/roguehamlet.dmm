@@ -23126,6 +23126,13 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/town/roguehamlet)
+"qhM" = (
+/obj/structure/flora/roguegrass,
+/obj/machinery/light/rogue/lanternpost{
+	dir = 1
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "qiU" = (
 /turf/open/floor/rogue/cobble{
 	smooth = 0
@@ -27856,6 +27863,10 @@
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/under)
+"tEN" = (
+/obj/structure/table/wood/poor,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors)
 "tFc" = (
 /obj/structure/fluff/railing/stonehedge{
 	dir = 1
@@ -31096,6 +31107,10 @@
 	dir = 4
 	},
 /area/rogue/indoors/town/garrison)
+"vYS" = (
+/obj/structure/fermentation_keg/water,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "vZa" = (
 /obj/structure/closet/crate/roguecloset/lord{
 	lockid = "bath4";
@@ -67595,7 +67610,7 @@ aaj
 aHB
 aaj
 aaj
-aaj
+qhM
 aHB
 hOH
 aAr
@@ -67787,7 +67802,7 @@ aHB
 cvo
 aaj
 aHB
-aHB
+lOT
 lOT
 aHB
 aHB
@@ -69148,7 +69163,7 @@ aHB
 aAr
 bic
 aAr
-aHB
+vYS
 gcU
 wME
 poP
@@ -69541,7 +69556,7 @@ gcU
 kqA
 bWO
 poP
-cke
+tEN
 gcU
 oYT
 trM

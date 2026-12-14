@@ -163,6 +163,7 @@ class City:
         self.ladders = set()
         self.stairs = {}
         self.denied = defaultdict(set)
+        self.crawl_edges = defaultdict(set)
         self.links = defaultdict(list)
         self.water = {}
         self.drops = set()
@@ -273,7 +274,11 @@ class City:
         elif kind.startswith(STRUCT + "fluff/railing"):
             rail = {**self.defaults.get(kind), **a}
             heading = rail.get("dir", 2)
-            if heading in STEP and not rail.get("pass_crawl"):
+            if heading in STEP and rail.get("pass_crawl"):
+                q = offset(p, heading)
+                self.crawl_edges[p].add(q)
+                self.crawl_edges[q].add(p)
+            elif heading in STEP:
                 q = offset(p, heading)
                 self.denied[p].add(q)
                 self.denied[q].add(p)
@@ -336,7 +341,7 @@ class City:
     def search(self, start, keys=(), *, gates=None, bridge=True, skill=0, water=3,
                windows=True, furniture=True, allowed_z=None, reverse=False, exclude=(),
                released=(), secrets=False, team=False, climbing=True, jumps=0,
-               jump_from_hang=False):
+               jump_from_hang=False, crawling=True):
         """Cardinal BFS. Invert all directed edges for independent return tests."""
         blocked = {p for p, lock in self.doors.items() if not fits(lock, keys) and p not in self.bolts}
         blocked.difference_update(released)
@@ -353,6 +358,8 @@ class City:
             blocked.update(p for p, depth in self.water.items() if depth > water)
         if not furniture:
             blocked.update(p for p, actions in self.actions.items() if "furniture" in actions)
+        if not crawling:
+            blocked.update(p for p, actions in self.actions.items() if "crawl" in actions)
         if not windows:
             blocked.update(self.windows)
         if start not in self.walk or start in blocked:
@@ -367,6 +374,8 @@ class City:
         while queue:
             p = queue.popleft()
             targets = adj.get(p, ())
+            if not crawling and p in self.crawl_edges:
+                targets = tuple(q for q in targets if q not in self.crawl_edges[p])
             if p in links:
                 targets += tuple(q for q, req, action in links[p] if q in self.graph and (
                     action in ("stairs", "ladder") or climbing and (

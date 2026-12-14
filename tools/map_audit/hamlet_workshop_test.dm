@@ -171,6 +171,58 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 		H.forceMove(counter)
 	return !length(S.held_items) && S.profits == 220
 
+// Walk a cardinal route in either direction. Only the merchant carries keys.
+/datum/controller/subsystem/hamlet_workshop_test/proc/follow_route(mob/living/carbon/human/H, list/route, obj/item/keys, retrace = FALSE)
+	var/index = retrace ? length(route) : 1
+	while(index >= 1 && index <= length(route))
+		var/list/point = route[index]
+		index += retrace ? -1 : 1
+		var/turf/dest = locate(point[1],point[2],H.z)
+		if(!dest || (H.x != dest.x && H.y != dest.y))
+			return FALSE
+		while(get_turf(H) != dest)
+			var/direction = get_dir(H,dest)
+			var/turf/next = get_step(H,direction)
+			var/obj/structure/mineral_door/D = locate() in next
+			if(D && !D.door_opened)
+				if(D.locked && keys && H.Adjacent(D))
+					D.trykeylock(keys,H)
+				if(D.locked)
+					log_world("WORKSHOP locked [next.x],[next.y]")
+					return FALSE
+				H.myPath = list(next)
+				D.attack_hand(H)
+				sleep(5)
+			H.Move(next,direction)
+			if(get_turf(H) != next)
+				log_world("WORKSHOP blocked [next.x],[next.y]")
+				return FALSE
+			sleep(1)
+	return TRUE
+
+/datum/controller/subsystem/hamlet_workshop_test/proc/open_shop(mob/living/H, obj/item/keys)
+	var/obj/structure/mineral_door/gate = locate() in locate(58,99,H.z)
+	var/obj/structure/mineral_door/entry = locate() in locate(59,93,H.z)
+	var/obj/structure/mineral_door/lobby = locate() in locate(56,97,H.z)
+	if(!gate?.locked || !entry?.locked || !lobby?.locked)
+		return FALSE
+	var/list/route = list(list(59,99),list(56,99),list(56,95),list(59,95),list(59,94))
+	if(!follow_route(H,list(list(59,101),list(59,99)),keys) || !follow_route(H,route,keys))
+		return FALSE
+	if(!H.Adjacent(entry))
+		return FALSE
+	entry.trykeylock(keys,H)
+	if(entry.locked || lobby.locked || !follow_route(H,route,keys,TRUE))
+		return FALSE
+	if(gate.door_opened)
+		gate.Close(TRUE)
+		sleep(5)
+	if(!H.Adjacent(gate))
+		return FALSE
+	gate.trykeylock(keys,H)
+	log_world("WORKSHOP open shop entry=[entry.locked] lobby=[lobby.locked] staff=[gate.locked]")
+	return gate.locked && !gate.door_opened && follow_route(H,list(list(59,101),list(57,101)),keys)
+
 /datum/controller/subsystem/hamlet_workshop_test/proc/merchant(mob/living/H)
 	var/obj/item/keys = take(H,locate(59,102,H.z),/obj/item/storage/keyring/merchant)
 	var/z = SSmapping.station_start+1
@@ -199,11 +251,18 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	qdel(ui)
 	H.swap_hand()
 	S.attackby(keys,H)
-	var/mob/living/customer = worker(57,99,2)
-	log_world("WORKSHOP customer adjacent=[customer.Adjacent(S)] locked=[S.locked]")
-	var/sold = buy(customer,S,P,10)
+	if(!open_shop(H,keys))
+		return FALSE
+	var/mob/living/customer = worker(50,65,2)
+	var/list/road = list(\
+		list(50,65),list(50,69),list(58,69),list(58,72),list(65,72),list(65,86),\
+		list(64,86),list(64,88),list(60,88),list(60,91),list(59,91),list(59,95),\
+		list(56,95),list(56,98),list(57,98),list(57,99))
+	var/sold = follow_route(customer,road,null) && buy(customer,S,P,10)
+	var/returned = sold && follow_route(customer,road,null,TRUE) && P.loc == customer
+	log_world("WORKSHOP farm customer paid=[sold] returned=[returned] at [customer.x],[customer.y]")
 	qdel(customer)
-	return sold
+	return returned
 
 /datum/controller/subsystem/hamlet_workshop_test/proc/loft(mob/living/H)
 	var/obj/item/millstone/M = locate() in locate(52,66,H.z)
@@ -213,16 +272,29 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	M.attackby(W,H)
 	return QDELETED(W) && (locate(/obj/item/reagent_containers/powder/flour) in get_turf(M))
 
+// Diagonal pickup across the adjacent low rack uses ClickCross. A cardinal
+// route to this corner would require stepping onto the rack itself.
+/datum/controller/subsystem/hamlet_workshop_test/proc/law_book(mob/living/carbon/human/H)
+	if(!follow_route(H,list(list(44,114)),null))
+		return FALSE
+	var/turf/site = locate(43,113,H.z)
+	var/obj/item/book/rogue/law/book = locate() in site
+	if(!book || !book.Adjacent(H))
+		return FALSE
+	return take(H,site,/obj/item/book/rogue/law) == book && H.x == 44 && H.y == 114
+
 /datum/controller/subsystem/hamlet_workshop_test/proc/run_checks()
 	var/errors = 0
 	for(var/list/test as anything in list(\
 		list("farm",55,64,2,55,63), list("inn",81,103,1,81,104),\
 		list("keep",59,143,1,60,143), list("east",90,123,2,90,122),\
 		list("herbs",66,116,1), list("weave",54,103,3), list("vial",69,114,1),\
-		list("merchant",59,103,3), list("loft",53,65,3), list("rent",73,101,2)))
+		list("law",44,116,2), list("merchant",59,103,3), list("loft",53,65,3), list("rent",73,101,2)))
 		var/mob/living/carbon/human/H = worker(test[2],test[3],test[4])
 		var/success
 		switch(test[1])
+			if("law")
+				success = law_book(H)
 			if("rent")
 				success = rent(H)
 			if("merchant")

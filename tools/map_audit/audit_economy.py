@@ -43,6 +43,25 @@ def audit_starter_stock(city):
         neighbors = [city[x + dx, y + dy, z] for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))]
         require(any(not spawn_blockers(t) and t.atoms[-2].path.startswith("/turf/open/floor/")
                     for t in neighbors), f"Inaccessible stock at {(x, y, z)}")
+    # Keep one full crop-to-loaf workflow on the farm. Empty brewing
+    # barrels are distinct from the filled barrel supplying the field.
+    farm = {
+        (46, 69, 2): "/obj/machinery/light/rogue/lanternpost",
+        (47, 70, 2): "/obj/structure/composter/halffull",
+        (47, 71, 2): "/obj/structure/composter/halffull",
+        (54, 68, 2): "/obj/structure/fermentation_keg/water",
+        (56, 68, 2): "/obj/structure/fermentation_keg",
+        (58, 68, 2): "/obj/structure/fermentation_keg",
+        (56, 63, 2): "/obj/structure/table/wood/poor",
+        (55, 66, 2): "/obj/machinery/light/rogue/oven/south",
+        (49, 64, 2): "/obj/item/reagent_containers/glass/bucket",
+        (45, 64, 2): "/obj/structure/well",
+    }
+    for pos, kind in farm.items():
+        require(any(a.path == kind for a in city[pos].atoms), f"Missing farm supply {kind} at {pos}")
+    plot = city[48, 70, 2]
+    require(plot.atoms[-2].path == "/turf/open/floor/rogue/dirt" and not spawn_blockers(plot),
+            "Check the wheat plot next to the farm composters")
     honey = sum(a.path == "/obj/item/reagent_containers/food/snacks/rogue/honey"
                 for tile in city.values() for a in tile.atoms)
     require(honey == 4, f"Recheck the spider caves' honey supply: {honey}")

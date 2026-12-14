@@ -32,6 +32,12 @@ SUBSYSTEM_DEF(hamlet_camera)
 	observer.mob.hud_used?.show_hud(HUD_STYLE_NOHUD)
 	observer.mob.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
 	observer.mob.see_in_dark = 8
+	// A separate inspection pass can reveal props in pitch-black caverns.
+	// Do not use this pass to assess normal game lighting.
+	if(fexists("tmp/production/inspect-lighting"))
+		observer.mob.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
+		observer.mob.sync_lighting_plane_alpha()
+		log_world("CAMERA reduced darkness")
 	observer.change_view("21x17")
 	observer.perspective = EYE_PERSPECTIVE
 	for(var/list/xyz as anything in frames)

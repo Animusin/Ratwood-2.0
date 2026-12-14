@@ -65,7 +65,7 @@ SUBSYSTEM_DEF(hamlet_survey)
 		info["light"] = list(A.light_outer_range,A.light_power,A.light_color)
 	return info
 
-/proc/hm_dump_grid(id, width, height, zstart, levels, include_sprite)
+/proc/hm_dump_grid(id, width, height, zstart, levels, include_sprite, x_offset = 0, y_offset = 0)
 	var/outfile = "tmp/production/capture/[id].jsonl"
 	if(fexists(outfile))
 		CRASH("Refusing to overwrite [outfile]")
@@ -73,7 +73,7 @@ SUBSYSTEM_DEF(hamlet_survey)
 	for(var/z in 1 to levels)
 		for(var/y in 1 to height)
 			for(var/x in 1 to width)
-				var/turf/T = locate(x,y,zstart+z-1)
+				var/turf/T = locate(x+x_offset,y+y_offset,zstart+z-1)
 				if(!T)
 					continue
 				var/list/atoms = list(hm_atom(T,include_sprite))
@@ -83,7 +83,7 @@ SUBSYSTEM_DEF(hamlet_survey)
 					// A multi-tile gate blocks every turf, but draws once at its origin.
 					var/list/record = hm_atom(A,include_sprite && A.loc == T)
 					if(A.loc != T)
-						record["origin"] = list(A.x,A.y,A.z-zstart+1)
+						record["origin"] = list(A.x-x_offset,A.y-y_offset,A.z-zstart+1)
 					atoms += list(record)
 					if(istype(A,/obj/structure/closet) || istype(A,/obj/item/storage/keyring) || istype(A,/obj/structure/bookcase) || istype(A,/obj/structure/mannequin))
 						for(var/obj/item/I in A)
@@ -119,4 +119,15 @@ SUBSYSTEM_DEF(hamlet_survey)
 	if(hamlet)
 		hm_dump_grid("forest",128,128,town+7,3,TRUE)
 		hm_dump_grid("dream",29,27,town+10,1,TRUE)
+		// Optional bounds for packed maps. Offsets come from the loader log,
+		// not from the order of other_z entries. Keep exported coordinates local.
+		if(fexists("tmp/production/packed.json"))
+			var/list/maps = json_decode(file2text("tmp/production/packed.json"))
+			for(var/id in maps)
+				if(!(id in list("banditmountain", "vl_manor", "lichlair", "wretchfort", "centcom")))
+					CRASH("Unknown survey region [id]")
+				var/list/box = maps[id]
+				if(length(box) != 6 || !locate(box[1]+1,box[2]+1,box[3]) || !locate(box[1]+box[4],box[2]+box[5],box[3]+box[6]-1))
+					CRASH("Invalid bounds for [id]")
+				hm_dump_grid(id,box[4],box[5],box[3],box[6],TRUE,box[1],box[2])
 	log_world("SURVEY complete")

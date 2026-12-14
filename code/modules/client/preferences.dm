@@ -958,9 +958,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 	onclose(user, "capturekeypress", src)
 
-/// Public service gaps for the Hamlet preferences menu. This is a snapshot
-/// of first choices, not a reservation or a change to assignment priority.
-/proc/hamlet_unclaimed_jobs(list/first_choices)
+/// Group public jobs by service. Before the round include ready players'
+/// first choices. At latejoin only occupied positions count.
+/proc/hamlet_unclaimed_jobs(list/first_choices, latejoin = FALSE)
 	var/static/list/services = list(
 		list(/datum/job/roguetown/physician, /datum/job/roguetown/apothecary),
 		list(/datum/job/roguetown/farmer),
@@ -975,17 +975,25 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/list/options = list()
 		for(var/job_type in service)
 			var/datum/job/role = SSjob.GetJobType(job_type)
-			if(!role || !role.spawn_positions || role.get_position_limit() == 0)
+			if(!role || role.antag_job)
 				continue
-			if(role.current_positions || first_choices[role.title])
+			if(!latejoin && (!role.spawn_positions || !role.get_position_limit()))
+				continue
+			if(role.current_positions || first_choices?[role.title])
 				options.Cut()
 				break
+			if(latejoin && !SSjob.get_latejoin_position_limit(role))
+				continue
 			options[role.type] = TRUE
 		unclaimed += options
 	return unclaimed
 
-/proc/hamlet_service_suggestions()
-	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots) || SSticker.HasRoundStarted())
+/proc/hamlet_service_suggestions(latejoin = FALSE)
+	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
+		return
+	if(latejoin)
+		return hamlet_unclaimed_jobs(null, TRUE)
+	if(SSticker.HasRoundStarted())
 		return
 	var/list/first_choices = list()
 	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)

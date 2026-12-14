@@ -28,7 +28,8 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	if(length(scaled) != expected)
 		errors++
 	var/list/suggestions = hamlet_service_suggestions()
-	if(!expected && length(suggestions))
+	var/list/late_suggestions = hamlet_service_suggestions(TRUE)
+	if(!expected && (length(suggestions) || length(late_suggestions)))
 		errors++
 	if(length(scaled))
 		var/list/guard_roles = list(/datum/job/roguetown/guardsman, /datum/job/roguetown/manorguard, /datum/job/roguetown/warden, /datum/job/roguetown/vanguard, /datum/job/roguetown/squire, /datum/job/roguetown/knight)
@@ -46,7 +47,19 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		suggestions = hamlet_unclaimed_jobs(choices)
 		if(suggestions[doctor.type] || !suggestions[chemist.type])
 			errors++
+		late_suggestions = hamlet_service_suggestions(TRUE)
+		if(late_suggestions[doctor.type] || !late_suggestions[chemist.type])
+			errors++
 		doctor.reset_admin_position_limit()
+		// Unoccupied roles can be suggested even if they had ready votes.
+		late_suggestions = hamlet_service_suggestions(TRUE)
+		if(!late_suggestions[doctor.type] || !late_suggestions[chemist.type] || late_suggestions[/datum/job/roguetown/knight])
+			errors++
+		doctor.current_positions = 1
+		late_suggestions = hamlet_service_suggestions(TRUE)
+		if(late_suggestions[doctor.type] || late_suggestions[chemist.type] || !late_suggestions[/datum/job/roguetown/farmer])
+			errors++
+		doctor.current_positions = 0
 		var/list/lobby = list()
 		var/list/living = list()
 		var/mob/dead/new_player/unready = new

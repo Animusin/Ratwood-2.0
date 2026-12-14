@@ -238,6 +238,24 @@ The simulation assumes eligibility and does not model lobby choices in
 response to suggestions. Check live caps and service hints separately with
 `hamlet_slots_test.dm`.
 
+To measure how much voluntary latejoin choices could change coverage, use
+the current Hamlet server captures for both inputs.
+
+```powershell
+python tools/map_audit/simulate_hamlet_latejoin.py jobs.jsonl slots.log latejoin.csv --rounds 1000 --seed 514
+```
+
+Of 40, 45 or 50 applicants, five arrive in sequence after the initial
+assignment. The late cap counts assigned players. For the same preferences,
+0%, 50% or 100% of arrivals favour the first available highlighted job on
+their own list. Otherwise they take their first available preference.
+No choice outside that list is assigned. `joined` and `changed` are averages
+per five arrivals. These rates are assumptions for comparison. To test the
+UI, refresh the latejoin menu with a vacant service, then with one member
+assigned. All other jobs in that service should lose the gold asterisk.
+Verify that unavailable jobs never receive it and administrator priorities
+and the ordinary join links remain intact.
+
 ## Hamlet dungeon and lighting checks
 
 Use a separate test DME with `#include "tools\map_audit\hamlet_dungeon_test.dm"`.

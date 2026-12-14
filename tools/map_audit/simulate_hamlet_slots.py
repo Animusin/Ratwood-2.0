@@ -93,7 +93,7 @@ def voters(rng, n, scenario):
     return result
 
 
-def allocate(ballots, cap):
+def assign(ballots, cap):
     # do_required_jobs selects one willing candidate before standard passes.
     chosen = {}
     seats = Counter()
@@ -112,6 +112,11 @@ def allocate(ballots, cap):
             if seats[k] < cap[k]:
                 seats[k] += 1
                 chosen[i] = rank
+    return chosen, seats
+
+
+def allocate(ballots, cap):
+    chosen, seats = assign(ballots, cap)
     result = Counter(first=sum(rank == 0 for rank in chosen.values()),
                      no_pick=len(ballots) - len(chosen), titles=len(seats))
     result.update({k: sum(seats[r] for r in names) for k, names in POOLS.items()})

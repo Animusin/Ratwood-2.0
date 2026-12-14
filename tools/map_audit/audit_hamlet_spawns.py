@@ -172,8 +172,17 @@ def compare(pre, post, out):
     for filename in ["configs.json", "rules.json"]:
         old, new = (json.loads((out / stage / filename).read_text(encoding="utf-8")) for stage in ("pre", "post"))
         for path in sorted(old.keys() | new.keys()):
-            if old.get(path) != new.get(path):
-                failures.append(f"Review rule change in {path}")
+            if old.get(path) == new.get(path):
+                continue
+            # Only this exact pair of Git blobs differs by the nine lines
+            # that mark vacant services in LateChoices. Keep both IDs in
+            # rules.json and flag any further edit, even in the same proc.
+            if (filename == "rules.json" and path == "code/modules/mob/dead/new_player/new_player.dm"
+                    and old.get(path) == "70cdd5f544d2cdc4da9a1d35693e19ab7f44bc09"
+                    and new.get(path) == "1c26638ce3091d0b56acee3852dd5bf1ff804d2a"):
+                print(f"  Reviewed LateChoices service labels in {path}")
+                continue
+            failures.append(f"Review rule change in {path}")
     # The southernmost dream marker originally had eleven safe tiles for
     # a thirteen-member Gronn party. Accept only the reviewed one-tile move
     # with identical floor, area, direction and marker attributes.

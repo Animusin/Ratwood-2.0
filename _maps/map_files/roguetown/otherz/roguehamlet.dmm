@@ -12173,8 +12173,14 @@
 /area/rogue/indoors/town/bath)
 "irU" = (
 /obj/structure/bed/rogue/shit,
-/obj/item/storage/belt/rogue/leather/cloth,
-/obj/item/storage/belt/rogue/pouch/coins/poor,
+/obj/item/storage/belt/rogue/leather/cloth{
+	pixel_x = -5;
+	pixel_y = 3
+	},
+/obj/item/storage/belt/rogue/pouch/coins/poor{
+	pixel_x = 4;
+	pixel_y = -4
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "isu" = (
@@ -14602,8 +14608,14 @@
 /area/rogue/outdoors/town/roofs)
 "kcE" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/ingot/silver,
-/obj/item/storage/belt/rogue/leather/plaquesilver,
+/obj/item/ingot/silver{
+	pixel_x = 4;
+	pixel_y = -4
+	},
+/obj/item/storage/belt/rogue/leather/plaquesilver{
+	pixel_x = -5;
+	pixel_y = 7
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
 "kcG" = (
@@ -20613,6 +20625,16 @@
 	color = "#f3d9bd"
 	},
 /area/rogue/indoors)
+"otV" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/reagent_containers/glass/bucket{
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/turf/open/floor/rogue/cobble{
+	smooth = 0
+	},
+/area/rogue/under)
 "otX" = (
 /obj/effect/decal/shadow_floor,
 /turf/open/floor/rogue/church,
@@ -24590,8 +24612,10 @@
 /area/rogue/outdoors/exposed/manorgarri)
 "ruS" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/cooking/platter,
-/obj/item/reagent_containers/glass/bucket,
+/obj/item/cooking/platter{
+	pixel_x = -1;
+	pixel_y = -3
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -25905,8 +25929,14 @@
 /area/rogue/under/town/basement)
 "snp" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/natural/fur,
-/obj/item/natural/fibers,
+/obj/item/natural/fur{
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/item/natural/fibers{
+	pixel_x = -5;
+	pixel_y = 2
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "snv" = (
@@ -54581,7 +54611,7 @@ fXF
 fXF
 dzy
 pGZ
-ioC
+otV
 lJe
 fXF
 gGm

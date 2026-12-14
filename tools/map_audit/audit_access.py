@@ -93,7 +93,7 @@ def routes(city):
     # The upper bound merges even non-returning paths. A key on an
     # unreachable return branch must not unlock an unguarded winch either.
     targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),
-               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2), *city.controls}
+               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2), (52, 140, 3), *city.controls}
     for gates, bridge in ((True, True), (False, False)):
         keys, _, reached, _ = city.collect(MARKET, one_way=True, gates=gates, bridge=bridge)
         require(not keys - FREE_KEYS, f"Public service keys: {sorted(keys - FREE_KEYS)}")
@@ -177,7 +177,7 @@ def routes(city):
 def jump_checks(city):
     """Include takeoff, transit and landing. A border is not an upright grille."""
     targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),
-               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2),
+               (66, 150, 1), (67, 160, 2), (70, 133, 2), (52, 140, 2), (52, 140, 3),
                (54, 123, 2), (57, 98, 2), (88, 116, 3), (87, 124, 2), (79, 120, 1), *city.controls}
     # All gates open is the upper bound for barrier removal. A raised
     # bridge can also change the available airborne paths and landings.

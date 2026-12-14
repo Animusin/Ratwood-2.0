@@ -11,6 +11,8 @@
 /datum/map_adjustment
 	/// key of map_adjustment. It is used to check if '/datum/map_config/var/map_file' is matched
 	var/map_file_name
+	/// Optional replacement for the shared procedural dungeon layout.
+	var/dungeon_config = "_maps/map_files/otherz/dungeon.json"
 	/// Name of the realm/location for announcements (e.g., "Azure Peak", "Azure Bleak", etc.)
 	var/realm_name = "Rotwood Vale"
 	/// Jobs that this map won't use
@@ -58,6 +60,10 @@
 	/// Target regions must have hard quest spawners mapped in their areas, or the
 	/// blockade-defense landmark check filters them out the same way.
 	var/list/blockade_route_map
+
+/// Override the compass only when the target needs travel between separate maps.
+/datum/map_adjustment/proc/quest_route_hint(turf/origin, turf/target)
+	return null
 
 /// called on map config is loaded.
 /// You need to change things manually here.

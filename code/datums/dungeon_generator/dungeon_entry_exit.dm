@@ -11,6 +11,9 @@ GLOBAL_LIST_INIT(dungeon_exits, list())
 	target_exit_id = "center"
 	claim_free_exit = TRUE
 
+/obj/structure/dungeon_entry/forest
+	dungeon_id = "forest"
+
 /obj/structure/dungeon_entry
 	name = "The Tomb of Alotheos"
 	desc = "Greedy fool, will you emerge rich and victorious, or be entombed forever?"

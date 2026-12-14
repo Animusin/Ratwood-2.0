@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Check Rogue Hamlet's complete map stack from the repository root."""
+
+from collections import Counter, defaultdict, deque
+import json
+from pathlib import Path
+import re
+
+from audit_economy import audit_economy
+from audit_smallforest import AuditFailure, OPENSPACE, audit as audit_forest, require
+from render_tgm import Tile, atom_paths, parse_tgm, placement_issue, spawn_blockers
+
+
+Position = tuple[int, int, int]
+Grid = dict[Position, Tile]
+START = "/obj/effect/landmark/start/"
+TRAVEL = "/obj/structure/fluff/traveltile"
+ARRIVAL = TRAVEL + "/rockhillentrance/arrival"
+FLOOR = "/turf/open/floor/"
+STEPS = {1: (0, 1), 2: (0, -1), 4: (1, 0), 8: (-1, 0)}
+
+
+def load(config_path: str) -> tuple[dict, Grid]:
+    config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    path = Path("_maps") / config["map_path"] / config["map_file"]
+    levels, (width, height, depth) = parse_tgm(path)
+    grid = {(t.x, t.y, t.z): t for level in levels.values() for t in level}
+    require(len(grid) == width * height * depth, f"{path}: incomplete rectangle")
+    require(len(config["traits"]) == depth, f"{path}: z-level count differs from traits")
+    for z, traits in enumerate(config["traits"], 1):
+        require(bool(traits.get("Up")) == (z < depth), f"{path}: invalid Up on z{z}")
+        require(bool(traits.get("Down")) == (z > 1), f"{path}: invalid Down on z{z}")
+    return config, grid
+
+
+def audit_roads(maps: dict[str, Grid]) -> None:
+    destinations = defaultdict(list)
+    connections = []
+    for name, grid in maps.items():
+        for pos, tile in grid.items():
+            for atom in tile.atoms:
+                if not atom.path.startswith(TRAVEL):
+                    continue
+                here = atom.variables.get("aportalid", "").strip('"')
+                there = atom.variables.get("aportalgoesto", "").strip('"')
+                label = f"{name} {pos}"
+                if here:
+                    destinations[here].append((label, there))
+                if atom.path == ARRIVAL:
+                    require(here and not there, f"{label}: arrival must be one-way")
+                else:
+                    require(there, f"{label}: missing travel destination")
+                    connections.append((label, here, there))
+                if atom.path == TRAVEL and name != "CentCom.dmm":
+                    require(atom.variables.get("watchable") == "0", f"{label}: public road marked secret")
+                if name in ("roguehamlet.dmm", "smallforest.dmm"):
+                    require(tile.atoms[-2].path.startswith(FLOOR), f"{label}: unsafe landing")
+                    require(all(a.path.startswith(TRAVEL) for a in tile.atoms[:-2]), f"{label}: occupied landing")
+
+    for label, here, there in connections:
+        matches = destinations.get(there, [])
+        require(matches, f"{label}: no destination for {there}")
+        for target, back in matches:
+            require(target != label and back == here, f"{label}: inconsistent return from {target}")
+    require(any(t.x == 128 and t.y == 43 and t.z == 2 and a.variables.get("aportalid") == '"grove_west"'
+                for t in maps["smallforest.dmm"].values() for a in t.atoms),
+            "The compass uses the west road landing at (128,43,2)")
+    require(len(destinations["RockhillRandom"]) == 4, "Expected four random arrival points")
+    print(f"  travel_tiles={len(connections)} active_destinations={len(destinations)}")
+
+
+def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
+    separator = "/turf/closed/dungeon_void/separator"
+    boundary = {p for p, t in dungeon.items() if separator in atom_paths(t)}
+    require(boundary == {(130, y, z) for y in range(1, 201) for z in (1, 2)}, "Dungeon boundary breached")
+    exits = Counter()
+    for pos, tile in dungeon.items():
+        for atom in tile.atoms:
+            if atom.path == "/obj/structure/dungeon_exit":
+                exit_id = atom.variables.get("dungeon_id", "").strip('"')
+                require((pos[0] < 130) == (exit_id == "hamlet"), f"Wrong branch at {pos}")
+                exits[exit_id] += 1
+    require(exits == {"hamlet": 1, "forest": 1}, f"Incorrect dungeon exits: {exits}")
+    for branch, grid in (("hamlet", city), ("forest", forest)):
+        entries = [p for p, t in grid.items() if f"/obj/structure/dungeon_entry/{branch}" in atom_paths(t)]
+        require(len(entries) == 1, f"Expected one entrance for {branch}: {entries}")
+        x, y, z = entries[0]
+        for offset in range(4):  # dungeon_entry.bound_width is 128 pixels
+            tile = grid[x + offset, y, z]
+            require(tile.atoms[-2].path.startswith(FLOOR), f"{branch}: gate extends into a wall")
+            require(not any(a.path.startswith(("/obj/structure/bed", START)) for a in tile.atoms),
+                    f"{branch}: gate overlaps a bed or start")
+
+
+def audit_city(city: Grid) -> None:
+    # Approximate access before generation. Count doors as passable only with
+    # their keys. Verify the basement routes and the two cells separately.
+    walkable, ladders, stairs, locks = set(), set(), {}, {}
+    barriers = defaultdict(set)
+    starts = defaultdict(list)
+    blocked = ("/obj/structure/bars", "/obj/structure/roguewindow", "/obj/structure/table",
+               "/obj/structure/flora/newtree", "/obj/structure/closet", "/obj/structure/fermentation_keg",
+               "/obj/structure/underworld/barrier", "/obj/machinery/light/rogue/cauldron",
+               "/obj/structure/rack/rogue/big", "/obj/structure/dungeon_entry")
+    for pos, tile in city.items():
+        x, y, z = pos
+        turf = tile.atoms[-2].path
+        # The closed wall below lays an automatic floor when initialized.
+        auto_floor = (turf == OPENSPACE and z > 1
+                      and city[x, y, z - 1].atoms[-2].path.startswith("/turf/closed/wall/"))
+        # A lowered drawbridge spans otherwise empty water/air tiles.
+        bridge = any(a.path.startswith("/obj/structure/floordoor/gatehatch") for a in tile.atoms)
+        if (turf.startswith(FLOOR) or auto_floor or bridge) and not any(a.path.startswith(blocked) for a in tile.atoms):
+            walkable.add(pos)
+        for atom in tile.atoms[:-2]:
+            path = atom.path
+            if path.startswith(START):
+                starts[path.removeprefix(START)].append(pos)
+            elif path.startswith("/obj/structure/ladder"):
+                ladders.add(pos)
+            elif path.startswith("/obj/structure/stairs"):
+                stairs[pos] = int(atom.variables.get("dir", "2"))
+            elif path.startswith("/obj/structure/mineral_door") and atom.variables.get("locked") in ("1", "TRUE"):
+                locks[pos] = atom.variables.get("lockid", "").strip('"')
+            elif path.startswith(("/obj/structure/fluff/railing", "/obj/structure/fluff/statue")):
+                heading = int(atom.variables.get("dir", "2"))
+                if heading in STEPS:
+                    dx, dy = STEPS[heading]
+                    neighbor = (x + dx, y + dy, z)
+                    barriers[pos].add(neighbor)
+                    barriers[neighbor].add(pos)
+
+    links = defaultdict(set)
+    for x, y, z in ladders:
+        pair = {(x, y, z - 1), (x, y, z + 1)} & ladders
+        require(pair, f"Unpaired ladder at {(x, y, z)}")
+        links[x, y, z].update(pair)
+    # Decorative steps (e.g. at the throne) have no partner. Real stairs
+    # transition to a step one tile forward with the same direction.
+    for (x, y, z), direction in stairs.items():
+        dx, dy = STEPS[direction]
+        upper = (x + dx, y + dy, z + 1)
+        if stairs.get(upper) == direction:
+            require(city[x, y, z + 1].atoms[-2].path == OPENSPACE, f"Covered stair at {(x, y, z)}")
+            links[x, y, z].add(upper)
+            links[upper].add((x, y, z))
+
+    def flood(keys=None):
+        square = (67, 56, 2)
+        seen = {square}
+        queue = deque(seen)
+        while queue:
+            p = queue.popleft()
+            x, y, z = p
+            neighbors = {(x + dx, y + dy, z) for dx, dy in STEPS.values()} | links.get(p, set())
+            for q in neighbors - barriers.get(p, set()):
+                if q in seen or q not in walkable:
+                    continue
+                if keys is not None and q in locks and locks[q] not in keys:
+                    continue
+                seen.add(q)
+                queue.append(q)
+        return seen
+
+    for role, minimum in {"sapprentice": 2, "dt/courtslave": 2, "lunatic": 1, "prisonerr": 2,
+                          "mercenary": 7, "warden": 4, "villager": 5}.items():
+        require(len(starts[role]) >= minimum, f"Missing {role} starts")
+    landmarks = defaultdict(list)
+    for pos, tile in city.items():
+        for atom in tile.atoms:
+            if atom.path.startswith("/obj/effect/landmark/"):
+                landmarks[atom.path.removeprefix("/obj/effect/landmark/")].append(pos)
+    require(len(landmarks["observer_start"]) == 1, "Missing or duplicate observer start")
+    require(len(landmarks["latejoin"]) >= 8, "Missing arrival points on the ship")
+    require(landmarks["deaths_door/exit"], "Missing cemetery exit")
+    all_starts = [p for group in starts.values() for p in group]
+    require(len(set(all_starts)) == len(all_starts), "Overlapping city starts")
+    arrivals = landmarks["latejoin"] + landmarks["deaths_door/exit"] + landmarks["observer_start"]
+    missing = set(all_starts + arrivals) - flood()
+    require(not missing, f"Isolated city starts: {missing}")
+    public = flood(set())
+    require(not set(starts["prisonerr"]) & public, "Unsecured prison cell")
+    for (x, y, z), tile in city.items():
+        for atom in tile.atoms[:-2]:
+            if atom.path.startswith((TRAVEL, "/obj/effect/landmark/quest_spawner/")):
+                require((x, y, z) in public, f"No public route to {atom.path} at {(x, y, z)}")
+            elif atom.path in ("/obj/structure/dungeon_entry/hamlet", "/obj/structure/roguemachine/contractledger"):
+                require((x, y - 1, z) in public, f"No public access in front of {atom.path} at {(x, y, z)}")
+    for roles, keys in [(("nightmaiden", "nightman"), {"nightmaiden", "nightman"}),
+                        (("orthodoxist", "absolver", "puritan"), {"inquisition"}),
+                        (("warden",), {"warden", "walls"}), (("jester",), {"manor", "servant", "garrison"})]:
+        reached = flood(keys)
+        for role in roles:
+            require(starts[role] and set(starts[role]) <= reached, f"No keyed route from {role} to market")
+    print(f"  city_starts={len(all_starts)} city_ladders={len(ladders)}")
+
+
+def main():
+    config, city = load("_maps/roguehamlet.json")
+    maps = {config["map_file"]: city}
+    for path in config["other_z"]:
+        other, grid = load(path)
+        require(other["map_file"] not in maps, f"Repeated map: {path}")
+        maps[other["map_file"]] = grid
+    forest = maps["smallforest.dmm"]
+    adjustment = Path("_maps/map_files/roguetown/otherz/map_adjustment_roguehamlet.dm").read_text(encoding="utf-8")
+    dungeon_cfg = re.search(r'dungeon_config\s*=\s*"([^"]+)"', adjustment)
+    require(dungeon_cfg, "Hamlet must use its own dungeon")
+    _, dungeon = load(dungeon_cfg[1])
+    for name, grid in (("city", city), ("forest", forest), ("dungeon", dungeon)):
+        for pos, tile in grid.items():
+            require(not placement_issue(tile), f"{name} {pos}: invalid item placement")
+            if any(a.path.startswith(START) for a in tile.atoms):
+                require(not spawn_blockers(tile), f"{name} {pos}: blocked spawn")
+    # CentCom is compiled in, so it is absent from other_z. Its camp must
+    # have a working pair for each of the two guard routes and the culvert.
+    base, _ = parse_tgm(Path("_maps/map_files/generic/CentCom.dmm"))
+    maps["CentCom.dmm"] = {(t.x, t.y, t.z): t for level in base.values() for t in level}
+    hall = maps["advspawnhamlet.dmm"]
+    seats = 0
+    for pos, tile in hall.items():
+        starts = [a for a in tile.atoms if a.path.startswith(START)]
+        if starts:
+            require(len(starts) == 1 and starts[0].path == START + "adventurerlate/hamlet",
+                    f"Unexpected or stacked dream start at {pos}")
+            require(len(tile.atoms) == 3 and tile.atoms[-2].path.startswith(FLOOR),
+                    f"Obstructed dream start at {pos}")
+            seats += 1
+    require(seats >= 50, "Insufficient dream starts for 40 refugees and 10 adventurers")
+    print(f"  dream_starts={seats}")
+    audit_city(city)
+    audit_roads(maps)
+    audit_dungeon(dungeon, city, forest)
+    audit_economy(city, forest)
+    audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))
+    print("OK Rogue Hamlet")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except AuditFailure as error:
+        raise SystemExit(f"FAIL: {error}")

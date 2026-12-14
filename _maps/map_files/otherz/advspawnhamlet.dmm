@@ -227,9 +227,9 @@
 	pixel_x = 8;
 	pixel_y = 6
 	},
-/obj/item/toy/cards/cardhand{
-	pixel_x = 1;
-	pixel_y = -7
+/obj/item/toy/cards/deck{
+	pixel_x = 0;
+	pixel_y = -6
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)

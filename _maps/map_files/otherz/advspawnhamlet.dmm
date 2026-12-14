@@ -14,39 +14,26 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
-"aY" = (
+"aU" = (
 /obj/structure/mineral_door/swing_door,
-/obj/structure/underworld/barrier,
-/turf/open/floor/rogue/underworld/road,
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
 "aZ" = (
 /obj/structure/fluff/walldeco/innsign,
 /obj/structure/underworld/barrier,
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/underworld/adventurespawn)
-"dy" = (
-/obj/structure/fluff/walldeco/stone{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/underworld/road,
-/area/rogue/underworld/adventurespawn)
-"dI" = (
+"dK" = (
 /obj/structure/table/wood{
 	dir = 1;
-	icon_state = "longtable"
+	icon_state = "longtable_mid"
 	},
 /obj/structure/underworld/barrier,
-/obj/structure/bell_common,
-/turf/open/floor/rogue/blocks/stonered/tiny,
-/area/rogue/underworld/adventurespawn)
-"ec" = (
-/obj/effect/wisp/prestidigitation{
-	color = "#ff75b1";
-	desc = "A small, fiery ball of light made up of mystical energy.";
-	name = "Will-o'-the-wisp";
-	pixel_x = 0
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = -2;
+	pixel_y = 3
 	},
-/turf/open/floor/rogue/underworld/road,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
 "fs" = (
 /obj/structure/underworld/carriageman{
@@ -55,8 +42,19 @@
 	},
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
+"fA" = (
+/turf/open/floor/rogue/carpet{
+	color = "#9679ac";
+	smooth = 0
+	},
+/area/rogue/underworld/adventurespawn)
 "fM" = (
 /turf/closed/mineral/rogue/bedrock,
+/area/rogue/underworld/adventurespawn)
+"hO" = (
+/obj/structure/mineral_door/swing_door,
+/obj/structure/underworld/barrier,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
 "ic" = (
 /obj/structure/chair/stool/rogue,
@@ -73,54 +71,27 @@
 	},
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/underworld/adventurespawn/start)
-"kd" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable_mid"
-	},
-/obj/structure/underworld/barrier,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/underworld/adventurespawn)
 "mx" = (
 /obj/effect/landmark/start/adventurerlate/hamlet{
 	dir = 1
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/underworld/adventurespawn)
-"mH" = (
+"nk" = (
 /obj/effect/wisp/prestidigitation{
-	color = "#ff75b1";
+	color = "#85d6f5";
+	light_color = "#62caff";
 	desc = "A small, fiery ball of light made up of mystical energy.";
 	name = "Will-o'-the-wisp";
 	pixel_x = 0
 	},
-/obj/structure/flora/roguetree/underworld,
 /turf/open/floor/rogue/underworld/road,
-/area/rogue/underworld/adventurespawn)
-"mM" = (
-/obj/structure/fluff/wallclock/vampire,
-/obj/effect/wisp/prestidigitation{
-	color = "#ff75b1";
-	desc = "A small, fiery ball of light made up of mystical energy.";
-	name = "Will-o'-the-wisp";
-	pixel_x = 0
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
 "nT" = (
 /obj/machinery/light/rogue/lanternpost{
 	pixel_y = 12
 	},
 /turf/open/floor/rogue/churchrough,
-/area/rogue/underworld/adventurespawn)
-"ob" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable_mid"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/structure/underworld/barrier,
-/turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
 "ps" = (
 /obj/effect/particle_effect/smoke{
@@ -140,64 +111,41 @@
 /obj/structure/underworld/barrier,
 /turf/closed/wall/mineral/rogue/stone/blue_moss,
 /area/rogue/underworld/adventurespawn)
-"sh" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/underworld/adventurespawn)
 "sF" = (
 /obj/effect/landmark/start/adventurerlate/hamlet{
 	dir = 1
 	},
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
-"sX" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/toy/cards/cardhand,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/underworld/adventurespawn)
 "tV" = (
 /obj/structure/underworld/barrier,
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/underworld/adventurespawn)
-"ub" = (
-/obj/structure/rack/rogue,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/obj/item/reagent_containers/glass/cup/skull,
-/turf/open/floor/rogue/churchrough,
+"vG" = (
+/obj/structure/roguewindow,
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
-"ug" = (
-/obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/underworld/road,
-/area/rogue/underworld/adventurespawn)
-"wH" = (
+"xs" = (
+/obj/machinery/light/rogue/candle/weak,
 /obj/effect/wisp/prestidigitation{
 	color = "#ff75b1";
 	desc = "A small, fiery ball of light made up of mystical energy.";
 	name = "Will-o'-the-wisp";
 	pixel_x = 0
 	},
-/obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
-"xb" = (
-/mob/living/carbon/spirit{
-	desc = "How long has it stood here like this...?";
-	name = "The Barkeeper";
-	pixel_x = 10
+"xM" = (
+/obj/structure/rack/rogue,
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = -8;
+	pixel_y = 6
 	},
-/turf/open/floor/rogue/churchrough,
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/underworld/adventurespawn)
 "xV" = (
 /obj/structure/bearpelt{
@@ -227,9 +175,20 @@
 /obj/structure/underworld/barrier,
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/underworld/adventurespawn)
+"Bb" = (
+/obj/structure/fermentation_keg/beer,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/underworld/adventurespawn)
 "Bh" = (
 /obj/machinery/light/rogue/hearth,
 /turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
+"BC" = (
+/obj/machinery/light/rogue/chand{
+	alpha = 200;
+	pixel_y = 8
+	},
+/turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/underworld/adventurespawn)
 "BX" = (
 /obj/structure/roguewindow,
@@ -244,41 +203,73 @@
 /obj/structure/underworld/barrier,
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
-"DS" = (
-/obj/structure/mineral_door/swing_door,
-/turf/open/floor/rogue/underworld/road,
-/area/rogue/underworld/adventurespawn)
-"Eh" = (
-/turf/open/floor/rogue/underworld/road{
-	density = null
+"Dy" = (
+/obj/effect/wisp/prestidigitation{
+	color = "#ff75b1";
+	desc = "A small, fiery ball of light made up of mystical energy.";
+	name = "Will-o'-the-wisp";
+	pixel_x = 0
+	},
+/turf/open/floor/rogue/carpet{
+	color = "#9679ac";
+	smooth = 0
 	},
 /area/rogue/underworld/adventurespawn)
-"FL" = (
-/obj/structure/fluff/customsign{
-	desc = "Last Stop Saloon";
-	icon_state = "signwrote";
-	name = "Decrepit Sign";
-	pixel_y = 13
+"FV" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
 	},
-/turf/open/floor/rogue/underworld/road,
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = -8;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/obj/item/toy/cards/cardhand{
+	pixel_x = 1;
+	pixel_y = -7
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
-"Gu" = (
-/obj/structure/fermentation_keg/beer,
-/turf/open/floor/rogue/underworld/road,
+"GR" = (
+/mob/living/carbon/spirit{
+	desc = "How long has it stood here like this...?";
+	name = "The Barkeeper";
+	pixel_x = 10
+	},
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/underworld/adventurespawn)
+"Hl" = (
+/obj/structure/fluff/walldeco/stone{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
 "Hm" = (
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/underworld/adventurespawn/start)
+"HE" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = -8;
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = 8;
+	pixel_y = -2
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/underworld/adventurespawn)
 "JE" = (
 /turf/closed/wall/mineral/rogue/wooddark,
 /area/rogue/underworld/adventurespawn)
 "JW" = (
 /obj/structure/underworld/barrier,
 /turf/closed/mineral/rogue/bedrock,
-/area/rogue/underworld/adventurespawn)
-"Kf" = (
-/obj/structure/rack/rogue,
-/turf/open/floor/rogue/churchrough,
 /area/rogue/underworld/adventurespawn)
 "KB" = (
 /obj/structure/fluff/traveltile/rockhillentrance{
@@ -293,8 +284,32 @@
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/underworld/adventurespawn)
+"Lq" = (
+/obj/effect/wisp/prestidigitation{
+	color = "#ffdb9c";
+	light_color = "#ffc17a";
+	desc = "A small, fiery ball of light made up of mystical energy.";
+	name = "Will-o'-the-wisp";
+	pixel_x = 0
+	},
+/turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
+"Lx" = (
+/obj/structure/fluff/wallclock/vampire,
+/obj/effect/wisp/prestidigitation{
+	color = "#ff75b1";
+	desc = "A small, fiery ball of light made up of mystical energy.";
+	name = "Will-o'-the-wisp";
+	pixel_x = 0
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/underworld/adventurespawn)
 "LF" = (
 /obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
+"LX" = (
+/obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
 "MA" = (
@@ -308,6 +323,26 @@
 /obj/structure/underworld/barrier,
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/underworld/adventurespawn)
+"Nt" = (
+/obj/machinery/light/rogue/candle/blue,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/underworld/adventurespawn)
+"Ny" = (
+/obj/structure/table/wood{
+	dir = 1;
+	icon_state = "longtable"
+	},
+/obj/structure/underworld/barrier,
+/obj/structure/bell_common{
+	pixel_x = 7;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/glass/cup/skull{
+	pixel_x = -8;
+	pixel_y = 3
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/underworld/adventurespawn)
 "NT" = (
 /obj/structure/fluff/traveltile/rockhillentrance{
 	aportalgoesto = "rockhill3";
@@ -316,6 +351,13 @@
 	watchable = 0
 	},
 /turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
+"NU" = (
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/carpet{
+	color = "#9679ac";
+	smooth = 0
+	},
 /area/rogue/underworld/adventurespawn)
 "Oi" = (
 /obj/structure/table/wood/poor,
@@ -334,12 +376,32 @@
 	},
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
+"Pi" = (
+/obj/effect/wisp/prestidigitation{
+	color = "#ffdb9c";
+	light_color = "#ffc17a";
+	desc = "A small, fiery ball of light made up of mystical energy.";
+	name = "Will-o'-the-wisp";
+	pixel_x = 0
+	},
+/obj/structure/flora/roguetree/underworld,
+/turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
 "Qa" = (
 /obj/structure/fluff/traveltile/rockhillentrance{
 	aportalgoesto = "RockhillRandom";
 	name = "Mysterious path to Rogue Hamlet";
 	desc = "Wake from this dream and take the road to Rogue Hamlet.";
 	watchable = 0
+	},
+/turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
+"Qt" = (
+/obj/structure/fluff/customsign{
+	desc = "The Last Stop. Follow the amber lights west or the blue lights east. The two paths below the steps leave your road to chance.";
+	icon_state = "signwrote";
+	name = "Last Stop Saloon";
+	pixel_y = 13
 	},
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
@@ -355,13 +417,23 @@
 /obj/structure/underworld/barrier,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/underworld/adventurespawn/start)
+"Rx" = (
+/obj/effect/wisp/prestidigitation{
+	color = "#ffdb9c";
+	light_color = "#ffc17a";
+	desc = "A small, fiery ball of light made up of mystical energy.";
+	name = "Will-o'-the-wisp";
+	pixel_x = 0
+	},
+/obj/machinery/light/rogue/lanternpost,
+/turf/open/floor/rogue/underworld/road,
+/area/rogue/underworld/adventurespawn)
 "RB" = (
 /obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/underworld/road,
 /area/rogue/underworld/adventurespawn)
-"Sr" = (
-/obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/ruinedwood/spiral,
+"SS" = (
+/turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/underworld/adventurespawn)
 "Ta" = (
 /turf/open/floor/rogue/churchrough,
@@ -382,17 +454,14 @@
 /obj/structure/underworld/barrier,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/underworld/adventurespawn)
+"VE" = (
+/obj/machinery/light/rogue/candle/blue/r,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/underworld/adventurespawn)
 "VL" = (
 /obj/effect/particle_effect/smoke{
 	color = "#7f788a";
 	lifetime = 14400
-	},
-/turf/open/floor/rogue/churchrough,
-/area/rogue/underworld/adventurespawn)
-"WW" = (
-/obj/machinery/light/rogue/chand{
-	alpha = 200;
-	pixel_y = 8
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/underworld/adventurespawn)
@@ -413,27 +482,10 @@
 "Xw" = (
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
-"XA" = (
-/obj/structure/roguewindow,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/underworld/adventurespawn)
-"YW" = (
-/obj/effect/wisp/prestidigitation{
-	color = "#ff75b1";
-	desc = "A small, fiery ball of light made up of mystical energy.";
-	name = "Will-o'-the-wisp";
-	pixel_x = 0
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/underworld/adventurespawn)
 "Zz" = (
 /obj/structure/stairs{
 	dir = 8
 	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/underworld/adventurespawn)
-"ZD" = (
-/obj/machinery/light/rogue/candle/blue/r,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/underworld/adventurespawn)
 
@@ -513,7 +565,7 @@ Xc
 Xc
 MR
 Av
-ec
+Lq
 MR
 Xc
 JW
@@ -540,7 +592,7 @@ Xc
 Xc
 Xc
 MR
-wH
+Rx
 Ta
 MR
 MR
@@ -565,7 +617,7 @@ fM
 Xc
 OC
 MR
-ec
+Lq
 Xc
 Xc
 MR
@@ -596,13 +648,13 @@ MR
 Ta
 MR
 Xc
-ec
+Lq
 MR
 Ta
 MR
 Xc
 Xc
-mH
+Pi
 Dm
 MR
 Ta
@@ -621,7 +673,7 @@ fM
 fM
 fM
 Xc
-ec
+Lq
 MR
 Ta
 Ta
@@ -689,7 +741,7 @@ mx
 MR
 sF
 MR
-mH
+Pi
 Dm
 VB
 VB
@@ -735,12 +787,12 @@ Dm
 tV
 tV
 tV
-dy
+Hl
 MA
 ic
 Lh
 Cn
-ec
+xs
 MR
 RB
 mx
@@ -761,12 +813,12 @@ fM
 Xc
 Xc
 Xc
-ub
-Kf
-ob
+xM
+xM
+dK
 ic
 MA
-sh
+HE
 ic
 AV
 aQ
@@ -789,15 +841,15 @@ fM
 fM
 Xc
 VA
-Gu
-MR
-xb
-kd
+Bb
+SS
+GR
+dK
 ic
 xV
-ug
-MR
-BX
+ic
+MA
+vG
 Xw
 pO
 Ta
@@ -818,15 +870,15 @@ fM
 fM
 Xc
 Xc
-Gu
-WW
-Eh
-dI
-ug
-MA
-YW
-MR
-DS
+Bb
+BC
+SS
+Ny
+NU
+fA
+Dy
+fA
+aU
 Xw
 pO
 Ta
@@ -848,14 +900,14 @@ fM
 Xc
 Xc
 VA
-MR
-MR
-aY
+Nt
+SS
+hO
 MA
 MA
 ic
 MA
-XA
+vG
 Xw
 pO
 Ta
@@ -880,14 +932,14 @@ Xc
 VA
 Ta
 AV
-mM
-ug
-sX
-ug
+Lx
+ic
+FV
+ic
 aZ
 Zz
 JE
-FL
+Qt
 mx
 mx
 sF
@@ -909,12 +961,12 @@ Dm
 iS
 Uk
 AV
-MR
-Xw
-Sr
-ZD
+MA
+MA
+ic
+VE
 AV
-MR
+LX
 MR
 Xq
 sF
@@ -1008,7 +1060,7 @@ Xc
 sF
 mx
 mx
-ec
+nk
 LF
 Ta
 Ta
@@ -1085,16 +1137,16 @@ fM
 fM
 fM
 Xc
-ec
+nk
 Ta
 MR
 Xc
-ec
+nk
 Ta
 Ta
 MR
 MR
-ec
+nk
 MR
 Xc
 MR
@@ -1115,7 +1167,7 @@ fM
 fM
 Xc
 ah
-ec
+nk
 Xc
 Xc
 MR
@@ -1176,13 +1228,13 @@ fM
 fM
 Xc
 Xc
-ec
+nk
 MR
 NT
 MR
 Xc
 Xc
-ec
+nk
 Xc
 Ta
 MR

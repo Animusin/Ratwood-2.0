@@ -57,7 +57,38 @@
 	change_job_position(/datum/job/roguetown/templar, 1)
 	change_job_position(/datum/job/roguetown/villager, 5)
 	change_job_position(/datum/job/roguetown/orphan, 4)
+	if(!CONFIG_GET(flag/hamlet_static_slots))
+		configure_town_slots()
 	return .
+
+// Exact jobs only. Leave overflow, arrivals, special roles and their subclasses alone.
+// Each list holds the population needed for slots 2, 3 and 4 (when applicable).
+/datum/map_adjustment/template/rockhill/roguehamlet/proc/configure_town_slots()
+	var/list/steps = list(
+		/datum/job/roguetown/farmer = list(12, 32, 55),
+		/datum/job/roguetown/guildsman = list(14, 34, 58),
+		/datum/job/roguetown/knavewench = list(20),
+		/datum/job/roguetown/apothecary = list(24),
+		/datum/job/roguetown/keeper = list(30),
+		/datum/job/roguetown/gapprentice = list(32),
+		/datum/job/roguetown/nightmaiden = list(36),
+		/datum/job/roguetown/guardsman = list(16, 36, 60),
+		/datum/job/roguetown/manorguard = list(20, 42, 64),
+		/datum/job/roguetown/warden = list(24, 48, 68),
+		/datum/job/roguetown/vanguard = list(28, 52, 72),
+		/datum/job/roguetown/squire = list(30),
+		/datum/job/roguetown/knight = list(40),
+		/datum/job/roguetown/servant = list(18, 38, 62),
+		/datum/job/roguetown/churchling = list(22),
+		/datum/job/roguetown/orthodoxist = list(44),
+		/datum/job/roguetown/druid = list(38),
+		/datum/job/roguetown/councillor = list(42),
+		/datum/job/roguetown/orphan = list(24, 44, 66),
+	)
+	for(var/job_type in steps)
+		var/datum/job/job = SSjob.GetJobType(job_type)
+		if(job && !job.antag_job && !job.bypass_latejoin_position_limit && job.title != CONFIG_GET(string/overflow_job))
+			job.slot_population_thresholds = steps[job_type]
 
 /datum/map_adjustment/template/rockhill/roguehamlet/quest_route_hint(turf/origin, turf/target)
 	var/first = SSmapping.station_start
@@ -105,3 +136,39 @@
 			M.dir = other.dir
 			return
 	return ..()
+
+// Keep the parent area's music, lighting, flags and identity at each threshold.
+// Shadowstep tests the areas along its path. Blink checks doors and the landing.
+// Use the existing teleport rule only at the keep and gatehouse chokepoints.
+/area/rogue/indoors/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/indoors/shelter/town/roofs/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/indoors/town/cell/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/indoors/town/entrance/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/indoors/town/manor/roguehamlet/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/indoors/town/vault/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/outdoors/exposed/manorgarri/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/outdoors/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/outdoors/town/roguehamlet/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/outdoors/town/roofs/hamlet_ward
+	noteleport = TRUE
+
+/area/rogue/under/town/basement/hamlet_ward
+	noteleport = TRUE

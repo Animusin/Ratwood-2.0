@@ -312,11 +312,19 @@ def audit(map_path: Path) -> None:
     require(path_counts["/obj/effect/landmark/mapGenerator/rogue/cave/spider"] == 1, "spider generator count changed")
     require(path_counts["/obj/structure/dungeon_entry/forest"] == 1, "forest dungeon entry count changed")
 
-    tree_count = sum(
-        candidate.path.startswith("/obj/structure/flora/newtree")
+    trees = [
+        (tile.x, tile.y, candidate.path)
         for tile in tiles_by_z[2]
         for candidate in tile.atoms
-    )
+        if candidate.path in {"/obj/structure/flora/newtree", "/obj/structure/flora/newtree/hamlet"}
+    ]
+    tree_count = len(trees)
+    occupied = {(x, y) for x, y, _ in trees}
+    require(len(occupied) == tree_count, "stacked tree trunks in the Grove")
+    for x, y, kind in trees:
+        if kind.endswith("/hamlet"):
+            require((x, y+1) in occupied and (x, y+2) in occupied,
+                    f"tall tree overlaps a clearing at {(x, y)}")
     openspace_count = sum(
         candidate.path == OPENSPACE
         for tile in tiles_by_z[3]

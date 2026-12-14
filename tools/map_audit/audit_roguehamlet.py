@@ -142,6 +142,26 @@ def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
                      if a.path.startswith("/obj/effect/dungeon_directional_helper/"))
     require(actual == Counter(((*p, 1), direction) for p, direction in sockets.items()),
             f"Unexpected dungeon growth directions: {actual}")
+    openings = {p: a.variables["opening_group"] for p, t in dungeon.items() for a in t.atoms
+                if "opening_group" in a.variables}
+    expected = {(*p, 1): "/datum/map_template/dungeon/room/hamlet"
+                for p, direction in sockets.items() if direction == "north"}
+    require(openings == expected, f"Incorrect reserved dungeon rooms: {openings}")
+    for x, y, _ in expected:
+        for i in range(x - 5, x + 5):
+            for j in range(y + 1, y + 11):
+                for z in (1, 2):
+                    tile = dungeon[i, j, z]
+                    require(len(tile.atoms) == 2 and tile.atoms[-2].path == "/turf/closed/dungeon_void",
+                            f"Blocked opening room at {(i, j, z)}")
+    for x, y in ((97, 108), (158, 41)):
+        for i, supply in enumerate(["/obj/item/reagent_containers/glass/bottle/waterskin"]
+                                   + ["/obj/item/flashlight/flare/torch"] * 3):
+            p = (x + i, y, 1)
+            tile = dungeon[p]
+            items = [a.path for a in tile.atoms if a.path.startswith("/obj/item/")]
+            require(items == [supply] and "/obj/structure/table/wood" in atom_paths(tile)
+                    and tile.atoms[-2].path.startswith(FLOOR), f"Incorrect dungeon supplies at {p}")
     for (x, y), direction in sockets.items():
         dx, dy = directions[direction]
         for z in (1, 2):

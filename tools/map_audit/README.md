@@ -251,6 +251,25 @@ The three Hamlet rooms are runtime templates. Do not include their DMMs in
 the game DME. Run `audit_roguehamlet.py` for their exit positions, walking
 routes, item supports and the two-sided secret door.
 
+Hamlet has two fixed return ladders and reserves a compact room north of each
+staging area. The other four initial sockets stay random. After a normal
+generation with `hamlet_survey.dm`, check the exported dungeon with
+
+```powershell
+python tools/map_audit/audit_dungeon_routes.py tmp/production/capture/dungeon.jsonl
+```
+
+This checks the two return points, the central aisle, three onward sockets,
+at least one dry connection past each room and separation of the two branches.
+It ignores combat. Counts describe the accessible floor in that run only.
+
+For movement testing, append `#include "tools\map_audit\hamlet_party_test.dm"`
+to a disposable Hamlet test DME. Run the server offline without clients. Wait for
+`PARTY complete checked=2 errors=0` and six returns before stopping it.
+Each group enters in single file, gathers inside the first generated room,
+then retraces the stairs and returns through its own ladder. Run camera
+captures and Rockhill checks separately without the party test.
+
 For a separate geometry pass in a dark area, create an empty file named
 `tmp/production/inspect-lighting` in the camera test copy before the viewer
 connects. The log must contain `CAMERA reduced darkness`. Remove that flag

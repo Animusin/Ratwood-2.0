@@ -17,6 +17,12 @@ SUBSYSTEM_DEF(dungeon_generator)
 
 /datum/controller/subsystem/dungeon_generator/Initialize()
 	unlinked_dungeon_length = length(GLOB.unlinked_dungeon_entries)
+	// Reserve the marked connections before a wider neighbour can occupy their space.
+	for(var/obj/effect/dungeon_directional_helper/helper as anything in markers.Copy())
+		if(!helper.opening_group)
+			continue
+		find_soulmate(helper.dir, get_turf(helper), helper)
+		markers -= helper
 	while(length(markers))
 		for(var/obj/effect/dungeon_directional_helper/helper as anything in markers)
 			if(!get_turf(helper))
@@ -68,12 +74,19 @@ SUBSYSTEM_DEF(dungeon_generator)
 		for(var/path in subtypesof(/datum/map_template/dungeon))
 			if(is_abstract(path))
 				continue
-			if(ispath(path, /datum/map_template/dungeon/room/hamlet) && !istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+			// Both Hamlet entries have dedicated return ladders. Another entry
+			// template would leave a visible ladder with no surface destination.
+			if(istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+				if(ispath(path, /datum/map_template/dungeon/entry))
+					continue
+			else if(ispath(path, /datum/map_template/dungeon/room/hamlet))
 				continue
 			var/datum/map_template/dungeon/template = new path
 			created_types += template
 			created_types[template] = template.rarity
 
+	if(looking_for_love.opening_group && try_pickedtype_first(looking_for_love.opening_group, direction, creator, looking_for_love))
+		return
 	var/picked_type = pickweight(parent_types)
 	var/picking = TRUE
 	var/not_enough_entries = required_entries < placed_types[/datum/map_template/dungeon/entry]

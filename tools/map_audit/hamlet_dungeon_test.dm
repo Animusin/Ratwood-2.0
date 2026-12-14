@@ -37,6 +37,19 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 	if(!length(original) || !checked || (hamlet && checked != 2))
 		errors++
 	if(hamlet)
+		// The two named portals already have a ladder in the map.
+		if(length(GLOB.dungeon_exits) != 2 || length(GLOB.unlinked_dungeon_entries))
+			errors++
+		for(var/obj/structure/dungeon_exit/D as anything in GLOB.dungeon_exits)
+			var/obj/structure/dungeon_entry/E = D.entry
+			if(!E || E.dungeon_id != D.dungeon_id || length(E.dungeon_exits) != 1 || !(D in E.dungeon_exits))
+				errors++
+			var/turf/threshold = locate(D.dungeon_id == "forest" ? 160 : 99, D.dungeon_id == "forest" ? 48 : 115, D.z-1)
+			if(!(locate(/obj/effect/dungeon_directional_helper/south) in threshold))
+				errors++
+				log_world("BRANCH [D.dungeon_id] failed to attach a room")
+		for(var/datum/map_template/dungeon/entry/unused in original)
+			errors++
 		var/list/secrets = list()
 		for(var/obj/structure/secret_wall_controller/door in GLOB.redstone_objs)
 			if(!findtext(door.redstone_id, "sacristy"))

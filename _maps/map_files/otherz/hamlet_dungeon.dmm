@@ -5,10 +5,6 @@
 "ab" = (
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue)
-"ac" = (
-/obj/structure/fluff/statue/tdummy,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue)
 "ad" = (
 /obj/structure/roguetent,
 /turf/open/floor/rogue/hexstone,
@@ -68,12 +64,6 @@
 /area/rogue)
 "ap" = (
 /obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/hexstone,
-/area/rogue)
-"aq" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue)
 "ar" = (
@@ -180,32 +170,10 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue)
-"aO" = (
-/obj/item/flashlight/flare/torch,
-/obj/item/flashlight/flare/torch{
-	pixel_y = 11;
-	pixel_x = -6
-	},
-/obj/item/flashlight/flare/torch{
-	pixel_x = 10;
-	pixel_y = 8
-	},
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue)
 "aP" = (
 /turf/closed/wall/mineral/rogue/decostone/end{
 	dir = 8
 	},
-/area/rogue)
-"aQ" = (
-/obj/item/reagent_containers/glass/bottle/waterskin,
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/hexstone,
 /area/rogue)
 "aR" = (
 /obj/machinery/light/rogue/torchholder/l,
@@ -218,10 +186,6 @@
 "aU" = (
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue)
-"aV" = (
-/obj/effect/dungeon_directional_helper/north,
-/turf/open/floor/rogue/hexstone,
 /area/rogue)
 "aW" = (
 /turf/open/floor/rogue/hexstone,
@@ -253,9 +217,23 @@
 /obj/item/reagent_containers/glass/bottle/alchemical,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue)
+"ca" = (
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/hexstone,
+/area/rogue)
 "fg" = (
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"gm" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/obj/item/flashlight/flare/torch{
+	pixel_x = -1;
+	pixel_y = 1
+	},
+/turf/open/floor/rogue/hexstone,
 /area/rogue)
 "gJ" = (
 /obj/structure/table/wood/poor,
@@ -266,6 +244,9 @@
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue)
+"hg" = (
+/turf/open/floor/rogue/carpet,
+/area/rogue)
 "kY" = (
 /obj/effect/mapping_helpers/secret_door_creator{
 	auto_close_delay = 0;
@@ -274,11 +255,29 @@
 	},
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue)
+"le" = (
+/obj/structure/fluff/statue/gargoyle/candles,
+/turf/open/floor/rogue/hexstone,
+/area/rogue)
+"nY" = (
+/obj/effect/dungeon_directional_helper/north{
+	opening_group = /datum/map_template/dungeon/room/hamlet
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"oH" = (
+/obj/structure/flora/mushroomcluster,
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue)
 "qs" = (
 /obj/structure/dungeon_exit{
 	dungeon_id = "hamlet"
 	},
-/turf/open/floor/rogue/churchmarble,
+/turf/open/floor/rogue/carpet,
+/area/rogue)
+"qV" = (
+/obj/structure/fluff/statue/tdummy,
+/turf/open/floor/rogue/cobble/mossy,
 /area/rogue)
 "qW" = (
 /obj/effect/decal/cleanable/debris/stony,
@@ -288,6 +287,20 @@
 /obj/structure/table/finestone,
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"tp" = (
+/obj/item/flashlight/flare/torch{
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue)
+"tT" = (
+/obj/machinery/light/rogue/torchholder/l,
+/turf/open/floor/rogue/churchmarble,
 /area/rogue)
 "vA" = (
 /turf/open/floor/rogue/grasspurple,
@@ -318,6 +331,18 @@
 /obj/item/candle/yellow,
 /turf/open/floor/rogue/cobble,
 /area/rogue)
+"Cr" = (
+/obj/effect/wisp{
+	color = "#76e5cb";
+	light_color = "#50c5b6";
+	light_outer_range = 5
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"CS" = (
+/obj/structure/fluff/statue/tdummy,
+/turf/open/floor/rogue/hexstone,
+/area/rogue)
 "Fp" = (
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/cobble/mossy,
@@ -329,9 +354,25 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue)
+"Jf" = (
+/obj/effect/dungeon_directional_helper/north{
+	opening_group = /datum/map_template/dungeon/room/hamlet
+	},
+/turf/open/floor/rogue/churchmarble,
+/area/rogue)
 "Jl" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"JD" = (
+/obj/item/reagent_containers/glass/bottle/waterskin{
+	pixel_x = -1;
+	pixel_y = 2
+	},
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/turf/open/floor/rogue/hexstone,
 /area/rogue)
 "Kl" = (
 /obj/structure/lever{
@@ -343,6 +384,10 @@
 "LI" = (
 /obj/machinery/light/rogue/candle/floorcandle/alt,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue)
+"Mb" = (
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/churchmarble,
 /area/rogue)
 "Mc" = (
 /obj/effect/decal/cleanable/debris/woody,
@@ -19877,7 +19922,7 @@ aE
 af
 aW
 aW
-aQ
+JD
 aW
 ap
 af
@@ -20073,13 +20118,13 @@ as
 as
 as
 as
-aW
+ah
 ah
 aE
 aJ
 aW
 aW
-aO
+tp
 aW
 aW
 aJ
@@ -20275,13 +20320,13 @@ as
 as
 as
 as
-aV
+Jf
 ah
 aE
 aJ
 aW
 aW
-aq
+gm
 aW
 aW
 aJ
@@ -20483,7 +20528,7 @@ aE
 aP
 aS
 aW
-aq
+gm
 aW
 aW
 aP
@@ -32266,7 +32311,7 @@ aE
 af
 aW
 aW
-aQ
+JD
 aW
 ap
 af
@@ -32462,13 +32507,13 @@ as
 as
 as
 as
-aW
+at
 at
 aE
 aJ
 aW
 aW
-aO
+tp
 aW
 aW
 aJ
@@ -32664,13 +32709,13 @@ as
 as
 as
 as
-aV
+nY
 at
 aE
 aJ
 aW
 aW
-aq
+gm
 aW
 aW
 aJ
@@ -32872,7 +32917,7 @@ aE
 aP
 aS
 aW
-aq
+gm
 aW
 aW
 aP
@@ -33474,7 +33519,7 @@ as
 as
 aD
 aD
-aD
+oH
 aD
 aD
 aW
@@ -60075,9 +60120,9 @@ aa
 aa
 aa
 ao
-av
-av
-av
+aW
+le
+ca
 ao
 aa
 aa
@@ -60276,11 +60321,11 @@ aD
 aa
 aa
 aC
-aR
-aW
-aW
-aW
-aR
+tT
+ah
+ah
+ah
+tT
 aX
 aa
 aa
@@ -60478,11 +60523,11 @@ aa
 aa
 aa
 aC
-av
 ah
+hg
+hg
+hg
 ah
-ah
-av
 aX
 aa
 aa
@@ -60680,11 +60725,11 @@ aa
 aa
 aa
 aC
-av
 ah
+hg
 qs
+hg
 ah
-av
 aX
 aa
 aa
@@ -60882,11 +60927,11 @@ aa
 aa
 aa
 aC
-ai
-aW
-aW
-aW
-ai
+Mb
+ah
+ah
+ah
+Mb
 aX
 aa
 aa
@@ -61085,9 +61130,9 @@ aa
 aa
 aa
 ao
-av
-ac
-av
+aW
+CS
+aW
 ao
 aa
 aa
@@ -72464,9 +72509,9 @@ aa
 aa
 aa
 ao
-av
-av
-av
+Qv
+Cr
+NI
 ao
 aa
 aa
@@ -73474,9 +73519,9 @@ aa
 aa
 aa
 ao
-av
-ac
-av
+NI
+qV
+Qv
 ao
 aa
 aa

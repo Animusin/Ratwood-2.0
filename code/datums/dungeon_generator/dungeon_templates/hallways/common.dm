@@ -185,6 +185,19 @@
 	east_offset = 2
 	west_offset = 2
 
+// In Hamlet's two-floor dungeon both halves must point up the same flight.
+/datum/map_template/dungeon/hallway/right_left_floor_transition/load(turf/T, centered = FALSE)
+	. = ..()
+	if(!. || !istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		return .
+	for(var/turf/tile as anything in get_affected_turfs(T, centered))
+		var/obj/structure/stairs/stone/lower = locate() in tile
+		if(!lower || lower.dir != EAST)
+			continue
+		var/obj/structure/stairs/stone/upper = locate() in get_step(GET_TURF_ABOVE(tile), EAST)
+		if(upper && upper.dir == WEST)
+			upper.setDir(EAST)
+
 /datum/map_template/dungeon/hallway/Crossjunction
 	mappath = "_maps/dungeon_generator/hallway/Crossjunction.dmm"
 	id = "Crossjunction"

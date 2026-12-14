@@ -78,6 +78,31 @@ The geometrical search excludes breakage, combat, and lockpicking.
 It permits waiting between actions, so a sequence of hangs still needs
 an in-game stamina check.
 
+## Hamlet restoration
+
+The regular stack audit includes per-level counts of occupied cells for
+windows, walls, bars, stairs, doors and furniture. To detect replacements
+at the wrong coordinates, supply a local copy of the
+[original OpenKeep DMM](https://github.com/Animusin/OpenKeep/blob/92e58e24d162465274a7ad17ea75374b9cbae846/_maps/map_files/roguetown/otherz/roguehamlet.dmm).
+Use the raw file. Its SHA-256 is checked before parsing. No network
+access is needed for either test.
+
+```powershell
+python tools/map_audit/audit_hamlet_layout.py --reference tmp/openkeep-roguehamlet.dmm
+```
+
+The reference check counts both layers of barred windows and collapses
+two duplicate frames. It accounts for the dungeon approach, the locked
+church doors, the gate platforms, the steward's counter, the moved guild
+stool, the Keeper's room and the bunks directly below it. Eleven former
+table locations serve starts, equipment or storage. The map also has
+three additional tables at other sites.
+
+The runtime map reader resolves quoted file references relative to the
+server root. Include `icons/turf` and `icons/roguetown/misc` when staging a
+test, including the foliage and window DMIs used on the ship and by the
+outdoor benches and tables.
+
 ## Engine surveys and visual checks
 
 The optional DM files in this directory are for an empty, isolated test
@@ -107,6 +132,7 @@ python tools/map_audit/climb_routes.py "$survey/city.jsonl"
 python tools/map_audit/audit_access.py "$survey/city.jsonl"
 python tools/map_audit/audit_fixtures.py "$survey/city.jsonl" --csv "$survey/fixtures.csv"
 python tools/map_audit/audit_barriers.py $survey
+python tools/map_audit/audit_hamlet_layout.py --world "$survey/city.jsonl"
 foreach ($map in 'city','forest','dungeon','dream') {
     python tools/map_audit/render_survey.py "$survey/$map.jsonl" "$survey/renders" --light
 }

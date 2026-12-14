@@ -42,6 +42,7 @@ def locks(city):
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
         (63, 85, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
         (57, 117, 2): "walls", (90, 114, 2): "walls", (68, 115, 1): "physician",
+        (56, 108, 1): "garrison",
         (51, 94, 1): "crafterguild", (49, 94, 2): "crafterguild",
         (66, 144, 1): "vault", (66, 147, 1): "vault",
         (61, 84, 4): "walls", (71, 84, 4): "walls", (54, 126, 3): "walls",
@@ -51,7 +52,8 @@ def locks(city):
     }.items():
         door = city.doors.get(p, {})
         require(door.get("lockid") == key and door.get("locked"), f"Expected locked {key} door at {p}")
-    for p, key in {(74, 38, 2): "house2", (46, 54, 2): "house4"}.items():
+    require((56, 107, 1) not in city.doors, "Stacked locked doors at the garrison landing")
+    for p, key in {(72, 41, 2): "house2", (44, 52, 2): "house4"}.items():
         door = city.doors.get(p, {})
         require(door.get("grant_resident_key") and door.get("lockid") == key, f"Lost resident claim at {p}")
     for p, key in {
@@ -91,10 +93,20 @@ def routes(city):
         require(not keys - FREE_KEYS, f"Public service keys: {sorted(keys - FREE_KEYS)}")
         for p in targets:
             require(not city.approach(p, reached), f"Unguarded approach at {p}, gates={gates}")
-    require({(70, 114, 1), (70, 114, 2)} <= city.ladders, "Missing street entrance to the clinic")
-    for p, q in (((74, 38, 2), (74, 39, 2)), ((61, 84, 4), (62, 84, 4)), ((71, 84, 4), (70, 84, 4))):
+    for p, q in (((70, 114, 1), (71, 114, 2)), ((76, 114, 1), (75, 114, 2))):
+        require((q, 0, "stairs") in city.links[p] and (p, 0, "stairs") in city.links[q],
+                f"Broken stairs between {p} and {q}")
+    for p, q in (
+        ((72, 41, 2), (71, 41, 2)), ((72, 41, 2), (73, 41, 2)),
+        ((44, 52, 2), (44, 51, 2)), ((44, 52, 2), (44, 53, 2)),
+        ((61, 84, 4), (62, 84, 4)), ((71, 84, 4), (70, 84, 4)),
+    ):
         require(q in city.adjacent.get(p, ()) and p in city.adjacent.get(q, ()),
                 f"Unusable threshold between {p} and {q}")
+    for reverse in (False, True):
+        wading = city.search(MARKET, water=1, windows=False, furniture=False,
+                             reverse=reverse, climbing=False)
+        require(DRAIN in wading, f"Missing shallow culvert route (reverse={reverse})")
     sewer = city.search(DRAIN, allowed_z={1})
     for p in ((67, 84, 1), (45, 120, 1), (93, 107, 1), (70, 126, 1)):
         require(p in sewer, f"Disconnected sewer at {p}")

@@ -1,0 +1,180 @@
+"""Audit city furnishings, wall openings and stairs against the pre-port DMM."""
+
+import argparse
+from collections import defaultdict
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from audit_smallforest import AuditFailure, require
+from render_tgm import parse_tgm
+
+
+SOURCE_SHA256 = "bb0e18eb7add53182357e710f86a2980750679fcef0b84d33aa4a2a0c8022531"
+CITY = Path("_maps/map_files/roguetown/otherz/roguehamlet.dmm")
+STRUCT = "/obj/structure/"
+GROUPS = {"mineral_door", "roguetent", "ladder", "stairs", "roguewindow", "bed", "table", "chair", "roguethrone"}
+
+
+def group(path):
+    if path.startswith("/turf/closed"):
+        return "closed"
+    if path == "/obj/effect/spawner/roguemap/metal_bars":
+        return "bars"
+    if path.startswith(STRUCT):
+        name = path[len(STRUCT):].split("/")[0]
+        if name in GROUPS:
+            return name
+        if name == "bars":
+            for variant in ("grille", "pipe", "passage"):
+                if path.startswith(STRUCT + "bars/" + variant):
+                    return variant
+            return "bars"
+        if path.startswith(STRUCT + "fluff/railing"):
+            return "railing"
+    return None
+
+
+def positions(tiles):
+    result = defaultdict(set)
+    for p, tile in tiles.items():
+        for atom in tile.atoms:
+            kind = group(atom.path)
+            if kind:
+                result[kind].add(p)
+                if kind == "stairs":
+                    result["oriented stairs"].add((*p, int(atom.variables.get("dir", 2))))
+    return result
+
+
+def read(path):
+    levels, size = parse_tgm(path)
+    require(size == (128, 192, 5), f"Unexpected dimensions of {path}")
+    return positions({(t.x, t.y, t.z): t for level in levels.values() for t in level})
+
+
+# Minimum number of distinct occupied cells on each local Z. Stacked duplicate
+# windows in OpenKeep must not count twice. A window and bars DO count separately.
+MINIMUM = {
+    "closed": (17446, 8849, 7096, 5976, 4907),
+    "roguewindow": (7, 55, 83, 17, 2),
+    "mineral_door": (110, 145, 59, 20, 6),
+    "roguetent": (24, 19, 7, 3, 3),
+    "bars": (74, 99, 11, 2, 0),
+    "passage": (4, 14, 3, 3, 0),
+    "grille": (0, 19, 21, 22, 9),
+    "stairs": (58, 89, 59, 22, 10),
+    "ladder": (17, 26, 22, 16, 4),
+    "bed": (54, 47, 41, 8, 4),
+    "table": (154, 136, 77, 18, 13),
+    "chair": (85, 116, 61, 21, 4),
+}
+
+
+def audit_layout(actual):
+    for kind, counts in MINIMUM.items():
+        for z, minimum in enumerate(counts, 1):
+            count = sum(p[2] == z for p in actual[kind])
+            require(count >= minimum, f"Z{z} {kind}: {count} cells, expected at least {minimum}")
+    require(len(actual["bars"] & actual["roguewindow"]) >= 12, "Lost bars on glazed windows")
+    require(actual["roguethrone"], "Lost the throne")
+    stairs = actual["oriented stairs"]
+    offsets = {1: (0, 1), 2: (0, -1), 4: (1, 0), 8: (-1, 0)}
+    pairs = 0
+    for x, y, z, direction in stairs:
+        require(direction in offsets, f"Bad stair heading at {(x, y, z)}")
+        dx, dy = offsets[direction]
+        pairs += (x + dx, y + dy, z + 1, direction) in stairs
+    require(pairs >= 94, f"Lost a stair connection: {pairs} of 94 pairs")
+    for y in range(116, 121):
+        kind = "table" if y % 2 else "bed"
+        require((89, y, 2) in actual[kind], f"Missing church {kind} at (89,{y},2)")
+    print("  " + " ".join(f"{k}={len(actual[k])}" for k in ("bed", "table", "chair", "roguewindow", "stairs")))
+
+
+def compare(original, actual, label):
+    messages = []
+    for kind, points in original.items():
+        lost = sorted(points - actual[kind])
+        if lost:
+            messages.append(f"{kind}: {len(lost)} missing, first locations {lost[:12]}")
+    require(not messages, f"{label} layout differences: " + " | ".join(messages))
+
+
+def check_reference(actual, source):
+    require(sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == SOURCE_SHA256,
+            "Expected the original OpenKeep 92e58e24d1 Hamlet, not a converted map")
+    expected = read(source)
+    # City entrance to the two-branch dungeon and its approach in former rock.
+    expected["closed"] -= {(x, y, 1) for x in range(61, 69) for y in range(74, 78)}
+    expected["closed"] -= {(68, 78, 1), (69, 76, 1), (69, 77, 1), (69, 78, 1)}
+    for p in ((89, 126, 2), (90, 119, 1)):
+        expected["closed"].remove(p)
+        expected["mineral_door"].add(p)
+    # The watch platforms need a walkable grille next to the ladder. A
+    # low rail or pipe could be jumped at the other three points.
+    for p in ((62, 84, 4), (70, 84, 4)):
+        expected["railing"].remove(p)
+        expected["grille"].add(p)
+    for p in ((63, 87, 3), (69, 87, 3), (53, 137, 2)):
+        expected["pipe" if p[2] == 2 else "railing"].remove(p)
+        expected["bars"].add(p)
+    # Keep the animal enclosure, the Keeper's workstation and the passage
+    # from the church door to the new bunks on the level below.
+    expected["railing"].remove((88, 116, 2))
+    expected["railing"].update((88, y, 2) for y in (118, 119, 120))
+    expected["bed"].remove((89, 114, 3))
+    expected["bed"].add((89, 115, 3))
+    expected["table"].remove((89, 115, 3))
+    expected["table"].add((89, 116, 3))
+    for y in range(116, 121):
+        kind = "table" if y % 2 else "bed"
+        expected[kind].remove((89, y, 3))
+        expected[kind].add((89, y, 2))
+    expected["chair"].remove((51, 103, 3))
+    expected["chair"].add((52, 103, 3))
+    # Three active starts, the guild's workstations, the clinic cauldron,
+    # bank machines, treasury key storage and the inn's beer keg.
+    expected["table"] -= {
+        (46, 93, 2), (87, 75, 3), (90, 124, 1), (46, 91, 2), (49, 92, 1),
+        (50, 92, 1), (66, 114, 1), (66, 150, 1), (80, 126, 3), (67, 160, 2), (75, 97, 2),
+    }
+    compare(expected, actual, "OpenKeep")
+
+
+def check_world(actual, capture):
+    from audit_barriers import parts, pixels
+
+    seen = defaultdict(set)
+    with capture.open("rb") as lines:
+        for line in lines:
+            x, y, z, _, atoms = json.loads(line)
+            for atom in atoms:
+                kind = group(atom["type"])
+                if kind and "container" not in atom:
+                    p = x, y, z
+                    if kind in ("bed", "table", "chair", "roguethrone"):
+                        view = atom.get("view")
+                        require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
+                                f"No sprite for {atom['type']} at {p}")
+                    seen[kind].add(p)
+                    if kind == "stairs":
+                        seen["oriented stairs"].add((*p, atom["dir"]))
+    compare(actual, seen, "BYOND")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reference", type=Path, help="Original OpenKeep 92e58e24d1 roguehamlet.dmm")
+    parser.add_argument("--world", type=Path, help="Post-initialization city.jsonl from hamlet_survey.dm")
+    args = parser.parse_args()
+    try:
+        layout = read(CITY)
+        audit_layout(layout)
+        if args.reference:
+            check_reference(layout, args.reference)
+        if args.world:
+            check_world(layout, args.world)
+    except AuditFailure as error:
+        raise SystemExit(f"FAIL: {error}")
+    print("OK Hamlet layout")

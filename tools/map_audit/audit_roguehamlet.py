@@ -6,8 +6,9 @@ import json
 from pathlib import Path
 import re
 
-from audit_access import audit_access
+from audit_access import DRAIN, audit_access
 from audit_economy import audit_economy
+from audit_hamlet_layout import audit_layout, positions
 from audit_smallforest import AuditFailure, OPENSPACE, audit as audit_forest, require
 from render_tgm import Tile, atom_paths, parse_tgm, placement_issue, spawn_blockers
 
@@ -231,6 +232,10 @@ def audit_city(city: Grid) -> None:
         for atom in tile.atoms[:-2]:
             if atom.path == TRAVEL + "/dungeoneer":
                 require((x, y, z) in escort, f"Salt camp road unreachable for its guard at {(x, y, z)}")
+            elif atom.path == TRAVEL and (x, y, z) == DRAIN:
+                # The culvert is reached through shallow water. audit_access
+                # verifies both directions without using the locked clinic.
+                require(atom.variables.get("aportalid") == '"EscapeDieTroyt2"', "Wrong culvert endpoint")
             elif atom.path.startswith((TRAVEL, "/obj/effect/landmark/quest_spawner/")):
                 require((x, y, z) in public, f"No public route to {atom.path} at {(x, y, z)}")
             elif atom.path in ("/obj/structure/dungeon_entry/hamlet", "/obj/structure/roguemachine/contractledger"):
@@ -277,6 +282,7 @@ def main():
             seats += 1
     require(seats >= 50, "Insufficient dream starts for 40 refugees and 10 adventurers")
     print(f"  dream_starts={seats}")
+    audit_layout(positions(city))
     audit_city(city)
     audit_access()
     audit_roads(maps)

@@ -57,8 +57,9 @@ def audit(capture, output):
     for x,y,z in machines.values():
         if (x,y-1,z) in blocked:
             errors.append(((x,y,z),'operator','blocked access from south'))
-    if (74,39,2) in blocked:
-        errors.append(((74,39,2),'house2','blocked entry'))
+    for point in ((71,41,2), (73,41,2), (44,51,2), (44,53,2)):
+        if point in blocked:
+            errors.append((point,'residence','blocked entry'))
     for x in (62,70):
         p = x,84,4
         if not has(p, S+'bars/grille') or has(p, S+'fluff/railing/border'):
@@ -91,6 +92,12 @@ def audit(capture, output):
                 counts['sconces'] += 1
                 offset = (0, 1 if py > 0 else -1) if abs(py) >= 20 else MOUNT[d]
                 check = targets(x,y,z,offset) in walls
+            elif kind.startswith(LAMP+'candle') and '/floorcandle' not in kind:
+                counts['wall candles'] += 1
+                support = x + px//32, y + py//32, z
+                check = (px in (-32,0,32) and py in (-32,0,32)
+                         and abs(px) + abs(py) <= 32
+                         and (support in walls or has(support, S+'fluff/statue/knight')))
             elif kind == POST:
                 counts['posts'] += 1
                 check = d in (1,2)

@@ -27,7 +27,26 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		log_world("SLOTS [J.type] [J.spawn_positions] [J.total_positions] [json_encode(J.slot_population_thresholds)]")
 	if(length(scaled) != expected)
 		errors++
+	var/list/suggestions = hamlet_service_suggestions()
+	if(!expected && length(suggestions))
+		errors++
 	if(length(scaled))
+		var/list/guard_roles = list(/datum/job/roguetown/guardsman, /datum/job/roguetown/manorguard, /datum/job/roguetown/warden, /datum/job/roguetown/vanguard, /datum/job/roguetown/squire, /datum/job/roguetown/knight)
+		var/list/wanted_guards = list("40" = 9, "45" = 10, "50" = 12)
+		var/datum/job/doctor = SSjob.GetJobType(/datum/job/roguetown/physician)
+		var/datum/job/chemist = SSjob.GetJobType(/datum/job/roguetown/apothecary)
+		if(!suggestions?[doctor.type] || !suggestions?[chemist.type] || suggestions?[/datum/job/roguetown/knight])
+			errors++
+		var/list/choices = list()
+		choices[doctor.title] = TRUE
+		suggestions = hamlet_unclaimed_jobs(choices)
+		if(suggestions[doctor.type] || suggestions[chemist.type] || !suggestions[/datum/job/roguetown/farmer])
+			errors++
+		doctor.set_admin_position_limit(0)
+		suggestions = hamlet_unclaimed_jobs(choices)
+		if(suggestions[doctor.type] || !suggestions[chemist.type])
+			errors++
+		doctor.reset_admin_position_limit()
 		var/list/lobby = list()
 		var/list/living = list()
 		var/mob/dead/new_player/unready = new
@@ -40,6 +59,16 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 				var/mob/living/carbon/human/consistent/playing = new
 				GLOB.player_list |= playing
 				living += playing
+			if(wanted_guards["[population]"])
+				var/ready_slots = 0
+				var/late_slots = 0
+				for(var/role in guard_roles)
+					var/datum/job/guard = SSjob.GetJobType(role)
+					ready_slots += guard.get_position_limit()
+					late_slots += SSjob.get_latejoin_position_limit(guard)
+				log_world("HAMLET GUARD pop=[population] ready=[ready_slots] late=[late_slots]")
+				if(ready_slots != wanted_guards["[population]"] || late_slots != ready_slots)
+					errors++
 			for(var/datum/job/J as anything in scaled)
 				var/wanted = 1
 				for(var/threshold in J.slot_population_thresholds)

@@ -193,3 +193,25 @@ Smoothed walls often have blank base states and visible corner overlays.
 The barrier audit checks the combined set of sprite layers for nonempty
 pixels. Client clipping, occlusion, animated frames, shaders and player
 vision still need visual inspection in Dream Seeker.
+
+## Hamlet role demand
+
+Keep the baseline Hamlet survey (`jobs.jsonl`) and the server log containing
+the 19 `SLOTS /datum/job/roguetown/...` lines from the slot test. To compare
+the previous thresholds with the current checkout, use captures from the
+previous build (e.g. f372634e7c). Both builds must have the same roster and
+maximum positions. Captures from the same version give a reproducibility check.
+
+```powershell
+python tools/map_audit/simulate_hamlet_slots.py jobs.jsonl slots.log roles.csv --rounds 1000 --seed 514
+```
+
+Each policy receives identical three-choice ballots at 40, 45 and 50 players.
+The military scenario directs 55% of first picks to the six scaled garrison
+jobs. The scarce scenario reduces the weights for care and craft to a quarter.
+`guard_limit` counts those six jobs, `garrison` includes command and other
+individual roles. `empty_*` is the fraction of trials without that service.
+`no_pick` is the mean number of players without a chosen job before fallback.
+The simulation assumes eligibility and does not model lobby choices in
+response to suggestions. Check live caps and service hints separately with
+`hamlet_slots_test.dm`.

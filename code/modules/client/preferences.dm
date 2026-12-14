@@ -958,6 +958,45 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 	onclose(user, "capturekeypress", src)
 
+/// Public service gaps for the Hamlet preferences menu. This is a snapshot
+/// of first choices, not a reservation or a change to assignment priority.
+/proc/hamlet_unclaimed_jobs(list/first_choices)
+	var/static/list/services = list(
+		list(/datum/job/roguetown/physician, /datum/job/roguetown/apothecary),
+		list(/datum/job/roguetown/farmer),
+		list(/datum/job/roguetown/cook, /datum/job/roguetown/barkeep, /datum/job/roguetown/knavewench),
+		list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman),
+		list(/datum/job/roguetown/merchant, /datum/job/roguetown/shophand),
+		list(/datum/job/roguetown/guardsman, /datum/job/roguetown/sergeant, /datum/job/roguetown/watchcaptain),
+		list(/datum/job/roguetown/priest, /datum/job/roguetown/monk, /datum/job/roguetown/keeper),
+	)
+	var/list/unclaimed = list()
+	for(var/list/service as anything in services)
+		var/list/options = list()
+		for(var/job_type in service)
+			var/datum/job/role = SSjob.GetJobType(job_type)
+			if(!role || !role.spawn_positions || role.get_position_limit() == 0)
+				continue
+			if(role.current_positions || first_choices[role.title])
+				options.Cut()
+				break
+			options[role.type] = TRUE
+		unclaimed += options
+	return unclaimed
+
+/proc/hamlet_service_suggestions()
+	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots) || SSticker.HasRoundStarted())
+		return
+	var/list/first_choices = list()
+	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
+		if(player.ready != PLAYER_READY_TO_PLAY || !player.client?.prefs)
+			continue
+		var/list/choices = player.client.prefs.job_preferences
+		for(var/title in choices)
+			if(choices[title] == JP_HIGH)
+				first_choices[title] = TRUE
+	return hamlet_unclaimed_jobs(first_choices)
+
 /datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
 	if(!SSjob)
 		return
@@ -981,6 +1020,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB) // this is to catch those that used the previous definition and reset.
 			joblessrole = RETURNTOLOBBY
 		HTML += "<i>Click on an unlocked Class to get more information</i><br>"
+		var/list/service_suggestions = hamlet_service_suggestions()
+		if(length(service_suggestions))
+			HTML += "<font color='#e5c078'>*</font> No ready player has this service as their first choice. Consider it as a backup.<br>"
 		HTML += "<b>If Role Unavailable:</b><font color='purple'><a href='?_src_=prefs;preference=job;task=nojob'>[joblessrole]</a></font><BR>"
 		HTML += "<script type='text/javascript'>function setJobPrefRedirect(level, rank) { window.location.href='?_src_=prefs;preference=job;task=setJobLevel;level=' + level + ';text=' + encodeURIComponent(rank); return false; }</script>"
 		HTML += "<table width='100%' cellpadding='1' cellspacing='0'><tr><td width='20%'>" // Table within a table for alignment, also allows you to easily add more colomns.
@@ -1095,6 +1137,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				continue
 
 			var/job_display = used_name
+			if(service_suggestions?[job.type])
+				job_display = "<font color='#e5c078'>*</font> [job_display]"
 			//job_display += " <a href='?src=[REF(job)];explainjob=1'>{?}</a></span>"
 //			if((job_preferences[SSjob.overflow_role] == JP_LOW) && (rank != SSjob.overflow_role) && !is_banned_from(user.ckey, SSjob.overflow_role))
 //				HTML += "<font color=orange>[rank]</font></td><td></td></tr>"

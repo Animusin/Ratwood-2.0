@@ -8,6 +8,7 @@ import re
 
 from audit_access import DRAIN, audit_access
 from audit_economy import audit_economy
+from audit_housekeeping import audit_housekeeping
 from audit_hamlet_layout import audit_layout, positions
 from audit_smallforest import AuditFailure, OPENSPACE, audit as audit_forest, require
 from render_tgm import Tile, atom_paths, parse_tgm, placement_issue, spawn_blockers
@@ -283,6 +284,7 @@ def main():
     require(seats >= 50, "Insufficient dream starts for 40 refugees and 10 adventurers")
     print(f"  dream_starts={seats}")
     audit_layout(positions(city))
+    audit_housekeeping(city)
     audit_city(city)
     audit_access()
     audit_roads(maps)

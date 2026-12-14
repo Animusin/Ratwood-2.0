@@ -110,8 +110,25 @@ def routes(city):
     sewer = city.search(DRAIN, allowed_z={1})
     for p in ((67, 84, 1), (45, 120, 1), (93, 107, 1), (70, 126, 1)):
         require(p in sewer, f"Disconnected sewer at {p}")
-    for p in ((60, 84, 1), (72, 84, 1), (55, 109, 1), (46, 94, 1), (67, 115, 1)):
+    for p in ((60, 84, 1), (72, 84, 1), (55, 109, 1), (46, 94, 1), (67, 115, 1),
+              (48, 92, 1), (67, 116, 1)):
         require(not city.approach(p, sewer), f"Free access from sewer to {p}")
+
+    # A character standing at the old loose key location must still be
+    # able to retrieve it and return, without already owning a key.
+    for start, target, key in (
+        ((46, 94, 1), (48, 92, 1), "craftermaster"),
+        ((67, 115, 1), (67, 116, 1), "physician"),
+        ((47, 94, 2), (45, 93, 2), "crafterguild"),
+        ((50, 102, 2), (49, 102, 2), "tailor"),
+        ((72, 48, 2), (70, 47, 2), "house1"),
+        ((77, 60, 3), (75, 61, 3), "garrison"),
+    ):
+        require(key in city.keys.get(target, ()) and not city.boxes.get(target, {}).get("locked"),
+                f"Missing or locked {key} supply at {target}")
+        outward, back = (city.search(start, reverse=reverse, water=0, climbing=False, windows=False,
+                                     furniture=False) for reverse in (False, True))
+        require(city.approach(target, outward.keys() & back.keys()), f"Unreachable {key} supply at {target}")
 
     # Keyless court roles can unbolt the west-facing latch without opening
     # the adjoining manor door. They can come back through the released bolt.

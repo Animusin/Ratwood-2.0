@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from audit_housekeeping import audit_loaded_stock
 from audit_smallforest import AuditFailure, require
 from render_tgm import parse_tgm
 
@@ -13,6 +14,7 @@ from render_tgm import parse_tgm
 SOURCE_SHA256 = "bb0e18eb7add53182357e710f86a2980750679fcef0b84d33aa4a2a0c8022531"
 CITY = Path("_maps/map_files/roguetown/otherz/roguehamlet.dmm")
 STRUCT = "/obj/structure/"
+HULL = "/turf/closed/indestructible"
 GROUPS = {"mineral_door", "roguetent", "ladder", "stairs", "roguewindow", "bed", "table", "chair", "roguethrone"}
 
 
@@ -39,6 +41,10 @@ def positions(tiles):
     result = defaultdict(set)
     for p, tile in tiles.items():
         for atom in tile.atoms:
+            if atom.path.startswith(HULL):
+                result["ship"].add(p)
+                if atom.variables.get("opacity") == "0" or atom.path == HULL + "/roguewindow":
+                    result["ship windows"].add(p)
             kind = group(atom.path)
             if kind:
                 result[kind].add(p)
@@ -66,8 +72,8 @@ MINIMUM = {
     "stairs": (58, 89, 59, 22, 10),
     "ladder": (17, 26, 22, 16, 4),
     "bed": (54, 47, 41, 8, 4),
-    "table": (154, 136, 77, 18, 13),
-    "chair": (85, 116, 61, 21, 4),
+    "table": (154, 140, 80, 18, 13),
+    "chair": (91, 116, 61, 21, 4),
 }
 
 
@@ -78,6 +84,8 @@ def audit_layout(actual):
             require(count >= minimum, f"Z{z} {kind}: {count} cells, expected at least {minimum}")
     require(len(actual["bars"] & actual["roguewindow"]) >= 12, "Lost bars on glazed windows")
     require(actual["roguethrone"], "Lost the throne")
+    require(len(actual["ship"]) >= 94 and len(actual["ship windows"]) >= 17,
+            "Check the hull, masts, seven windows and ten portholes")
     stairs = actual["oriented stairs"]
     offsets = {1: (0, 1), 2: (0, -1), 4: (1, 0), 8: (-1, 0)}
     pairs = 0
@@ -133,6 +141,10 @@ def check_reference(actual, source):
         expected[kind].add((89, y, 2))
     expected["chair"].remove((51, 103, 3))
     expected["chair"].add((52, 103, 3))
+    # Move the second watch-room stool beside its partner so the equipment
+    # chest can occupy the corner, without blocking the entrance.
+    expected["chair"].remove((60, 122, 2))
+    expected["chair"].add((61, 121, 2))
     # Three active starts, the guild's workstations, the clinic cauldron,
     # bank machines, treasury key storage and the inn's beer keg.
     expected["table"] -= {
@@ -153,6 +165,11 @@ def check_world(actual, capture):
                 kind = group(atom["type"])
                 if kind and "container" not in atom:
                     p = x, y, z
+                    if atom["type"].startswith(HULL):
+                        require(atom["density"], f"Non-solid hull at {p}")
+                        seen["ship"].add(p)
+                        if not atom.get("opacity"):
+                            seen["ship windows"].add(p)
                     if kind in ("bed", "table", "chair", "roguethrone"):
                         view = atom.get("view")
                         require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
@@ -175,6 +192,7 @@ if __name__ == "__main__":
             check_reference(layout, args.reference)
         if args.world:
             check_world(layout, args.world)
+            audit_loaded_stock(args.world)
     except AuditFailure as error:
         raise SystemExit(f"FAIL: {error}")
     print("OK Hamlet layout")

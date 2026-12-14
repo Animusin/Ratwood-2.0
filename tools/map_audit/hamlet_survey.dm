@@ -97,6 +97,14 @@ SUBSYSTEM_DEF(hamlet_survey)
 		text2file(jointext(buffer,"\n"),outfile)
 
 /datum/controller/subsystem/hamlet_survey/Initialize()
+	// Closed closets queue take_contents during map load. A synchronous
+	// capture can show supplies on their lids before that callback runs.
+	// Like /world/proc/HandleTestRun, keep an empty test world ticking.
+	Master.sleep_offline_after_initializations = FALSE
+	addtimer(CALLBACK(src, PROC_REF(capture_map)), 5 SECONDS)
+	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/hamlet_survey/proc/capture_map()
 	for(var/datum/job/J as anything in SSjob.occupations)
 		text2file(json_encode(list("[J.type]", J.title,J.total_positions,J.spawn_positions)),"tmp/production/capture/jobs.jsonl")
 	var/town = SSmapping.station_start
@@ -108,4 +116,3 @@ SUBSYSTEM_DEF(hamlet_survey)
 		hm_dump_grid("forest",128,128,town+7,3,TRUE)
 		hm_dump_grid("dream",29,27,town+10,1,TRUE)
 	log_world("SURVEY complete")
-	return SS_INIT_SUCCESS

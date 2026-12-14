@@ -94,9 +94,17 @@ python tools/map_audit/audit_hamlet_layout.py --reference tmp/openkeep-roguehaml
 The reference check counts both layers of barred windows and collapses
 two duplicate frames. It accounts for the dungeon approach, the locked
 church doors, the gate platforms, the steward's counter, the moved guild
-stool, the Keeper's room and the bunks directly below it. Eleven former
-table locations serve starts, equipment or storage. The map also has
-three additional tables at other sites.
+and watch-room stools, the Keeper's room and the bunks directly below it.
+Eleven former table locations serve starts, equipment or storage. Ten
+other cells have tables, including the courtyard stands, the warden's
+desk and the two stone tables in the tower.
+
+The stack audit checks for supplies left on bare floors inside homes,
+shops, workshops, basements and village yards. The layout audit repeats
+the check on a world capture. Floor fixtures, animals, natural debris,
+cookware on a hearth and abandoned camps have separate rules. The
+access audit also walks to the relocated keys from their former tiles
+without assuming the character already has a key.
 
 The runtime map reader resolves quoted file references relative to the
 server root. Include `icons/turf` and `icons/roguetown/misc` when staging a
@@ -113,7 +121,9 @@ copy, select Hamlet for that temporary world, and wait for initialization.
 * `#include "tools\map_audit\hamlet_survey.dm"` writes one JSONL stream per
   map and the SSjob register. Create an empty `tmp/production/capture`
   directory first. The survey runs after map generation and icon smoothing.
-  Start a new capture in an empty directory for each comparison.
+  It waits for the delayed container callbacks. Wait for `SURVEY complete`
+  in the DreamDaemon log before stopping the test world. Start each
+  capture in an empty directory.
 * `#include "tools\map_audit\hamlet_slots_test.dm"` tests both ready and
   latejoin limits from 0 to 100, a population drop and manual slot limits.
   Check the log for `SLOTS complete` with zero failures. Expect 19 scaled

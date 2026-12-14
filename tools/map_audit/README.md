@@ -215,3 +215,31 @@ individual roles. `empty_*` is the fraction of trials without that service.
 The simulation assumes eligibility and does not model lobby choices in
 response to suggestions. Check live caps and service hints separately with
 `hamlet_slots_test.dm`.
+
+## Hamlet dungeon and lighting checks
+
+Use a separate test DME with `#include "tools\map_audit\hamlet_dungeon_test.dm"`.
+Leave all six directional helpers in place for this test. On a regular Hamlet
+boot, check for `BRANCH Rogue Hamlet checked=2 errors=0`. The two exits
+have different room preferences. Large rooms must be absent in the first
+24 tiles around the matching ladder and available farther away. The log
+includes per-template `ROOM` counts and the number of distinct ossuary circuits.
+The same check on Rockhill must report zero errors with its original room pool.
+The three Hamlet rooms are runtime templates. Do not include their DMMs in
+the game DME. Run `audit_roguehamlet.py` for their exit positions, walking
+routes, item supports and the two-sided secret door.
+
+For a separate geometry pass in a dark area, create an empty file named
+`tmp/production/inspect-lighting` in the camera test copy before the viewer
+connects. The log must contain `CAMERA reduced darkness`. Remove that flag
+for any assessment of light levels or a player-facing screenshot.
+
+The survey can also capture shared maps. Supply `tmp/production/packed.json`
+in the test world with entries of the form
+`"map_name": [x_offset, y_offset, first_world_z, width, height, levels]`
+inside a JSON object. Use the actual loader offsets from that boot, subtracting
+one from each world x and y origin. World z starts at one. Allowed names are
+`banditmountain`, `vl_manor`, `lichlair`, `wretchfort` and `centcom`. The
+output coordinates start at (1,1,1) for each map. Camera z instead uses
+the offset from the first station level plus one, including zero for CentCom
+when the station starts on world level two.

@@ -68,6 +68,8 @@ SUBSYSTEM_DEF(dungeon_generator)
 		for(var/path in subtypesof(/datum/map_template/dungeon))
 			if(is_abstract(path))
 				continue
+			if(ispath(path, /datum/map_template/dungeon/room/hamlet) && !istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+				continue
 			var/datum/map_template/dungeon/template = new path
 			created_types += template
 			created_types[template] = template.rarity
@@ -81,7 +83,7 @@ SUBSYSTEM_DEF(dungeon_generator)
 				picked_type = /datum/map_template/dungeon/entry
 
 	if(!try_pickedtype_first(picked_type, direction, creator, looking_for_love))
-		var/list/true_list = created_types.Copy()
+		var/list/true_list = room_candidates(creator)
 		while(picking)
 			if(!GET_TURF_ABOVE(creator))
 				message_admins("[ADMIN_JMP(creator)] A dungeon piece was set to spawn on a top level z. This is not intended, their is a bad template.")
@@ -213,10 +215,60 @@ SUBSYSTEM_DEF(dungeon_generator)
 			placed_types[template.type]++
 			created_since++
 
+// A fresh list for each search. Never mutate the shared template weights.
+// Hamlet's two branches grow from named exits on either side of the divider
+// at x=130. Only rooms change here. Retain the normal hall and entry pool.
+/datum/controller/subsystem/dungeon_generator/proc/room_candidates(turf/creator)
+	var/list/choices = created_types.Copy()
+	if(!istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		return choices
+	var/forest = creator.x > 130
+	var/near_entrance = FALSE
+	for(var/obj/structure/dungeon_exit/ladder as anything in GLOB.dungeon_exits)
+		if(ladder.dungeon_id == (forest ? "forest" : "hamlet"))
+			near_entrance = max(abs(creator.x - ladder.x), abs(creator.y - ladder.y)) <= 24
+			break
+
+	var/static/list/woodland = list(
+		/datum/map_template/dungeon/room/hamlet/spinners,
+		/datum/map_template/dungeon/room/cavecamp,
+		/datum/map_template/dungeon/room/campnotherthing,
+		/datum/map_template/dungeon/room/dwelfhome,
+		/datum/map_template/dungeon/room/goblincamp,
+		/datum/map_template/dungeon/room/fightingpit,
+	)
+	var/static/list/town = list(
+		/datum/map_template/dungeon/room/hamlet/ossuary,
+		/datum/map_template/dungeon/room/sewer,
+		/datum/map_template/dungeon/room/sewers,
+		/datum/map_template/dungeon/room/ForgottenInn,
+		/datum/map_template/dungeon/room/skeletonroom,
+		/datum/map_template/dungeon/room/SmithRest,
+	)
+	var/list/theme = forest ? woodland : town
+	for(var/datum/map_template/dungeon/room/room in created_types)
+		// Defer the big set pieces and their concentrated rewards until
+		// the party has travelled beyond the first few intersections.
+		if(near_entrance && (room.width * room.height >= 900 || (room.type in list(
+			/datum/map_template/dungeon/room/drugden,
+			/datum/map_template/dungeon/room/fightpit,
+			/datum/map_template/dungeon/room/graveend,
+		))))
+			choices -= room
+			continue
+		var/weight = choices[room]
+		if(room.type in theme)
+			weight *= near_entrance ? 4 : 2
+		var/copies = placed_types[room.type]
+		if(copies)
+			weight = max(1, round(weight / (1 + 3 * copies)))
+		choices[room] = weight
+	return choices
+
 /datum/controller/subsystem/dungeon_generator/proc/try_pickedtype_first(picked_type, direction, turf/creator, obj/effect/dungeon_directional_helper/looking_for_love)
 	var/picking = TRUE
 
-	var/list/true_list = created_types.Copy()
+	var/list/true_list = room_candidates(creator)
 	while(picking)
 		if(!length(true_list))
 			return FALSE

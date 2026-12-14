@@ -72,6 +72,50 @@ def audit_roads(maps: dict[str, Grid]) -> None:
     print(f"  travel_tiles={len(connections)} active_destinations={len(destinations)}")
 
 
+def audit_compact_rooms() -> None:
+    from audit_smallforest import audit_shortcuts, flood
+
+    entries = {(1, 6): "west", (6, 10): "north", (6, 1): "south", (10, 6): "east"}
+    for kind, enemies in (("ossuary", 2), ("spinners", 2), ("cistern", 3)):
+        path = Path(f"_maps/dungeon_generator/room/hamlet_{kind}.dmm")
+        levels, size = parse_tgm(path)
+        grid = {(t.x, t.y, t.z): t for level in levels.values() for t in level}
+        require(tuple(size) == (10, 10, 2) and len(grid) == 200, f"Bad room bounds in {kind}")
+        walkable = set()
+        exits = {}
+        guards = []
+        for (x, y, z), tile in grid.items():
+            things = [a.path for a in tile.atoms[:-2]]
+            floor = tile.atoms[-2].path
+            if z == 2:
+                require(not things and floor in {OPENSPACE, "/turf/closed/mineral/rogue/bedrock"},
+                        f"Unexpected upper floor in {kind}")
+                continue
+            if floor.startswith(FLOOR) and not things:
+                walkable.add((x, y))
+            if x in (1, 10) or y in (1, 10):
+                if (x, y) not in entries:
+                    require(floor.startswith("/turf/closed/"), f"Open edge in {kind} at {(x, y)}")
+            for thing in things:
+                if thing.startswith("/obj/effect/dungeon_directional_helper/"):
+                    require(len(things) == 1 and floor.startswith(FLOOR), f"Blocked exit in {kind}")
+                    exits[x, y] = thing.rsplit("/", 1)[-1]
+                    walkable.add((x, y))
+                if thing.startswith("/mob/"):
+                    guards.append((x, y))
+                if thing.startswith("/obj/item/"):
+                    require(any(t.startswith(("/obj/structure/table", "/obj/structure/closet")) for t in things),
+                            f"Loose {thing} in {kind} at {(x, y)}")
+        require(exits == entries, f"Offset mismatch in {kind}")
+        require(len(guards) == len(set(guards)) == enemies, f"Encounter changed in {kind}")
+        require(set(entries) <= flood(walkable, {(6, 6)}), f"Isolated entrance in {kind}")
+        if kind == "ossuary":
+            audit_shortcuts(grid, {"sacristy": ((4, 8, 1), (3, 8, 1), (5, 8, 1))})
+            require((3, 8) not in flood(walkable, {(6, 6)}), "Open ossuary stash")
+            require((3, 8) in flood(walkable | {(4, 8)}, {(6, 6)}), "Sealed ossuary stash")
+        print(f"  {kind} exits={len(exits)} creatures={len(guards)}")
+
+
 def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
     from audit_smallforest import audit_shortcuts, flood
 
@@ -289,6 +333,7 @@ def main():
     audit_access()
     audit_roads(maps)
     audit_dungeon(dungeon, city, forest)
+    audit_compact_rooms()
     audit_economy(city, forest)
     audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))
     print("OK Rogue Hamlet")

@@ -1,0 +1,322 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"c" = (
+/obj/effect/dungeon_directional_helper/west,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/spider)
+"f" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/spider,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"i" = (
+/obj/machinery/loom,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"j" = (
+/turf/open/transparent/openspace,
+/area/rogue/under/tomb/cave/spider)
+"k" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/under/tomb/cave/spider)
+"l" = (
+/obj/effect/dungeon_directional_helper/south,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/spider)
+"n" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"o" = (
+/obj/structure/flora/rock/pile,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"q" = (
+/obj/structure/flora/mushroomcluster,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/spider)
+"t" = (
+/obj/structure/table/wood/poor,
+/obj/item/natural/cloth,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"u" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"A" = (
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/spider)
+"I" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "weaver's basket"
+	},
+/obj/item/natural/cloth,
+/obj/item/flint,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"M" = (
+/obj/effect/decal/remains/human,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"P" = (
+/obj/effect/dungeon_directional_helper/east,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/spider)
+"Q" = (
+/obj/structure/flora/mushroomcluster,
+/obj/effect/wisp{
+	color = "#db9aea";
+	light_color = "#b881da";
+	light_outer_range = 5
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+"Y" = (
+/obj/effect/dungeon_directional_helper/north,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/spider)
+"Z" = (
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/spider)
+
+(1,1,1) = {"
+k
+k
+k
+k
+c
+k
+k
+k
+k
+k
+"}
+(2,1,1) = {"
+k
+k
+k
+q
+A
+n
+I
+n
+k
+k
+"}
+(3,1,1) = {"
+k
+k
+n
+Z
+A
+i
+t
+u
+Z
+k
+"}
+(4,1,1) = {"
+k
+q
+f
+Z
+A
+Z
+Z
+n
+Z
+k
+"}
+(5,1,1) = {"
+k
+o
+Z
+Z
+A
+Z
+k
+Z
+n
+k
+"}
+(6,1,1) = {"
+Y
+A
+A
+A
+A
+A
+A
+A
+A
+l
+"}
+(7,1,1) = {"
+k
+q
+n
+Z
+A
+Z
+Q
+Z
+q
+k
+"}
+(8,1,1) = {"
+k
+u
+M
+k
+A
+Z
+Z
+f
+k
+k
+"}
+(9,1,1) = {"
+k
+k
+n
+Z
+A
+Z
+n
+k
+k
+k
+"}
+(10,1,1) = {"
+k
+k
+k
+k
+P
+k
+k
+k
+k
+k
+"}
+
+(1,1,2) = {"
+k
+k
+k
+k
+j
+k
+k
+k
+k
+k
+"}
+(2,1,2) = {"
+k
+k
+k
+j
+j
+j
+j
+j
+k
+k
+"}
+(3,1,2) = {"
+k
+k
+j
+j
+j
+j
+j
+j
+j
+k
+"}
+(4,1,2) = {"
+k
+j
+j
+j
+j
+j
+j
+j
+j
+k
+"}
+(5,1,2) = {"
+k
+j
+j
+j
+j
+j
+k
+j
+j
+k
+"}
+(6,1,2) = {"
+j
+j
+j
+j
+j
+j
+j
+j
+j
+j
+"}
+(7,1,2) = {"
+k
+j
+j
+j
+j
+j
+j
+j
+j
+k
+"}
+(8,1,2) = {"
+k
+j
+j
+k
+j
+j
+j
+j
+k
+k
+"}
+(9,1,2) = {"
+k
+k
+j
+j
+j
+j
+j
+k
+k
+k
+"}
+(10,1,2) = {"
+k
+k
+k
+k
+j
+k
+k
+k
+k
+k
+"}

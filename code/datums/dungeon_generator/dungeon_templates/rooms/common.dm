@@ -425,3 +425,27 @@
 	west_offset = 18
 	east_offset = 18
 	south_offset = 26
+
+// Small through-rooms for the two Hamlet branches. The abstract group
+// has no pick weight of its own. Its children compete as normal rooms.
+/datum/map_template/dungeon/room/hamlet
+	abstract_type = /datum/map_template/dungeon/room/hamlet
+	type_weight = 0
+	width = 10
+	height = 10
+	west_offset = 5
+	east_offset = 5
+	north_offset = 5
+	south_offset = 5
+
+/datum/map_template/dungeon/room/hamlet/ossuary
+	mappath = "_maps/dungeon_generator/room/hamlet_ossuary.dmm"
+	id = "hamlet_ossuary"
+
+/datum/map_template/dungeon/room/hamlet/spinners
+	mappath = "_maps/dungeon_generator/room/hamlet_spinners.dmm"
+	id = "hamlet_spinners"
+
+/datum/map_template/dungeon/room/hamlet/cistern
+	mappath = "_maps/dungeon_generator/room/hamlet_cistern.dmm"
+	id = "hamlet_cistern"

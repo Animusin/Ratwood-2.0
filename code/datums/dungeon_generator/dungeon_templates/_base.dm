@@ -27,6 +27,11 @@
 	var/turf/last = locate(bounds[MAP_MAXX], bounds[MAP_MAXY], bounds[MAP_MAXZ])
 	var/list/devices = list()
 	for(var/turf/tile as anything in block(first, last))
+		// During world generation the helper can still be waiting for
+		// Initialize. Its controller will inherit this ID when it spawns.
+		for(var/obj/effect/mapping_helpers/secret_door_creator/helper in tile)
+			if(helper.redstone_id)
+				helper.redstone_id = "hamlet_[first.x]_[first.y]_[first.z]_[helper.redstone_id]"
 		for(var/obj/structure/device in tile)
 			if(device.redstone_id)
 				devices += device

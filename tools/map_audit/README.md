@@ -196,6 +196,22 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   goes from the table to the mannequin and the paying customer, and the
   coins actually dispensed match the price. This uses server handlers and
   does not exercise browser controls. Keep the camera and survey separate.
+* `#include "tools\map_audit\hamlet_clinic_test.dm"` tests a Head Physician
+  and an Apothecary in consecutive shifts in one disposable Hamlet world.
+  Keep the world empty and separate from any camera or survey runs.
+  Each shift starts from a job landmark with the role's outfit and its
+  medicine and alchemy ranks. A patient walks from the street down one
+  of the two chapel stairs. Verify the staff key unlocks and relocks the
+  office, water passage and, for the Apothecary, the second lab.
+  Both batches use placed buckets, a shared water barrel, herbs and
+  empty vials from different cupboards. The test advances the machine
+  process and applies a fixed injury to check one blood processing tick.
+  The patient brings 20 coins of value. The staff member stocks the
+  remaining 20 drams in the dispenser and sets a test price. Check for
+  five in change and 15 in withdrawn proceeds, then a return to the
+  original street tile with the purchase. The shop uses server-side TGUI
+  actions. Require two `success=1 stage=discharge` lines and
+  `CLINIC complete failures=0`. The two actors are not network clients.
 * `#include "tools\map_audit\hamlet_workshop_test.dm"` uses the real map
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,

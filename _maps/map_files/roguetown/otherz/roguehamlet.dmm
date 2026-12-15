@@ -7686,6 +7686,7 @@
 	},
 /obj/item/broom,
 /obj/structure/closet/crate/roguecloset/dark,
+/obj/item/reagent_containers/glass/bucket,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/indoors)
 "fed" = (
@@ -11075,6 +11076,18 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/town/garrison)
+"hAu" = (
+/obj/structure/bed/rogue,
+/obj/item/bedsheet/rogue/cloth{
+	pixel_x = -1;
+	pixel_y = 1;
+	color = "#88C6C4"
+	},
+/obj/structure/fluff/walldeco/rpainting/forest{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors)
 "hAZ" = (
 /obj/structure/mineral_door/wood/red{
 	lockid = "nightman"
@@ -12274,12 +12287,8 @@
 /obj/item/reagent_containers/glass/bucket,
 /obj/item/flint,
 /obj/item/alch/symphitum,
-/obj/item/alch/symphitum,
-/obj/item/alch/urtica,
 /obj/item/alch/urtica,
 /obj/item/alch/hypericum,
-/obj/item/alch/hypericum,
-/obj/item/alch/benedictus,
 /obj/item/alch/benedictus,
 /obj/item/clothing/gloves/roguetown/leather,
 /obj/item/clothing/mask/rogue/physician/feld,
@@ -14286,7 +14295,9 @@
 	},
 /area/rogue/indoors/town/garrison)
 "jIg" = (
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/wicker{
+	name = "dry goods"
+	},
 /obj/item/clothing/mask/cigarette/pipe/crafted,
 /obj/item/reagent_containers/powder/spice,
 /obj/item/reagent_containers/powder/spice,
@@ -14296,6 +14307,9 @@
 /obj/item/reagent_containers/food/snacks/grown/rogue/swampweed,
 /obj/item/reagent_containers/food/snacks/grown/rogue/swampweed,
 /obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/structure/fluff/walldeco/med2{
+	pixel_y = 32
+	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors)
 "jIi" = (
@@ -15319,6 +15333,10 @@
 /obj/structure/glowshroom,
 /turf/open/water/swamp,
 /area/rogue/outdoors)
+"ksk" = (
+/obj/effect/decal/carpet/kover_black,
+/turf/open/floor/rogue/church,
+/area/rogue/indoors)
 "ksv" = (
 /turf/open/floor/rogue/tile/bath,
 /area/rogue/indoors/town/bath)
@@ -15373,7 +15391,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
 "ktU" = (
-/obj/structure/fermentation_keg/random/water,
+/obj/structure/fermentation_keg/water,
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
@@ -16516,19 +16534,11 @@
 /area/rogue/indoors/shelter/rtfield)
 "lja" = (
 /obj/item/reagent_containers/glass/bottle/rogue/healthpot{
-	pixel_x = -9;
+	pixel_x = -7;
 	pixel_y = 6
-	},
-/obj/item/reagent_containers/glass/bottle/rogue/poison{
-	pixel_x = 8;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/glass/bottle/rogue/healthpot{
-	pixel_x = -6;
-	pixel_y = -6
 	},
 /obj/item/reagent_containers/glass/bottle/rogue/manapot{
-	pixel_x = 8;
+	pixel_x = 7;
 	pixel_y = -6
 	},
 /obj/structure/rack/rogue/shelf/biggest,
@@ -17258,6 +17268,18 @@
 "lMe" = (
 /turf/open/transparent/openspace,
 /area/rogue/under/cave)
+"lMl" = (
+/obj/structure/bed/rogue,
+/obj/item/bedsheet/rogue/cloth{
+	pixel_x = -1;
+	pixel_y = 1;
+	color = "#88C6C4"
+	},
+/obj/structure/fluff/walldeco/rpainting{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors)
 "lMP" = (
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
 /turf/open/transparent/openspace,
@@ -18798,6 +18820,10 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/roguehamlet)
+"mTk" = (
+/obj/machinery/light/rogue/candle/weak/l,
+/turf/open/floor/rogue/greenstone,
+/area/rogue/indoors)
 "mTF" = (
 /obj/structure/stairs/stone{
 	dir = 4
@@ -23055,6 +23081,12 @@
 /obj/structure/ladder,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/shelter/town)
+"pTB" = (
+/obj/structure/fluff/walldeco/barbersignreverse{
+	pixel_y = 32
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "pTE" = (
 /obj/machinery/light/rogue/campfire/pyre{
 	icon = 'icons/roguetown/misc/lighting.dmi';
@@ -24224,13 +24256,19 @@
 /area/rogue/under/cave)
 "qPj" = (
 /obj/machinery/light/rogue/candle,
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "alchemy ingredients"
+	},
 /obj/item/alch/waterdust,
 /obj/item/alch/earthdust,
 /obj/item/alch/firedust,
 /obj/item/alch/airdust,
 /obj/item/alch/sinew,
 /obj/item/alch/bone,
+/obj/item/alch/symphitum,
+/obj/item/alch/urtica,
+/obj/item/alch/hypericum,
+/obj/item/alch/benedictus,
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors)
 "qPw" = (
@@ -30534,7 +30572,9 @@
 /area/rogue/outdoors)
 "vmV" = (
 /obj/machinery/light/rogue/candle,
-/obj/structure/closet/crate/chest/old_crate,
+/obj/structure/closet/crate/chest/old_crate{
+	name = "ward linen"
+	},
 /obj/item/needle/thorn,
 /obj/item/natural/bundle/cloth{
 	amount = 8
@@ -33523,8 +33563,9 @@
 	},
 /area/rogue/outdoors/town/roofs)
 "xFj" = (
-/obj/effect/decal/cleanable/dirt/cobweb,
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu{
+	name = "vials and bottled reserves"
+	},
 /obj/item/reagent_containers/glass/bottle/rogue,
 /obj/item/reagent_containers/glass/bottle/rogue,
 /obj/item/reagent_containers/glass/bottle/rogue,
@@ -33537,6 +33578,11 @@
 /obj/item/reagent_containers/glass/bottle/alchemical,
 /obj/item/reagent_containers/glass/bottle/alchemical,
 /obj/item/reagent_containers/glass/bottle/alchemical,
+/obj/structure/fluff/walldeco/med4{
+	pixel_y = 32
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/poison,
+/obj/item/reagent_containers/glass/bottle/rogue/healthpot,
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors)
 "xFk" = (
@@ -47050,7 +47096,7 @@ xfY
 xfY
 ijK
 uBI
-pOs
+hAu
 bor
 pOs
 boT
@@ -47245,7 +47291,7 @@ xfY
 xfY
 boT
 vmV
-bor
+ksk
 mNK
 boT
 qSM
@@ -47438,7 +47484,7 @@ fyR
 xfY
 xfY
 boT
-pOs
+lMl
 bor
 pOs
 boT
@@ -48988,7 +49034,7 @@ mMj
 rlJ
 boT
 hHZ
-hHZ
+mTk
 hHZ
 pLA
 cvj
@@ -73830,7 +73876,7 @@ xvT
 wVG
 dFx
 dFx
-dZz
+pTB
 bqL
 eRt
 nLa
@@ -78121,9 +78167,9 @@ nZk
 mIS
 hNJ
 gcU
-cCk
-agY
 chk
+agY
+cCk
 chk
 agY
 nXr

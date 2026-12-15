@@ -23,8 +23,12 @@ def audit_starter_stock(city):
         (59, 102, 2): {"ingot/copper": 2, "roguegear/bronze": 2},
         (60, 104, 2): {"natural/bundle/plank": 2, "natural/bundle/cloth": 1},
         (66, 117, 1): {"pestle": 1, "reagent_containers/glass/mortar": 1, "recipe_book/alchemy": 1,
-                       "natural/bundle/cloth/bandage/full": 2, "flint": 1, "alch/symphitum": 2,
-                       "alch/urtica": 2, "alch/hypericum": 2, "alch/benedictus": 2},
+                       "natural/bundle/cloth/bandage/full": 2, "flint": 1, "alch/symphitum": 1,
+                       "alch/urtica": 1, "alch/hypericum": 1, "alch/benedictus": 1,
+                       "reagent_containers/glass/bucket": 1},
+        (77, 124, 1): {"reagent_containers/glass/bucket": 1},
+        (78, 121, 1): {"reagent_containers/glass/bottle/alchemical": 6},
+        (79, 121, 1): {"alch/symphitum": 1, "alch/urtica": 1, "alch/hypericum": 1, "alch/benedictus": 1},
         (77, 99, 1): {"soap/bath": 4, "reagent_containers/glass/bucket": 2},
         (80, 156, 4): {"reagent_containers/glass/mortar": 1, "reagent_containers/glass/bucket": 1,
                        "reagent_containers/glass/bottle/alchemical": 4},
@@ -73,6 +77,10 @@ def audit_starter_stock(city):
     honey = sum(a.path == "/obj/item/reagent_containers/food/snacks/rogue/honey"
                 for tile in city.values() for a in tile.atoms)
     require(honey == 4, f"Recheck the spider caves' honey supply: {honey}")
+    for x, y, kind in ((80, 123, "/obj/structure/fermentation_keg/water"),
+                       (66, 114, "/obj/machinery/light/rogue/cauldron"),
+                       (78, 119, "/obj/machinery/light/rogue/cauldron")):
+        require(any(a.path == kind for a in city[x, y, 1].atoms), f"Missing clinic supply at {x},{y},1")
     dispensary = city[68, 114, 1]
     require(any(a.path == "/obj/structure/roguemachine/potionseller"
                 and a.variables.get("keycontrol", "").strip('"') == "physician"

@@ -115,6 +115,60 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/obj/item/paper/scroll/page = locate() in locate(x,y,H.z)
 	return page && length(page.info) && H.Adjacent(page)
 
+// The silk store and the cave exit use opposite ends of one counterweight.
+/datum/controller/subsystem/hamlet_forest_test/proc/dyehouse(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/steps = list(EAST,EAST,EAST,EAST,EAST,NORTH,NORTH,NORTH)
+	var/list/stairs = list(WEST,WEST,WEST,WEST)
+	var/list/stock = list(EAST,NORTH,NORTH,EAST,EAST,EAST,EAST,EAST)
+	if(!walk_path(H,steps) || !at_scroll(H,107,93) || !walk_path(H,stairs) || H.z != start.z-1)
+		return FALSE
+	var/obj/structure/bars/passage/silk = locate() in locate(105,94,H.z)
+	var/obj/structure/bars/passage/south = locate() in locate(102,90,H.z)
+	var/obj/structure/lever/shuttle = locate() in locate(101,92,H.z)
+	var/obj/structure/lever/store = locate() in locate(107,95,H.z)
+	var/obj/structure/lever/outer = locate() in locate(101,89,H.z)
+	if(!silk?.density || !south || south.density || !shuttle || !store || !outer || !H.Adjacent(shuttle))
+		return FALSE
+	for(var/obj/structure/lever/L in list(shuttle,store,outer))
+		if(!(silk in L.redstone_attached) || !(south in L.redstone_attached))
+			return FALSE
+	shuttle.attack_hand(H)
+	sleep(16)
+	if(silk.density || !south.density || !walk_path(H,stock))
+		return FALSE
+	var/obj/item/thread = open_and_take(H,109,94,/obj/item/natural/silk)
+	if(!thread || !at_scroll(H,108,95) || !H.Adjacent(store))
+		return FALSE
+	var/turf/cave = locate(102,89,H.z)
+	var/mob/living/carbon/human/consistent/partner = new(cave)
+	partner.mind_initialize()
+	partner.cmode = FALSE
+	var/success = partner.Adjacent(outer)
+	if(success)
+		outer.attack_hand(partner)
+		sleep(16)
+		success = silk.density && !south.density && walk_path(partner,list(NORTH,NORTH,NORTH))
+	if(success)
+		store.attack_hand(H)
+		sleep(16)
+		success = !silk.density && south.density && walk_path(H,stock.Copy(2),TRUE) && H.Adjacent(partner)
+	if(success)
+		shuttle.attack_hand(partner)
+		sleep(16)
+		success = silk.density && !south.density && walk_path(partner,list(SOUTH,SOUTH,SOUTH)) && get_turf(partner) == cave
+	qdel(partner)
+	return success && walk_path(H,list(WEST)) && walk_path(H,stairs,TRUE) && walk_path(H,steps,TRUE) && get_turf(H) == start && thread.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/quarters(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/hall = list(SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)
+	var/list/beds = list(WEST,WEST,WEST,WEST,NORTH,WEST)
+	if(!walk_path(H,hall))
+		return FALSE
+	var/obj/item/linen = open_and_take(H,120,78,/obj/item/natural/cloth)
+	return linen && walk_path(H,beds) && H.x == 116 && H.y == 78 && walk_path(H,beds,TRUE) && walk_path(H,hall,TRUE) && get_turf(H) == start
+
 /datum/controller/subsystem/hamlet_forest_test/proc/outpost(mob/living/carbon/human/H)
 	var/turf/start = get_turf(H)
 	var/obj/item/roguekey/key = locate() in locate(106,81,H.z)
@@ -200,32 +254,48 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 
 // Start on the forest road. Walk the group in single file through
 // the stairs and out to the public cave, then reverse the order to return.
-/datum/controller/subsystem/hamlet_forest_test/proc/caravan(western, party_size)
+/datum/controller/subsystem/hamlet_forest_test/proc/caravan(site, party_size)
 	var/cave = SSmapping.station_start+7
-	var/list/route = western ? list(SOUTH,SOUTH,WEST,WEST,WEST,SOUTH,SOUTH) : list(WEST,WEST)
+	var/turf/spot
+	var/turf/exit_tile
+	var/approach
+	var/list/route = list()
+	switch(site)
+		if("bridge")
+			approach = SOUTH
+			spot = locate(24,80,cave+1)
+			exit_tile = locate(32,68,cave)
+			route = list(WEST,WEST,WEST,SOUTH,SOUTH)
+			for(var/i in 1 to 9)
+				route += EAST
+			route += list(SOUTH,SOUTH,SOUTH,SOUTH,EAST,EAST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)
+		if("cloister")
+			approach = WEST
+			spot = locate(109,59,cave+1)
+			exit_tile = locate(98,48,cave)
+			for(var/i in 1 to 9)
+				route += WEST
+			for(var/i in 1 to 6)
+				route += SOUTH
+			route += list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,SOUTH)
+		if("dyehouse")
+			approach = EAST
+			spot = locate(106,89,cave+1)
+			exit_tile = locate(97,85,cave)
+			route = list(NORTH,NORTH,NORTH,WEST,WEST,WEST,WEST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,WEST,WEST)
+		else
+			return FALSE
 	var/list/party = list()
 	var/list/origins = list()
-	if(western)
-		for(var/i in 1 to (party_size - 3))
-			route.Insert(1,SOUTH)
-	for(var/i in 0 to (party_size - 1))
-		var/turf/spot = western ? locate(24,80+i,cave+1) : locate(109+i,59,cave+1)
+	for(var/i in 1 to party_size)
+		if(i > 1)
+			spot = get_step(spot,turn(approach,180))
+			route.Insert(1,approach)
 		var/mob/living/carbon/human/consistent/H = new(spot)
 		H.mind_initialize()
 		H.cmode = FALSE
 		party += H
 		origins += spot
-	if(western)
-		for(var/i in 1 to 9)
-			route += EAST
-		route += list(SOUTH,SOUTH,SOUTH,SOUTH,EAST,EAST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)
-	else
-		for(var/i in 1 to 9)
-			route += WEST
-		for(var/i in 1 to 6)
-			route += SOUTH
-		route += list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,SOUTH)
-	var/turf/exit_tile = western ? locate(32,68,cave) : locate(98,48,cave)
 	var/success = TRUE
 	for(var/reverse in 0 to 1)
 		for(var/step_index in party_size to length(route))
@@ -280,7 +350,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -295,6 +365,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = observatory(H)
 			if("outpost")
 				success = outpost(H)
+			if("dyehouse")
+				success = dyehouse(H)
+			if("quarters")
+				success = quarters(H)
 			if("ossuary")
 				success = shortcut(H,7,94,SOUTH,6,95,7,93)
 			if("archive")
@@ -311,9 +385,9 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(!success)
 			errors++
 		qdel(H)
-	for(var/list/trip as anything in list(list("bridge",3),list("cloister",3),list("bridge",5)))
+	for(var/list/trip as anything in list(list("bridge",3),list("cloister",3),list("bridge",5),list("dyehouse",5)))
 		var/site = trip[1]
-		var/passed = caravan(site == "bridge",trip[2])
+		var/passed = caravan(site,trip[2])
 		log_world("GROVE caravan [site] party=[trip[2]] returned=[passed]")
 		if(!passed)
 			errors++

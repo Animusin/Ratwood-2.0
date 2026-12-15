@@ -562,15 +562,18 @@ describe that run only.
 
 To exercise the three forest levels, append
 `#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
-Hamlet DME and launch it alone offline without `photos.json`. Expect ten
+Hamlet DME and launch it alone offline without `photos.json`. Expect twelve
 `GROVE` successes, two `GROVE caravan` lines with `party=3 returned=1`,
-one with `party=5 returned=1` at the bridge,
+two with `party=5 returned=1` at the bridge and dyehouse,
 and `GROVE complete errors=0`. The test climbs to the bed, retrieves cloth,
 visits the tower cache, takes the outpost key, relocks the cell and toggles
 all four paired-lever walls from both sides. At the river observatory it
 checks the desks, climbs to the telescope, descends to the library, tries
 both an incomplete and a complete phrase, retrieves the bronze keepsake
-and tests the inside release. It walks the eastern scriptorium with
+and tests the inside release. At the dyehouse two explorers take opposite
+sides of the counterweighted grilles, recover the silk and rejoin each other.
+The eastern quarters connect the carpeted hall to the forge. The test walks
+between them and opens the laundry hamper. It walks the eastern scriptorium with
 the choir grille closed, opens the grille at the south winch, crosses in both
 directions and closes it from the desk. At the bridge it takes the toll coin,
 uses the freight winch and walks out through the ruined tollhouse. A visitor
@@ -682,7 +685,11 @@ for ordering since a different world can generate different rooms.
 
 The camera now defaults to full visibility. The local lobby viewer has
 `see_in_dark = 100` and lighting plane alpha zero. Check the `CAMERA` log
-and the actual PNGs. If dark source sprites are hard to read, create
+and the actual PNGs. The camera enables the usual icon-update subsystem
+in the test lobby. NPC outfit timers run there, but the game normally
+draws queued clothing layers only from round setup onward. Retake old
+frames showing undressed NPCs before judging their equipment.
+If dark source sprites are hard to read, create
 `tmp/production/inspect-shadows` to double RGB on the inspection client
 only. Fully black pixels stay black. Keep `--check-center` enabled for
 targeted views. For normal lighting, create an empty file named

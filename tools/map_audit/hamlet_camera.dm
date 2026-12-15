@@ -9,6 +9,9 @@ SUBSYSTEM_DEF(hamlet_camera)
 	var/reference = SSmapping.current_map.map_name == "Rockhill" && fexists("tmp/production/rockhill-reference")
 	if((SSmapping.current_map.map_name == "Rogue Hamlet" || reference) && fexists("tmp/production/photos.json"))
 		Master.sleep_offline_after_initializations = FALSE
+		// Outfits are equipped by timers in the lobby. Run the normal game
+		// sprite queue here too, or the camera sees the initial bare bodies.
+		SSiconupdates.runlevels |= RUNLEVEL_LOBBY
 		addtimer(CALLBACK(src, PROC_REF(capture_rooms)), 10 SECONDS)
 	return SS_INIT_SUCCESS
 

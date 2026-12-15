@@ -29,6 +29,8 @@ SUBSYSTEM_DEF(hamlet_camera)
 	if(!istype(observer?.mob, /mob/dead/new_player))
 		return
 	var/list/frames = json_decode(file2text("tmp/production/photos.json"))
+	if("dungeon" in frames)
+		frames = dungeon_frames()
 	observer.mob.hud_used?.show_hud(HUD_STYLE_NOHUD)
 	observer.mob.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
 	observer.mob.see_in_dark = 8
@@ -55,3 +57,42 @@ SUBSYSTEM_DEF(hamlet_camera)
 		winset(observer, null, "command=\".screenshot auto\"")
 		sleep(8)
 	log_world("PHOTO done")
+
+// Follow the actual generated rooms, including those outside the two
+// reserved sockets. The camera uses station-relative z, not local DMM z.
+/datum/controller/subsystem/hamlet_camera/proc/dungeon_frames()
+	var/list/tour = list(list(99,120,6),list(160,53,6))
+	for(var/obj/structure/closet/crate/chest/crate in world)
+		if(crate.z != SSmapping.station_start+5)
+			continue
+		var/tag
+		var/x = crate.x
+		var/y = crate.y
+		switch(crate.name)
+			if("sexton's effects")
+				tag = "ossuary"
+				x += 4
+				y -= 3
+			if("weaver's basket")
+				tag = "spinners"
+				x += 4
+				y += 2
+			if("sluice keeper's box")
+				tag = "cistern"
+				x -= 2
+				y -= 3
+			if("registrar's strongbox")
+				tag = "archive"
+				x += 4
+				y += 3
+			if("forager's creel")
+				tag = "spring"
+				x -= 2
+				y += 4
+		if(tag)
+			log_world("NEWROOM [tag] [x] [y]")
+			if((x == 99 && y == 120) || (x == 160 && y == 53))
+				continue
+			tour += list(list(x,y,6))
+	tour += list(list(99,112,6),list(160,45,6),list(99,108,7),list(159,41,7))
+	return tour

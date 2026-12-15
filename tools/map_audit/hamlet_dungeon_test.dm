@@ -12,25 +12,45 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 	var/compact_rooms = 0
 	for(var/datum/map_template/dungeon/room/hamlet/room in original)
 		compact_rooms++
-	if(compact_rooms != (hamlet ? 3 : 0))
+	if(compact_rooms != (hamlet ? 5 : 0))
 		errors++
 	var/checked = 0
 	for(var/obj/structure/dungeon_exit/ladder as anything in GLOB.dungeon_exits)
 		if(hamlet && !(ladder.dungeon_id in list("hamlet", "forest")))
 			continue
+		if(hamlet && gen.hamlet_ladders[ladder.dungeon_id] != ladder)
+			errors++
 		var/list/here = gen.room_candidates(get_turf(ladder))
 		var/list/away = gen.room_candidates(locate(ladder.x, ladder.y+26, ladder.z))
 		for(var/datum/map_template/dungeon/piece as anything in original)
 			if(original[piece] != gen.created_types[piece])
 				errors++
-			if(!hamlet || !istype(piece, /datum/map_template/dungeon/room))
+			if(!hamlet)
 				if(here[piece] != original[piece] || away[piece] != original[piece])
+					errors++
+				continue
+			if(!istype(piece, /datum/map_template/dungeon/room))
+				if(away[piece] != original[piece] || (here[piece] && here[piece] != original[piece]))
+					errors++
+				if(piece.type == /datum/map_template/dungeon/hallway/longhall && here[piece])
+					errors++
+				continue
+			if(piece.type == /datum/map_template/dungeon/room/sewers && here[piece])
+				errors++
+			if(istype(piece, /datum/map_template/dungeon/room/hamlet))
+				var/list/visited = gen.hamlet_rooms[ladder.dungeon_id]
+				var/forest = ladder.dungeon_id == "forest"
+				var/shared = istype(piece, /datum/map_template/dungeon/room/hamlet/cistern)
+				var/woodland = istype(piece, /datum/map_template/dungeon/room/hamlet/spinners) || istype(piece, /datum/map_template/dungeon/room/hamlet/spring)
+				var/eligible = (shared || forest == woodland) && !(piece.type in visited)
+				var/list/opening = gen.room_candidates(get_turf(ladder), TRUE)
+				if(here[piece] || !!away[piece] != eligible || !!opening[piece] != (eligible && !shared))
 					errors++
 				continue
 			if(!away[piece] || (piece.width * piece.height >= 900 && here[piece]))
 				errors++
-			if(piece.type == /datum/map_template/dungeon/room/sewer || piece.type == /datum/map_template/dungeon/room/cavecamp)
-				var/preferred = (ladder.dungeon_id == "hamlet") == (piece.type == /datum/map_template/dungeon/room/sewer)
+			if(piece.type == /datum/map_template/dungeon/room/small_lab || piece.type == /datum/map_template/dungeon/room/cavecamp)
+				var/preferred = (ladder.dungeon_id == "hamlet") == (piece.type == /datum/map_template/dungeon/room/small_lab)
 				if(!here[piece] || (preferred && here[piece] <= away[piece]) || (!preferred && here[piece] != away[piece]))
 					errors++
 		checked++
@@ -50,9 +70,13 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 				log_world("BRANCH [D.dungeon_id] failed to attach a room")
 		for(var/datum/map_template/dungeon/entry/unused in original)
 			errors++
+		for(var/datum/map_template/dungeon/room/hamlet/room in original)
+			var/copies = (room.type in gen.hamlet_rooms["forest"]) + (room.type in gen.hamlet_rooms["hamlet"])
+			if((gen.placed_types[room.type] || 0) != copies)
+				errors++
 		var/list/secrets = list()
 		for(var/obj/structure/secret_wall_controller/door in GLOB.redstone_objs)
-			if(!findtext(door.redstone_id, "sacristy"))
+			if(!findtext(door.redstone_id, "_sacristy") && !findtext(door.redstone_id, "_folio"))
 				continue
 			if(!findtext(door.redstone_id, "hamlet_") || secrets[door.redstone_id] || !isclosedturf(get_turf(door)))
 				errors++
@@ -66,9 +90,10 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 				errors++
 				log_world("OSSUARY invalid id=[door.redstone_id] controls=[controls]")
 		var/expected = gen.placed_types[/datum/map_template/dungeon/room/hamlet/ossuary] || 0
+		expected += gen.placed_types[/datum/map_template/dungeon/room/hamlet/archive] || 0
 		if(length(secrets) != expected)
 			errors++
-		log_world("OSSUARY circuits=[length(secrets)] expected=[expected]")
+		log_world("CACHES circuits=[length(secrets)] expected=[expected]")
 	for(var/path in gen.placed_types)
 		log_world("ROOM [path] [gen.placed_types[path]]")
 	log_world("BRANCH [SSmapping.current_map.map_name] checked=[checked] errors=[errors]")

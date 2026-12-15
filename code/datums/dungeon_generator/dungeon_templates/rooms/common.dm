@@ -449,3 +449,11 @@
 /datum/map_template/dungeon/room/hamlet/cistern
 	mappath = "_maps/dungeon_generator/room/hamlet_cistern.dmm"
 	id = "hamlet_cistern"
+
+/datum/map_template/dungeon/room/hamlet/archive
+	mappath = "_maps/dungeon_generator/room/hamlet_archive.dmm"
+	id = "hamlet_archive"
+
+/datum/map_template/dungeon/room/hamlet/spring
+	mappath = "_maps/dungeon_generator/room/hamlet_spring.dmm"
+	id = "hamlet_spring"

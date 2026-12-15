@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from access_graph import City, path, tiles
+from access_graph import City, STEP, offset, path, tiles
 from audit_smallforest import AuditFailure, require
 
 
@@ -18,6 +18,8 @@ OPENINGS = {
     "sexton's effects": ("ossuary", -4, 3),
     "weaver's basket": ("spinners", -4, -2),
     "sluice keeper's box": ("cistern", 2, 3),
+    "registrar's strongbox": ("archive", -4, -3),
+    "forager's creel": ("spring", 2, -4),
 }
 WALK = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
 
@@ -27,16 +29,49 @@ def audit(source):
     level = City(source)
     require(level.tile_count == 200 * 200 * 2, "Incomplete dungeon survey")
     exits = []
+    mobs = []
+    shelves = {}
+    archive = None
     for p, _, _, objects in tiles(source):
         for obj in objects:
+            if (obj["type"].startswith("/mob/living/") and not obj["type"].endswith("/consistent")
+                    and "origin" not in obj):
+                mobs.append(p)
             if obj["type"] == "/obj/structure/dungeon_exit":
                 exits.append(p)
+            if obj.get("name") == "registrar's strongbox":
+                archive = p
+            if obj["type"] == "/obj/structure/bookcase":
+                shelves[p] = [o["type"] for o in objects if o.get("container") == obj["type"]
+                              and o["type"].startswith("/obj/item/book/")]
+    if archive:
+        x, y, z = archive
+        books = [shelves.get((x + offset, y + 6, z), []) for offset in (0, 1, 6)]
+        require(all(len(shelf) == 3 for shelf in books) and len(set().union(*books)) == 9,
+                f"Archive shelves empty or missing volumes: {books}")
+        print("archive shelves=3 unique_books=9")
     require(sorted(exits) == sorted(p for p, _ in BRANCHES.values()), f"Unexpected ladders: {exits}")
     for name, (start, center) in BRANCHES.items():
+        local = {"ossuary", "archive"} if name == "hamlet" else {"spinners", "spring"}
+        caches = []
+        for p, box in level.boxes.items():
+            if box.get("name") not in OPENINGS or (p[0] < 130) != (name == "hamlet"):
+                continue
+            kind, dx, dy = OPENINGS[box["name"]]
+            caches.append(kind)
+            cx, cy = p[0] - dx, p[1] - dy
+            if (cx, cy, p[2]) != center:
+                # The survey doesn't say which socket was used. Reject rooms
+                # where every possible socket is within the protected radius.
+                ports = ((cx - 5, cy), (cx + 4, cy), (cx, cy - 5), (cx, cy + 4))
+                require(any(max(abs(px - start[0]), abs(py - start[1])) > 24 for px, py in ports),
+                        f"{name} extra cache {kind} too close to the ladder at {p}")
+        require(len(caches) == len(set(caches)), f"{name} duplicate caches: {caches}")
+        require(set(caches) <= local | {"cistern"}, f"{name} incorrect caches: {caches}")
         x, y, z = center
         rooms = [kind for title, (kind, dx, dy) in OPENINGS.items()
                  if level.boxes.get((x + dx, y + dy, z), {}).get("name") == title]
-        require(len(rooms) == 1, f"No compact room at {center}")
+        require(len(rooms) == 1 and rooms[0] in local, f"Wrong first room at {center}: {rooms}")
         out = level.search(start, **WALK)
         back = level.search(start, reverse=True, **WALK)
         reached = out.keys() & back.keys()
@@ -51,9 +86,14 @@ def audit(source):
         onward = [(x - 6, y, z), (x + 5, y, z), (x, y + 5, z)]
         continuation = [p for p in onward if p in reached]
         require(continuation, f"{name} first room has no dry connection beyond its walls")
-        print(f"{name} room={rooms[0]} out={len(path(out, center))-1} "
+        # Include animals and bodies. This measures density, not combat power.
+        nearby = {p for p in reached if len(path(out, p)) - 1 <= 35}
+        population = sum(any(q in nearby and p not in level.denied.get(q, ())
+                             and p not in level.crawl_edges.get(q, ())
+                             for q in (p, *(offset(p, d) for d in STEP))) for p in mobs)
+        print(f"{name} room={rooms[0]} caches={','.join(sorted(caches))} out={len(path(out, center))-1} "
               f"back={len(path(back, center))-1} dry_exits={len(continuation)} "
-              f"dry_round_trip_tiles={len(reached)}")
+              f"dry_round_trip_tiles={len(reached)} within35={len(nearby)} mobs35={population}")
 
 
 if __name__ == "__main__":

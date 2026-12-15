@@ -72,11 +72,34 @@ def audit_roads(maps: dict[str, Grid]) -> None:
     print(f"  travel_tiles={len(connections)} active_destinations={len(destinations)}")
 
 
+def audit_encounters() -> None:
+    """Catch crowded templates slipping back into the approach, including hallways."""
+    generator = Path("code/controllers/subsystem/dungeon_generator.dm").read_text(encoding="utf-8")
+    rule = generator.split("var/static/list/crowded = list(", 1)[1].split(")", 1)[0]
+    deferred = set(re.findall(r"/datum/map_template/dungeon/[\w/]+", rule))
+    expected = set()
+    root = Path("code/datums/dungeon_generator/dungeon_templates")
+    for file in root.rglob("*.dm"):
+        source = file.read_text(encoding="utf-8-sig")
+        for group in re.split(r"(?m)^/datum/map_template/dungeon/", source)[1:]:
+            name = group.splitlines()[0]
+            match = re.search(r'(?m)^\s*mappath = "([^"]+)"', group)
+            if not match or not name.startswith(("room/", "hallway/")):
+                continue
+            levels, (width, height, _) = parse_tgm(Path(match[1]))
+            count = sum(atom.path.startswith("/mob/living/") for level in levels.values()
+                        for tile in level for atom in tile.atoms)
+            if width * height < 900 and count >= 4:
+                expected.add("/datum/map_template/dungeon/" + name)
+    require(expected and deferred == expected, f"Update Hamlet encounter list: {deferred ^ expected}")
+    print(f"  smaller crowded templates deferred={len(expected)}")
+
+
 def audit_compact_rooms() -> None:
     from audit_smallforest import audit_shortcuts, flood
 
     entries = {(1, 6): "west", (6, 10): "north", (6, 1): "south", (10, 6): "east"}
-    for kind, enemies in (("ossuary", 2), ("spinners", 2), ("cistern", 3)):
+    for kind, enemies in (("ossuary", 2), ("spinners", 2), ("cistern", 3), ("archive", 2), ("spring", 1)):
         path = Path(f"_maps/dungeon_generator/room/hamlet_{kind}.dmm")
         levels, size = parse_tgm(path)
         grid = {(t.x, t.y, t.z): t for level in levels.values() for t in level}
@@ -104,15 +127,19 @@ def audit_compact_rooms() -> None:
                 if thing.startswith("/mob/"):
                     guards.append((x, y))
                 if thing.startswith("/obj/item/"):
-                    require(any(t.startswith(("/obj/structure/table", "/obj/structure/closet")) for t in things),
+                    shelved = thing.startswith("/obj/item/book/") and "/obj/structure/bookcase" in things
+                    require(shelved or any(t.startswith(("/obj/structure/table", "/obj/structure/closet")) for t in things),
                             f"Loose {thing} in {kind} at {(x, y)}")
         require(exits == entries, f"Offset mismatch in {kind}")
         require(len(guards) == len(set(guards)) == enemies, f"Encounter changed in {kind}")
         require(set(entries) <= flood(walkable, {(6, 6)}), f"Isolated entrance in {kind}")
-        if kind == "ossuary":
-            audit_shortcuts(grid, {"sacristy": ((4, 8, 1), (3, 8, 1), (5, 8, 1))})
-            require((3, 8) not in flood(walkable, {(6, 6)}), "Open ossuary stash")
-            require((3, 8) in flood(walkable | {(4, 8)}, {(6, 6)}), "Sealed ossuary stash")
+        if kind in ("ossuary", "archive"):
+            circuit, row = ("sacristy", 8) if kind == "ossuary" else ("folio", 3)
+            audit_shortcuts(grid, {circuit: ((4, row, 1), (3, row, 1), (5, row, 1))})
+            require((3, row) not in flood(walkable, {(6, 6)}), f"Open {kind} stash")
+            require((3, row) in flood(walkable | {(4, row)}, {(6, 6)}), f"Sealed {kind} stash")
+        if kind == "spring":
+            require((8, 3) in flood(walkable, {(6, 6)}), "No dry approach to the forager's creel")
         print(f"  {kind} exits={len(exits)} creatures={len(guards)}")
 
 
@@ -353,6 +380,7 @@ def main():
     audit_access()
     audit_roads(maps)
     audit_dungeon(dungeon, city, forest)
+    audit_encounters()
     audit_compact_rooms()
     audit_economy(city, forest)
     audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))

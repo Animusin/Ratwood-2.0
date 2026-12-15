@@ -1,0 +1,387 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"b" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"d" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/blue,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"e" = (
+/obj/structure/chair/wood/rogue{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"f" = (
+/turf/closed/wall/mineral/rogue/decostone,
+/area/rogue/under/tomb/indoors/magic)
+"j" = (
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/under/tomb/indoors/magic)
+"p" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"r" = (
+/obj/structure/table/wood/fancy/red,
+/obj/item/book/rogue/noc,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"s" = (
+/obj/structure/bookcase,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"u" = (
+/obj/structure/closet/crate/chest/old_crate{
+	name = "registrar's strongbox"
+	},
+/obj/item/clothing/mask/rogue/spectacles,
+/obj/item/book/rogue/tales3,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"v" = (
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/under/tomb/indoors/magic)
+"y" = (
+/obj/effect/dungeon_directional_helper/south,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/under/tomb/indoors/magic)
+"z" = (
+/obj/effect/dungeon_directional_helper/north,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/under/tomb/indoors/magic)
+"A" = (
+/obj/structure/bookcase,
+/obj/item/book/rogue/knowledge1,
+/obj/item/book/rogue/arcyne,
+/obj/item/book/rogue/blackmountain,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"C" = (
+/turf/open/transparent/openspace,
+/area/rogue/under/tomb/indoors/magic)
+"D" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"E" = (
+/obj/effect/dungeon_directional_helper/east,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/under/tomb/indoors/magic)
+"G" = (
+/obj/structure/table/wood/poor,
+/obj/item/paper/scroll{
+	pixel_x = -8;
+	keep_mapped_offset = 1
+	},
+/obj/item/natural/feather{
+	pixel_x = 5;
+	pixel_y = 2
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"L" = (
+/obj/effect/mapping_helpers/secret_door_creator{
+	auto_close_delay = 0;
+	floor_turf = /turf/open/floor/rogue/ruinedwood;
+	redstone_id = "folio"
+	},
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/under/tomb/indoors/magic)
+"M" = (
+/obj/structure/lever{
+	name = "brass catch";
+	redstone_id = "folio"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"N" = (
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"O" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"P" = (
+/obj/structure/bookcase,
+/obj/item/book/rogue/tales1,
+/obj/item/book/rogue/nitebeast,
+/obj/item/book/rogue/festus,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"Q" = (
+/obj/structure/bookcase,
+/obj/item/book/rogue/necra,
+/obj/item/book/rogue/bookofpriests,
+/obj/item/book/rogue/abyssor,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"R" = (
+/mob/living/carbon/human/species/skeleton/npc/supereasy,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"S" = (
+/obj/effect/wisp{
+	color = "#d6c9ed";
+	light_color = "#b98ae0";
+	light_outer_range = 4
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"V" = (
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/indoors/magic)
+"W" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/under/tomb/indoors/magic)
+"X" = (
+/obj/effect/dungeon_directional_helper/west,
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/under/tomb/indoors/magic)
+
+(1,1,1) = {"
+W
+W
+W
+W
+X
+W
+W
+W
+W
+W
+"}
+(2,1,1) = {"
+W
+A
+V
+f
+v
+j
+s
+u
+N
+W
+"}
+(3,1,1) = {"
+W
+Q
+R
+V
+v
+j
+M
+V
+V
+W
+"}
+(4,1,1) = {"
+W
+D
+r
+e
+v
+f
+f
+L
+f
+W
+"}
+(5,1,1) = {"
+W
+V
+V
+v
+v
+v
+M
+V
+V
+W
+"}
+(6,1,1) = {"
+z
+v
+v
+v
+v
+v
+v
+v
+v
+y
+"}
+(7,1,1) = {"
+W
+V
+S
+v
+v
+v
+V
+V
+G
+W
+"}
+(8,1,1) = {"
+W
+P
+p
+V
+v
+V
+O
+V
+b
+W
+"}
+(9,1,1) = {"
+W
+p
+d
+f
+v
+V
+V
+p
+f
+W
+"}
+(10,1,1) = {"
+W
+W
+W
+W
+E
+W
+W
+W
+W
+W
+"}
+
+(1,1,2) = {"
+W
+W
+W
+W
+C
+W
+W
+W
+W
+W
+"}
+(2,1,2) = {"
+W
+C
+C
+W
+C
+C
+C
+C
+C
+W
+"}
+(3,1,2) = {"
+W
+C
+C
+W
+C
+C
+W
+C
+C
+W
+"}
+(4,1,2) = {"
+W
+W
+W
+W
+C
+C
+C
+C
+C
+W
+"}
+(5,1,2) = {"
+W
+C
+C
+C
+C
+C
+C
+C
+C
+W
+"}
+(6,1,2) = {"
+C
+C
+C
+C
+C
+C
+C
+C
+C
+C
+"}
+(7,1,2) = {"
+W
+C
+C
+C
+C
+C
+C
+C
+C
+W
+"}
+(8,1,2) = {"
+W
+C
+W
+C
+C
+C
+W
+C
+C
+W
+"}
+(9,1,2) = {"
+W
+C
+C
+C
+C
+C
+C
+C
+C
+W
+"}
+(10,1,2) = {"
+W
+W
+W
+W
+C
+W
+W
+W
+W
+W
+"}

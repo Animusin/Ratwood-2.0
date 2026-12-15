@@ -274,14 +274,18 @@ and the ordinary join links remain intact.
 
 Use a separate test DME with `#include "tools\map_audit\hamlet_dungeon_test.dm"`.
 Leave all six directional helpers in place for this test. On a regular Hamlet
-boot, check for `BRANCH Rogue Hamlet checked=2 errors=0`. The two exits
-have different room preferences. Large rooms must be absent in the first
-24 tiles around the matching ladder and available farther away. The log
-includes per-template `ROOM` counts and the number of distinct ossuary circuits.
+boot, check for `BRANCH Rogue Hamlet checked=2 errors=0`. The city starts in the archive
+or ossuary and the forest starts in the spring or workshop. The cistern is
+available on both sides. After the reserved opening, all five cache templates
+are deferred until the next socket is beyond 24 tiles. Each template can
+appear only once per branch. Within 24 tiles of each ladder (Chebyshev
+distance to the connecting socket), exclude footprints of 900 or more tiles
+and templates with four or more mapped mobs, including corridors. The log
+includes per-template `ROOM` counts and distinct `CACHES` circuits.
 The same check on Rockhill must report zero errors with its original room pool.
-The three Hamlet rooms are runtime templates. Do not include their DMMs in
+The five Hamlet rooms are runtime templates. Do not include their DMMs in
 the game DME. Run `audit_roguehamlet.py` for their exit positions, walking
-routes, item supports and the two-sided secret door.
+routes, item supports, both two-sided secret doors and crowding exclusions.
 
 Hamlet has two fixed return ladders and reserves a compact room north of each
 staging area. The other four initial sockets stay random. After a normal
@@ -293,14 +297,27 @@ python tools/map_audit/audit_dungeon_routes.py tmp/production/capture/dungeon.js
 
 This checks the two return points, the central aisle, three onward sockets,
 at least one dry connection past each room and separation of the two branches.
-It ignores combat. Counts describe the accessible floor in that run only.
+When an archive exists, its three reading room shelves must contain nine
+distinct books. `within35` counts tiles with a dry return and an approach of
+at most 35 steps. `mobs35` includes animals and bodies on or within one
+unobstructed cardinal step of those tiles. It ignores combat. Both counts
+describe that run only.
 
 For movement testing, append `#include "tools\map_audit\hamlet_party_test.dm"`
 to a disposable Hamlet test DME. Run the server offline without clients. Wait for
 `PARTY complete checked=2 errors=0` and six returns before stopping it.
 Each group enters in single file, gathers inside the first generated room,
-then retraces the stairs and returns through its own ladder. Run camera
+then the leader visits the cache and brings a reward back through the
+portal. In town the leader operates the hidden wall from both sides,
+leaving it closed. Check two `brought back` lines and repeat until the
+`PARTY cache` lines cover all four possible opening rooms. Run camera
 captures and Rockhill checks separately without the party test.
+
+For a camera run in a new random dungeon, put `["dungeon"]` in
+`tmp/production/photos.json` before launch. The camera locates the actual
+caches after generation. It visits both opening rooms, any additional
+Hamlet rooms, both approaches and both ladders. Use the `NEWROOM` log
+to compare the same templates even when the coordinates change.
 
 For a separate geometry pass in a dark area, create an empty file named
 `tmp/production/inspect-lighting` in the camera test copy before the viewer

@@ -8,6 +8,11 @@ SUBSYSTEM_DEF(dungeon_generator)
 	var/list/created_types = list()
 	var/list/markers = list()
 	var/list/placed_types = list()
+	/// Compact caches already placed on each side of Hamlet's divider.
+	var/list/hamlet_rooms = list("hamlet" = list(), "forest" = list())
+
+	/// Fixed anchors are needed before dungeon_exit.Initialize registers them.
+	var/list/hamlet_ladders = list()
 
 	// How many entries must be created
 	var/required_entries = 2
@@ -17,6 +22,10 @@ SUBSYSTEM_DEF(dungeon_generator)
 
 /datum/controller/subsystem/dungeon_generator/Initialize()
 	unlinked_dungeon_length = length(GLOB.unlinked_dungeon_entries)
+	if(istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		for(var/obj/structure/dungeon_exit/ladder in world)
+			if(ladder.dungeon_id == "hamlet" || ladder.dungeon_id == "forest")
+				hamlet_ladders[ladder.dungeon_id] = ladder
 	// Reserve the marked connections before a wider neighbour can occupy their space.
 	for(var/obj/effect/dungeon_directional_helper/helper as anything in markers.Copy())
 		if(!helper.opening_group)
@@ -224,26 +233,31 @@ SUBSYSTEM_DEF(dungeon_generator)
 						continue
 
 			picking = FALSE
-			placed_types |= template.type
-			placed_types[template.type]++
-			created_since++
+			record_placement(template, creator)
+
+/datum/controller/subsystem/dungeon_generator/proc/record_placement(datum/map_template/dungeon/template, turf/creator)
+	placed_types |= template.type
+	placed_types[template.type]++
+	created_since++
+	if(istype(template, /datum/map_template/dungeon/room/hamlet))
+		var/list/branch = hamlet_rooms[creator.x > 130 ? "forest" : "hamlet"]
+		branch |= template.type
 
 // A fresh list for each search. Never mutate the shared template weights.
 // Hamlet's two branches grow from named exits on either side of the divider
-// at x=130. Only rooms change here. Retain the normal hall and entry pool.
-/datum/controller/subsystem/dungeon_generator/proc/room_candidates(turf/creator)
+// at x=130. Keep crowded rooms and corridors beyond the first intersections.
+/datum/controller/subsystem/dungeon_generator/proc/room_candidates(turf/creator, opening = FALSE)
 	var/list/choices = created_types.Copy()
 	if(!istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
 		return choices
 	var/forest = creator.x > 130
-	var/near_entrance = FALSE
-	for(var/obj/structure/dungeon_exit/ladder as anything in GLOB.dungeon_exits)
-		if(ladder.dungeon_id == (forest ? "forest" : "hamlet"))
-			near_entrance = max(abs(creator.x - ladder.x), abs(creator.y - ladder.y)) <= 24
-			break
+	var/branch = forest ? "forest" : "hamlet"
+	var/obj/structure/dungeon_exit/ladder = hamlet_ladders[branch]
+	var/near_entrance = !ladder || max(abs(creator.x - ladder.x), abs(creator.y - ladder.y)) <= 24
 
 	var/static/list/woodland = list(
 		/datum/map_template/dungeon/room/hamlet/spinners,
+		/datum/map_template/dungeon/room/hamlet/spring,
 		/datum/map_template/dungeon/room/cavecamp,
 		/datum/map_template/dungeon/room/campnotherthing,
 		/datum/map_template/dungeon/room/dwelfhome,
@@ -252,36 +266,65 @@ SUBSYSTEM_DEF(dungeon_generator)
 	)
 	var/static/list/town = list(
 		/datum/map_template/dungeon/room/hamlet/ossuary,
+		/datum/map_template/dungeon/room/hamlet/archive,
+		/datum/map_template/dungeon/room/small_lab,
 		/datum/map_template/dungeon/room/sewer,
 		/datum/map_template/dungeon/room/sewers,
 		/datum/map_template/dungeon/room/ForgottenInn,
 		/datum/map_template/dungeon/room/skeletonroom,
 		/datum/map_template/dungeon/room/SmithRest,
 	)
+	// Smaller templates with four or more mapped mobs. The footprint
+	// check alone missed encounters such as the long hall and sewers.
+	var/static/list/crowded = list(
+		/datum/map_template/dungeon/hallway/Malphpiece3,
+		/datum/map_template/dungeon/hallway/Malphpiece9,
+		/datum/map_template/dungeon/hallway/MowPiece2,
+		/datum/map_template/dungeon/hallway/longhall,
+		/datum/map_template/dungeon/hallway/wild_dungeon_large,
+		/datum/map_template/dungeon/room/sewer,
+		/datum/map_template/dungeon/room/skeletonroom,
+		/datum/map_template/dungeon/room/graveend,
+		/datum/map_template/dungeon/room/fightpit,
+		/datum/map_template/dungeon/room/sewers,
+		/datum/map_template/dungeon/room/campnotherthing,
+		/datum/map_template/dungeon/room/drugden,
+		/datum/map_template/dungeon/room/dwelfhome,
+		/datum/map_template/dungeon/room/Malphpiece4,
+		/datum/map_template/dungeon/room/ForgottenInn,
+		/datum/map_template/dungeon/room/fightingpit,
+		/datum/map_template/dungeon/room/Allbutwesthall,
+		/datum/map_template/dungeon/room/lava_medium,
+		/datum/map_template/dungeon/room/lava_large,
+	)
 	var/list/theme = forest ? woodland : town
-	for(var/datum/map_template/dungeon/room/room in created_types)
-		// Defer the big set pieces and their concentrated rewards until
-		// the party has travelled beyond the first few intersections.
-		if(near_entrance && (room.width * room.height >= 900 || (room.type in list(
-			/datum/map_template/dungeon/room/drugden,
-			/datum/map_template/dungeon/room/fightpit,
-			/datum/map_template/dungeon/room/graveend,
-		))))
-			choices -= room
+	var/list/visited = hamlet_rooms[branch]
+	for(var/datum/map_template/dungeon/piece as anything in created_types)
+		if(near_entrance && (piece.width * piece.height >= 900 || (piece.type in crowded)))
+			choices -= piece
 			continue
-		var/weight = choices[room]
-		if(room.type in theme)
+		if(!istype(piece, /datum/map_template/dungeon/room))
+			continue
+		// Each landing has two local variants. Beyond it the cistern is
+		// shared, but no branch gets two copies of the same cache.
+		if(istype(piece, /datum/map_template/dungeon/room/hamlet))
+			var/shared = !opening && piece.type == /datum/map_template/dungeon/room/hamlet/cistern
+			if((near_entrance && !opening) || (piece.type in visited) || (!shared && !(piece.type in theme)))
+				choices -= piece
+				continue
+		var/weight = choices[piece]
+		if(piece.type in theme)
 			weight *= near_entrance ? 4 : 2
-		var/copies = placed_types[room.type]
+		var/copies = placed_types[piece.type]
 		if(copies)
 			weight = max(1, round(weight / (1 + 3 * copies)))
-		choices[room] = weight
+		choices[piece] = weight
 	return choices
 
 /datum/controller/subsystem/dungeon_generator/proc/try_pickedtype_first(picked_type, direction, turf/creator, obj/effect/dungeon_directional_helper/looking_for_love)
 	var/picking = TRUE
 
-	var/list/true_list = room_candidates(creator)
+	var/list/true_list = room_candidates(creator, looking_for_love.opening_group == /datum/map_template/dungeon/room/hamlet)
 	while(picking)
 		if(!length(true_list))
 			return FALSE
@@ -406,9 +449,7 @@ SUBSYSTEM_DEF(dungeon_generator)
 					continue
 
 		picking = FALSE
-		created_since++
-		placed_types |= template.type
-		placed_types[template.type]++
+		record_placement(template, creator)
 	if(picked_type == /datum/map_template/dungeon/entry)
 		created_since = 0
 		unlinked_dungeon_length--

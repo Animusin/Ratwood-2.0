@@ -182,7 +182,9 @@ def farm_routes(city):
         "compost": (47, 70, 2), "second composter": (47, 71, 2),
         "wheat plot": (48, 70, 2), "water": (54, 68, 2), "millstone": (55, 63, 2),
         "worktable": (56, 63, 2), "oven": (55, 66, 2), "inn": (73, 101, 2),
-        "shop entrance": (59, 92, 2),
+        "shop entrance": (59, 92, 2), "second wheat plot": (49, 70, 2),
+        "farm cart": (57, 68, 2), "stockpile": (56, 92, 2),
+        "bank": (61, 91, 2), "seed store": (60, 105, 2),
     }
     starts = set(city.starts["farmer"])
     require(len(starts) == 4, f"Check farmer starts: {starts}")

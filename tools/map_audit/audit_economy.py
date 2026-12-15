@@ -52,6 +52,9 @@ def audit_starter_stock(city):
         (54, 68, 2): "/obj/structure/fermentation_keg/water",
         (56, 68, 2): "/obj/structure/fermentation_keg",
         (58, 68, 2): "/obj/structure/fermentation_keg",
+        (56, 92, 2): "/obj/structure/roguemachine/stockpile",
+        (61, 91, 2): "/obj/structure/roguemachine/atm",
+        (60, 105, 2): "/obj/structure/roguemachine/goldface/public",
         (56, 63, 2): "/obj/structure/table/wood/poor",
         (55, 66, 2): "/obj/machinery/light/rogue/oven/south",
         (49, 64, 2): "/obj/item/reagent_containers/glass/bucket",
@@ -59,9 +62,13 @@ def audit_starter_stock(city):
     }
     for pos, kind in farm.items():
         require(any(a.path == kind for a in city[pos].atoms), f"Missing farm supply {kind} at {pos}")
-    plot = city[48, 70, 2]
-    require(plot.atoms[-2].path == "/turf/open/floor/rogue/dirt" and not spawn_blockers(plot),
-            "Check the wheat plot next to the farm composters")
+    for x in (48, 49):
+        plot = city[x, 70, 2]
+        require(plot.atoms[-2].path == "/turf/open/floor/rogue/dirt" and not spawn_blockers(plot),
+                f"Check the wheat plot at {(x, 70, 2)}")
+    require(any(a.path == "/obj/structure/roguemachine/vendor/mobile"
+                and a.variables.get("keycontrol") == '"farm"' and a.variables.get("anchored") == "1"
+                for a in city[57, 68, 2].atoms), "Park the cart with the farm key by the brewhouse")
     honey = sum(a.path == "/obj/item/reagent_containers/food/snacks/rogue/honey"
                 for tile in city.values() for a in tile.atoms)
     require(honey == 4, f"Recheck the spider caves' honey supply: {honey}")

@@ -14769,6 +14769,13 @@
 /obj/structure/roguemachine/scrapper/tailor,
 /turf/closed/wall/mineral/rogue/stonebrick,
 /area/rogue/indoors)
+"kdW" = (
+/obj/structure/roguemachine/vendor/mobile{
+	anchored = 1;
+	keycontrol = "farm"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
 "kel" = (
 /obj/machinery/light/rogue/hearth{
 	fueluse = 1
@@ -69893,7 +69900,7 @@ aHB
 aAr
 aAr
 bic
-aaj
+kdW
 gcU
 aNW
 bWO

@@ -87,6 +87,7 @@ PLACED_OFFSETS = {
     (43, 113, 2): [(1, 2)], (68, 158, 2): [(-6, 7)], (55, 111, 3): [(5, 4)],
     (56, 111, 3): [(-6, 6)], (56, 110, 3): [(-5, -5)], (66, 161, 3): [(-6, 4)],
     (85, 74, 2): [(-5, 1)], (85, 74, 3): [(-6, 1)], (65, 116, 1): [(-7, 7), (-6, -6)],
+    (75, 118, 1): [(1, 3)], (72, 119, 4): [(-3, 3)], (91, 125, 1): [(-7, 5)],
     (70, 118, 1): [(-6, 3)], (72, 118, 1): [(-6, 3)], (79, 126, 3): [(-6, 3)],
     (56, 156, 3): [(-6, 3)], (90, 125, 3): [(-8, 0)],
     (78, 136, 1): [(-9, -3)],
@@ -102,12 +103,14 @@ OFFSET_TYPES = {ITEM + "paper", ITEM + "paper/scroll"} | {
 FITTINGS = {
     (48, 100, 1): {"clothing/suit/roguetown/shirt/tunic", "clothing/under/roguetown/tights"},
     (48, 101, 1): {"clothing/suit/roguetown/shirt/robe"},
+    (76, 119, 1): {"clothing/suit/roguetown/shirt/undershirt", "clothing/under/roguetown/tights",
+                   "clothing/cloak/apron"},
 }
 
 
 def check_fitting(pos, stands, items):
     wanted = Counter(ITEM + name for name in FITTINGS[pos])
-    require(len(stands) == 1 and Counter(items) == wanted, f"Check tailor display at {pos}")
+    require(len(stands) == 1 and Counter(items) == wanted, f"Check mannequin at {pos}")
 
 
 def check_display(pos, paths):
@@ -163,8 +166,11 @@ def audit_housekeeping(city):
         check_display(pos, [a.path for a in city[pos].atoms])
     for pos in FITTINGS:
         paths = [a.path for a in city[pos].atoms]
-        check_fitting(pos, [p for p in paths if p.startswith(STRUCT + "mannequin")],
-                      [p for p in paths if p.startswith(ITEM)])
+        stands = [a for a in city[pos].atoms if a.path.startswith(STRUCT + "mannequin")]
+        items = [p for p in paths if p.startswith(ITEM)]
+        # The clinic apron only equips through the mannequin's cloak slot.
+        items.extend(a.variables["mapping_cloak"] for a in stands if "mapping_cloak" in a.variables)
+        check_fitting(pos, [a.path for a in stands], items)
     for pos in ((50, 149, 1), (52, 149, 1), (52, 147, 1)):
         require(any(a.path.startswith(STRUCT + "bed/") for a in city[pos].atoms), f"Lost bunk at {pos}")
     # These four notices cover two claimable homes and two watch buildings.
@@ -228,7 +234,7 @@ def audit_loaded_stock(capture):
                 loose[(x, y, z), item] += 1
     require(not mapped, f"Missing positioned items in world capture at {mapped}")
     require(not displays, f"Missing worktables in world capture at {displays}")
-    require(not fittings, f"Missing tailor displays in world capture at {fittings}")
+    require(not fittings, f"Missing mannequins in world capture at {fittings}")
     require(not pending, f"Missing stock in world capture at {pending}")
     require(not loose, f"Loose stock after initialization: {loose.most_common(12)}")
     print("  loose_town_stock_after_init=0")

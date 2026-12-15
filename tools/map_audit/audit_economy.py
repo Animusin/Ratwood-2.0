@@ -33,7 +33,7 @@ def audit_starter_stock(city):
         (80, 156, 4): {"reagent_containers/glass/mortar": 1, "reagent_containers/glass/bucket": 1,
                        "reagent_containers/glass/bottle/alchemical": 4},
         (81, 104, 1): {grain: 4, "millstone": 1, "kitchen/rollingpin": 1},
-        (90, 122, 2): {grain: 2, "millstone": 1, "kitchen/rollingpin": 1},
+        (90, 122, 2): {grain: 2, "reagent_containers/food/snacks/grown/oat": 2, "kitchen/rollingpin": 1},
         (60, 143, 1): {grain: 4, "millstone": 1, "kitchen/rollingpin": 1},
     }
     for (x, y, z), minimum in supplies.items():
@@ -48,6 +48,17 @@ def audit_starter_stock(city):
         neighbors = [city[x + dx, y + dy, z] for dx, dy in ((1, 0), (0, 1), (-1, 0), (0, -1))]
         require(any(not spawn_blockers(t) and t.atoms[-2].path.startswith("/turf/open/floor/")
                     for t in neighbors), f"Inaccessible stock at {(x, y, z)}")
+    # The abbey quern belongs on the worktop beside the grain chest.
+    # Check the free approach to the mill and the water next to the ovens.
+    for pos, tools in {
+        (89, 122, 2): {"/obj/structure/table/wood/poor", "/obj/item/millstone"},
+        (90, 125, 2): {"/obj/structure/fermentation_keg/water", "/obj/structure/roguemachine/scomm/r"},
+    }.items():
+        paths = Counter(a.path for a in city[pos].atoms)
+        require(all(paths[t] == 1 for t in tools), f"Check abbey kitchen at {pos}")
+    for pos in ((89, 123, 2), (89, 125, 2)):
+        require(not spawn_blockers(city[pos]) and city[pos].atoms[-2].path.startswith("/turf/open/floor/"),
+                f"Blocked abbey work area at {pos}")
     # Keep one full crop-to-loaf workflow on the farm. Empty brewing
     # barrels are distinct from the filled barrel supplying the field.
     farm = {

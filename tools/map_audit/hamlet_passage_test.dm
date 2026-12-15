@@ -1,0 +1,191 @@
+// Include only in a disposable, offline Hamlet world. Do not mix with other actors.
+SUBSYSTEM_DEF(hamlet_passage_test)
+	name = "Hamlet passage checks"
+	init_stage = INITSTAGE_LAST
+	ss_flags = SS_NO_FIRE
+	var/errors = 0
+	var/base_z
+	var/mob/living/carbon/human/consistent/actor
+
+/datum/controller/subsystem/hamlet_passage_test/Initialize()
+	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
+		CRASH("Expected an empty Hamlet server")
+	Master.sleep_offline_after_initializations = FALSE
+	base_z = SSmapping.station_start
+	addtimer(CALLBACK(src, PROC_REF(run_checks)), 5 SECONDS)
+	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/hamlet_passage_test/proc/fail(reason)
+	errors++
+	log_world("PASSAGE failed [reason]")
+
+/datum/controller/subsystem/hamlet_passage_test/proc/begin(turf/start)
+	QDEL_NULL(actor)
+	actor = new(start)
+	actor.cmode = FALSE
+	actor.physiology.do_after_speed = 0.1
+
+/datum/controller/subsystem/hamlet_passage_test/proc/try_passage(turf/target, direction)
+	actor.Move(get_step(actor, direction), direction)
+	sleep(1)
+	if(actor.loc != target)
+		log_world("PASSAGE stopped [actor.x],[actor.y],[actor.z] toward [target.x],[target.y],[target.z]")
+		return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_passage_test/proc/check_levels(label, low, high, left, right, expected_steps, expected_singles, expected_rungs)
+	var/steps = 0
+	var/singles = 0
+	var/rungs = 0
+	for(var/obj/structure/stairs/S in world)
+		if(S.z < low || S.z > high || S.x < left || S.x > right)
+			continue
+		var/turf/upper = S.get_target_loc(S.dir)
+		if(!upper)
+			if(!S.get_target_loc(REVERSE_DIR(S.dir)))
+				singles++
+			continue
+		var/obj/structure/stairs/back = locate() in upper
+		if(upper.z > high || upper.x < left || upper.x > right || !back || back.get_target_loc(REVERSE_DIR(S.dir)) != S.loc)
+			fail("stair pair [S.x],[S.y],[S.z]")
+			continue
+		begin(S.loc)
+		if(!try_passage(upper,S.dir) || !try_passage(S.loc,REVERSE_DIR(S.dir)))
+			fail("stair travel [S.x],[S.y],[S.z]")
+			continue
+		steps++
+	for(var/obj/structure/ladder/L in world)
+		if(L.z < low || L.z > high || L.x < left || L.x > right)
+			continue
+		if((!L.up && !L.down) || (L.up && L.up.down != L) || (L.down && L.down.up != L))
+			fail("ladder link [L.x],[L.y],[L.z]")
+			continue
+		var/obj/structure/ladder/U = L.up
+		if(!U)
+			continue
+		if(U.z > high || U.z != L.z+1 || U.x != L.x || U.y != L.y)
+			fail("ladder destination [L.x],[L.y],[L.z]")
+			continue
+		begin(L.loc)
+		// Avoid the client's up/down prompt at a middle landing.
+		L.travel(TRUE,actor,FALSE,U)
+		if(actor.loc != U.loc)
+			fail("ladder ascent [L.x],[L.y],[L.z]")
+			continue
+		U.travel(FALSE,actor,FALSE,L)
+		if(actor.loc != L.loc)
+			fail("ladder descent [U.x],[U.y],[U.z]")
+			continue
+		rungs++
+	QDEL_NULL(actor)
+	log_world("PASSAGE [label] stairs=[steps] singles=[singles] ladders=[rungs]")
+	if(label == "dungeon")
+		// Different templates in every round. Every attempted crossing must still succeed.
+		if(!steps || rungs < 2)
+			fail("empty dungeon")
+	else if(steps != expected_steps || singles != expected_singles || rungs != expected_rungs)
+		fail("unexpected totals in [label]")
+
+/datum/controller/subsystem/hamlet_passage_test/proc/follow_steps(list/dirs)
+	for(var/dir in dirs)
+		var/obj/structure/stairs/S = locate() in actor.loc
+		if(!try_passage(S ? S.get_transit_destination(dir) : get_step(actor,dir),dir))
+			return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_passage_test/proc/disembark(turf/start)
+	begin(start)
+	var/across = start.x == 120 ? EAST : WEST
+	if(!follow_steps(list(across)))
+		return FALSE
+	while(actor.y < 65)
+		if(!follow_steps(list(NORTH)))
+			return FALSE
+	if(!follow_steps(list(across)))
+		return FALSE
+	if(actor.y == 65 && !follow_steps(list(NORTH)))
+		return FALSE
+	if(actor.loc != locate(122,66,base_z))
+		return FALSE
+	if(!follow_steps(list(NORTH,NORTH,WEST,WEST,SOUTH,SOUTH,WEST,WEST,WEST,WEST,WEST)))
+		return FALSE
+	return actor.loc == locate(115,66,base_z+1)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/cabin(x)
+	var/turf/outside = locate(x,60,base_z+1)
+	var/obj/structure/mineral_door/door = locate() in locate(x,59,base_z+1)
+	if(!door || door.lockid != "merc" || !door.locked || door.door_opened)
+		return FALSE
+	begin(outside)
+	actor.myPath = list(door.loc)
+	door.attack_hand(actor)
+	sleep(5)
+	if(door.door_opened || !door.locked)
+		return FALSE
+	var/obj/item/roguekey/mercenary/key = new(actor)
+	door.trykeylock(key, actor)
+	if(door.locked)
+		return FALSE
+	actor.myPath = list(door.loc)
+	door.attack_hand(actor)
+	sleep(5)
+	if(!door.door_opened || !follow_steps(list(SOUTH,SOUTH,NORTH,NORTH)) || actor.loc != outside)
+		return FALSE
+	if(door.door_opened)
+		door.Close(TRUE)
+	sleep(5)
+	door.trykeylock(key,actor)
+	return door.locked && !door.door_opened
+
+/datum/controller/subsystem/hamlet_passage_test/proc/hatch()
+	var/turf/start = locate(117,65,base_z+1)
+	begin(start)
+	if(!follow_steps(list(EAST,EAST,EAST,NORTH,NORTH,NORTH,NORTH,EAST,EAST,NORTH,NORTH,NORTH)))
+		return FALSE
+	var/obj/structure/lever/L = locate() in locate(122,73,base_z+1)
+	var/obj/structure/bars/grille/G = locate() in locate(122,71,base_z+1)
+	var/obj/structure/bars/grille/fixed = locate() in locate(122,70,base_z+1)
+	if(!L || !G || !fixed || !actor.Adjacent(L) || !(G in L.redstone_attached) || G.togg || fixed.togg)
+		return FALSE
+	for(var/open in list(TRUE,FALSE))
+		L.attack_hand(actor)
+		sleep(6)
+		if(G.togg != open || fixed.togg || !!(G.obj_flags & BLOCK_Z_IN_UP) == open)
+			return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH,SOUTH,WEST,WEST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST)))
+		return FALSE
+	return actor.loc == start
+
+/datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
+	var/arrivals = 0
+	for(var/turf/T in SSjob.latejoin_trackers)
+		if(T.z != base_z || T.x < 119 || T.x > 125 || T.y < 60 || T.y > 67)
+			continue
+		if(!disembark(T))
+			fail("disembark [T.x],[T.y]")
+			continue
+		arrivals++
+	if(arrivals != 8)
+		fail("arrivals [arrivals]")
+	var/doors = 0
+	for(var/x in list(121,123))
+		if(!cabin(x))
+			fail("cabin [x]")
+			continue
+		doors++
+	var/grille = hatch()
+	if(!grille)
+		fail("foredeck hatch")
+	QDEL_NULL(actor)
+	log_world("PASSAGE arrivals=[arrivals] cabin=[doors] hatch=[grille]")
+	// The loader packs the manor onto the forest levels and the lair beside the dream.
+	check_levels("town",base_z,base_z+4,1,128,94,52,51)
+	check_levels("forest",base_z+7,base_z+9,1,128,9,0,0)
+	check_levels("manor",base_z+7,base_z+9,149,188,7,6,0)
+	check_levels("dream",base_z+10,base_z+10,1,29,0,5,0)
+	check_levels("lair",base_z+10,base_z+10,50,79,0,23,0)
+	check_levels("camp",base_z+11,base_z+12,1,50,7,45,0)
+	check_levels("fort",base_z+13,base_z+15,1,90,17,14,1)
+	check_levels("centcom",1,1,1,128,0,2,0)
+	check_levels("dungeon",base_z+5,base_z+6,1,200)
+	log_world("PASSAGE complete errors=[errors]")

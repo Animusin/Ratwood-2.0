@@ -92,6 +92,28 @@ access is needed for either test.
 python tools/map_audit/audit_hamlet_layout.py --reference tmp/openkeep-roguehamlet.dmm
 ```
 
+The OpenKeep comparison also checks the material of every mapped wall
+(except the two doorway conversions), all retained railing directions,
+the bowsprit and the three pipe locations. Use `--world PATH/city.jsonl`
+to compare initialized walls and railing edges and check the new trim's
+actual icons, directions, offsets and visible layers.
+
+To exercise the passages, append
+`#include "tools\map_audit\hamlet_passage_test.dm"` to a separate disposable
+DME and start an empty offline Hamlet world. Allow the check to run until
+`PASSAGE complete errors=0`. Expect eight arrivals, two cabin locks and one
+hatch. The actors start on the registered latejoin turfs and walk ashore.
+Both cabin doors must reject a visitor without a key, admit the keyholder,
+then relock. Opening the foredeck hatch must leave the other grille shut.
+
+The check walks paired stairs both ways and calls the ladder travel handler
+in both directions with accelerated action time. It starts at the step,
+so the separate route checks still matter. Middle ladder landings bypass
+the client direction prompt. Single steps have no inter-level destination.
+The forest and manor share world levels, as do the dream and lair. Check
+the loader offsets if their bounds change. Dungeon counts vary by round.
+This diagnostic does not change ordinary round start, equipment or arrivals.
+
 The reference check counts both layers of barred windows and collapses
 two duplicate frames. It accounts for the dungeon approach, the locked
 church doors, the gate platforms, the steward's counter, the moved guild

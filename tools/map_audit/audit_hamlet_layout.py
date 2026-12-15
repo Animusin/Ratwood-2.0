@@ -18,6 +18,27 @@ HULL = "/turf/closed/indestructible"
 GROUPS = {"mineral_door", "roguetent", "ladder", "stairs", "roguewindow", "bed", "table", "chair", "roguethrone"}
 
 
+WALL = "/turf/closed/wall/"
+# Walls can remain solid yet lose brickwork or chimneys during conversion.
+WALL_EQUIVALENTS = {
+    WALL + "mineral/rogue/stonebrick/reddish": WALL + "mineral/rogue/stonebrick",
+    WALL + "mineral/rogue/decostone/cand/reddish": WALL + "mineral/rogue/decostone/cand",
+    WALL + "mineral/rogue/decostone/chimney": WALL + "mineral/rogue/decostone/fluffstone",
+}
+BOWSPRIT = {(122, y, 2) for y in range(75, 79)}
+TRIM = {"bowsprit", "gilded prow", "bath inlet", "steam pipe", "guild crest", "mooring line",
+        "cabin drape", "guild colours"}
+
+
+def trim_kind(atom):
+    if atom.path != STRUCT + "fluff/walldeco":
+        return None
+    name = atom.variables.get("name", "").strip('"')
+    if name in TRIM:
+        return name
+    return None
+
+
 def group(path):
     if path.startswith("/turf/closed"):
         return "closed"
@@ -44,6 +65,18 @@ def positions(tiles):
     for p, tile in tiles.items():
         made_bed = any(group(a.path) == "bed" for a in tile.atoms)
         for atom in tile.atoms:
+            if atom.path.startswith(WALL):
+                result["masonry"].add((*p, WALL_EQUIVALENTS.get(atom.path, atom.path)))
+            if atom.path == STRUCT + "fluff/shipssprote":
+                result["bowsprit"].add(p)
+            if atom.path == STRUCT + "fluff/walldeco/bath/wallpipes":
+                result["bath inlet" if p[2] == 1 else "steam pipe"].add(p)
+            trim = trim_kind(atom)
+            if trim:
+                result[trim].add(p)
+                v = atom.variables
+                result["trim sprites"].add((*p, v["icon"].strip("'"), v["icon_state"].strip('"'),
+                                            int(v.get("dir", 2)), int(v.get("pixel_x", 0)), int(v.get("pixel_y", 0))))
             if made_bed and atom.path.startswith("/obj/item/bedsheet/rogue/"):
                 shift = tuple(int(atom.variables.get(k, 0)) for k in ("pixel_x", "pixel_y"))
                 result["bedding"].add((*p, atom.path, *shift))
@@ -56,8 +89,8 @@ def positions(tiles):
             kind = group(atom.path)
             if kind:
                 result[kind].add(p)
-                if kind == "stairs":
-                    result["oriented stairs"].add((*p, int(atom.variables.get("dir", 2))))
+                if kind in ("stairs", "railing"):
+                    result["oriented " + kind].add((*p, int(atom.variables.get("dir", 2))))
     return result
 
 
@@ -98,6 +131,11 @@ def audit_layout(actual):
     require(all(dx or dy for *_, dx, dy in linen), "Randomized bedsheet on a made bed")
     require(len(actual["ship"]) >= 94 and len(actual["ship windows"]) >= 17,
             "Check the hull, masts, seven windows and ten portholes")
+    require(actual["bowsprit"] == BOWSPRIT, "Check the four sections of the ship's bowsprit")
+    require({(82, 89, 1), (86, 89, 1)} <= actual["bath inlet"] and (72, 93, 4) in actual["steam pipe"],
+            "Check bath and inn pipes")
+    require({(49, 92, 3), (113, 176, 5), (117, 176, 5)} <= actual["guild crest"], "Check guild signs")
+    require({(120, 64, 2), (115, 173, 5)} <= actual["table"], "Missing deck table or outpost work surface")
     stairs = actual["oriented stairs"]
     offsets = {1: (0, 1), 2: (0, -1), 4: (1, 0), 8: (-1, 0)}
     pairs = 0
@@ -133,6 +171,7 @@ def check_reference(actual, source):
     expected["closed"] -= {(68, 78, 1), (69, 76, 1), (69, 77, 1), (69, 78, 1)}
     for p in ((89, 126, 2), (90, 119, 1)):
         expected["closed"].remove(p)
+        expected["masonry"] = {entry for entry in expected["masonry"] if entry[:3] != p}
         expected["mineral_door"].add(p)
     # The watch platforms need a walkable grille next to the ladder. A
     # low rail or pipe could be jumped at the other three points.
@@ -146,6 +185,10 @@ def check_reference(actual, source):
     # from the church door to the new bunks on the level below.
     expected["railing"].remove((88, 116, 2))
     expected["railing"].update((88, y, 2) for y in (118, 119, 120))
+    # Multiple rail edges may share a tile. Compare the direction of every retained edge.
+    expected["oriented railing"] = {entry for entry in expected["oriented railing"]
+                                    if entry[:3] in expected["railing"]}
+    expected["oriented railing"].update((88, y, 2, 8) for y in (118, 119, 120))
     # The bedside drawer used to be the only way around the chair back in room II.
     expected["bed"].remove((80, 102, 3))
     expected["bed"].add((78, 102, 3))
@@ -187,6 +230,12 @@ def check_world(actual, capture):
         for line in lines:
             x, y, z, _, atoms = json.loads(line)
             for atom in atoms:
+                if atom["type"].startswith(WALL):
+                    seen["masonry"].add((x, y, z, atom["type"]))
+                if atom["type"] == STRUCT + "fluff/walldeco":
+                    view = atom.get("view")
+                    if view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)):
+                        seen["trim sprites"].add((x, y, z, *view[:5]))
                 if atom["type"].startswith("/obj/item/bedsheet/rogue/") and "container" not in atom:
                     view = atom.get("view")
                     require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
@@ -207,9 +256,10 @@ def check_world(actual, capture):
                         require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
                                 f"No sprite for {atom['type']} at {p}")
                     seen[kind].add(p)
-                    if kind == "stairs":
-                        seen["oriented stairs"].add((*p, atom["dir"]))
-    compare(actual, seen, "BYOND")
+                    if kind in ("stairs", "railing"):
+                        seen["oriented " + kind].add((*p, atom["dir"]))
+    # The survey records the sprite, not the name of each wall decoration.
+    compare({kind: points for kind, points in actual.items() if kind not in TRIM}, seen, "BYOND")
 
 
 if __name__ == "__main__":

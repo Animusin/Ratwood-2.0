@@ -2644,6 +2644,18 @@
 /obj/machinery/light/rogue/firebowl,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
+"bIT" = (
+/obj/structure/fluff/walldeco{
+	name = "gilded prow";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "sparrow";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 26;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "bIW" = (
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under)
@@ -2702,6 +2714,21 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors)
+"bLI" = (
+/obj/structure/fluff/walldeco{
+	name = "bath inlet";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 1;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/stonebrick{
+	color = "#e0b7af";
+	max_integrity = 1800
+	},
+/area/rogue/indoors)
 "bLU" = (
 /obj/structure/flora/roguegrass,
 /obj/machinery/light/roguestreet,
@@ -2969,6 +2996,20 @@
 	smooth = 0
 	},
 /area/rogue/indoors/town/garrison)
+"bUq" = (
+/obj/structure/fluff/walldeco{
+	name = "bath inlet";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 8;
+	pixel_x = 0;
+	pixel_y = 9;
+	deconstructible = 0
+	},
+/turf/open/water/bath/pool{
+	dir = 5
+	},
+/area/rogue/indoors)
 "bUI" = (
 /turf/closed/wall/mineral/rogue/wooddark/slitted,
 /area/rogue/indoors/town/shop)
@@ -3650,6 +3691,14 @@
 	color = "#f3d9bd"
 	},
 /area/rogue/indoors)
+"csP" = (
+/obj/machinery/light/rogue/candle/floorcandle/alt{
+	pixel_y = 6
+	},
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/outdoors)
 "csS" = (
 /turf/open/floor/rogue/metal{
 	icon_state = "plating2"
@@ -4520,6 +4569,27 @@
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
+"cWo" = (
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 8;
+	pixel_x = 8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "cWs" = (
 /obj/structure/roguewindow/openclose,
 /turf/open/floor/rogue/cobble,
@@ -5129,6 +5199,11 @@
 "dvp" = (
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/outdoors)
+"dvw" = (
+/obj/structure/table/finestone,
+/obj/item/rogueweapon/hammer/iron,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/mountains)
 "dvI" = (
 /turf/closed/wall/mineral/rogue/wooddark/slitted,
 /area/rogue/indoors/town/garrison)
@@ -5602,6 +5677,23 @@
 "dKu" = (
 /turf/open/floor/rogue/rooftop,
 /area/rogue/outdoors/town/roofs)
+"dKJ" = (
+/obj/structure/fluff/walldeco{
+	name = "cabin drape";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "wallrope";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 4;
+	deconstructible = 0
+	},
+/turf/closed/indestructible{
+	name = "hull";
+	icon = 'icons/turf/roguewall.dmi';
+	icon_state = "corner";
+	color = "#d6d5a8"
+	},
+/area/rogue/indoors)
 "dLn" = (
 /obj/structure/roguerock,
 /turf/open/floor/rogue/naturalstone,
@@ -5838,6 +5930,18 @@
 	},
 /turf/open/floor/rogue/tile/checker,
 /area/rogue/indoors)
+"dSt" = (
+/obj/structure/fluff/walldeco{
+	name = "steam pipe";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 9;
+	pixel_x = 0;
+	pixel_y = -17;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/decowood,
+/area/rogue/indoors)
 "dST" = (
 /obj/structure/stairs/stone{
 	icon_state = "stonestairs";
@@ -5849,6 +5953,21 @@
 "dTD" = (
 /obj/structure/bed/rogue/shit,
 /turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors)
+"dTJ" = (
+/obj/structure/table/wood/fancy/blue,
+/obj/structure/bell_common{
+	name = "ship bell";
+	pixel_x = 6;
+	pixel_y = 5
+	},
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -7;
+	pixel_y = -2
+	},
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
 /area/rogue/outdoors)
 "dUl" = (
 /obj/effect/landmark/start/templar,
@@ -8465,6 +8584,18 @@
 	dir = 8
 	},
 /area/rogue/under)
+"fGV" = (
+/obj/structure/fluff/walldeco{
+	name = "guild crest";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "artificer";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/decostone/end,
+/area/rogue/under)
 "fGZ" = (
 /obj/item/reagent_containers/food/snacks/crow{
 	icon_state = "crow";
@@ -9258,6 +9389,21 @@
 "gkd" = (
 /turf/closed/mineral/rogue,
 /area/rogue/indoors/town/vault)
+"gkp" = (
+/obj/structure/fluff/walldeco{
+	name = "guild crest";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "artificer";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark/end{
+	icon_state = "endwooddark";
+	dir = 4
+	},
+/area/rogue/outdoors/town/roofs)
 "gkr" = (
 /obj/effect/decal/cobbleedge{
 	dir = 4;
@@ -12234,6 +12380,23 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
+"ine" = (
+/obj/structure/fluff/railing/border{
+	icon_state = "border";
+	dir = 8
+	},
+/obj/structure/fluff/railing/border,
+/obj/structure/fluff/walldeco{
+	name = "mooring line";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "wallrope";
+	dir = 1;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "ino" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/tile,
@@ -13692,6 +13855,27 @@
 /obj/structure/roguewindow/openclose,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors)
+"jpF" = (
+/obj/structure/fluff/walldeco{
+	name = "gilded prow";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "sparrow";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 26;
+	deconstructible = 0
+	},
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -12;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "jpH" = (
 /obj/structure/chair/bench/couch,
 /turf/open/floor/rogue/carpet/lord/left,
@@ -14411,6 +14595,23 @@
 "jJO" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/garrison)
+"jJV" = (
+/obj/structure/fluff/walldeco{
+	name = "guild colours";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "serpent";
+	dir = 2;
+	pixel_x = 0;
+	pixel_y = 3;
+	deconstructible = 0
+	},
+/turf/closed/indestructible{
+	name = "hull";
+	icon = 'icons/turf/roguewall.dmi';
+	icon_state = "corner";
+	color = "#d6d5a8"
+	},
+/area/rogue/outdoors)
 "jKj" = (
 /obj/item/natural/rock/iron,
 /obj/effect/decal/cleanable/dirt/cobweb{
@@ -16132,6 +16333,20 @@
 	smooth = 0
 	},
 /area/rogue/indoors/town/shop)
+"kUN" = (
+/obj/structure/fluff/walldeco{
+	name = "bath inlet";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 4;
+	pixel_x = 0;
+	pixel_y = 9;
+	deconstructible = 0
+	},
+/turf/open/water/bath/pool{
+	dir = 9
+	},
+/area/rogue/indoors)
 "kUY" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood{
@@ -17422,6 +17637,19 @@
 	icon_state = "plating2"
 	},
 /area/rogue/under/town/sewer)
+"lQN" = (
+/obj/structure/fluff/railing/border,
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "lQW" = (
 /obj/structure/rack/rogue,
 /obj/item/rogueweapon/sword/iron{
@@ -17863,10 +18091,6 @@
 	smooth = 0
 	},
 /area/rogue/indoors)
-"mhB" = (
-/obj/item/rogueweapon/hammer/iron,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/mountains)
 "mhH" = (
 /obj/machinery/light/rogue/firebowl/standing,
 /turf/open/floor/rogue/cobble,
@@ -18643,6 +18867,18 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/water/sewer,
 /area/rogue/under/town/sewer)
+"mMA" = (
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -12;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "mMD" = (
 /obj/structure/stairs{
 	dir = 1
@@ -21019,6 +21255,21 @@
 	},
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/town/sewer)
+"ovw" = (
+/obj/structure/fluff/walldeco{
+	name = "bath inlet";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 5;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/stonebrick{
+	color = "#e0b7af";
+	max_integrity = 1800
+	},
+/area/rogue/indoors)
 "ovx" = (
 /obj/effect/decal/cobbleedge{
 	dir = 6
@@ -23998,6 +24249,23 @@
 	},
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors)
+"qEs" = (
+/obj/structure/fluff/railing/border{
+	icon_state = "border";
+	dir = 4
+	},
+/obj/structure/fluff/railing/border,
+/obj/structure/fluff/walldeco{
+	name = "mooring line";
+	icon = 'icons/roguetown/misc/decoration.dmi';
+	icon_state = "wallrope";
+	dir = 1;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "qEt" = (
 /obj/structure/fluff/railing/wood,
 /obj/structure/fluff/wallclock/r,
@@ -25229,6 +25497,28 @@
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/garrison)
+"rAZ" = (
+/obj/structure/fluff/railing/border,
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 8;
+	pixel_x = 8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "rBi" = (
 /obj/structure/table/wood/long_table{
 	dir = 4
@@ -26529,6 +26819,18 @@
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/church)
+"sqY" = (
+/obj/structure/fluff/walldeco{
+	name = "steam pipe";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 8;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/floor/rogue/metal/barograte,
+/area/rogue/indoors)
 "srg" = (
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church/chapel)
@@ -27303,6 +27605,18 @@
 /obj/item/roguestatue/iron,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
+"sTw" = (
+/obj/structure/fluff/walldeco{
+	name = "bowsprit";
+	icon = 'icons/obj/railing.dmi';
+	icon_state = "border";
+	dir = 4;
+	pixel_x = -8;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors)
 "sTA" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated,
 /turf/open/floor/rogue/dirt/road,
@@ -28088,12 +28402,6 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/exposed/manorgarri)
-"txr" = (
-/obj/structure/table/wood/poor,
-/turf/open/floor/rogue/ruinedwood/turned{
-	color = "#d9c9b0"
-	},
-/area/rogue/indoors)
 "txF" = (
 /obj/structure/rack/rogue/shelf/biggest,
 /obj/item/clothing/mask/cigarette/rollie/nicotine{
@@ -28774,6 +29082,20 @@
 	dir = 1
 	},
 /obj/effect/landmark/latejoin,
+/turf/open/floor/rogue/ruinedwood/turned{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
+"tWK" = (
+/obj/structure/table/wood/poor,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -7;
+	pixel_y = -2
+	},
+/obj/item/candle/yellow/lit{
+	pixel_x = 7;
+	pixel_y = 3
+	},
 /turf/open/floor/rogue/ruinedwood/turned{
 	color = "#d9c9b0"
 	},
@@ -30431,6 +30753,18 @@
 /obj/effect/decal/cleanable/blood/tracks,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
+"vgq" = (
+/obj/structure/fluff/walldeco{
+	name = "steam pipe";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 6;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark/slitted,
+/area/rogue/indoors)
 "vgw" = (
 /obj/structure/fluff/clodpile,
 /turf/open/floor/rogue/ruinedwood/turned{
@@ -32778,6 +33112,21 @@
 /obj/item/book/rogue/necra,
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/warden)
+"wWI" = (
+/obj/structure/fluff/walldeco{
+	name = "bath inlet";
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "pipe";
+	dir = 9;
+	pixel_x = 0;
+	pixel_y = 0;
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/stonebrick{
+	color = "#e0b7af";
+	max_integrity = 1800
+	},
+/area/rogue/indoors)
 "wXS" = (
 /obj/structure/flora/newbranch{
 	dir = 1
@@ -50050,7 +50399,7 @@ tQg
 nio
 tOD
 nio
-nio
+bLI
 nio
 nio
 nio
@@ -50244,8 +50593,8 @@ oSe
 xQt
 oSe
 bdG
-nio
-bZV
+ovw
+kUN
 asj
 nio
 xfY
@@ -51020,8 +51369,8 @@ hpF
 koM
 ksv
 iUJ
-nio
-aqd
+wWI
+bUq
 bPD
 nio
 xfY
@@ -51214,7 +51563,7 @@ rRJ
 aSa
 ksv
 rne
-nio
+bLI
 nio
 nio
 nio
@@ -57644,7 +57993,7 @@ sBu
 uBd
 sBu
 wfZ
-txr
+tWK
 tWF
 xBC
 xYj
@@ -82287,7 +82636,7 @@ ghH
 ghH
 fhO
 xYj
-xYj
+dKJ
 xYj
 nbN
 xYj
@@ -82475,7 +82824,7 @@ tVv
 ghH
 ghH
 ghH
-ghH
+dTJ
 ghH
 ghH
 gem
@@ -82660,8 +83009,8 @@ dZz
 dZz
 iTU
 bwy
-nJD
-ghH
+qEs
+csP
 ghH
 ghH
 dpL
@@ -82849,10 +83198,10 @@ dZz
 dZz
 dZz
 dZz
-dZz
-dZz
-dZz
-mjl
+jpF
+mMA
+cWo
+rAZ
 bbF
 uWb
 ghH
@@ -83048,8 +83397,8 @@ dZz
 dZz
 bpv
 kqK
-agk
-ghH
+ine
+csP
 ghH
 ghH
 dpL
@@ -83451,7 +83800,7 @@ ghH
 ghH
 fhO
 xYj
-xYj
+dKJ
 xYj
 nbN
 xYj
@@ -93506,7 +93855,7 @@ ukR
 ukR
 ukR
 ukR
-dwU
+gkp
 oAT
 gcU
 aiY
@@ -107318,7 +107667,7 @@ wdI
 ghH
 ixv
 gEO
-gEO
+jJV
 dZz
 dZz
 dZz
@@ -108094,7 +108443,7 @@ ghH
 ghH
 ixv
 gEO
-gEO
+jJV
 dZz
 dZz
 dZz
@@ -122799,8 +123148,8 @@ eWy
 kqA
 dNX
 kqA
-gcU
-bod
+dSt
+sqY
 oRy
 bod
 sIp
@@ -122993,7 +123342,7 @@ seQ
 mzt
 mzt
 mzt
-eRt
+vgq
 ngf
 iJu
 hml
@@ -155504,7 +155853,7 @@ cqS
 aQS
 bIW
 ouG
-tZl
+fGV
 xxz
 esl
 fux
@@ -155895,7 +156244,7 @@ spY
 tZl
 xxz
 tsQ
-mhB
+dvw
 aLC
 koX
 koX
@@ -156280,7 +156629,7 @@ aQS
 aQS
 bIW
 uVq
-tZl
+fGV
 xxz
 jjV
 esl

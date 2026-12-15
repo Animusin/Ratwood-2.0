@@ -74,18 +74,6 @@
 /obj/structure/roguewindow/stained/silver,
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/tomb/indoors/royal)
-"aX" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/tile/checker,
-/area/rogue/under/tomb/indoors)
 "bg" = (
 /obj/structure/bars/pipe{
 	dir = 1;
@@ -167,6 +155,11 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/under/tomb/indoors/royal)
+"cb" = (
+/obj/structure/fermentation_keg/random/beer,
+/obj/item/reagent_containers/glass/cup/wooden,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors)
 "cf" = (
 /obj/item/soap,
 /turf/open/transparent/openspace,
@@ -279,18 +272,6 @@
 /obj/structure/chair/bench/coucha/r,
 /turf/open/floor/carpet/red,
 /area/rogue/under/tomb/indoors)
-"dK" = (
-/obj/structure/table/wood/crafted,
-/obj/item/cooking/platter/copper{
-	pixel_x = 0;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = 6;
-	pixel_y = 8
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/tomb/indoors)
 "dP" = (
 /obj/structure/fermentation_keg/water,
 /turf/open/floor/rogue/cobble,
@@ -367,6 +348,10 @@
 	pixel_y = 8
 	},
 /turf/open/floor/rogue/tile/masonic/spiral,
+/area/rogue/under/tomb/indoors)
+"eS" = (
+/obj/item/cooking/platter/copper,
+/turf/open/floor/rogue/tile/checker,
 /area/rogue/under/tomb/indoors)
 "eU" = (
 /obj/structure/fluff/railing/fence{
@@ -533,6 +518,10 @@
 /obj/effect/spawner/lootdrop/potion_stats,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/under/tomb/indoors)
+"gX" = (
+/obj/structure/table/wood/crafted,
+/turf/open/floor/rogue/twig,
+/area/rogue/under/tomb/indoors)
 "gZ" = (
 /obj/effect/decal/cleanable/sigil/W,
 /obj/effect/decal/cleanable/blood,
@@ -609,6 +598,11 @@
 /obj/structure/trap/wall_projectile,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/tomb/indoors)
+"hP" = (
+/obj/structure/ladder,
+/obj/structure/ladder,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/tomb/cave)
 "hT" = (
 /obj/structure/bookcase/random,
 /turf/open/floor/rogue/tile/masonic/spiral,
@@ -834,18 +828,6 @@
 /obj/effect/decal/cleanable/blood/gibs/torso,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/tomb)
-"kC" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/tile/checker,
-/area/rogue/under/tomb/indoors)
 "kG" = (
 /obj/structure/trap/shock,
 /turf/open/floor/rogue/hexstone,
@@ -907,6 +889,11 @@
 /obj/item/clothing/suit/roguetown/shirt/robe/courtmage,
 /turf/open/floor/rogue/tile/masonic/single,
 /area/rogue/under/tomb/indoors/magic)
+"lj" = (
+/obj/item/chair/stool/bar/rogue,
+/obj/item/reagent_containers/glass/cup/wooden,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors)
 "ll" = (
 /obj/machinery/light/rogue/candle/blue,
 /turf/closed/wall/mineral/rogue/pipe,
@@ -1007,6 +994,10 @@
 /obj/machinery/light/rogue/candle/blue,
 /turf/open/transparent/openspace,
 /area/rogue/under/tomb)
+"mj" = (
+/obj/item/cooking/platter/copper,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors)
 "mk" = (
 /obj/structure/table/wood,
 /turf/open/floor/rogue/tile/masonic/spiral,
@@ -1047,6 +1038,13 @@
 "mt" = (
 /mob/living/carbon/human/species/skeleton/npc/mediumspread,
 /turf/open/floor/carpet/royalblack,
+/area/rogue/under/tomb/indoors)
+"mw" = (
+/obj/item/reagent_containers/glass/cup/wooden,
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors)
 "my" = (
 /obj/structure/ladder,
@@ -1412,6 +1410,11 @@
 /obj/structure/bookcase/random,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/tomb/indoors)
+"qZ" = (
+/obj/structure/fermentation_keg/random/water,
+/obj/item/reagent_containers/glass/cup,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors)
 "rb" = (
 /obj/structure/bars/pipe{
 	dir = 4;
@@ -1446,10 +1449,6 @@
 "rp" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/tile/masonic/spiral,
-/area/rogue/under/tomb/indoors)
-"rr" = (
-/obj/structure/table/wood,
-/turf/open/floor/rogue/tile/checker,
 /area/rogue/under/tomb/indoors)
 "rv" = (
 /obj/structure/fluff/railing/border,
@@ -1678,20 +1677,18 @@
 /obj/structure/fermentation_keg,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors)
-"uX" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 1;
-	pixel_y = 2
-	},
-/turf/open/floor/rogue/tile/checker,
-/area/rogue/under/tomb/indoors)
 "uY" = (
 /turf/open/floor/rogue/carpet/lord/right,
 /area/rogue/under/tomb/indoors/royal)
 "vd" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/carpet/red,
+/area/rogue/under/tomb/indoors)
+"vg" = (
+/obj/structure/table/wood/crafted,
+/obj/item/cooking/platter/copper,
+/obj/item/reagent_containers/glass/cup/wooden,
+/turf/open/floor/rogue/tile/checker,
 /area/rogue/under/tomb/indoors)
 "vj" = (
 /obj/structure/bookcase/random/nonfiction,
@@ -1939,18 +1936,6 @@
 /mob/living/carbon/human/species/orc/npc/footsoldier,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/under/tomb/indoors)
-"xS" = (
-/obj/structure/table/wood/crafted,
-/obj/item/cooking/platter/copper{
-	pixel_x = 0;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = -6;
-	pixel_y = 8
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/tomb/indoors)
 "xU" = (
 /obj/structure/bars/pipe{
 	dir = 10
@@ -2044,6 +2029,10 @@
 	},
 /turf/open/floor/rogue/tile/masonic/spiral,
 /area/rogue/under/tomb/indoors)
+"yM" = (
+/obj/structure/table/wood/crafted,
+/turf/open/floor/rogue/tile/checker,
+/area/rogue/under/tomb/indoors)
 "yN" = (
 /mob/living/carbon/human/species/goblin/npc/ambush,
 /turf/open/floor/rogue/twig,
@@ -2093,14 +2082,6 @@
 /obj/structure/rack/rogue/shelf/biggest,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/misc,
 /turf/open/floor/rogue/hexstone,
-/area/rogue/under/tomb/indoors)
-"zy" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 1;
-	pixel_y = 2
-	},
-/turf/open/floor/rogue/twig,
 /area/rogue/under/tomb/indoors)
 "zF" = (
 /obj/structure/fluff/walldeco/rpainting/forest{
@@ -2770,18 +2751,6 @@
 /obj/structure/roguerock,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/tomb)
-"Ha" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/tomb/indoors)
 "Hb" = (
 /obj/structure/stairs/stone,
 /turf/open/floor/rogue/cobble,
@@ -2838,10 +2807,6 @@
 	redstone_id = "FireGate2"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/tomb/indoors)
-"Ht" = (
-/obj/structure/table/wood/crafted,
-/turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors)
 "Hu" = (
 /obj/item/natural/rock,
@@ -2977,6 +2942,10 @@
 /obj/item/roguestatue/gold/loot,
 /turf/open/floor/rogue/ruinedwood/chevron,
 /area/rogue/under/tomb/indoors)
+"IK" = (
+/obj/item/reagent_containers/glass/cup/wooden,
+/turf/open/floor/rogue/twig,
+/area/rogue/under/tomb/indoors)
 "IR" = (
 /obj/structure/fluff/railing/border{
 	dir = 8
@@ -3001,18 +2970,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/tomb/wilds)
-"Jg" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/twig,
-/area/rogue/under/tomb/indoors)
 "Jq" = (
 /obj/structure/fluff/nest,
 /obj/item/natural/rock,
@@ -3054,6 +3011,12 @@
 "JW" = (
 /obj/structure/chair/bench/coucha,
 /turf/open/floor/carpet/red,
+/area/rogue/under/tomb/indoors)
+"Kb" = (
+/obj/item/cooking/platter/copper,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors)
 "Kf" = (
 /obj/structure/fermentation_keg/random/water,
@@ -3237,6 +3200,11 @@
 	},
 /turf/closed/wall/mineral/rogue/decostone,
 /area/rogue/under/tomb/indoors)
+"MJ" = (
+/obj/item/cooking/platter/copper,
+/obj/effect/decal/cleanable/blood,
+/turf/open/floor/rogue/tile/checker,
+/area/rogue/under/tomb/indoors)
 "MP" = (
 /obj/effect/decal/cleanable/sigil/E,
 /turf/open/floor/rogue/tile/masonic/single,
@@ -3252,18 +3220,6 @@
 	},
 /obj/item/natural/rock,
 /turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/tomb/indoors)
-"Nd" = (
-/obj/structure/table/wood/crafted,
-/obj/item/cooking/platter/copper{
-	pixel_x = 0;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 6;
-	pixel_y = 8
-	},
-/turf/open/floor/rogue/tile/checker,
 /area/rogue/under/tomb/indoors)
 "Ne" = (
 /obj/structure/stairs{
@@ -3380,6 +3336,10 @@
 /obj/structure/chair/bench/coucha/r,
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/under/tomb/indoors/royal)
+"OD" = (
+/obj/item/reagent_containers/glass/cup/wooden,
+/turf/open/floor/rogue/tile/checker,
+/area/rogue/under/tomb/indoors)
 "OI" = (
 /mob/living/carbon/human/species/goblin/cave,
 /turf/open/floor/rogue/herringbone,
@@ -3425,6 +3385,11 @@
 "Ph" = (
 /obj/structure/stairs/stone,
 /turf/open/floor/rogue/herringbone,
+/area/rogue/under/tomb/indoors)
+"Pk" = (
+/obj/structure/table/wood/crafted,
+/obj/item/reagent_containers/glass/cup,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors)
 "Po" = (
 /mob/living/carbon/human/species/goblin/npc/ambush/cave,
@@ -3477,18 +3442,6 @@
 	},
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/under/tomb/indoors/royal)
-"PF" = (
-/obj/structure/table/wood/crafted,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/tomb/indoors)
 "PH" = (
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/under/tomb)
@@ -3496,6 +3449,10 @@
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
 /area/rogue/under/tomb/indoors/royal)
+"PN" = (
+/obj/item/reagent_containers/glass/cup,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors)
 "PO" = (
 /obj/item/natural/stone{
 	desc = "A stone with carved in eyes and a smile... seems friendly.";
@@ -3512,6 +3469,11 @@
 /mob/living/carbon/human/species/orc/npc/marauder,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/tomb)
+"PY" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/glass/cup,
+/turf/open/floor/rogue/tile/checker,
+/area/rogue/under/tomb/indoors)
 "PZ" = (
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
@@ -3632,6 +3594,10 @@
 /mob/living/carbon/human/species/orc/npc/marauder,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/tomb/wilds)
+"Rv" = (
+/obj/item/reagent_containers/glass/cup,
+/turf/open/floor/rogue/tile/checker,
+/area/rogue/under/tomb/indoors)
 "Rx" = (
 /obj/structure/fluff/railing/border{
 	dir = 10
@@ -4022,18 +3988,6 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/tomb/wilds)
-"VI" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/reagent_containers/glass/cup{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/tile/checker,
-/area/rogue/under/tomb/indoors)
 "VJ" = (
 /obj/structure/chair/bench/coucha,
 /turf/open/floor/rogue/churchmarble,
@@ -4709,10 +4663,10 @@ Xf
 LX
 rk
 lO
-lO
+cb
 uV
 Ie
-Ie
+PN
 Ie
 Ie
 Ie
@@ -4785,7 +4739,7 @@ NI
 Ie
 Ie
 Ie
-uX
+yM
 LD
 xH
 rk
@@ -4856,8 +4810,8 @@ uV
 uV
 Va
 Ie
-kC
-Nd
+yM
+yM
 YQ
 YQ
 wn
@@ -4928,7 +4882,7 @@ uV
 uV
 Ie
 Ie
-LD
+vg
 YQ
 EB
 YQ
@@ -5000,10 +4954,10 @@ tZ
 Ie
 Ie
 Ie
-aX
+yM
 YQ
-YQ
-YQ
+eS
+OD
 wn
 CZ
 zc
@@ -5068,12 +5022,12 @@ Xf
 (11,1,1) = {"
 LX
 rk
-hA
+qZ
 uV
 Ie
 Ie
 YQ
-YQ
+Rv
 Om
 Om
 wn
@@ -5702,7 +5656,7 @@ hj
 hj
 hj
 hj
-hj
+IK
 hj
 wL
 Zb
@@ -5774,7 +5728,7 @@ hj
 xQ
 hj
 hj
-zy
+gX
 hj
 wL
 Zb
@@ -5843,10 +5797,10 @@ On
 wL
 dd
 wZ
-zy
+gX
 hj
-hj
-Jg
+IK
+gX
 hj
 wL
 Zb
@@ -5914,12 +5868,12 @@ qs
 TF
 wL
 Kf
+IK
 hj
 hj
 hj
 hj
-hj
-hj
+IK
 wL
 Zb
 LJ
@@ -7301,12 +7255,12 @@ Xf
 LX
 rk
 ET
-VI
-YQ
+PY
+Rv
 Xr
 vD
 Ie
-Ha
+Pk
 NQ
 rk
 Ea
@@ -7378,7 +7332,7 @@ wG
 Pc
 UN
 hg
-UN
+lj
 UN
 rk
 Dp
@@ -7447,11 +7401,11 @@ wn
 nE
 mD
 YQ
-xS
+Pk
 vD
 Ie
 Ie
-TN
+Kb
 gv
 eF
 CC
@@ -7516,7 +7470,7 @@ Xf
 (45,1,1) = {"
 LX
 wn
-wG
+MJ
 wG
 tH
 tH
@@ -7589,13 +7543,13 @@ Xf
 LX
 wn
 Ie
-dK
+Pk
 Uo
 UN
 Ie
 wJ
 kp
-kp
+mw
 rk
 Dp
 fJ
@@ -7663,7 +7617,7 @@ wn
 cP
 vD
 UN
-Ie
+mj
 vD
 UN
 rk
@@ -7736,8 +7690,8 @@ dq
 hA
 gl
 rV
-xS
-PF
+Pk
+tH
 wn
 wn
 rk
@@ -9814,7 +9768,7 @@ lw
 lw
 Xf
 Xf
-YK
+hP
 Mn
 Mn
 "}
@@ -11382,7 +11336,7 @@ Xf
 Xf
 Xf
 Mn
-YK
+hP
 Xf
 Xf
 Xf

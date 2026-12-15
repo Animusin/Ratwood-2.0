@@ -213,21 +213,12 @@ def compare(pre, post, out):
                 print("  Reviewed Hamlet groups and 52-job equal-priority ordering")
                 continue
             failures.append(f"Review rule change in {path}")
-    # The southernmost dream marker originally had eleven safe tiles for
-    # a thirteen-member Gronn party. Accept only the reviewed one-tile move
-    # with identical floor, area, direction and marker attributes.
-    old_seat = [r for r in pre if r["type"] == DREAM and (r["x"], r["y"]) == (13, 7)]
-    new_seat = [r for r in post if r["type"] == DREAM and (r["x"], r["y"]) == (12, 8)]
-    moved = (len(old_seat) == len(new_seat) == 1
-             and {**old_seat[0], "x": 12, "y": 8} == new_seat[0])
     fields = MAP_FIELDS[:7]
     before, after = (Counter(tuple(r[k] for k in fields) for r in rows) for rows in [pre, post])
     deltas = []
     for action, changes in [("missing", before - after), ("new", after - before)]:
         for row in sorted(changes.elements()):
             deltas.append({"change": action, **dict(zip(fields, row))})
-            if moved and row == tuple((old_seat if action == "missing" else new_seat)[0][k] for k in fields):
-                continue
             if row[4] in ("start", "landmark", "portal", "npc"):
                 failures.append(f"Review {action} spawn or route {row}")
     output(out / "changes.csv", ["change", *fields], deltas)
@@ -342,6 +333,13 @@ def main():
                         help="also compare spawntest.jsonl files from the isolated server runs")
     args = parser.parse_args()
     base = git("rev-parse", "--verify", f"{args.baseline}^{{commit}}").decode().strip()
+    # The production pass owns only the town and the forest. A spawn-only
+    # comparison would miss furniture or wall edits in shared locations.
+    for name in ("advspawnhamlet", "banditmountain", "vl_manor", "lichlair", "wretchfort"):
+        for suffix in ("dmm", "json"):
+            path = f"_maps/map_files/otherz/{name}.{suffix}"
+            if git("hash-object", path).strip() != git("rev-parse", f"{base}:{path}").strip():
+                raise SystemExit(f"Outside Hamlet town/forest scope: {path}")
     print("Baseline", base)
     pre = snapshot(base, args.out / "pre")
     print("Worktree")

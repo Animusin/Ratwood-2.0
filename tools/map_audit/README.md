@@ -318,13 +318,6 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   ladder links from the city through the arrival hall. It also pulls
   the washbin aside and walks a character through the concealed camp
   passage both ways. Run it in an empty disposable Hamlet world.
-  For deterministic coverage of all three SteamCastle shafts, prepare
-  that world's copied maps before startup with
-  `python tools/map_audit/prepare_hamlet_gallery.py "$world" --steam`.
-  Require three `CAMP SteamCastle` round trips in this mode and
-  `CAMP complete errors=0`. Use `--steam --camera` in a separate fresh
-  camera world to capture both ends of all three ladders and the tables
-  in the southern tent, kitchen and dining room.
 * `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
   each affected procedural room and moves test characters between floors.
   To reserve space in this test world only, omit directional helpers in

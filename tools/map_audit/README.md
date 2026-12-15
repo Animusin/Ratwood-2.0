@@ -562,9 +562,9 @@ describe that run only.
 
 To exercise the three forest levels, append
 `#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
-Hamlet DME and launch it alone offline without `photos.json`. Expect twelve
+Hamlet DME and launch it alone offline without `photos.json`. Expect fifteen
 `GROVE` successes, two `GROVE caravan` lines with `party=3 returned=1`,
-two with `party=5 returned=1` at the bridge and dyehouse,
+three with `party=5 returned=1` at the bridge, dyehouse and church,
 and `GROVE complete errors=0`. The test climbs to the bed, retrieves cloth,
 visits the tower cache, takes the outpost key, relocks the cell and toggles
 all four paired-lever walls from both sides. At the river observatory it
@@ -577,9 +577,16 @@ between them and opens the laundry hamper. It walks the eastern scriptorium with
 the choir grille closed, opens the grille at the south winch, crosses in both
 directions and closes it from the desk. At the bridge it takes the toll coin,
 uses the freight winch and walks out through the ruined tollhouse. A visitor
-from the road can also turn back when the gate is down. Each caravan walks from the surface to
-the main caves and back through the same forest stairs. Combat difficulty
-still needs a playtest.
+from the road can also turn back when the gate is down.
+
+At the church, `knell` walks to the pier and back, tests the bell cooldown,
+a wrong sequence and a 30-second lapse, then plays the full sequence,
+retrieves the amulet and tests the inside lever. `crypt` crosses both pairs
+of grilles from both sides. `steward` takes the key from a drawer, walks to
+the nave, unlocks and relocks the treasure chest and walks back. Each
+caravan returns up the same forest stairs. The church caravan turns around
+at the first grille (15, 96) while the other groups reach the public caves.
+Combat difficulty still needs a playtest.
 
 For matching bridge and cloister shots use the following station-relative
 `photos.json` in a fresh camera world. The entrances are on local forest

@@ -222,9 +222,27 @@ def audit_rewards(tiles):
         control = at(pos, "/obj/structure/" + part)
         require(control.variables.get("redstone_id", "").strip('"') == "rhhamlet_choir",
                 f"Wrong choir circuit at {pos}")
+    # Approach the crypt from the west bank. Neither paired gate may be skipped.
+    landing = (10, 107)
+    for gates, target, accessible in (
+        (set(), (15, 96), True),
+        (set(), (17, 96), False),
+        ({(16, 96)}, (19, 96), True),
+        ({(16, 96)}, (21, 96), False),
+        ({(16, 96), (20, 96)}, (21, 96), True),
+    ):
+        require((target in flood(walkable | gates, {landing})) == accessible,
+                f"Check crypt gate route to {target} with {gates}")
+    at((16, 107), "/obj/structure/closet/crate/chest/wicker")
+    at((16, 107), "/obj/item/clothing/neck/roguetown/psicross/abyssor")
+    at((14, 108), "/obj/structure/lever")
+    at((13, 107), "/obj/effect/mapping_helpers/secret_door_creator")
+    for x, bell in enumerate(("ferry", "mason", "keeper"), start=8):
+        at((x, 109), "/obj/structure/table/finestone")
+        at((x, 109), "/obj/structure/bell_common/hamlet/" + bell)
     for x, net in ((16, "cryptdungeon4"), (20, "cryptdungeon3")):
         require((x + 1, 96) in walkable and (x - 1, 96) in walkable, f"Blocked crypt gate at {x}")
-        for pos, part in (((x, 96), "bars/passage"), ((x - 1, 95), "lever"), ((x + 1, 95), "lever")):
+        for pos, part in (((x, 96), "bars/passage"), ((x, 97), "bars/passage"), ((x - 1, 95), "lever"), ((x + 1, 95), "lever")):
             control = at(pos, "/obj/structure/" + part)
             require(control.variables.get("redstone_id", "").strip('"') == net, f"Broken {net} at {pos}")
 
@@ -251,6 +269,12 @@ def audit_forest_rooms(tiles):
                         and tiles[mount].atoms[-2].path.startswith("/turf/closed/"),
                         f"Floating wall candle at {p} facing {mount}")
 
+    for x, y, epitaph in ((10, 99, "I. The ferryman."), (14, 101, "II. The keeper."), (14, 99, "III. The mason.")):
+        tile = tiles[x, y, 2]
+        marker = atom(tile, "/obj/structure/gravemarker")
+        require(marker and marker.variables.get("wrotesign", "").strip('"').startswith(epitaph)
+                and tile.atoms[-1].path == "/area/rogue/under/dungeon/sunkenchurch",
+                f"Check bell clue at {(x, y, 2)}")
     for pos, item, count in (
         ((75, 108, 2), "reagent_containers/glass/cup/wooden/crafted", 2),
         ((113, 89, 1), "roguecoin/gold/pile", 1),
@@ -272,6 +296,13 @@ def audit_forest_rooms(tiles):
         ((122, 76, 1), "paper/scroll", 1),
         ((119, 91, 1), "paper/scroll", 1),
         ((120, 91, 1), "paper/scroll", 1),
+        ((13, 107, 2), "paper/scroll", 1),
+        ((7, 109, 1), "paper/scroll", 1),
+        ((15, 109, 1), "paper/scroll", 1),
+        ((17, 94, 1), "paper/scroll", 1),
+        ((26, 121, 1), "paper/scroll", 1),
+        ((30, 121, 1), "paper/scroll", 1),
+        ((42, 118, 1), "paper/scroll", 1),
     ):
         objects = [a for a in tiles[pos].atoms if a.path == "/obj/item/" + item]
         require(atom(tiles[pos], "/obj/structure/table/") and len(objects) == count,
@@ -337,9 +368,10 @@ def audit(map_path: Path) -> None:
     reliquary = {(x, y) for x in range(109, 113) for y in (58, 59)}
     observatory = {(x, y) for y, start, end in ((14, 76, 78), (15, 75, 78), (16, 75, 78), (17, 76, 77))
                    for x in range(start, end + 1)}
-    hidden = reliquary | observatory
+    vestry = {(x, y) for x in range(14, 17) for y in range(106, 110)}
+    hidden = reliquary | observatory | vestry
     require(open_cells - reachable == hidden, "Unexpected sealed room or bypass in the forest")
-    for wall, chamber in (((113, 59), reliquary), ((74, 15), observatory)):
+    for wall, chamber in (((113, 59), reliquary), ((74, 15), observatory), ((13, 107), vestry)):
         require(flood(open_cells | {wall}, {(73, 104)}) & hidden == chamber, f"Bad secret entrance at {wall}")
 
     seal = atom(get(74, 15), "/obj/effect/mapping_helpers/secret_door_creator")
@@ -369,7 +401,9 @@ def audit(map_path: Path) -> None:
         scroll = atom(get(x, y), "/obj/item/paper/scroll")
         require(scroll and clue in scroll.variables.get("info", "") and atom(get(x, y), "/obj/structure/table"),
                 f"Missing tabletop clue at {(x, y)}")
-    for x, y in ((24, 80), (24, 81), (24, 82), (24, 83), (24, 84), (109, 59), (110, 59), (111, 59)):
+    queues = [(24, y) for y in range(80, 85)] + [(x, 59) for x in range(109, 112)]
+    queues.extend((12, y) for y in range(102, 107))
+    for x, y in queues:
         require(len(get(x, y, 2).atoms) == 2 and turf(x, y, 2).startswith("/turf/open/floor/")
                 and turf(x, y, 2) not in GENERATOR_TURFS,
                 f"Forest party cannot queue at {(x, y)}")
@@ -411,7 +445,8 @@ def audit(map_path: Path) -> None:
                 stair_pairs.append((x, y, z, x + dx, y + dy, z + 1))
     new_stairs = {(17, 76, 1, 18, 76, 2), (22, 80, 1, 23, 80, 2), (107, 59, 1, 108, 59, 2)}
     new_stairs.update({(67, 16, 1, 67, 15, 2), (70, 12, 2, 70, 13, 3), (104, 92, 1, 105, 92, 2)})
-    require(len(stair_pairs) == 15 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
+    new_stairs.add((11, 107, 1, 12, 107, 2))
+    require(len(stair_pairs) == 16 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
 
     for name, (bounds, expected_area, expected_mobs, expected_loot, expected_keys) in MODULES.items():
         x1, y1, x2, y2 = bounds
@@ -432,7 +467,7 @@ def audit(map_path: Path) -> None:
                         vertical.append((x, y, candidate.path))
         require(counts["area"] > 0, f"{name} area is missing")
         require((counts["mobs"], counts["loot"], counts["keys"]) == (expected_mobs, expected_loot, expected_keys), f"{name} population mismatch: {dict(counts)}")
-        step = "/obj/structure/stairs/stone" if name in ("Wizard Tower", "Drow Outpost") else "/obj/structure/stairs"
+        step = "/obj/structure/stairs/stone" if name in ("Wizard Tower", "Drow Outpost", "Sunken Church") else "/obj/structure/stairs"
         expected = [(x, y, step) for x, y, z, _, _, _ in new_stairs
                     if z == 1 and x1 <= x <= x2 and y1 <= y <= y2]
         require(sorted(vertical) == sorted(expected), f"{name} has unpaired vertical atoms: {vertical}")
@@ -502,7 +537,7 @@ def audit(map_path: Path) -> None:
     for x in range(32, 36):
         require(turf(x, 85, 3) == turf(32, 85, 3) != OPENSPACE, f"broken forest bridge at x={x}")
     require(tree_count == 2928, f"surface tree count changed: {tree_count}")
-    require(openspace_count == 13390, f"canopy openspace count changed: {openspace_count}")
+    require(openspace_count == 13352, f"canopy openspace count changed: {openspace_count}")
 
     print(f"OK {map_path}")
     print(f"  connected_open_cells={len(reachable)} hidden={len(hidden)} protected_route_cells={len(routes)} stair_pairs={len(stair_pairs)}")

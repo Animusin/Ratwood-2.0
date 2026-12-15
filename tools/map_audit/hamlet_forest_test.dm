@@ -252,6 +252,103 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	sleep(16)
 	return gate.density && walk_path(H,approach,TRUE) && get_turf(H) == start && payment.loc == H
 
+// Ring a wrong peal and then the funeral peal. Leave with the offering.
+/datum/controller/subsystem/hamlet_forest_test/proc/knell(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/landing = list(SOUTH,SOUTH,EAST,EAST,NORTH,EAST,EAST,EAST,EAST,EAST,EAST,SOUTH,SOUTH,EAST,EAST)
+	if(!walk_path(H,landing) || H.x != 22 || H.y != 103 || !walk_path(H,landing,TRUE) || get_turf(H) != start)
+		return FALSE
+	var/list/entry = list(NORTH,WEST,WEST,WEST,NORTH)
+	if(!at_scroll(H,13,107) || !walk_path(H,entry) || H.z != start.z-1)
+		return FALSE
+	var/obj/structure/bell_common/hamlet/ferry/ferry = locate() in locate(8,109,H.z)
+	var/obj/structure/bell_common/hamlet/mason/mason = locate() in locate(9,109,H.z)
+	var/obj/structure/bell_common/hamlet/keeper/keeper = locate() in locate(10,109,H.z)
+	var/obj/structure/secret_wall_controller/panel = locate() in locate(13,107,H.z)
+	var/obj/structure/lever/release = locate() in locate(14,108,H.z)
+	if(!ferry || !keeper || !mason || !panel || panel.is_open || !release)
+		return FALSE
+	ferry.attack_hand(H)
+	ferry.attack_hand(H)
+	if(ferry.matched != 1)
+		return FALSE
+	mason.attack_hand(H)
+	sleep(16)
+	if(ferry.matched || panel.is_open)
+		return FALSE
+	// A stale partial solution must not count towards the next visit.
+	ferry.attack_hand(H)
+	ferry.last_note = world.time - 31 SECONDS
+	keeper.attack_hand(H)
+	if(ferry.matched)
+		return FALSE
+	sleep(16)
+	for(var/obj/structure/bell_common/hamlet/bell in list(ferry,keeper,mason,ferry))
+		bell.attack_hand(H)
+		sleep(6)
+	sleep(16)
+	var/list/crossing = list(EAST,EAST,EAST,SOUTH,EAST,EAST,EAST)
+	if(!panel.is_open || !walk_path(H,crossing))
+		return FALSE
+	var/obj/item/shell = open_and_take(H,16,107,/obj/item/clothing/neck/roguetown/psicross/abyssor)
+	if(!shell || !H.Adjacent(release))
+		return FALSE
+	for(var/n in 1 to 2)
+		release.attack_hand(H)
+		sleep(16)
+		if(panel.is_open != (n == 2))
+			return FALSE
+	return walk_path(H,crossing,TRUE) && walk_path(H,entry,TRUE) && get_turf(H) == start && shell.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/crypt(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	for(var/dir in list(EAST,WEST))
+		for(var/x in (dir == EAST ? list(16,20) : list(20,16)))
+			var/obj/structure/bars/passage/A = locate() in locate(x,96,H.z)
+			var/obj/structure/bars/passage/B = locate() in locate(x,97,H.z)
+			var/obj/structure/lever/front = locate() in locate(H.x,95,H.z)
+			if(!A?.density || !B?.density || !front || !H.Adjacent(front))
+				return FALSE
+			front.attack_hand(H)
+			sleep(16)
+			if(A.density || B.density || !walk_path(H,list(dir,dir)))
+				return FALSE
+			var/obj/structure/lever/back = locate() in locate(H.x,95,H.z)
+			if(!back || !H.Adjacent(back))
+				return FALSE
+			back.attack_hand(H)
+			sleep(16)
+			if(!A.density || !B.density)
+				return FALSE
+			if(x == (dir == EAST ? 16 : 20))
+				if(!walk_path(H,list(dir,dir)))
+					return FALSE
+	return get_turf(H) == start
+
+/datum/controller/subsystem/hamlet_forest_test/proc/steward(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/obj/item/roguekey/key = open_and_take(H,25,111,/obj/item/roguekey)
+	var/obj/structure/mineral_door/door = locate() in locate(25,109,H.z)
+	if(!key || !door || !H.Adjacent(door))
+		return FALSE
+	H.myPath = list(get_turf(door))
+	door.attack_hand(H)
+	sleep(5)
+	var/list/route = list(SOUTH,SOUTH,SOUTH,SOUTH,EAST)
+	for(var/n in 1 to 9)
+		route += SOUTH
+	route += list(EAST,EAST,EAST,EAST,SOUTH,SOUTH,EAST,EAST,EAST)
+	if(!door.door_opened || !walk_path(H,route))
+		return FALSE
+	var/obj/structure/closet/crate/chest/C = locate() in locate(33,94,H.z)
+	if(!C?.locked || !H.Adjacent(C) || !length(C.contents))
+		return FALSE
+	C.trykeylock(key,H)
+	if(C.locked || !C.open(H) || !C.close(H))
+		return FALSE
+	C.trykeylock(key,H)
+	return C.locked && walk_path(H,route,TRUE) && get_turf(H) == start && key.loc == H
+
 // Start on the forest road. Walk the group in single file through
 // the stairs and out to the public cave, then reverse the order to return.
 /datum/controller/subsystem/hamlet_forest_test/proc/caravan(site, party_size)
@@ -278,6 +375,15 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			for(var/i in 1 to 6)
 				route += SOUTH
 			route += list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,SOUTH)
+		if("church")
+			approach = NORTH
+			spot = locate(12,106,cave+1)
+			exit_tile = locate(15,96,cave)
+			route = list(NORTH,WEST,WEST,WEST,WEST,WEST)
+			for(var/i in 1 to 11)
+				route += SOUTH
+			for(var/i in 1 to 8)
+				route += EAST
 		if("dyehouse")
 			approach = EAST
 			spot = locate(106,89,cave+1)
@@ -350,7 +456,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("knell",12,106,cave+1),list("crypt",15,96,cave),list("steward",25,110,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -365,6 +471,12 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = observatory(H)
 			if("outpost")
 				success = outpost(H)
+			if("knell")
+				success = knell(H)
+			if("crypt")
+				success = crypt(H)
+			if("steward")
+				success = steward(H)
 			if("dyehouse")
 				success = dyehouse(H)
 			if("quarters")
@@ -385,7 +497,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(!success)
 			errors++
 		qdel(H)
-	for(var/list/trip as anything in list(list("bridge",3),list("cloister",3),list("bridge",5),list("dyehouse",5)))
+	for(var/list/trip as anything in list(list("bridge",3),list("cloister",3),list("bridge",5),list("dyehouse",5),list("church",5)))
 		var/site = trip[1]
 		var/passed = caravan(site,trip[2])
 		log_world("GROVE caravan [site] party=[trip[2]] returned=[passed]")

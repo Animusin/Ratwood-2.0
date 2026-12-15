@@ -53,15 +53,19 @@ DISPLAY = {
     (118, 113, 1): "reagent_containers/powder/salt",
 }
 
-# The normal paper initializer randomizes both offsets even on shared desks.
-PAPERS = {
+# Both paper and rollie initializers scatter items unless a mapper opts out.
+PLACED_OFFSETS = {
     (43, 113, 2): [(1, 2)], (68, 158, 2): [(-6, 7)], (55, 111, 3): [(5, 4)],
     (56, 111, 3): [(-6, 6)], (56, 110, 3): [(-5, -5)], (66, 161, 3): [(-6, 4)],
     (85, 74, 3): [(-6, 1)], (65, 116, 1): [(-7, 7), (-6, -6)],
     (70, 118, 1): [(-6, 3)], (72, 118, 1): [(-6, 3)], (79, 126, 3): [(-6, 3)],
-    (56, 156, 3): [(-6, 3)],
+    (56, 156, 3): [(-6, 3)], (90, 125, 3): [(-8, 0)],
+    (78, 136, 1): [(-9, -3)],
+    (81, 161, 1): [(-7, 6), (-7, -6), (8, -6)],
 }
-PAPER_TYPES = {ITEM + "paper", ITEM + "paper/scroll"}
+OFFSET_TYPES = {ITEM + "paper", ITEM + "paper/scroll"} | {
+    ITEM + "clothing/mask/cigarette/rollie/" + kind for kind in ("nicotine", "cannabis", "mindbreaker")
+}
 
 
 def check_display(pos, paths):
@@ -100,12 +104,12 @@ def loose_stock(area, turf, paths):
 
 def audit_housekeeping(city):
     loose = Counter()
-    for pos, offsets in PAPERS.items():
-        sheets = [a.variables for a in city[pos].atoms if a.path in PAPER_TYPES]
-        placed = [(int(s.get("pixel_x", 0)), int(s.get("pixel_y", 0))) for s in sheets]
-        require(all(s.get("keep_mapped_offset") == "1" for s in sheets)
+    for pos, offsets in PLACED_OFFSETS.items():
+        props = [a.variables for a in city[pos].atoms if a.path in OFFSET_TYPES]
+        placed = [(int(s.get("pixel_x", 0)), int(s.get("pixel_y", 0))) for s in props]
+        require(all(s.get("keep_mapped_offset") == "1" for s in props)
                 and sorted(placed) == sorted(offsets),
-                f"Check paper placement at {pos}")
+                f"Check item placement at {pos}")
     for pos in DISPLAY:
         check_display(pos, [a.path for a in city[pos].atoms])
     for pos in ((50, 149, 1), (52, 149, 1), (52, 147, 1)):
@@ -130,7 +134,7 @@ def audit_loaded_stock(capture):
     loose = Counter()
     pending = set(SUPPLIES)
     displays = set(DISPLAY)
-    papers = set(PAPERS)
+    mapped = set(PLACED_OFFSETS)
     with capture.open("rb") as lines:
         for line in lines:
             if b"/obj/item/" not in line:
@@ -144,19 +148,19 @@ def audit_loaded_stock(capture):
                 check_supply(pos, stored, containers)
                 pending.remove(pos)
             paths = [a["type"] for a in atoms[1:] if "container" not in a]
-            if pos in papers:
-                sheets = [a for a in atoms if a["type"] in PAPER_TYPES and "container" not in a]
-                require(len(sheets) == len(PAPERS[pos]), f"Incorrect paper count at {pos}")
-                if any(s.get("view") for s in sheets):
-                    placed = [tuple(s["view"][3:5]) for s in sheets if s.get("view")]
-                    require(sorted(placed) == sorted(PAPERS[pos]), f"Paper shifted at {pos}")
-                papers.remove(pos)
+            if pos in mapped:
+                props = [a for a in atoms if a["type"] in OFFSET_TYPES and "container" not in a]
+                require(len(props) == len(PLACED_OFFSETS[pos]), f"Incorrect item count at {pos}")
+                if any(s.get("view") for s in props):
+                    placed = [tuple(s["view"][3:5]) for s in props if s.get("view")]
+                    require(sorted(placed) == sorted(PLACED_OFFSETS[pos]), f"Item shifted at {pos}")
+                mapped.remove(pos)
             if pos in displays:
                 check_display(pos, paths)
                 displays.remove(pos)
             for item in loose_stock(area, atoms[0]["type"], paths):
                 loose[(x, y, z), item] += 1
-    require(not papers, f"Missing desk supplies in world capture at {papers}")
+    require(not mapped, f"Missing positioned items in world capture at {mapped}")
     require(not displays, f"Missing worktables in world capture at {displays}")
     require(not pending, f"Missing stock in world capture at {pending}")
     require(not loose, f"Loose stock after initialization: {loose.most_common(12)}")

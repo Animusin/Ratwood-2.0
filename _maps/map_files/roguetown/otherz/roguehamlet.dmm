@@ -2332,11 +2332,12 @@
 "bzD" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/paper/scroll{
-	pixel_x = -6;
-	pixel_y = 3
+	pixel_x = -8;
+	keep_mapped_offset = 1
 	},
 /obj/item/natural/feather{
-	pixel_x = 5
+	pixel_x = 5;
+	pixel_y = 2
 	},
 /turf/open/floor/rogue/church{
 	color = "#ffefd1"
@@ -7592,11 +7593,12 @@
 	desc = "A heavy old key made for the monastery doors.";
 	icon_state = "rustkey";
 	lockid = "monastery";
-	name = "old monastery key"
+	name = "old monastery key";
+	pixel_x = 7;
+	pixel_y = 1
 	},
 /obj/item/clothing/suit/roguetown/shirt/robe/monk{
-	pixel_x = -7;
-	pixel_y = 7
+	pixel_x = -6
 	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under)
@@ -22963,6 +22965,7 @@
 "pWR" = (
 /obj/structure/table/wood/poor,
 /obj/item/clothing/mask/cigarette/rollie/nicotine{
+	keep_mapped_offset = 1;
 	pixel_x = -9;
 	pixel_y = -3
 	},
@@ -27793,6 +27796,7 @@
 "txF" = (
 /obj/structure/rack/rogue/shelf/biggest,
 /obj/item/clothing/mask/cigarette/rollie/nicotine{
+	keep_mapped_offset = 1;
 	pixel_y = 6;
 	pixel_x = -7
 	},
@@ -27801,10 +27805,12 @@
 	pixel_x = 8
 	},
 /obj/item/clothing/mask/cigarette/rollie/cannabis{
+	keep_mapped_offset = 1;
 	pixel_x = -7;
 	pixel_y = -6
 	},
 /obj/item/clothing/mask/cigarette/rollie/mindbreaker{
+	keep_mapped_offset = 1;
 	pixel_y = -6;
 	pixel_x = 8
 	},

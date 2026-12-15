@@ -400,6 +400,11 @@
 /obj/structure/flora/newtree/hamlet,
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/outdoors/woods)
+"dv" = (
+/obj/structure/table/wood/poor,
+/obj/item/reagent_containers/glass/bowl,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "dy" = (
 /obj/structure/table/finer,
 /obj/item/book/rogue/noc,
@@ -1140,6 +1145,10 @@
 	},
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
+"jH" = (
+/obj/structure/flora/ausbushes/brflowers,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "jJ" = (
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/naturalstone,
@@ -1264,8 +1273,14 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods)
 "lk" = (
-/obj/effect/spawner/lootdrop/roguetown/dungeon/spells,
 /obj/structure/table/wood/poor,
+/obj/item/paper/scroll{
+	name = "a letter with a waterline";
+	info = "Father, I can still find the landing. Follow the river north past the old bridge. Look for red glass above the west bank. They buried the ferryman there. I rang his bell twice, once for the crossing and once to call him home.";
+	keep_mapped_offset = 1;
+	pixel_x = -5;
+	pixel_y = 2
+	},
 /obj/machinery/light/rogue/candle{
 	pixel_x = 0;
 	pixel_y = -32
@@ -1319,6 +1334,13 @@
 /area/rogue/outdoors/woods)
 "lQ" = (
 /turf/closed/mineral/random/rogue/med,
+/area/rogue/outdoors/woods)
+"lZ" = (
+/obj/structure/fluff/signage{
+	name = "high water mark";
+	desc = "A pair of notches in the post mark the only ford. The current runs deep on either side. For the high bridge, keep north along this bank."
+	},
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
 "ma" = (
 /obj/effect/decal/cleanable/blood/old,
@@ -1541,6 +1563,10 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"os" = (
+/obj/structure/flora/ausbushes/reedbush,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "ot" = (
 /obj/structure/closet/crate/chest/neu{
 	name = "astronomer's case"
@@ -1958,6 +1984,10 @@
 /obj/machinery/light/rogue/candle/red,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"ta" = (
+/obj/effect/decal/cleanable/debris/woody,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "tf" = (
 /obj/structure/bookcase,
 /turf/open/floor/rogue/cobble/mossy,
@@ -2104,6 +2134,12 @@
 "un" = (
 /obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
+"uu" = (
+/obj/structure/chair/stool/rogue{
+	dir = 4
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/outdoors/woods)
 "ux" = (
 /obj/structure/table/wood/poor,
@@ -2308,6 +2344,12 @@
 "wp" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/outdoors/woods)
+"wq" = (
+/obj/structure/chair/stool/rogue{
+	dir = 4
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "wr" = (
 /obj/structure/rack/rogue,
 /obj/machinery/light/rogue/candle/blue/r,
@@ -2340,6 +2382,21 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"wB" = (
+/obj/structure/table/wood/poor,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = 6;
+	pixel_y = 5
+	},
+/obj/item/paper/scroll{
+	name = "the drover's reckoning";
+	info = "Two boards went in the flood. We led the cattle north to the high bridge. Someone has been taking tolls there again. Leave the lamps for the next fool who comes this way.";
+	keep_mapped_offset = 1;
+	pixel_x = -7;
+	pixel_y = -4
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "wD" = (
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/cobble/mossy,
@@ -2707,6 +2764,10 @@
 "zz" = (
 /obj/structure/fluff/clodpile,
 /turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"zC" = (
+/obj/machinery/light/rogue/lanternpost,
+/turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/outdoors/woods)
 "zD" = (
 /obj/structure/fluff/walldeco/church/line,
@@ -3274,6 +3335,10 @@
 /obj/machinery/light/rogue/candle/red/r,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/oldgoblincamp)
+"Fe" = (
+/obj/machinery/light/rogue/campfire/longlived,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "Fh" = (
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -3546,6 +3611,10 @@
 	icon_state = "horzw"
 	},
 /area/rogue/indoors/shelter/woods)
+"HB" = (
+/obj/effect/decal/cleanable/debris/woody,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "HF" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -3583,6 +3652,13 @@
 /obj/machinery/light/rogue/candle/weak/l,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
+"HP" = (
+/obj/structure/fluff/signage{
+	name = "ford marker";
+	desc = "A carved fish points north to the ford. A crescent points south to the astronomer."
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "HQ" = (
 /obj/structure/fluff/walldeco/chains,
 /turf/open/floor/rogue/naturalstone,
@@ -4059,6 +4135,10 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"LM" = (
+/obj/effect/decal/cleanable/debris/woody,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "LN" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -4748,6 +4828,10 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods)
+"Si" = (
+/obj/structure/flora/ausbushes/brflowers,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "Sl" = (
 /turf/closed/wall/mineral/rogue/stone/blue_moss,
 /area/rogue/under/dungeon/drowfort)
@@ -4965,6 +5049,10 @@
 	},
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/wizarddungeon)
+"Ud" = (
+/obj/structure/chair/smallbench,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "Uf" = (
 /obj/machinery/light/rogue/campfire/fireplace/blue{
 	pixel_y = 32
@@ -25566,7 +25654,7 @@ aO
 aO
 aO
 Lg
-sN
+xh
 sN
 Lg
 Jc
@@ -25696,10 +25784,10 @@ sN
 Jc
 Jc
 Jc
-Jc
-Jc
-sN
-Jc
+Df
+af
+SZ
+jH
 Jc
 Jc
 Jc
@@ -25821,15 +25909,15 @@ aO
 aO
 aO
 aO
-Jc
-Jc
+SZ
+af
 Bm
-Jc
-Jc
-Jc
-ub
-Jc
-Jc
+SZ
+SZ
+HP
+iW
+SZ
+SZ
 ub
 ub
 ub
@@ -25939,7 +26027,7 @@ Jc
 MO
 MO
 MO
-UU
+Nb
 MO
 MO
 UU
@@ -25952,13 +26040,13 @@ aO
 aO
 ub
 ub
-ub
-Jc
-Jc
-Jc
-ub
-ub
-ub
+iW
+SZ
+jH
+iW
+ta
+SZ
+jH
 ub
 ub
 MO
@@ -26068,29 +26156,29 @@ sN
 Jc
 ub
 ub
-Jc
+Ow
 MO
-MO
+Lu
 UU
 UU
 MO
 MO
 UU
-al
-al
-al
-al
-KX
-KX
-Jc
+Ow
+zC
+xO
+An
+iW
+os
+af
+SZ
 ub
-ub
-ub
+Ow
 MO
 MO
-MO
-MO
-MO
+Nb
+Lu
+vW
 Qc
 MO
 MO
@@ -26201,20 +26289,20 @@ ub
 ub
 ub
 ub
-MO
+vW
 MO
 UU
 MO
 MO
+Nb
 MO
-MO
-MO
-MO
+xO
+Lu
 MO
 MO
 ub
 MO
-MO
+Nb
 MO
 Qc
 MO
@@ -26333,12 +26421,12 @@ ub
 ub
 ub
 ub
-MO
+Nb
 UU
+Lu
 MO
 MO
-MO
-MO
+Lu
 MO
 MO
 MO
@@ -26462,13 +26550,13 @@ sN
 Lg
 Lg
 sN
-sN
-Jc
+SZ
+KX
 MO
 MO
 UU
 MO
-MO
+Lu
 MO
 MO
 MO
@@ -26592,13 +26680,13 @@ Jc
 sN
 sN
 Lg
-sN
+af
 ub
 ub
-Jc
-MO
-MO
-MO
+jH
+Nb
+Lu
+xO
 MO
 MO
 MO
@@ -26723,13 +26811,13 @@ sN
 sN
 sN
 sN
-sN
+SZ
 ub
-ub
-KX
-al
-al
-MO
+iW
+iW
+xO
+xO
+Nb
 MO
 MO
 al
@@ -26853,13 +26941,13 @@ Jc
 Jc
 Jc
 Lg
-sN
-sN
-Lg
-al
-al
-al
-al
+wq
+SZ
+SZ
+ab
+lZ
+HB
+PA
 lQ
 lQ
 lQ
@@ -26982,13 +27070,13 @@ Jc
 Jc
 Bm
 sN
-sN
-sN
+Ud
+Fe
+uu
+xO
+LM
 al
-al
-al
-al
-al
+Df
 lQ
 lQ
 lQ
@@ -27112,11 +27200,11 @@ Jc
 Jc
 sN
 sN
-sN
-al
-al
-al
-al
+Ud
+Ow
+wB
+dv
+Si
 lQ
 lQ
 lQ
@@ -27243,9 +27331,9 @@ Jc
 Lg
 sN
 sN
-sN
+jH
 Lg
-al
+Ow
 lQ
 lQ
 lQ
@@ -27373,7 +27461,7 @@ sN
 sN
 sN
 Lg
-sN
+Lg
 al
 lQ
 lQ

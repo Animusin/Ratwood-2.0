@@ -37,7 +37,7 @@ MODULES = {
     "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
     "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
     "Drow Outpost": ((100, 73, 123, 96), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
-    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 3, 0),
+    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 2, 0),
 }
 
 
@@ -289,6 +289,8 @@ def audit_forest_rooms(tiles):
         ((119, 61, 1), "paper/scroll", 1),
         ((124, 59, 1), "paper/scroll", 1),
         ((111, 59, 1), "paper/scroll", 1),
+        ((38, 55, 2), "paper/scroll", 1),
+        ((70, 18, 1), "paper/scroll", 1),
         ((70, 19, 1), "paper/scroll", 1),
         ((107, 93, 2), "paper/scroll", 1),
         ((102, 95, 1), "paper/scroll", 1),
@@ -534,6 +536,18 @@ def audit(map_path: Path) -> None:
         for candidate in tile.atoms
     )
     # The middle row is the only dry crossing. Outer rows are intentionally broken.
+    # A tall tree two rows south can hide the sign or the landing.
+    for x, y in ((28, 43), (30, 50)):
+        for dx in (-1, 0, 1):
+            for dy in (-2, -1):
+                base = turf(x + dx, y + dy, 2)
+                require(base not in {"/turf/open/floor/rogue/" + kind
+                                     for kind in ("dirt", "grass", "grassred", "grassyel", "grasscold")},
+                        f"Tree generator could cover the ford at {(x, y)}")
+    for x in (32, 33):
+        require(turf(x, 51, 2) == "/turf/open/water/cleanshallow"
+                and all(turf(x, y, 2) == "/turf/open/water/river" for y in (50, 52)),
+                f"Check shallow ford and river current at x={x}")
     for x in range(32, 36):
         require(turf(x, 85, 3) == turf(32, 85, 3) != OPENSPACE, f"broken forest bridge at x={x}")
     require(tree_count == 2928, f"surface tree count changed: {tree_count}")

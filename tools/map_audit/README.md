@@ -562,13 +562,14 @@ describe that run only.
 
 To exercise the three forest levels, append
 `#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
-Hamlet DME and launch it alone offline without `photos.json`. Expect fifteen
+Hamlet DME and launch it alone offline without `photos.json`. Expect sixteen
 `GROVE` successes, two `GROVE caravan` lines with `party=3 returned=1`,
 three with `party=5 returned=1` at the bridge, dyehouse and church,
 and `GROVE complete errors=0`. The test climbs to the bed, retrieves cloth,
 visits the tower cache, takes the outpost key, relocks the cell and toggles
-all four paired-lever walls from both sides. At the river observatory it
-checks the desks, climbs to the telescope, descends to the library, tries
+all four paired-lever walls from both sides. At the ford it wades through two shallow tiles,
+checks the drover's note on the east bank and returns. In the observatory it
+checks the desks and the ferryman's letter, climbs to the telescope, descends to the library, tries
 both an incomplete and a complete phrase, retrieves the bronze keepsake
 and tests the inside release. At the dyehouse two explorers take opposite
 sides of the counterweighted grilles, recover the silk and rejoin each other.

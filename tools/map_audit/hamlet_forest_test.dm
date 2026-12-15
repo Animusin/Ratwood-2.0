@@ -61,6 +61,14 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/obj/item/sample = open_and_take(H,69,9,/obj/item)
 	return sample && walk_path(H,steps,TRUE) && get_turf(H) == start && sample.loc == H
 
+// Test both banks after the trees and river have initialized.
+/datum/controller/subsystem/hamlet_forest_test/proc/ford(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/steps = list(NORTH,NORTH,NORTH,EAST,NORTH,NORTH,EAST,EAST,EAST,EAST,EAST,NORTH,NORTH,NORTH,EAST,EAST)
+	if(!walk_path(H,steps) || !at_scroll(H,38,55))
+		return FALSE
+	return walk_path(H,steps,TRUE) && get_turf(H) == start
+
 // Walk in from the road, read all three desks, then test both sides of the seal.
 /datum/controller/subsystem/hamlet_forest_test/proc/observatory(mob/living/carbon/human/H)
 	var/turf/start = get_turf(H)
@@ -83,7 +91,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		return FALSE
 	if(!walk_path(H,globe,TRUE) || !walk_path(H,roof,TRUE) || !walk_path(H,library) || H.z != start.z-1)
 		return FALSE
-	if(!at_scroll(H,70,19) || !walk_path(H,seal))
+	if(!at_scroll(H,70,19) || !at_scroll(H,70,18) || !walk_path(H,seal))
 		return FALSE
 	var/obj/structure/secret_wall_controller/wall = locate() in locate(74,15,H.z)
 	var/obj/structure/lever/release = locate() in locate(75,16,H.z)
@@ -456,7 +464,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("knell",12,106,cave+1),list("crypt",15,96,cave),list("steward",25,110,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("ford",29,46,cave+1),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("knell",12,106,cave+1),list("crypt",15,96,cave),list("steward",25,110,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -465,6 +473,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		switch(test[1])
 			if("house")
 				success = house(H)
+			if("ford")
+				success = ford(H)
 			if("wizard")
 				success = wizard(H)
 			if("observatory")

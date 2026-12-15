@@ -421,6 +421,15 @@ of these passages varies by round. Use the `NEWROOM supper` log to find
 their coordinates. Use the full `NEWROOM` log
 to compare the same templates even when the coordinates change.
 
+For all five city and three forest levels, run
+`python tools/map_audit/plan_hamlet_views.py --panorama --out tmp/production/photos.json`
+in an isolated test copy. Expect 168 full-visibility shots at 1312×1120.
+There are 24 views per city level and 16 per forest level, ordered from
+northwest to southeast within each floor. Subtract seven from the forest
+camera z for local coordinates. For a smaller repeat pass provide
+`["wide", [20, 112, 8], [20, 80, 8]]` or another list of triples with
+the same initial marker. Only use this mode without game-lighting.
+
 Use `["dungeon-atlas"]` alone in `photos.json` for a complete two-level
 survey in one round. The camera alternates lower and upper views, working
 west to east and north to south. Expect 60 full-visibility images of 41×35

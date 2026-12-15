@@ -108,6 +108,15 @@ def plan(points, previous, height=192, width=128):
     return views
 
 
+def panorama():
+    """Cover both maps at 41x35, with a one-tile buffer at every edge."""
+    frames = ["wide"]
+    for z in (1, 2, 3, 4, 5, 8, 9, 10):
+        for y in ((176, 144, 112, 80, 48, 17) if z <= 5 else (112, 80, 48, 17)):
+            frames.extend((x, y, z) for x in (20, 50, 80, 109))
+    return frames
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", nargs="*", type=Path, help="city surfaces.csv and/or fixtures.csv")
@@ -117,7 +126,16 @@ if __name__ == "__main__":
     parser.add_argument("--station-start", type=int, help="First city Z in the SURVEY log")
     parser.add_argument("--seen", action="append", type=Path, default=[], help="Confirmed prior camera coordinates as JSON triples")
     parser.add_argument("--out", type=Path, required=True, help="New photos.json, never overwritten")
+    parser.add_argument("--panorama", action="store_true", help="Complete city and forest at 41x35")
     args = parser.parse_args()
+    if args.panorama:
+        if args.sources or args.forest or args.packed or args.bounds or args.seen or args.station_start is not None:
+            parser.error("--panorama only takes --out")
+        frames = panorama()
+        with args.out.open("x", encoding="utf-8") as stream:
+            json.dump(frames, stream)
+        print(f"City and forest panoramic views={len(frames) - 1}")
+        raise SystemExit(0)
     if sum(map(bool, (args.sources, args.forest, args.packed))) != 1:
         parser.error("Provide city CSV files, --forest or --packed")
     # Camera triples are world X/Y and station-relative Z, including CentCom Z0.

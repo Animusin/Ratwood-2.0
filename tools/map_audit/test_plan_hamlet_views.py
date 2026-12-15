@@ -4,7 +4,21 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.map_audit.plan_hamlet_views import covered, packed_cells, plan
+from tools.map_audit.plan_hamlet_views import covered, packed_cells, panorama, plan
+
+
+class PanoramicViews(unittest.TestCase):
+    def test_complete_coverage(self):
+        mode, *shots = panorama()
+        self.assertEqual(mode, "wide")
+        self.assertEqual(len(shots), 168)
+        self.assertEqual({z for _, _, z in shots}, {1, 2, 3, 4, 5, 8, 9, 10})
+        for z in (1, 2, 3, 4, 5, 8, 9, 10):
+            height = 192 if z <= 5 else 128
+            visible = {(i, j) for x, y, level in shots if z == level
+                       for i in range(x - 19, x + 20) for j in range(y - 16, y + 17)}
+            expected = {(i, j) for i in range(1, 129) for j in range(1, height + 1)}
+            self.assertFalse(expected - visible)
 
 
 class PackedViews(unittest.TestCase):

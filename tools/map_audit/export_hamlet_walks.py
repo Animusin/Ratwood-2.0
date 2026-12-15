@@ -39,6 +39,38 @@ def select(starts, work):
                    outward=outward, back=back)
 
 
+def supplies(cases):
+    """Repeat the walks to specific fixtures even when the nearest workplace changes."""
+    jobs = {row["title"]: row for row in cases}
+    moves = {"N": (0, 1), "S": (0, -1), "E": (1, 0), "W": (-1, 0)}
+    for title, target, item, steps in (
+        ("Soilson", [51, 68, 2], "grown/log/tree", "NNN"),
+        ("Towner", [70, 53, 2], "grown/log/tree/small", "SS"),
+        ("Towner", [76, 49, 2], "grown/log/tree/small", "NWWSSSSSSSSSSSEEEEEEEENNNN"),
+        ("Veteran", [77, 58, 3], "natural/saddle", "EESSWWW"),
+        ("Veteran", [75, 61, 3], "roguekey/garrison", "WWWW"),
+        ("Innkeeper", [74, 100, 2], "reagent_containers/glass/cup/wooden", "NNE"),
+        ("Innkeeper", [70, 106, 2], "reagent_containers/glass/cup/steel", "NNEENNWWNNNNWWW"),
+        ("Apothecary", [74, 118, 1], "rogueweapon/surgery/hemostat", "ESEEEEEENNN"),
+        ("Towner", [101, 95, 2], "reagent_containers/glass/bucket", ""),
+        ("Towner", [101, 96, 2], "roguebin/water", "ENN"),
+    ):
+        # The two public water checks begin outside the locked clinic.
+        street = item in ("reagent_containers/glass/bucket", "roguebin/water")
+        start = [101, 94, 2] if street else jobs[title]["outward"][0]
+        keys = [] if street else jobs[title]["keys"]
+        outward = [start]
+        x, y, z = start
+        for direction in steps:
+            dx, dy = moves[direction]
+            x, y = x + dx, y + dy
+            outward.append([x, y, z])
+        if target[2] != z or abs(target[0] - x) + abs(target[1] - y) != 1:
+            raise ValueError(f"Check the {title} start and route to {item}")
+        yield dict(title=title, keys=keys, target=target, path="/obj/item/" + item,
+                   escorted=False, outward=outward, back=outward[::-1])
+
+
 def tower(work):
     """Use only the physical spare key for both tower starts and both exits."""
     for row in work:
@@ -111,6 +143,7 @@ if __name__ == "__main__":
     parser.add_argument("work", type=Path)
     parser.add_argument("output", type=Path)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--supplies", action="store_true", help="Export eight supply trips and two public water checks")
     mode.add_argument("--tower", action="store_true", help="Borrow and return the tower key at both starts")
     mode.add_argument("--crossings", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
                         help="Instead export changed outdoor route segments from two Hamlet DMMs")
@@ -118,6 +151,8 @@ if __name__ == "__main__":
     cases = list(select(read(args.starts), read(args.work)))
     if len(cases) != 64:
         parser.error(f"Expected 64 roles, got {len(cases)}")
+    if args.supplies:
+        cases = list(supplies(cases))
     if args.tower:
         cases = list(tower(read(args.work)))
         if len(cases) != 4:

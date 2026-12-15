@@ -50,7 +50,9 @@ SUPPLIES = {
     (79, 121, 1): {"alch/symphitum": 1, "alch/urtica": 1, "alch/hypericum": 1, "alch/benedictus": 1},
     (49, 102, 2): {"roguekey/tailor": 1},
     (60, 122, 2): {"flashlight/flare/torch/lantern": 2},
-    (70, 53, 2): {"grown/log/tree/stick": 4, "reagent_containers/glass/bucket": 1},
+    (70, 53, 2): {"grown/log/tree/stick": 5, "grown/log/tree/small": 3,
+                  "reagent_containers/glass/bucket": 1},
+    (77, 58, 3): {"natural/saddle": 1},
     (91, 130, 2): {"seeds/treesap": 1},
     (78, 160, 4): {"clothing/shoes/roguetown/shortboots": 1},
     (81, 160, 4): {"grown/log/tree/small": 2, "grown/log/tree/stick": 1,
@@ -120,9 +122,16 @@ def check_supply(pos, items, unlocked):
         require(items[ITEM + item] >= amount, f"Expected {amount} {item} in storage at {pos}")
 
 
-def loose_stock(area, turf, paths):
-    if not area.startswith(DISTRICTS) or area.startswith(RUINS) or not turf.startswith("/turf/open/floor/"):
+def loose_stock(pos, area, turf, paths):
+    if area.startswith(RUINS) or not turf.startswith("/turf/open/floor/"):
         return
+    if not area.startswith(DISTRICTS):
+        # The farm, woodcutters and clinic open directly onto the generic
+        # outdoors area. Include those streets without treating wilderness
+        # and the abandoned cemetery as furnished town districts.
+        x, y, z = pos
+        if area != AREA + "outdoors" or z != 2 or not (37 <= x <= 110 and 46 <= y <= 107):
+            return
     if any(path.startswith(FURNITURE) for path in paths):
         return
     for path in paths:
@@ -167,7 +176,7 @@ def audit_housekeeping(city):
             unlocked = any(a.path.startswith(STRUCT + "closet/") and a.variables.get("locked", "0") == "0"
                            for a in tile.atoms)
             check_supply(pos, Counter(paths), unlocked)
-        for item in loose_stock(paths[-1], paths[-2], paths[:-2]):
+        for item in loose_stock(pos, paths[-1], paths[-2], paths[:-2]):
             loose[pos, item] += 1
     require(not loose, f"Loose town stock needs furniture or storage: {loose.most_common(12)}")
     print("  loose_town_stock=0")
@@ -206,7 +215,7 @@ def audit_loaded_stock(capture):
             if pos in displays:
                 check_display(pos, paths)
                 displays.remove(pos)
-            for item in loose_stock(area, atoms[0]["type"], paths):
+            for item in loose_stock(pos, area, atoms[0]["type"], paths):
                 loose[(x, y, z), item] += 1
     require(not mapped, f"Missing positioned items in world capture at {mapped}")
     require(not displays, f"Missing worktables in world capture at {displays}")

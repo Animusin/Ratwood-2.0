@@ -196,6 +196,13 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   outdoor paths, in both directions. Expect 24 tiles across 47 routes
   and `WALK complete cases=21 errors=0`. Review the runtime log in both.
 
+  To test supplies, append `--supplies` to the first export command and
+  use a fresh server. Expect `WALK complete cases=10 errors=0`. Eight trips
+  begin at job starts. The last two test access to the bucket and water
+  barrel from the street outside the clinic. Check that the woodcutting
+  crate and the veteran's wardrobe both open and close. A water check
+  can have zero steps when the item is already within reach.
+
   For another fresh server, append `--tower` to the first export command.
   Expect `WALK complete cases=4 errors=0`. Both tower starts visit the
   cauldron and contract ledger. Each actor starts with no keys, takes

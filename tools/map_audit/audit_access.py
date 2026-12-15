@@ -196,6 +196,10 @@ def farm_routes(city):
         walk = city.search(start, keys, **options)
         require(end in walk and walk[end] != start and (59, 72, 2) in walk,
                 f"Check farm hedge and gate from {start}")
+    # The cook can walk along the bridge, but not through the statue's south edge.
+    statue, bridge = (68, 90, 2), (68, 89, 2)
+    require(bridge in city.denied[statue] and statue in city.denied[bridge]
+            and (67, 89, 2) in city.adjacent[bridge], "Check the market bridge statue")
     # Staff unlock only the street and lobby doors. Never give the customer a shop key.
     public = {(59, 93, 2), (56, 97, 2)}
     counter, staff = (57, 99, 2), (57, 101, 2)

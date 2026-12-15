@@ -38,7 +38,7 @@ FIXTURES = LOCKED + (BARS, WINDOW, GATE, HATCH, WINCH, LEVER, STRUCT + "plasticf
 STATIC_SOLID = (
     STRUCT + "flora/newtree", STRUCT + "flora/roguetree", STRUCT + "flora/roguegrass/bush/wall",
     STRUCT + "dungeon_entry", STRUCT + "roguerock", STRUCT + "underworld/barrier",
-    STRUCT + "bookcase", STRUCT + "fluff/statue", STRUCT + "roguemachine/vaultbank",
+    STRUCT + "bookcase", STRUCT + "roguemachine/vaultbank",
     STRUCT + "rack/rogue/big", STRUCT + "fermentation_keg", "/obj/machinery/light/rogue/cauldron",
 )
 STATIC_CLIMB = (STRUCT + "table", CHEST + "/crate", "/obj/machinery/light/rogue/firebowl")
@@ -271,6 +271,18 @@ class City:
                 self.covered.add(p)  # /ladder has BLOCK_Z_OUT_DOWN.
         elif kind.startswith(STRUCT + "stairs") and heading in STEP:
             self.stairs[p] = heading
+        elif kind.startswith(STRUCT + "fluff/statue"):
+            # CanPass and on_exit block the facing edge even at density=0.
+            statue = {**self.defaults.get(kind), **a}
+            if statue.get("density"):
+                self.solid.add(p)
+            facing = statue.get("dir", 2)
+            if facing in STEP:
+                q = offset(p, facing)
+                self.denied[p].add(q)
+                self.denied[q].add(p)
+                self.jump_denied[p].add(q)
+                self.jump_denied[q].add(p)
         elif kind.startswith(STRUCT + "fluff/railing"):
             rail = {**self.defaults.get(kind), **a}
             heading = rail.get("dir", 2)

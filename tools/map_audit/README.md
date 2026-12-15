@@ -147,6 +147,20 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   baking advance through extra processing ticks. This checks the recipe
   and access, not elapsed round time or full outfit generation. Require
   `FARM complete success=1 stage=serve` and an empty runtime error log.
+* `#include "tools\map_audit\hamlet_grain_test.dm"` exercises the grain
+  economy. Run once in each fresh, offline world (Hamlet and Rockhill).
+  The farmer starts with the Soilson farming rank and keyring, no money
+  and no supplies. The test advances crop processing, walks to the public
+  stockpile, checks the credited sale price, withdraws coins, buys seed
+  and sows a second plot. In Hamlet a separate customer brings two coins
+  to buy the spare seed from the cart. A Cook then walks to the bank
+  and stockpile with a tavern key, buys two units from the pool with
+  the Cook's starting funds and bakes a loaf in the inn. The test checks
+  both units for the withdrawal flag before milling. It allows up to five
+  farm deliveries as prices and yields vary by world. Crop and oven ticks
+  are accelerated. The test invokes server actions directly without a
+  client. Require `GRAIN complete` with `success=1`, stage `serve` on Hamlet
+  and `replant` on Rockhill, and no runtime errors.
 * `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
   each affected procedural room and moves test characters between floors.
   To reserve space in this test world only, omit directional helpers in

@@ -423,7 +423,7 @@ and the actual PNGs. For normal lighting, create an empty file named
 `tmp/production/game-lighting` before connecting. Only this second pass
 can be used to judge placement and light levels of candles and torches.
 
-### Find gaps in the city or forest inspection
+### Find gaps in the city, forest or shared maps
 
 Use a fresh survey to make `surfaces.csv` with `audit_surface_visibility.py`
 and `fixtures.csv` with `audit_fixtures.py`. Keep the camera coordinates
@@ -444,6 +444,21 @@ also uses Z8–10, corresponding to local forest Z1–3.
 ```powershell
 python tools/map_audit/plan_hamlet_views.py --forest tmp/survey/forest.jsonl --out tmp/survey/forest-photos.json
 ```
+
+For a packed map use its local survey file, the matching `packed.json`
+described below and the actual first station Z from the SURVEY log.
+Keep the survey filename unchanged. For example, when the station starts
+on world level two, run
+
+```powershell
+python tools/map_audit/plan_hamlet_views.py --packed tmp/survey/vl_manor.jsonl --bounds tmp/survey/packed.json --station-start 2 --seen tmp/survey/manor-seen.json --out tmp/survey/manor-photos.json
+```
+
+The planner checks for repeated, missing and out-of-bounds cells. It
+targets indoor floors and mapped sites including furniture, lights,
+living mobs and loose items. It ignores scenery such as trees and rocks.
+Both `--seen` and the output use world X/Y and station-relative Z.
+Check the loader offsets again before using the plan in another round.
 
 The planner creates a new file without overwriting an existing queue.
 Copy the resulting file to `tmp/production/photos.json` in a separate

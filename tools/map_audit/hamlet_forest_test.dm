@@ -109,14 +109,52 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			return FALSE
 	return get_turf(H) == start
 
-// Start on the forest road. Walk three characters in single file through
+// The ruined tollhouse only opens from the weigh room. A visitor from
+// the road must be able to turn back even while the gate is down.
+/datum/controller/subsystem/hamlet_forest_test/proc/tollhouse(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/approach = list(WEST,WEST,WEST,SOUTH,SOUTH,WEST,WEST,
+		SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,WEST,WEST,WEST,NORTH,NORTH,EAST)
+	if(!walk_path(H,approach))
+		return FALSE
+	var/obj/structure/bars/passage/gate = locate() in locate(15,76,H.z)
+	var/obj/structure/lever/winch = locate() in locate(13,76,H.z)
+	if(!gate?.density || !winch || !(gate in winch.redstone_attached))
+		return FALSE
+	var/turf/road = locate(16,75,H.z+1)
+	var/mob/living/carbon/human/consistent/visitor = new(road)
+	visitor.mind_initialize()
+	visitor.cmode = FALSE
+	var/list/descent = list(EAST,EAST,EAST,NORTH,WEST,WEST,WEST)
+	var/safe = walk_path(visitor,descent) && visitor.Adjacent(gate) && !visitor.Adjacent(winch)
+	safe = safe && walk_path(visitor,descent,TRUE) && get_turf(visitor) == road
+	qdel(visitor)
+	var/list/till = list(WEST,WEST,WEST)
+	if(!safe || !walk_path(H,till))
+		return FALSE
+	var/obj/item/payment = open_and_take(H,10,76,/obj/item/roguecoin/gilbranze)
+	if(!payment || !walk_path(H,till,TRUE) || !H.Adjacent(winch))
+		return FALSE
+	winch.attack_hand(H)
+	sleep(16)
+	var/list/exit_steps = list(EAST,EAST,EAST,EAST,EAST,SOUTH,WEST,WEST,WEST)
+	if(gate.density || !walk_path(H,exit_steps) || get_turf(H) != road || !walk_path(H,exit_steps,TRUE))
+		return FALSE
+	winch.attack_hand(H)
+	sleep(16)
+	return gate.density && walk_path(H,approach,TRUE) && get_turf(H) == start && payment.loc == H
+
+// Start on the forest road. Walk the group in single file through
 // the stairs and out to the public cave, then reverse the order to return.
-/datum/controller/subsystem/hamlet_forest_test/proc/caravan(western)
+/datum/controller/subsystem/hamlet_forest_test/proc/caravan(western, party_size)
 	var/cave = SSmapping.station_start+7
 	var/list/route = western ? list(SOUTH,SOUTH,WEST,WEST,WEST,SOUTH,SOUTH) : list(WEST,WEST)
 	var/list/party = list()
 	var/list/origins = list()
-	for(var/i in 0 to 2)
+	if(western)
+		for(var/i in 1 to (party_size - 3))
+			route.Insert(1,SOUTH)
+	for(var/i in 0 to (party_size - 1))
 		var/turf/spot = western ? locate(24,80+i,cave+1) : locate(109+i,59,cave+1)
 		var/mob/living/carbon/human/consistent/H = new(spot)
 		H.mind_initialize()
@@ -136,11 +174,11 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/turf/exit_tile = western ? locate(32,68,cave) : locate(98,48,cave)
 	var/success = TRUE
 	for(var/reverse in 0 to 1)
-		for(var/step_index in 3 to length(route))
-			for(var/i in 1 to 3)
-				var/index = reverse ? 4-i : i
+		for(var/step_index in party_size to length(route))
+			for(var/i in 1 to party_size)
+				var/index = reverse ? party_size+1-i : i
 				var/mob/living/carbon/human/H = party[index]
-				var/n = reverse ? length(route)-step_index+4-index : step_index+1-index
+				var/n = reverse ? length(route)-step_index+party_size+1-index : step_index+1-index
 				var/direction = reverse ? turn(route[n],180) : route[n]
 				var/turf/target = get_step(H,direction)
 				var/obj/structure/stairs/stairs = locate() in H.loc
@@ -157,7 +195,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(!success || (!reverse && get_turf(party[1]) != exit_tile))
 			success = FALSE
 			break
-	for(var/i in 1 to 3)
+	for(var/i in 1 to party_size)
 		var/mob/living/carbon/human/H = party[i]
 		if(get_turf(H) != origins[i])
 			success = FALSE
@@ -188,7 +226,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -207,6 +245,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = shortcut(H,122,86,NORTH,122,84,121,87)
 			if("toll")
 				success = shortcut(H,25,74,EAST,23,74,26,73)
+			if("tollhouse")
+				success = tollhouse(H)
 			if("choir")
 				success = choir(H)
 			if("vespers")
@@ -215,9 +255,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(!success)
 			errors++
 		qdel(H)
-	for(var/site in list("bridge","cloister"))
-		var/passed = caravan(site == "bridge")
-		log_world("GROVE caravan [site] party=3 returned=[passed]")
+	for(var/list/trip as anything in list(list("bridge",3),list("cloister",3),list("bridge",5)))
+		var/site = trip[1]
+		var/passed = caravan(site == "bridge",trip[2])
+		log_world("GROVE caravan [site] party=[trip[2]] returned=[passed]")
 		if(!passed)
 			errors++
 	log_world("GROVE complete errors=[errors]")

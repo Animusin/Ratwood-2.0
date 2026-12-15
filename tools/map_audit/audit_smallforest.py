@@ -33,7 +33,7 @@ ROUTE_LINES = [
     [(62, 15), (55, 18), (48, 24), (42, 28), (36, 32)],
 ]
 MODULES = {
-    "Bridge Den": ((16, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 5, 2, 0),
+    "Bridge Den": ((9, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 5, 2, 0),
     "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
     "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
     "Drow Outpost": ((101, 76, 123, 95), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
@@ -181,6 +181,17 @@ def audit_rewards(tiles):
         at(p, "/obj/structure/closet/crate/chest")
     at((122, 91), "/obj/item/roguecoin/gold/pile")
     require((122, 90) in reach((101, 85)), "Archive inaccessible from the drow shrine")
+    # The road visitor can always turn back. Only the den side has a winch.
+    at((10, 76), "/obj/structure/closet/crate/chest/old_crate")
+    at((10, 76), "/obj/item/roguecoin/gilbranze")
+    require(all((19, y) in walkable for y in range(74, 79)), "West burrow passage blocked")
+    gate = at((15, 76), "/obj/structure/bars/passage")
+    winch = at((13, 76), "/obj/structure/lever")
+    require(all(a.variables.get("redstone_id", "").strip('"') == "rhhamlet_freight"
+                for a in (gate, winch)), "Freight grille circuit changed")
+    require(reach((17, 76)) == {(17, 76), (16, 76)}, "Freight grille bypass or blocked landing")
+    require((14, 76) in reach((22, 80)) and (17, 76) in flood(
+            walkable | {(15, 76)}, {(22, 80)}), "Freight winch or route is blocked")
     # Between the two cloister aisles the eastern rooms bypass the closed grille.
     choir = {(x, y) for x, y in walkable if 114 <= x <= 124 and 54 <= y <= 64}
     crossing = flood(choir, {(114, 58)})
@@ -222,6 +233,10 @@ def audit_forest_rooms(tiles):
     for pos, item, count in (
         ((75, 108, 2), "reagent_containers/glass/cup/wooden/crafted", 2),
         ((113, 89, 1), "roguecoin/gold/pile", 1),
+        ((11, 82, 1), "paper/scroll", 1),
+        ((12, 73, 1), "paper/scroll", 1),
+        ((17, 74, 2), "paper/scroll", 1),
+        ((20, 75, 1), "paper/scroll", 1),
         ((68, 9, 1), "paper/scroll", 1),
         ((119, 61, 1), "paper/scroll", 1),
         ((124, 59, 1), "paper/scroll", 1),
@@ -306,10 +321,16 @@ def audit(map_path: Path) -> None:
         scroll = atom(get(x, y), "/obj/item/paper/scroll")
         require(scroll and clue in scroll.variables.get("info", "") and atom(get(x, y), "/obj/structure/table"),
                 f"Missing tabletop clue at {(x, y)}")
-    for x, y in ((24, 80), (24, 81), (24, 82), (109, 59), (110, 59), (111, 59)):
+    for x, y in ((24, 80), (24, 81), (24, 82), (24, 83), (24, 84), (109, 59), (110, 59), (111, 59)):
         require(len(get(x, y, 2).atoms) == 2 and turf(x, y, 2).startswith("/turf/open/floor/")
                 and turf(x, y, 2) not in GENERATOR_TURFS,
                 f"Forest party cannot queue at {(x, y)}")
+    # The grass generator can grow a tree over the toll notice from two rows away.
+    for x in range(16, 20):
+        for y in (72, 73):
+            require(turf(x, y, 2).startswith(("/turf/open/floor/rogue/cobble",
+                                             NATURALSTONE, "/turf/closed/wall/")),
+                    f"Generator turf below ruined tollhouse at {(x, y)}")
     audit_rewards(tiles)
     audit_forest_rooms(tiles)
     audit_shortcuts(tiles, {
@@ -334,8 +355,8 @@ def audit(map_path: Path) -> None:
                     continue
                 require(int(partners[0].variables.get("dir", "2")) == direction, f"stair direction mismatch at {(x, y, z)}")
                 stair_pairs.append((x, y, z, x + dx, y + dy, z + 1))
-    new_stairs = {(22, 80, 1, 23, 80, 2), (107, 59, 1, 108, 59, 2)}
-    require(len(stair_pairs) == 11 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
+    new_stairs = {(17, 76, 1, 18, 76, 2), (22, 80, 1, 23, 80, 2), (107, 59, 1, 108, 59, 2)}
+    require(len(stair_pairs) == 12 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
 
     for name, (bounds, expected_area, expected_mobs, expected_loot, expected_keys) in MODULES.items():
         x1, y1, x2, y2 = bounds
@@ -358,7 +379,7 @@ def audit(map_path: Path) -> None:
         require((counts["mobs"], counts["loot"], counts["keys"]) == (expected_mobs, expected_loot, expected_keys), f"{name} population mismatch: {dict(counts)}")
         expected = [(x, y, "/obj/structure/stairs") for x, y, _, _, _, _ in new_stairs
                     if x1 <= x <= x2 and y1 <= y <= y2]
-        require(vertical == expected, f"{name} has unpaired vertical atoms: {vertical}")
+        require(sorted(vertical) == sorted(expected), f"{name} has unpaired vertical atoms: {vertical}")
 
     path_counts: Counter[str] = Counter()
     lock_ids = set()

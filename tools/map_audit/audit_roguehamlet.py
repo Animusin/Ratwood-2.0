@@ -84,7 +84,7 @@ def audit_encounters() -> None:
         for group in re.split(r"(?m)^/datum/map_template/dungeon/", source)[1:]:
             name = group.splitlines()[0]
             match = re.search(r'(?m)^\s*mappath = "([^"]+)"', group)
-            if not match or not name.startswith(("room/", "hallway/")):
+            if not match or "(" in name or not name.startswith(("room/", "hallway/")):
                 continue
             levels, (width, height, _) = parse_tgm(Path(match[1]))
             count = sum(atom.path.startswith("/mob/living/") for level in levels.values()
@@ -93,6 +93,42 @@ def audit_encounters() -> None:
                 expected.add("/datum/map_template/dungeon/" + name)
     require(expected and deferred == expected, f"Update Hamlet encounter list: {deferred ^ expected}")
     print(f"  smaller crowded templates deferred={len(expected)}")
+
+
+def audit_gallery() -> None:
+    from access_graph import City
+    from audit_dungeon_routes import WALK
+
+    source = Path("_maps/dungeon_generator/room/hamlet_vigil.dmm")
+    levels, size = parse_tgm(source)
+    require(tuple(size) == (15, 15, 2), "Unexpected vigil bounds")
+    expected = {(1, 8, 1): "west", (15, 8, 1): "east", (8, 1, 1): "south", (8, 15, 1): "north"}
+    ports = {}
+    guards = []
+    helper = "/obj/effect/dungeon_directional_helper/"
+    for level in levels.values():
+        for tile in level:
+            pos = (tile.x, tile.y, tile.z)
+            things = [a.path for a in tile.atoms[:-2]]
+            for thing in things:
+                if thing.startswith(helper):
+                    ports[pos] = thing[len(helper):]
+                if thing.startswith("/mob/living/"):
+                    guards.append(pos)
+                if thing.startswith("/obj/item/"):
+                    require(any(t.startswith(("/obj/structure/table", "/obj/structure/closet")) for t in things),
+                            f"Loose {thing} in vigil at {pos}")
+    require(ports == expected, f"Vigil connections changed: {ports}")
+    require(len(set(guards)) == len(guards) == 5, "Incorrect vigil population")
+    hall = City(source)
+    seat, back = (10, 5, 1), (10, 6, 1)
+    require(back in hall.denied[seat] and seat in hall.denied[back] and (9, 5, 1) in hall.adjacent[seat],
+            "Check movement across the backs of the pews")
+    destinations = set(ports) | {(8, 8, 1), (8, 13, 2), (4, 4, 2), (8, 3, 2), (13, 7, 2)}
+    for start in ports:
+        reached = hall.search(start, **WALK).keys() & hall.search(start, reverse=True, **WALK).keys()
+        require(destinations <= reached, f"Vigil from {start}: unreachable {destinations - reached}")
+    print(f"  vigil exits={len(ports)} guards={len(guards)} gallery=connected")
 
 
 def audit_compact_rooms() -> None:
@@ -256,8 +292,11 @@ def audit_city(city: Grid) -> None:
                 stairs[pos] = int(atom.variables.get("dir", "2"))
             elif path.startswith("/obj/structure/mineral_door") and atom.variables.get("locked") in ("1", "TRUE"):
                 locks[pos] = atom.variables.get("lockid", "").strip('"')
-            elif path.startswith(("/obj/structure/fluff/railing", "/obj/structure/fluff/statue")):
+            elif path.startswith(("/obj/structure/fluff/railing", "/obj/structure/fluff/statue",
+                                  "/obj/structure/chair/bench")):
                 heading = int(atom.variables.get("dir", "2"))
+                if path.startswith("/obj/structure/chair/bench"):
+                    heading = {1: 2, 2: 1, 4: 8, 8: 4}.get(heading)
                 if heading in STEPS:
                     dx, dy = STEPS[heading]
                     neighbor = (x + dx, y + dy, z)
@@ -382,6 +421,7 @@ def main():
     audit_dungeon(dungeon, city, forest)
     audit_encounters()
     audit_compact_rooms()
+    audit_gallery()
     audit_economy(city, forest)
     audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))
     print("OK Rogue Hamlet")

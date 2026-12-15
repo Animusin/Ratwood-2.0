@@ -14,6 +14,11 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 		compact_rooms++
 	if(compact_rooms != (hamlet ? 5 : 0))
 		errors++
+	var/datum/map_template/dungeon/room/skeletonroom/hall = locate() in original
+	var/expected_map = hamlet ? "_maps/dungeon_generator/room/hamlet_vigil.dmm" : "_maps/dungeon_generator/room/skeletonroom.dmm"
+	var/side_offset = hamlet ? 7 : 8
+	if(!hall || hall.mappath != expected_map || hall.east_offset != side_offset || hall.west_offset != side_offset)
+		errors++
 	var/checked = 0
 	for(var/obj/structure/dungeon_exit/ladder as anything in GLOB.dungeon_exits)
 		if(hamlet && !(ladder.dungeon_id in list("hamlet", "forest")))

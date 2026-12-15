@@ -24,12 +24,31 @@ OPENINGS = {
 WALK = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
 
 
+def audit_galleries(level, thrones):
+    """Use only the interior of each hall, never a shortcut through adjacent rooms."""
+    for x, y, z in thrones:
+        require((x + 5, y - 8, z) in level.stairs, f"Vigil missing stairs by throne {(x, y, z)}")
+        bounds = {(i, j, k) for i in range(x - 7, x + 8)
+                  for j in range(y - 12, y + 3) for k in (z, z + 1)}
+        blocked = level.walk - bounds
+        ports = {(x, y - 12, z), (x - 7, y - 5, z), (x + 7, y - 5, z), (x, y + 2, z)}
+        targets = ports | {(x, y, z + 1), (x - 4, y - 9, z + 1), (x, y - 10, z + 1)}
+        for entrance in ports:
+            out = level.search(entrance, exclude=blocked, **WALK)
+            back = level.search(entrance, exclude=blocked, reverse=True, **WALK)
+            missing = targets - (out.keys() & back.keys())
+            require(not missing, f"Vigil blocked from {entrance}: {missing}")
+        print(f"vigil throne={x},{y},{z} entrances={len(ports)} gallery=connected")
+
+
 def audit(source):
     require(source.suffix == ".jsonl", "Supply the dungeon.jsonl from hamlet_survey.dm")
     level = City(source)
     require(level.tile_count == 200 * 200 * 2, "Incomplete dungeon survey")
     exits = []
     mobs = []
+    thrones = set()
+    altars = set()
     shelves = {}
     archive = None
     for p, _, _, objects in tiles(source):
@@ -37,6 +56,10 @@ def audit(source):
             if (obj["type"].startswith("/mob/living/") and not obj["type"].endswith("/consistent")
                     and "origin" not in obj):
                 mobs.append(p)
+            if p[2] == 1 and obj["type"] == "/obj/structure/chair/wood/rogue/throne":
+                thrones.add(p)
+            if p[2] == 1 and obj["type"].startswith("/obj/structure/table/church"):
+                altars.add((p[0], p[1] + 2, p[2]))
             if obj["type"] == "/obj/structure/dungeon_exit":
                 exits.append(p)
             if obj.get("name") == "registrar's strongbox":
@@ -44,6 +67,7 @@ def audit(source):
             if obj["type"] == "/obj/structure/bookcase":
                 shelves[p] = [o["type"] for o in objects if o.get("container") == obj["type"]
                               and o["type"].startswith("/obj/item/book/")]
+    audit_galleries(level, thrones & altars)
     if archive:
         x, y, z = archive
         books = [shelves.get((x + offset, y + 6, z), []) for offset in (0, 1, 6)]

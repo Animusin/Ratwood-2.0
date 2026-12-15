@@ -1,0 +1,846 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"bZ" = (
+/obj/structure/fluff/walldeco/painting/skull,
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/indoors/church)
+"eD" = (
+/turf/closed/mineral/rogue,
+/area/rogue/under/tomb/indoors/church)
+"eK" = (
+/obj/structure/fluff/walldeco/bigpainting,
+/obj/structure/fluff/railing/border,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"ft" = (
+/obj/machinery/light/rogue/chand,
+/turf/open/transparent/openspace,
+/area/rogue/under/tomb/indoors/church)
+"gh" = (
+/obj/structure/table/wood/poor,
+/obj/item/reagent_containers/glass/bottle/rogue/redwine,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"gi" = (
+/obj/structure/chair/bench/church/mid,
+/turf/open/floor/rogue/carpet/lord/center,
+/area/rogue/under/tomb/indoors/church)
+"gQ" = (
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/indoors/church)
+"hb" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"hp" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 8
+	},
+/obj/effect/mapping_helpers/access/locker,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"hY" = (
+/obj/structure/table/wood/poor,
+/obj/item/ingot/gold,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"iB" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"iQ" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"lm" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/table/wood/crafted{
+	icon_state = "longtable";
+	dir = 1
+	},
+/obj/item/reagent_containers/food/snacks/rogue/breadslice,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"lM" = (
+/obj/structure/table/church/m,
+/obj/item/clothing/ring/active/nomag{
+	pixel_x = 23;
+	pixel_y = 6
+	},
+/obj/item/rogueweapon/sword/decorated{
+	name = "A Lords Blade";
+	desc = "A long dead kings Blade, Forgotten to time yet master in work."
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"ml" = (
+/obj/structure/fluff/railing/border{
+	dir = 10
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"nO" = (
+/mob/living/carbon/human/species/skeleton/npc/easy,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"pn" = (
+/obj/structure/fluff/walldeco/painting,
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/indoors/church)
+"pt" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"qA" = (
+/obj/structure/fluff/railing/border{
+	dir = 8
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"rq" = (
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"rG" = (
+/obj/effect/dungeon_directional_helper/north,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/tomb)
+"sj" = (
+/obj/structure/table/church{
+	icon_state = "churchtable_end"
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"sU" = (
+/obj/structure/table/vtable,
+/obj/item/roguestatue/gold/loot{
+	pixel_y = 11
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"tN" = (
+/obj/structure/fluff/walldeco/bigpainting,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"uk" = (
+/obj/structure/chair/bench/church,
+/turf/open/floor/rogue/carpet/lord/left,
+/area/rogue/under/tomb/indoors/church)
+"uN" = (
+/obj/structure/fluff/walldeco/painting/skull,
+/turf/closed/mineral/rogue,
+/area/rogue/under/tomb/indoors/church)
+"ve" = (
+/obj/effect/dungeon_directional_helper/south,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/tomb)
+"xw" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/table/wood/crafted{
+	icon_state = "longtable"
+	},
+/obj/item/reagent_containers/food/snacks/rogue/breadslice,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"zi" = (
+/obj/structure/fluff/railing/border{
+	dir = 6
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"AL" = (
+/obj/structure/mineral_door/wood{
+	dir = 2
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"BT" = (
+/obj/structure/table/wood/crafted,
+/obj/item/book/rogue/necra,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"Ca" = (
+/obj/structure/mineral_door/wood{
+	dir = 1
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Dn" = (
+/obj/structure/fluff/walldeco/rpainting/crown,
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/indoors/church)
+"Ds" = (
+/mob/living/carbon/human/species/skeleton/npc/medium,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Gd" = (
+/turf/open/transparent/openspace,
+/area/rogue/under/tomb/indoors/church)
+"Gu" = (
+/obj/effect/dungeon_directional_helper/east,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/tomb)
+"GA" = (
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Hg" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"HA" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/under/tomb)
+"Ig" = (
+/obj/structure/chair/wood/rogue,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"IO" = (
+/turf/open/floor/rogue/hexstone{
+	dir = 1
+	},
+/area/rogue/under/tomb/indoors/church)
+"Jj" = (
+/obj/effect/dungeon_directional_helper/west,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/tomb)
+"KQ" = (
+/obj/structure/table/church,
+/obj/item/reagent_containers/glass/cup/golden{
+	pixel_x = -6;
+	pixel_y = 14
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Lh" = (
+/obj/structure/fluff/walldeco/bigpainting/lake,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"LC" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/blue,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"Me" = (
+/obj/structure/mineral_door/wood{
+	dir = 4
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Mw" = (
+/obj/structure/mineral_door/wood/deadbolt,
+/obj/effect/mapping_helpers/access/locker,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Nu" = (
+/obj/structure/fluff/railing/border{
+	dir = 9
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"Pz" = (
+/obj/structure/chair/wood/rogue/throne,
+/mob/living/carbon/human/species/skeleton/npc/bogguard{
+	name = "Wine Drenched Skeleton"
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"Qo" = (
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"RC" = (
+/obj/structure/table/vtable/v2,
+/obj/item/reagent_containers/glass/bottle/rogue/redwine,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"St" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 4
+	},
+/obj/effect/mapping_helpers/access/locker,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"SB" = (
+/obj/structure/fluff/walldeco/rpainting/forest,
+/turf/closed/mineral/rogue,
+/area/rogue/under/tomb/indoors/church)
+"SO" = (
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/under/tomb)
+"SQ" = (
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"TH" = (
+/obj/structure/closet/crate/drawer/inn,
+/obj/item/clothing/suit/roguetown/shirt/tunic/random,
+/obj/item/clothing/suit/roguetown/shirt/robe/mage,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"TP" = (
+/obj/structure/chair/bench/church/r,
+/turf/open/floor/rogue/carpet/lord/right,
+/area/rogue/under/tomb/indoors/church)
+"Wd" = (
+/obj/structure/fluff/railing/border{
+	dir = 5
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"Wo" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/table/wood/crafted{
+	icon_state = "longtable_mid";
+	dir = 1
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/redwine,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"WQ" = (
+/obj/structure/mirror/fancy,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"WW" = (
+/obj/structure/fluff/railing/border,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"Ym" = (
+/obj/structure/table/wood/poor,
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/indoors/church)
+"ZE" = (
+/obj/structure/mineral_door/wood{
+	dir = 8
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+"ZZ" = (
+/obj/machinery/light/rogue/candle/floorcandle/alt,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/tomb/indoors/church)
+
+(1,1,1) = {"
+HA
+HA
+HA
+HA
+HA
+SO
+SO
+Jj
+SO
+HA
+HA
+HA
+HA
+HA
+HA
+"}
+(2,1,1) = {"
+HA
+gQ
+gQ
+eD
+eD
+eD
+St
+Me
+gQ
+eD
+gQ
+gQ
+gQ
+gQ
+HA
+"}
+(3,1,1) = {"
+HA
+gQ
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+gQ
+HA
+"}
+(4,1,1) = {"
+HA
+eD
+tN
+ZZ
+rq
+uk
+uk
+rq
+uk
+uk
+uk
+rq
+rq
+gQ
+HA
+"}
+(5,1,1) = {"
+HA
+eD
+sU
+rq
+Ds
+gi
+gi
+rq
+gi
+gi
+gi
+GA
+rq
+gQ
+HA
+"}
+(6,1,1) = {"
+HA
+eD
+RC
+rq
+rq
+TP
+TP
+rq
+TP
+TP
+TP
+rq
+rq
+eD
+HA
+"}
+(7,1,1) = {"
+SO
+AL
+rq
+rq
+KQ
+rq
+rq
+rq
+rq
+nO
+rq
+rq
+rq
+gQ
+SO
+"}
+(8,1,1) = {"
+rG
+uN
+Pz
+rq
+lM
+rq
+rq
+rq
+rq
+IO
+rq
+rq
+rq
+Ca
+ve
+"}
+(9,1,1) = {"
+SO
+Mw
+rq
+rq
+sj
+rq
+rq
+rq
+rq
+nO
+rq
+rq
+rq
+gQ
+SO
+"}
+(10,1,1) = {"
+HA
+gQ
+hY
+rq
+rq
+uk
+uk
+rq
+uk
+uk
+uk
+rq
+rq
+gQ
+HA
+"}
+(11,1,1) = {"
+HA
+gQ
+gh
+rq
+Ds
+gi
+gi
+rq
+gi
+gi
+gi
+GA
+rq
+eD
+HA
+"}
+(12,1,1) = {"
+HA
+SB
+rq
+ZZ
+rq
+TP
+TP
+rq
+TP
+TP
+TP
+rq
+rq
+gQ
+HA
+"}
+(13,1,1) = {"
+HA
+gQ
+WQ
+rq
+rq
+rq
+rq
+rq
+rq
+rq
+iB
+rq
+rq
+gQ
+HA
+"}
+(14,1,1) = {"
+HA
+gQ
+gQ
+eD
+eD
+gQ
+hp
+ZE
+gQ
+gQ
+pn
+eD
+gQ
+gQ
+HA
+"}
+(15,1,1) = {"
+HA
+HA
+HA
+HA
+HA
+SO
+SO
+Gu
+SO
+HA
+HA
+HA
+HA
+HA
+HA
+"}
+
+(1,1,2) = {"
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+"}
+(2,1,2) = {"
+HA
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+Dn
+gQ
+gQ
+HA
+"}
+(3,1,2) = {"
+HA
+gQ
+SQ
+Ym
+SQ
+Ig
+LC
+SQ
+SQ
+SQ
+SQ
+Ig
+BT
+gQ
+HA
+"}
+(4,1,2) = {"
+HA
+gQ
+Lh
+Qo
+Qo
+SQ
+SQ
+iQ
+SQ
+SQ
+SQ
+SQ
+hb
+gQ
+HA
+"}
+(5,1,2) = {"
+HA
+gQ
+WW
+Gd
+Gd
+Qo
+Qo
+Wd
+zi
+Qo
+Qo
+Wd
+SQ
+gQ
+HA
+"}
+(6,1,2) = {"
+HA
+gQ
+WW
+Gd
+Gd
+Gd
+Gd
+pt
+WW
+Gd
+Gd
+pt
+SQ
+gQ
+HA
+"}
+(7,1,2) = {"
+HA
+gQ
+WW
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+xw
+SQ
+gQ
+HA
+"}
+(8,1,2) = {"
+HA
+gQ
+WW
+Gd
+ft
+Gd
+ft
+Gd
+ft
+Gd
+Gd
+Wo
+SQ
+gQ
+HA
+"}
+(9,1,2) = {"
+HA
+gQ
+WW
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+Gd
+lm
+SQ
+gQ
+HA
+"}
+(10,1,2) = {"
+HA
+gQ
+WW
+Gd
+Gd
+Gd
+Gd
+pt
+WW
+Gd
+Gd
+pt
+SQ
+gQ
+HA
+"}
+(11,1,2) = {"
+HA
+gQ
+eK
+Gd
+Gd
+qA
+qA
+Nu
+ml
+qA
+qA
+Nu
+SQ
+gQ
+HA
+"}
+(12,1,2) = {"
+HA
+gQ
+SQ
+qA
+qA
+SQ
+SQ
+iQ
+iQ
+SQ
+SQ
+SQ
+SQ
+gQ
+HA
+"}
+(13,1,2) = {"
+HA
+gQ
+SQ
+Ym
+SQ
+Ig
+LC
+SQ
+SQ
+Hg
+Gd
+Ym
+TH
+gQ
+HA
+"}
+(14,1,2) = {"
+HA
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+gQ
+bZ
+gQ
+gQ
+gQ
+HA
+"}
+(15,1,2) = {"
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+HA
+"}

@@ -319,10 +319,43 @@ caches after generation. It visits both opening rooms, any additional
 Hamlet rooms, both approaches and both ladders. Use the `NEWROOM` log
 to compare the same templates even when the coordinates change.
 
-For a separate geometry pass in a dark area, create an empty file named
-`tmp/production/inspect-lighting` in the camera test copy before the viewer
-connects. The log must contain `CAMERA reduced darkness`. Remove that flag
-for any assessment of light levels or a player-facing screenshot.
+Append fixed town shots to the generated tour in `photos.json`, for example
+`["dungeon", [52,140,3], [66,150,1]]`. Check the per-frame `PHOTO` lines
+for ordering since a different world can generate different rooms.
+
+The camera now defaults to full visibility. The local lobby viewer has
+`see_in_dark = 100` and lighting plane alpha zero. Check the `CAMERA` log
+and the actual PNGs. For normal lighting, create an empty file named
+`tmp/production/game-lighting` before connecting. Only this second pass
+can be used to judge placement and light levels of candles and torches.
+
+### Vigil and cistern
+
+Hamlet uses a separate 15×15 hall in the existing skeleton room slot.
+Check a natural generation with `hamlet_dungeon_test.dm` and
+`audit_dungeon_routes.py`. Each generated hall should have four accessible
+entrances and a connected upper gallery. Rockhill keeps its own template.
+
+To reproduce the door problem without rerolling worlds, use the following
+command from the repository root with a **fresh separate test copy** of
+the server and maps. It places the hall and cistern in sequence beyond
+the city ladder in that copy, replacing the normal random opening.
+
+```powershell
+python -m tools.map_audit.prepare_hamlet_gallery $testRoot
+```
+
+Include `tools\map_audit\hamlet_gallery_test.dm` only in this test DME.
+Do not include the ordinary opening test. Run offline without clients.
+Require `GALLERY retrieved`, `GALLERY returned 99,115`, both side exits,
+an upper landing at 99,127, and `GALLERY complete` with zero errors.
+The test moves a server character and uses the door and container handlers.
+It does not simulate combat.
+
+For comparison photos, use two other test copies with the camera include
+instead of the movement test. Run the same preparation command with
+`--camera --original` for the shared layout and `--camera` for the Hamlet
+version. These passes use the same seven views.
 
 The survey can also capture shared maps. Supply `tmp/production/packed.json`
 in the test world with entries of the form

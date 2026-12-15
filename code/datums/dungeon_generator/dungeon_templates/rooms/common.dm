@@ -37,6 +37,15 @@
 	east_offset = 8
 	west_offset = 8
 
+// Keep the original weight and placement history. Only Hamlet uses the
+// traversable gallery. Its side sockets are on row 8 (zero-based offset 7).
+/datum/map_template/dungeon/room/skeletonroom/New()
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		mappath = "_maps/dungeon_generator/room/hamlet_vigil.dmm"
+		east_offset = 7
+		west_offset = 7
+	return ..()
+
 /datum/map_template/dungeon/room/graveend
 	mappath = "_maps/dungeon_generator/room/graveend.dmm"
 	id = "graveend"

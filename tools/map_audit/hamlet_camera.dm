@@ -30,17 +30,18 @@ SUBSYSTEM_DEF(hamlet_camera)
 		return
 	var/list/frames = json_decode(file2text("tmp/production/photos.json"))
 	if("dungeon" in frames)
-		frames = dungeon_frames()
+		frames = dungeon_frames() + (frames - list("dungeon"))
 	observer.mob.hud_used?.show_hud(HUD_STYLE_NOHUD)
 	observer.mob.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
-	observer.mob.see_in_dark = 8
-	// A separate inspection pass can reveal props in pitch-black caverns.
-	// Do not use this pass to assess normal game lighting.
-	if(fexists("tmp/production/inspect-lighting"))
-		observer.mob.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
-		observer.mob.sync_lighting_plane_alpha()
-		log_world("CAMERA reduced darkness")
 	observer.change_view("21x17")
+	// Inspect actual source sprites even on completely unlit tiles. Only
+	// the local lobby viewer in the disposable camera build sees this.
+	var/game_light = fexists("tmp/production/game-lighting")
+	observer.mob.see_in_dark = game_light ? 8 : 100
+	if(!game_light)
+		observer.mob.lighting_alpha = LIGHTING_PLANE_ALPHA_INVISIBLE
+		observer.mob.sync_lighting_plane_alpha()
+	log_world("CAMERA game_light=[game_light] alpha=[observer.mob.lighting_alpha] see_in_dark=[observer.mob.see_in_dark]")
 	observer.perspective = EYE_PERSPECTIVE
 	for(var/list/xyz as anything in frames)
 		if(!istype(observer?.mob, /mob/dead/new_player))
@@ -53,6 +54,10 @@ SUBSYSTEM_DEF(hamlet_camera)
 		sleep(32)
 		if(!istype(observer?.mob, /mob/dead/new_player))
 			return
+		if(!game_light)
+			var/atom/movable/screen/plane_master/lighting/plane = observer.mob.hud_used?.plane_masters["[LIGHTING_PLANE]"]
+			if(!plane || plane.alpha != LIGHTING_PLANE_ALPHA_INVISIBLE || observer.mob.see_in_dark < 11)
+				CRASH("Inspection lighting lost at [target.x],[target.y],[target.z]")
 		log_world("PHOTO [jointext(xyz, ",")]")
 		winset(observer, null, "command=\".screenshot auto\"")
 		sleep(8)
@@ -94,5 +99,10 @@ SUBSYSTEM_DEF(hamlet_camera)
 			if((x == 99 && y == 120) || (x == 160 && y == 53))
 				continue
 			tour += list(list(x,y,6))
+	for(var/obj/structure/chair/wood/rogue/throne/seat in world)
+		if(seat.z != SSmapping.station_start+5 || !(locate(/obj/structure/stairs/stone) in locate(seat.x+5,seat.y-8,seat.z)))
+			continue
+		log_world("NEWROOM vigil [seat.x] [seat.y-5]")
+		tour += list(list(seat.x,seat.y-5,6),list(seat.x,seat.y-5,7))
 	tour += list(list(99,112,6),list(160,45,6),list(99,108,7),list(159,41,7))
 	return tour

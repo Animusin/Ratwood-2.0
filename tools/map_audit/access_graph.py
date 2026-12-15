@@ -271,6 +271,15 @@ class City:
                 self.covered.add(p)  # /ladder has BLOCK_Z_OUT_DOWN.
         elif kind.startswith(STRUCT + "stairs") and heading in STEP:
             self.stairs[p] = heading
+        elif kind.startswith(STRUCT + "chair/bench"):
+            # A church pew blocks movement across its back in either
+            # direction even when empty. The aisle along the seat stays open.
+            if a.get("density"):
+                self.solid.add(p)
+            if heading in STEP:
+                q = offset(p, {1: 2, 2: 1, 4: 8, 8: 4}[heading])
+                self.denied[p].add(q)
+                self.denied[q].add(p)
         elif kind.startswith(STRUCT + "fluff/statue"):
             # CanPass and on_exit block the facing edge even at density=0.
             statue = {**self.defaults.get(kind), **a}

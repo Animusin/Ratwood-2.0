@@ -74,6 +74,7 @@ DISPLAY = {
     (71, 105, 4): "reagent_containers/glass/bottle/rogue/wine",
     (73, 154, 1): "book_crafting_kit",
     (73, 148, 1): "paper/scroll",
+    (85, 74, 2): "paper/scroll",
     (74, 148, 1): "candle/yellow/lit",
     (75, 144, 1): "natural/cloth",
     (75, 145, 1): "candle/yellow",
@@ -85,7 +86,7 @@ DISPLAY = {
 PLACED_OFFSETS = {
     (43, 113, 2): [(1, 2)], (68, 158, 2): [(-6, 7)], (55, 111, 3): [(5, 4)],
     (56, 111, 3): [(-6, 6)], (56, 110, 3): [(-5, -5)], (66, 161, 3): [(-6, 4)],
-    (85, 74, 3): [(-6, 1)], (65, 116, 1): [(-7, 7), (-6, -6)],
+    (85, 74, 2): [(-5, 1)], (85, 74, 3): [(-6, 1)], (65, 116, 1): [(-7, 7), (-6, -6)],
     (70, 118, 1): [(-6, 3)], (72, 118, 1): [(-6, 3)], (79, 126, 3): [(-6, 3)],
     (56, 156, 3): [(-6, 3)], (90, 125, 3): [(-8, 0)],
     (78, 136, 1): [(-9, -3)],
@@ -166,6 +167,14 @@ def audit_housekeeping(city):
                       [p for p in paths if p.startswith(ITEM)])
     for pos in ((50, 149, 1), (52, 149, 1), (52, 147, 1)):
         require(any(a.path.startswith(STRUCT + "bed/") for a in city[pos].atoms), f"Lost bunk at {pos}")
+    # These four notices cover two claimable homes and two watch buildings.
+    # The OpenKeep sale prices do not correspond to a transaction in Stonekeep.
+    for pos, label in (((43, 51, 2), "bakehouse"), ((68, 40, 2), "forge"),
+                       ((89, 63, 2), "Master Warden"), ((64, 118, 2), "Watch kitchen")):
+        signs = [a.variables.get("wrotesign", "") for a in city[pos].atoms
+                 if a.path.startswith(STRUCT + "fluff/customsign")]
+        require(len(signs) == 1 and label in signs[0] and "for sale" not in signs[0].lower(),
+                f"Check residence notice at {pos}")
     for pos, tile in city.items():
         paths = [a.path for a in tile.atoms]
         if STRUCT + "bars" in paths and any(p.startswith(STRUCT + "table/") for p in paths):

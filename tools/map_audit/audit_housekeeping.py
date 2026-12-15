@@ -54,6 +54,8 @@ SUPPLIES = {
 # completely masked by prison bars. Check the actual service counters.
 DISPLAY = {
     (125, 39, 1): "bait",
+    (52, 100, 1): "clothing/suit/roguetown/shirt/undershirt",
+    (54, 102, 3): "natural/bundle/fibers",
     (108, 116, 1): "reagent_containers/glass/cup/wooden",
     (117, 101, 1): "storage/bag/tray",
     (99, 93, 2): "pestle",
@@ -82,6 +84,19 @@ PLACED_OFFSETS = {
 OFFSET_TYPES = {ITEM + "paper", ITEM + "paper/scroll"} | {
     ITEM + "clothing/mask/cigarette/rollie/" + kind for kind in ("nicotine", "cannabis", "mindbreaker")
 }
+
+
+# A display stand can share a tile with clothes it failed to equip.
+# Require actual containment in the post-init capture.
+FITTINGS = {
+    (48, 100, 1): {"clothing/suit/roguetown/shirt/tunic", "clothing/under/roguetown/tights"},
+    (48, 101, 1): {"clothing/suit/roguetown/shirt/robe"},
+}
+
+
+def check_fitting(pos, stands, items):
+    wanted = Counter(ITEM + name for name in FITTINGS[pos])
+    require(len(stands) == 1 and Counter(items) == wanted, f"Check tailor display at {pos}")
 
 
 def check_display(pos, paths):
@@ -128,6 +143,10 @@ def audit_housekeeping(city):
                 f"Check item placement at {pos}")
     for pos in DISPLAY:
         check_display(pos, [a.path for a in city[pos].atoms])
+    for pos in FITTINGS:
+        paths = [a.path for a in city[pos].atoms]
+        check_fitting(pos, [p for p in paths if p.startswith(STRUCT + "mannequin")],
+                      [p for p in paths if p.startswith(ITEM)])
     for pos in ((50, 149, 1), (52, 149, 1), (52, 147, 1)):
         require(any(a.path.startswith(STRUCT + "bed/") for a in city[pos].atoms), f"Lost bunk at {pos}")
     for pos, tile in city.items():
@@ -150,6 +169,7 @@ def audit_loaded_stock(capture):
     loose = Counter()
     pending = set(SUPPLIES)
     displays = set(DISPLAY)
+    fittings = set(FITTINGS)
     mapped = set(PLACED_OFFSETS)
     with capture.open("rb") as lines:
         for line in lines:
@@ -157,6 +177,10 @@ def audit_loaded_stock(capture):
                 continue
             x, y, z, area, atoms = json.loads(line)
             pos = x, y, z
+            if pos in fittings:
+                stands = [a["type"] for a in atoms if a["type"].startswith(STRUCT + "mannequin")]
+                check_fitting(pos, stands, [a["type"] for a in atoms if a.get("container") in stands])
+                fittings.remove(pos)
             if pos in pending:
                 containers = {a["type"] for a in atoms if a["type"].startswith(STRUCT + "closet/")
                               and not a.get("locked")}
@@ -178,6 +202,7 @@ def audit_loaded_stock(capture):
                 loose[(x, y, z), item] += 1
     require(not mapped, f"Missing positioned items in world capture at {mapped}")
     require(not displays, f"Missing worktables in world capture at {displays}")
+    require(not fittings, f"Missing tailor displays in world capture at {fittings}")
     require(not pending, f"Missing stock in world capture at {pending}")
     require(not loose, f"Loose stock after initialization: {loose.most_common(12)}")
     print("  loose_town_stock_after_init=0")

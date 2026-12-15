@@ -6191,6 +6191,13 @@
 /obj/item/chair/stool/bar/rogue,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/rtfield)
+"ehS" = (
+/obj/effect/decal/carpet/kover_purple{
+	pixel_x = 16;
+	pixel_y = 17
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors)
 "ehZ" = (
 /obj/item/reagent_containers/food/snacks/smallrat,
 /turf/open/floor/rogue/ruinedwood/turned{
@@ -6583,6 +6590,12 @@
 	smooth = 0
 	},
 /area/rogue/under)
+"evM" = (
+/obj/structure/mirror,
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
 "evN" = (
 /obj/structure/fluff/railing/border{
 	dir = 5;
@@ -11402,6 +11415,9 @@
 /obj/item/bedsheet/rogue/fabric{
 	pixel_x = 1
 	},
+/obj/machinery/light/rogue/candle/blue{
+	pixel_y = -32
+	},
 /turf/open/floor/rogue/carpet{
 	color = "#70ffd8";
 	smooth = 0
@@ -14793,6 +14809,11 @@
 /area/rogue/under/town/basement)
 "kcg" = (
 /obj/structure/mannequin/male,
+/obj/item/clothing/suit/roguetown/shirt/tunic{
+	color = "#7894bb"
+	},
+/obj/item/clothing/under/roguetown/tights,
+/obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "kcm" = (
@@ -15796,6 +15817,13 @@
 /obj/item/natural/cloth,
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
+"kMk" = (
+/obj/structure/mannequin/male/female,
+/obj/item/clothing/suit/roguetown/shirt/robe{
+	color = "#a55974"
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors)
 "kNh" = (
 /obj/effect/decal/shadow_floor{
 	dir = 4
@@ -17677,18 +17705,6 @@
 	name = "merchant linens";
 	keylock = 0;
 	locked = 0
-	},
-/obj/item/clothing/suit/roguetown/shirt/tunic{
-	pixel_x = -9;
-	pixel_y = 6
-	},
-/obj/item/clothing/suit/roguetown/shirt/undershirt{
-	pixel_x = -5;
-	pixel_y = -7
-	},
-/obj/item/clothing/under/roguetown/tights{
-	pixel_x = 8;
-	pixel_y = -6
 	},
 /obj/item/clothing/neck/roguetown/coif{
 	pixel_x = 2;
@@ -25858,6 +25874,9 @@
 /area/rogue/indoors/town/bath)
 "sck" = (
 /obj/structure/chair/stool/rogue,
+/obj/structure/fluff/walldeco/rpainting/forest{
+	pixel_y = -32
+	},
 /turf/open/floor/rogue/ruinedwood{
 	color = "#d9c9b0"
 	},
@@ -30617,6 +30636,14 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"vrM" = (
+/obj/structure/mirror{
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
 "vrZ" = (
 /obj/structure/fluff/clock,
 /turf/open/floor/rogue/churchmarble,
@@ -32812,13 +32839,13 @@
 /obj/structure/table/wood/long_table{
 	dir = 1
 	},
-/obj/item/clothing/suit/roguetown/shirt/robe{
-	pixel_x = -6;
-	pixel_y = 2
-	},
 /obj/item/rogueweapon/huntingknife/chefknife{
 	pixel_x = 8;
 	pixel_y = -4
+	},
+/obj/item/clothing/suit/roguetown/shirt/undershirt{
+	pixel_x = -6;
+	pixel_y = 2
 	},
 /turf/open/floor/rogue/ruinedwood{
 	color = "#d9c9b0"
@@ -43551,7 +43578,7 @@ rlJ
 xfY
 bHS
 kog
-kog
+kMk
 kcg
 bHS
 mgy
@@ -43938,8 +43965,8 @@ wlB
 rlJ
 xfY
 bHS
-bPX
-xdl
+evM
+ehS
 ydg
 bHS
 tuZ
@@ -93218,7 +93245,7 @@ bPX
 wTG
 lbH
 inI
-bPX
+vrM
 gcU
 opm
 opm

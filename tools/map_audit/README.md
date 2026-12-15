@@ -185,6 +185,17 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   and skill checks. The second run probes only the affected stretches of
   outdoor paths, in both directions. Expect 24 tiles across 47 routes
   and `WALK complete cases=21 errors=0`. Review the runtime log in both.
+* `#include "tools\map_audit\hamlet_tailor_test.dm"` tests a tailoring
+  commission in a disposable, unoccupied Hamlet world. Require three
+  `TAILOR refit` lines and `TAILOR complete success=1 stage=wear`.
+  The tailor starts at the job landmark, receives the class outfit, job
+  traits and sewing skill, and uses the stairs to the window and workshop.
+  The customer brings the exact price in copper. Check refusal of an unpaid
+  order, a claim without keys, premature payment and collection by the wrong
+  party. Verify two strands yield two pieces of cloth, the same sewn tunic
+  goes from the table to the mannequin and the paying customer, and the
+  coins actually dispensed match the price. This uses server handlers and
+  does not exercise browser controls. Keep the camera and survey separate.
 * `#include "tools\map_audit\hamlet_workshop_test.dm"` uses the real map
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,

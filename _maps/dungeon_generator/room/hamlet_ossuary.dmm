@@ -11,7 +11,8 @@
 	name = "sexton's effects"
 	},
 /obj/item/natural/cloth/bandage,
-/obj/item/clothing/ring/quartz,
+/obj/item/clothing/ring/silver,
+/obj/item/reagent_containers/powder/salt,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors/church)
 "i" = (

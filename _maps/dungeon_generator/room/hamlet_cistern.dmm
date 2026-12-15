@@ -51,8 +51,9 @@
 /obj/structure/closet/crate/chest/old_crate{
 	name = "sluice keeper's box"
 	},
-/obj/item/natural/rock/coal,
-/obj/item/natural/rock/random_ore,
+/obj/item/rogueore/coal,
+/obj/item/rogueore/copper,
+/obj/item/rogueore/tin,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/tomb/sewer)
 "Q" = (

@@ -39,6 +39,7 @@
 	name = "registrar's strongbox"
 	},
 /obj/item/clothing/mask/rogue/spectacles,
+/obj/item/natural/hide/cured,
 /obj/item/book/rogue/tales3,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/tomb/indoors/magic)

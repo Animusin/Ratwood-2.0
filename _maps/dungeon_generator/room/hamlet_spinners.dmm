@@ -35,7 +35,10 @@
 /area/rogue/under/tomb/cave/spider)
 "t" = (
 /obj/structure/table/wood/poor,
-/obj/item/natural/cloth,
+/obj/item/natural/cloth{
+	color = "#bd9bcd";
+	name = "unfinished violet weave"
+	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/tomb/cave/spider)
 "u" = (
@@ -52,6 +55,7 @@
 	},
 /obj/item/natural/cloth,
 /obj/item/flint,
+/obj/item/natural/silk,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/tomb/cave/spider)
 "M" = (

@@ -4,6 +4,7 @@
 	name = "forager's creel"
 	},
 /obj/item/reagent_containers/food/snacks/rogue/truffles,
+/obj/item/reagent_containers/food/snacks/rogue/honey,
 /obj/item/natural/cloth/bandage,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/tomb/cave/wet)

@@ -823,7 +823,8 @@
 "aAB" = (
 /obj/structure/lever/wall{
 	redstone_id = "warehouse_shutter";
-	dir = 4
+	dir = 4;
+	pixel_x = 8
 	},
 /obj/structure/fluff/walldeco/chains{
 	icon_state = "chains6"
@@ -4794,12 +4795,12 @@
 	icon_state = "largetable_alt2"
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 8;
-	pixel_x = -10
+	pixel_y = 11;
+	pixel_x = -2
 	},
 /obj/item/natural/bundle/stick{
 	pixel_x = 7;
-	pixel_y = -3
+	pixel_y = -5
 	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
@@ -18663,8 +18664,8 @@
 	icon_state = "largetable_alt2"
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 12;
-	pixel_x = 9
+	pixel_y = 15;
+	pixel_x = 8
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
 	pixel_x = -4
@@ -22254,6 +22255,7 @@
 /obj/machinery/light/rogue/candle/blue,
 /obj/structure/lever/wall{
 	dir = 1;
+	pixel_y = 14;
 	redstone_id = "stewardshutter"
 	},
 /obj/effect/decal/shadow_floor,

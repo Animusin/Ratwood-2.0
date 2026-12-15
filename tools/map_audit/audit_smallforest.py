@@ -332,6 +332,10 @@ def audit(map_path: Path) -> None:
         require(tile_turf is not None, f"missing turf at {(tile.x, tile.y, tile.z)}")
         for candidate in tile.atoms:
             path_counts[candidate.path] += 1
+            if candidate.path == "/obj/effect/decal/cleanable/blood/old":
+                state = candidate.variables.get("icon_state", "").strip('"')
+                require(not state.endswith("-old"),
+                        f"Initialize appends a second -old at {(tile.x, tile.y, tile.z)}")
             lock_id = candidate.variables.get("lockid", "").strip('"')
             if lock_id:
                 if "roguekey" in candidate.path:

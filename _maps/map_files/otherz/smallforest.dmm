@@ -136,7 +136,7 @@
 /area/rogue/under/dungeon/drowfort)
 "br" = (
 /obj/effect/decal/cleanable/blood/old{
-	icon_state = "floor2-old"
+	icon_state = "floor2"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -1999,7 +1999,7 @@
 "Jh" = (
 /obj/structure/fluff/walldeco/church/line,
 /obj/effect/decal/cleanable/blood/old{
-	icon_state = "floor2-old"
+	icon_state = "floor2"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -2791,7 +2791,7 @@
 /area/rogue/under/cave/dungeon1)
 "WY" = (
 /obj/effect/decal/cleanable/blood/old{
-	icon_state = "floor3-old"
+	icon_state = "floor3"
 	},
 /obj/structure/deadbody/old_knight,
 /turf/open/floor/rogue/cobble,
@@ -2902,7 +2902,7 @@
 /area/rogue/under/dungeon/drowfort)
 "Zz" = (
 /obj/effect/decal/cleanable/blood/old{
-	icon_state = "floor5-old"
+	icon_state = "floor5"
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)

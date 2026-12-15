@@ -579,7 +579,8 @@ SUBSYSTEM_DEF(job)
 				RejectPlayer(player)
 
 			// Loop through all jobs
-			for(var/datum/job/job in shuffledoccupations) // SHUFFLE ME BABY
+			var/list/job_order = player.mind?.special_role ? shuffledoccupations : hamlet_backup_order(shuffledoccupations, player.client?.prefs?.job_preferences, level)
+			for(var/datum/job/job in job_order)
 				if(!job)
 					continue
 

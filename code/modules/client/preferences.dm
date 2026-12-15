@@ -960,7 +960,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /// Group public jobs by service. Before the round include ready players'
 /// first choices. At latejoin only occupied positions count.
-/proc/hamlet_unclaimed_jobs(list/first_choices, latejoin = FALSE)
+/proc/hamlet_service_groups()
 	var/static/list/services = list(
 		list(/datum/job/roguetown/physician, /datum/job/roguetown/apothecary),
 		list(/datum/job/roguetown/farmer),
@@ -970,8 +970,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		list(/datum/job/roguetown/guardsman, /datum/job/roguetown/sergeant, /datum/job/roguetown/watchcaptain),
 		list(/datum/job/roguetown/priest, /datum/job/roguetown/monk, /datum/job/roguetown/keeper),
 	)
+	return services
+
+/proc/hamlet_unclaimed_jobs(list/first_choices, latejoin = FALSE)
 	var/list/unclaimed = list()
-	for(var/list/service as anything in services)
+	for(var/list/service as anything in hamlet_service_groups())
 		var/list/options = list()
 		for(var/job_type in service)
 			var/datum/job/role = SSjob.GetJobType(job_type)
@@ -987,6 +990,52 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			options[role.type] = TRUE
 		unclaimed += options
 	return unclaimed
+
+/// Only reorder the player's equally rated town backups. Preserve the shared
+/// shuffle, including every unselected job and the order within each group.
+/proc/hamlet_backup_order(list/jobs, list/choices, level)
+	if(!(level == JP_MEDIUM || level == JP_LOW) || SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
+		return jobs
+	var/list/tied = list()
+	for(var/title in choices)
+		if(choices[title] != level)
+			continue
+		var/datum/job/role = SSjob.GetJob(title)
+		if(!role || role.required || role.antag_job || (title in GLOB.villain_positions))
+			return jobs
+		if(!length(role.slot_population_thresholds))
+			var/in_service = FALSE
+			for(var/list/group as anything in hamlet_service_groups())
+				if(role.type in group)
+					in_service = TRUE
+					break
+			if(!in_service)
+				return jobs
+		tied += role
+	if(length(tied) < 2)
+		return jobs
+
+	// Use actual allocations at this point, not the pregame first-choice hints.
+	var/list/vacant = hamlet_unclaimed_jobs(null)
+	var/list/first = list()
+	var/list/rest = list()
+	var/list/indices = list()
+	for(var/i in 1 to length(jobs))
+		var/datum/job/role = jobs[i]
+		if(!(role in tied))
+			continue
+		indices += i
+		if(vacant[role.type])
+			first += role
+		else
+			rest += role
+	if(!length(first) || !length(rest))
+		return jobs
+	var/list/ordered = jobs.Copy()
+	var/list/backups = first + rest
+	for(var/i in 1 to length(indices))
+		ordered[indices[i]] = backups[i]
+	return ordered
 
 /proc/hamlet_service_suggestions(latejoin = FALSE)
 	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
@@ -1029,6 +1078,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			joblessrole = RETURNTOLOBBY
 		HTML += "<i>Click on an unlocked Class to get more information</i><br>"
 		var/list/service_suggestions = hamlet_service_suggestions()
+		if(!isnull(service_suggestions))
+			HTML += "<i>Equally ranked town backups favour services with no staff.</i><br>"
 		if(length(service_suggestions))
 			HTML += "<font color='#e5c078'>*</font> No ready player has this service as their first choice. Consider it as a backup.<br>"
 		HTML += "<b>If Role Unavailable:</b><font color='purple'><a href='?_src_=prefs;preference=job;task=nojob'>[joblessrole]</a></font><BR>"

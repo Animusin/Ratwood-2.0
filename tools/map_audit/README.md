@@ -129,6 +129,25 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   latejoin limits from 0 to 100, a population drop and manual slot limits.
   Check the log for `SLOTS complete` with zero failures. Expect 19 scaled
   jobs on Hamlet and zero on Rockhill or with `HAMLET_STATIC_SLOTS` enabled.
+  Verify `BACKUP enabled=1 success=1` for dynamic Hamlet and
+  `BACKUP enabled=0 success=1` for both controls.
+* `#include "tools\map_audit\hamlet_claims_test.dm"` exercises the standard
+  controller and final seat assignment. Use a fresh, disposable dynamic
+  Hamlet world with its own data directory. Connect exactly one local
+  Dream Seeker to the lobby within 120 seconds and leave it unready.
+  This test temporarily supplies preference lists, suspends the pregame
+  countdown and saves test preferences in that world. Require six
+  `DISTRIBUTE` lines with `ok=1` and `CLAIM complete pairs=114 failures=0`.
+  Each pair starts two requests on the same connection. Both observe the
+  last free seat before either attempts assignment. Only one should succeed.
+  A simulated spawn failure must release it. This covers the authoritative
+  assignment check, not independent logins or network load.
+* `#include "tools\map_audit\hamlet_outfit_test.dm"` equips two books
+  without a bag. It deletes one before the delayed callback runs. Require
+  `OVERFLOW complete rejected=1 pending=1 arrived=1 success=1` and check
+  the runtime log. A valid book must still move to the starting floor.
+  The same test schedules two character callbacks. One character is
+  deleted before the timers fire. Require `CHOICE callbacks=1`.
 * `#include "tools\map_audit\hamlet_workshop_test.dm"` uses the real map
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,
@@ -259,6 +278,25 @@ that service on any tier. A listed preference may still go unassigned.
 The simulation assumes eligibility and does not model lobby choices in
 response to suggestions. Check live caps and service hints separately with
 `hamlet_slots_test.dm`.
+
+For ties, use a current dynamic Hamlet server log and a survey of the same
+roster. Give each applicant one high pick, two medium picks and two low
+picks. Both runs share the shuffled voter order, occupation order and
+limits. Compare the original shuffle with priority for otherwise empty
+services within the same tier. No required assignments or first choices
+may differ. The model assumes eligibility and stops before fallback.
+
+```powershell
+python tools/map_audit/simulate_hamlet_backups.py jobs.jsonl slots.log backups.csv --rounds 10000 --seed 514 --replay ballots.json
+```
+
+The optional replay file contains the first ten draws per population and
+scenario. Copy it to `tmp/production/ballots.json` in the empty dynamic Hamlet
+slot test world before starting DreamDaemon. Check three `BALLOT` summaries
+for 30 rounds at each population and zero differences. The replay uses
+the actual server's job types, limits and ordering helper on eligible
+ballots. It does not create thousands of network connections. The claims
+test separately checks the actual controller with one connected player.
 
 To measure how much voluntary latejoin choices could change coverage, use
 the current Hamlet server captures for both inputs.

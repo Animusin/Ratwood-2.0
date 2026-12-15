@@ -159,6 +159,11 @@ def snapshot(ref: str | None, out: Path) -> list[dict]:
                  "_maps/map_files/roguetown/otherz/map_adjustment_roguehamlet.dm"]:
         if path in rules:
             rules[path] = "spawn-only/" + spawn_rules(read(path))
+    preferences = read("code/modules/client/preferences.dm").decode("utf-8-sig").replace("\r\n", "\n")
+    if "/proc/hamlet_backup_order(" in preferences:
+        start = preferences.index("/proc/hamlet_service_groups()")
+        end = preferences.index("/proc/hamlet_service_suggestions(", start)
+        rules["hamlet_backup_policy"] = hashlib.sha256(preferences[start:end].encode()).hexdigest()
     (out / "rules.json").write_text(json.dumps(rules, indent=2, sort_keys=True), encoding="utf-8")
     return rows
 
@@ -181,6 +186,31 @@ def compare(pre, post, out):
                     and old.get(path) == "70cdd5f544d2cdc4da9a1d35693e19ab7f44bc09"
                     and new.get(path) == "1c26638ce3091d0b56acee3852dd5bf1ff804d2a"):
                 print(f"  Reviewed LateChoices service labels in {path}")
+                continue
+            # Dispatch the unchanged chooser only if its human still exists.
+            if (filename == "rules.json" and path == "code/modules/jobs/job_types/roguetown/roguetown.dm"
+                    and old.get(path) == "b87465018ce79a5e4d5abc0a233ef23e5c4e3a36"
+                    and new.get(path) == "0f761497ee1c7f85b18a319ea90468f5302b0e70"):
+                print(f"  Reviewed delayed character guard in {path}")
+                continue
+            # The delayed overflow callback rejects deleted items/destinations.
+            # No changes to the outfit table, insertion order, timer or valid moves.
+            if (filename == "rules.json" and path == "code/datums/outfit.dm"
+                    and old.get(path) == "fd7eff05fcd8d907acde73859275b6987e24c6ee"
+                    and new.get(path) == "f88b8bade42a66dab953b41c73fd2100dcf25e5e"):
+                print(f"  Reviewed delayed storage guard in {path}")
+                continue
+            # Keep both the controller and the actual backup policy under review.
+            # Only the standard roundstart loop now passes its shuffled list
+            # through the equal-priority helper. Check its definition separately.
+            if (filename == "rules.json" and path == "code/controllers/subsystem/job.dm"
+                    and old.get(path) == "spawn-only/bd97ed975829f4c51d16f1b9b55b9c9fa87f491717fc5d42a2dcc1ab88575a49"
+                    and new.get(path) == "spawn-only/ead5accdb43540689d27d19938eaa92e5c453a65f2d3801e245fd4c377f6a293"):
+                print(f"  Reviewed Hamlet backup ordering in {path}")
+                continue
+            if (filename == "rules.json" and path == "hamlet_backup_policy" and path not in old
+                    and new.get(path) == "564045723982f92aaa62e92200665162698bcc2e0d21a4755ac86c87c0678a5b"):
+                print("  Reviewed Hamlet service groups and equal-priority ordering")
                 continue
             failures.append(f"Review rule change in {path}")
     # The southernmost dream marker originally had eleven safe tiles for

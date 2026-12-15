@@ -27,6 +27,10 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		log_world("SLOTS [J.type] [J.spawn_positions] [J.total_positions] [json_encode(J.slot_population_thresholds)]")
 	if(length(scaled) != expected)
 		errors++
+	var/checked = check_backups(expected)
+	log_world("BACKUP enabled=[!!expected] success=[!!checked]")
+	if(!checked)
+		errors++
 	var/list/suggestions = hamlet_service_suggestions()
 	var/list/late_suggestions = hamlet_service_suggestions(TRUE)
 	if(!expected && (length(suggestions) || length(late_suggestions)))
@@ -60,6 +64,9 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		if(late_suggestions[doctor.type] || late_suggestions[chemist.type] || !late_suggestions[/datum/job/roguetown/farmer])
 			errors++
 		doctor.current_positions = 0
+		var/list/replay
+		if(fexists("tmp/production/ballots.json"))
+			replay = json_decode(file2text("tmp/production/ballots.json"))
 		var/list/lobby = list()
 		var/list/living = list()
 		var/mob/dead/new_player/unready = new
@@ -73,6 +80,10 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 				GLOB.player_list |= playing
 				living += playing
 			if(wanted_guards["[population]"])
+				if(replay)
+					if(!length(replay["[population]"]))
+						CRASH("Missing replay at [population]")
+					errors += replay_ballots(replay["[population]"], population)
 				var/ready_slots = 0
 				var/late_slots = 0
 				for(var/role in guard_roles)
@@ -109,3 +120,104 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 			qdel(M)
 	log_world("SLOTS complete [SSmapping.current_map.map_name] roles=[length(scaled)] expected=[expected] failures=[errors]")
 	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/hamlet_slots_test/proc/check_backups(enabled)
+	var/datum/job/servant = SSjob.GetJobType(/datum/job/roguetown/servant)
+	var/datum/job/farm = SSjob.GetJobType(/datum/job/roguetown/farmer)
+	var/datum/job/doctor = SSjob.GetJobType(/datum/job/roguetown/physician)
+	var/datum/job/chemist = SSjob.GetJobType(/datum/job/roguetown/apothecary)
+	var/datum/job/visitor = SSjob.GetJobType(/datum/job/roguetown/adventurer)
+	var/list/jobs = list(servant, visitor, chemist, farm, doctor)
+	var/list/picks = list()
+	picks[servant.title] = JP_MEDIUM
+	picks[chemist.title] = JP_MEDIUM
+	picks[farm.title] = JP_MEDIUM
+	var/list/given = hamlet_backup_order(jobs, picks, JP_MEDIUM)
+	if(!enabled)
+		return given == jobs
+	if(given[1] != chemist || given[2] != visitor || given[3] != farm || given[4] != servant || given[5] != doctor || jobs[1] != servant)
+		return FALSE
+	doctor.current_positions = 1
+	given = hamlet_backup_order(jobs, picks, JP_MEDIUM)
+	doctor.current_positions = 0
+	if(given[1] != farm || given[3] != servant || given[4] != chemist)
+		return FALSE
+	picks[visitor.title] = JP_MEDIUM
+	if(hamlet_backup_order(jobs, picks, JP_MEDIUM) != jobs)
+		return FALSE
+	picks.Cut()
+	for(var/level in list(JP_HIGH, JP_MEDIUM, JP_LOW))
+		picks[servant.title] = level
+		picks[farm.title] = level
+		given = hamlet_backup_order(jobs, picks, level)
+		if(given[1] != (level == JP_HIGH ? servant : farm))
+			return FALSE
+		if(picks[servant.title] != level || picks[farm.title] != level)
+			return FALSE
+	farm.set_admin_position_limit(0)
+	given = hamlet_backup_order(jobs, picks, JP_LOW)
+	farm.reset_admin_position_limit()
+	return given == jobs
+
+// Replay eligible synthetic ballots with the server's own job datums, service
+// groups, preference ordering and ready-player caps. The separate claims test
+// covers the real eligibility loop and final assignment with a local client.
+/datum/controller/subsystem/hamlet_slots_test/proc/replay_ballots(list/rounds, population)
+	var/errors = 0
+	var/seen = 0
+	for(var/list/trial as anything in rounds)
+		var/list/ballots = trial["ballots"]
+		var/list/expected = trial["expected"]
+		if(length(ballots) != population || length(expected) != population)
+			CRASH("Invalid Hamlet ballot count")
+		var/list/assigned = new/list(population)
+		var/list/taken = list()
+		for(var/datum/job/role as anything in SSjob.occupations)
+			if(!role.required || !role.spawn_positions)
+				continue
+			var/name = copytext("[role.type]", length("/datum/job/roguetown/")+1)
+			for(var/tier in 1 to 3)
+				for(var/i in 1 to population)
+					if(!assigned[i] && (name in ballots[i][tier]))
+						assigned[i] = role
+						role.current_positions++
+						taken += role
+						break
+				if(role.current_positions)
+					break
+
+		for(var/tier in 1 to 3)
+			var/level = SSjob.level_order[tier]
+			for(var/i in 1 to population)
+				if(assigned[i])
+					continue
+				var/list/jobs = list()
+				var/list/picks = list()
+				for(var/name in ballots[i][tier])
+					var/datum/job/role = SSjob.GetJobType(text2path("/datum/job/roguetown/[name]"))
+					if(!role)
+						CRASH("Unknown Hamlet replay job [name]")
+					jobs += role
+					picks[role.title] = level
+				var/list/ordered = hamlet_backup_order(jobs, picks, level)
+				for(var/datum/job/role as anything in ordered)
+					var/cap = role.get_position_limit()
+					if(cap != -1 && role.current_positions >= cap)
+						continue
+					assigned[i] = role
+					role.current_positions++
+					taken += role
+					break
+		for(var/i in 1 to population)
+			var/datum/job/role = assigned[i]
+			var/wanted = expected[i] ? text2path("/datum/job/roguetown/[expected[i]]") : null
+			if(role?.type != wanted)
+				if(errors < 5)
+					log_world("BALLOT mismatch [trial["scenario"]] n=[population] player=[i] expected=[wanted] got=[role?.type]")
+				errors++
+			seen++
+		for(var/datum/job/role as anything in taken)
+			role.current_positions--
+		CHECK_TICK
+	log_world("BALLOT population=[population] rounds=[length(rounds)] applicants=[seen] errors=[errors]")
+	return errors

@@ -36,6 +36,10 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	if(!expected && (length(suggestions) || length(late_suggestions)))
 		errors++
 	if(length(scaled))
+		var/offers_ok = check_offers()
+		log_world("OFFER selection ok=[!!offers_ok]")
+		if(!offers_ok)
+			errors++
 		var/list/guard_roles = list(/datum/job/roguetown/guardsman, /datum/job/roguetown/manorguard, /datum/job/roguetown/warden, /datum/job/roguetown/vanguard, /datum/job/roguetown/squire, /datum/job/roguetown/knight)
 		var/list/wanted_guards = list("40" = 9, "45" = 10, "50" = 12)
 		var/datum/job/doctor = SSjob.GetJobType(/datum/job/roguetown/physician)
@@ -131,6 +135,39 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	log_world("SLOTS complete [SSmapping.current_map.map_name] roles=[length(scaled)] expected=[expected] failures=[errors]")
 	return SS_INIT_SUCCESS
 
+// The menu has already applied the viewer's eligibility and High demand.
+// Keep ties stable, split them by service first, and never turn a mandatory
+// role into a backup or overwrite a player's existing Medium choice.
+/datum/controller/subsystem/hamlet_slots_test/proc/check_offers()
+	var/datum/job/farm = SSjob.GetJobType(/datum/job/roguetown/farmer)
+	var/datum/job/doctor = SSjob.GetJobType(/datum/job/roguetown/physician)
+	var/datum/job/chemist = SSjob.GetJobType(/datum/job/roguetown/apothecary)
+	var/datum/job/merchant = SSjob.GetJobType(/datum/job/roguetown/merchant)
+	var/list/eligible = list()
+	for(var/datum/job/J in list(farm,doctor,chemist,merchant))
+		eligible[J.type] = J.title
+	var/list/gaps = hamlet_unclaimed_jobs(null)
+	var/list/picks = list()
+	var/list/wanted = list(doctor,farm,chemist,farm)
+	for(var/i in 1 to 4)
+		if(hamlet_backup_offer(eligible,gaps,picks,i-1) != wanted[i])
+			return FALSE
+	picks[farm.title] = JP_LOW
+	if(hamlet_backup_offer(eligible,gaps,picks,0) != farm)
+		return FALSE
+	gaps -= farm.type
+	if(hamlet_backup_offer(eligible,gaps,picks,1) != chemist)
+		return FALSE
+	eligible -= chemist.type
+	if(hamlet_backup_offer(eligible,gaps,picks,1) != doctor)
+		return FALSE
+	for(var/level in list(JP_MEDIUM, JP_HIGH))
+		picks[chemist.title] = level
+		if(hamlet_backup_offer(eligible,gaps,picks,0) != farm)
+			return FALSE
+	picks[farm.title] = JP_MEDIUM
+	return !hamlet_backup_offer(eligible,gaps,picks,0) && !hamlet_backup_offer(null,null,picks,0)
+
 /datum/controller/subsystem/hamlet_slots_test/proc/check_backups(enabled)
 	var/datum/job/servant = SSjob.GetJobType(/datum/job/roguetown/servant)
 	var/datum/job/farm = SSjob.GetJobType(/datum/job/roguetown/farmer)
@@ -183,13 +220,48 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	farm.reset_admin_position_limit()
 	return given[1] == servant && given[4] == farm
 
+// Recompute offers from the original votes before replaying assignments.
+// Respect the order in which the synthetic volunteers reopen their menus.
+/datum/controller/subsystem/hamlet_slots_test/proc/replay_offers(list/trial)
+	var/list/original = trial["original"]
+	var/list/high = list()
+	var/list/medium = list()
+	for(var/list/row as anything in original)
+		for(var/name in row[1])
+			var/datum/job/J = SSjob.GetJobType(text2path("/datum/job/roguetown/[name]"))
+			high[J.title]++
+		for(var/name in row[2])
+			var/datum/job/J = SSjob.GetJobType(text2path("/datum/job/roguetown/[name]"))
+			medium[J.title] = TRUE
+	var/list/eligible = hamlet_unclaimed_jobs(high)
+	var/errors = 0
+	for(var/list/check as anything in trial["offers"])
+		var/list/row = original[check[1]]
+		var/list/picks = list()
+		for(var/tier in 1 to 3)
+			for(var/name in row[tier])
+				var/datum/job/J = SSjob.GetJobType(text2path("/datum/job/roguetown/[name]"))
+				picks[J.title] = SSjob.level_order[tier]
+		var/datum/job/offer = hamlet_backup_offer(eligible, hamlet_unclaimed_jobs(medium), picks, check[2])
+		var/wanted = check[3] ? text2path("/datum/job/roguetown/[check[3]]") : null
+		if(offer?.type != wanted)
+			log_world("OFFER mismatch expected=[wanted] got=[offer?.type]")
+			errors++
+		if(offer)
+			medium[offer.title] = TRUE
+	return errors
+
 // Replay eligible synthetic ballots with the server's own job datums, service
 // groups, preference ordering and ready-player caps. The separate claims test
 // covers the real eligibility loop and final assignment with a local client.
 /datum/controller/subsystem/hamlet_slots_test/proc/replay_ballots(list/rounds, population)
 	var/errors = 0
 	var/seen = 0
+	var/offers = 0
 	for(var/list/trial as anything in rounds)
+		if(length(trial["offers"]))
+			errors += replay_offers(trial)
+			offers += length(trial["offers"])
 		var/list/ballots = trial["ballots"]
 		var/list/expected = trial["expected"]
 		if(length(ballots) != population || length(expected) != population)
@@ -243,5 +315,7 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		for(var/datum/job/role as anything in taken)
 			role.current_positions--
 		CHECK_TICK
+	if(offers)
+		log_world("OFFER population=[population] checked=[offers] errors=[errors]")
 	log_world("BALLOT population=[population] rounds=[length(rounds)] applicants=[seen] errors=[errors]")
 	return errors

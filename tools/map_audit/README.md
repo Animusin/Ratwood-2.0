@@ -159,6 +159,16 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   last free seat before either attempts assignment. Only one should succeed.
   A simulated spawn failure must release it. This covers the authoritative
   assignment check, not independent logins or network load.
+  One lobby connection also checks eight `PROMPT` cases using a separate
+  synthetic ballot. Require `ok=1` for every case. The test inspects menu
+  HTML and calls the usual preference handler before checking that only the
+  chosen backup changed. The synthetic voter leaves before role assignment.
+
+  For a separate two-client test, create `tmp/production/two-clients` in
+  the test world and connect two independent local clients before the
+  timeout. Require distinct logins and preference records, three `DUAL ready`
+  lines and a `DUAL split` line with `ok=1`. Each of the 114 pairs must
+  then use both clients. Two windows with one login cannot pass this test.
 * `#include "tools\map_audit\hamlet_outfit_test.dm"` equips two books
   without a bag. It deletes one before the delayed callback runs. Require
   `OVERFLOW complete rejected=1 pending=1 arrived=1 success=1` and check
@@ -443,6 +453,23 @@ server never edits a ballot. The model assumes eligibility and does not
 estimate real willingness to volunteer. On unchanged ballots, blocked_*
 counts the fraction of all rounds in which that service is empty and no
 remaining voter listed it after required and High assignments.
+
+To test the specific Medium offer shown by the Hamlet lobby, run:
+
+```powershell
+python tools/map_audit/simulate_hamlet_offers.py jobs.jsonl slots.log offers.csv --rounds 10000 --seed 514 --replay ballots.json
+```
+
+This model uses the same votes and assumes 20% of players with contested
+scaled High picks consider one suggestion. Compare a shared snapshot
+(`together`) with players reopening the menu in sequence (`sequential`).
+The `low_only` group accepts only an existing Low choice. Count both
+gains and losses of full coverage against identical unedited ballots.
+The simulation assumes all roles are selectable. It omits server checks
+such as age and access restrictions. The job menu filters these in game.
+Copy the replay to `tmp/production/ballots.json` in a fresh slot test world.
+Check `OFFER selection ok=1`, three `OFFER population` lines and three
+`BALLOT population` lines. Require zero errors in all six lines.
 
 To measure how much voluntary latejoin choices could change coverage, use
 the current Hamlet server captures for both inputs.

@@ -1082,15 +1082,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(SSticker.HasRoundStarted())
 		return
 	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
-		if(player.ready != PLAYER_READY_TO_PLAY || !player.client?.prefs)
+		if(player.ready != PLAYER_READY_TO_PLAY)
 			continue
-		var/list/choices = player.client.prefs.job_preferences
+		var/list/choices = player.hamlet_lobby_ballot()
+		if(!length(choices))
+			continue
 		for(var/title in choices)
 			if(choices[title] == JP_HIGH)
 				first_choices[title]++
 			else if(choices[title] == JP_MEDIUM)
 				medium_choices[title] = TRUE
 	return hamlet_unclaimed_jobs(first_choices)
+
+/mob/dead/new_player/proc/hamlet_lobby_ballot()
+	return client?.prefs?.job_preferences
 
 // A private heads-up for the viewer's own High pick. Preview the seat that
 // pressing Ready would unlock, without counting an already-ready player twice.
@@ -1101,6 +1106,45 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(isnull(limit))
 		limit = role.scaled_slot_limit(role.spawn_positions, role.get_slot_scaling_population() + !viewer_ready)
 	return limit > 0 && ready_votes + !viewer_ready > limit
+
+// Choose one service, then one role in it. A larger department should not
+// receive more recommendations simply because it has more job titles.
+// The caller supplies only selectable rows from this viewer's menu.
+/proc/hamlet_backup_offer(list/eligible, list/needs_backup, list/choices, offset)
+	if(!length(eligible))
+		return
+	var/best = -1
+	var/list/options = list()
+	for(var/list/group as anything in hamlet_service_groups())
+		var/list/candidates = list()
+		var/list/low = list()
+		for(var/path in group)
+			var/datum/job/role = SSjob.GetJobType(path)
+			if(!role)
+				continue
+			// Include the viewer's own picks even before they press Ready.
+			var/rating = choices[role.title]
+			if(rating == JP_HIGH || rating == JP_MEDIUM)
+				candidates.Cut()
+				break
+			if(!eligible[path] || role.required || role.antag_job)
+				continue
+			candidates += role
+			if(rating == JP_LOW)
+				low += role
+		if(!length(candidates))
+			continue
+		var/datum/job/first = candidates[1]
+		var/score = 2 * !!needs_backup[first.type] + !!length(low)
+		if(score > best)
+			best = score
+			options.Cut()
+		if(score == best)
+			options += list(length(low) ? low : candidates)
+	if(!length(options))
+		return
+	var/list/service = options[1 + (offset % length(options))]
+	return service[1 + (floor(offset / length(options)) % length(service))]
 
 /datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
 	if(!SSjob)
@@ -1129,14 +1173,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/list/medium_choices = list()
 		var/list/service_suggestions = hamlet_service_suggestions(FALSE, first_choices, medium_choices)
 		var/list/needs_backup
+		var/list/offer_rows
+		var/mob/dead/new_player/viewer = user
+		var/intro
 		if(!isnull(service_suggestions))
-			var/mob/dead/new_player/viewer = user
 			if(istype(viewer))
 				for(var/title in job_preferences)
 					if(job_preferences[title] != JP_HIGH)
 						continue
 					if(hamlet_contested_pick(SSjob.GetJob(title), first_choices[title], viewer.ready == PLAYER_READY_TO_PLAY))
-						HTML += "<font color='#eda678'>Your High pick would have more applicants than slots. Consider a Medium backup.</font><br>"
+						HTML += "<font color='#eda678'>Your High pick would have more applicants than slots.</font>"
+						intro = HTML
+						HTML = ""
+						if(!SSticker.job_change_locked && !viewer.mind?.special_role)
+							offer_rows = list()
 					break
 			HTML += "<i>Equally ranked town backups favour services with no staff.</i><br>"
 		if(length(service_suggestions))
@@ -1257,6 +1307,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			var/job_display = used_name
 			if(service_suggestions?[job.type])
+				if(!isnull(offer_rows) && job_unavailable == JOB_AVAILABLE && !(job.title in viewer.mind?.restricted_roles))
+					offer_rows[job.type] = used_name
 				job_display = "<font color='#e5c078'>[needs_backup[job.type] ? "**" : "*"]</font> [job_display]"
 			//job_display += " <a href='?src=[REF(job)];explainjob=1'>{?}</a></span>"
 //			if((job_preferences[SSjob.overflow_role] == JP_LOW) && (rank != SSjob.overflow_role) && !is_banned_from(user.ckey, SSjob.overflow_role))
@@ -1370,6 +1422,17 @@ Slots: [job.roundstart_slot_description()] [job.round_contrib_points ? "RCP: +[j
 		else
 			HTML += "<br>"
 		HTML += "<center><a href='?_src_=prefs;preference=job;task=reset'>Reset</a></center>"
+		if(intro)
+			// Spread tied suggestions across the lobby. Reuse the normal click
+			// handler so locks and the player's High choice still apply.
+			var/offset = max(0, GLOB.new_player_list.Find(viewer) - 1)
+			var/datum/job/offer = hamlet_backup_offer(offer_rows, needs_backup, job_preferences, offset)
+			if(offer)
+				var/current = job_preferences[offer.title] == JP_LOW ? "Low" : "Never"
+				intro += " <a href='?_src_=prefs;preference=job;task=setJobLevel;level=2;text=[url_encode(offer.title)]'>Set [offer_rows[offer.type]] to Medium</a> (currently [current])."
+			else
+				intro += " Consider a Medium backup."
+			HTML = "[intro]<br>[HTML]"
 
 	var/datum/browser/noclose/popup = new(user, "mob_occupation", "<div align='center'>Class Selection</div>", width, height)
 	popup.set_window_options("can_close=0")

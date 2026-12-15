@@ -215,10 +215,24 @@ def compare(pre, post, out):
             failures.append(f"Review rule change in {path}")
     fields = MAP_FIELDS[:7]
     before, after = (Counter(tuple(r[k] for k in fields) for r in rows) for rows in [pre, post])
+    # Only the nine new forest encounters are allowed. Existing NPCs, jobs,
+    # wave markers and arrival locations remain subject to exact comparison.
+    forest_encounters = Counter(
+        ("smallforest.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
+        for species, positions in (
+            ("goblin/npc/cave", [(22, 85), (29, 82), (32, 82), (21, 74), (28, 75)]),
+            ("skeleton/npc/miner", [(104, 65), (113, 63), (116, 64), (114, 55)]),
+        ) for x, y in positions
+    )
+    if forest_encounters - after:
+        failures.append(f"Missing forest encounters: {forest_encounters - after}")
     deltas = []
     for action, changes in [("missing", before - after), ("new", after - before)]:
         for row in sorted(changes.elements()):
             deltas.append({"change": action, **dict(zip(fields, row))})
+            if action == "new" and forest_encounters[row]:
+                forest_encounters[row] -= 1
+                continue
             if row[4] in ("start", "landmark", "portal", "npc"):
                 failures.append(f"Review {action} spawn or route {row}")
     output(out / "changes.csv", ["change", *fields], deltas)

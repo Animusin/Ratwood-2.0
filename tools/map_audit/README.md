@@ -562,12 +562,21 @@ describe that run only.
 
 To exercise the three forest levels, append
 `#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
-Hamlet DME and launch it alone offline. Expect five `GROVE` successes and
-`GROVE complete errors=0`. The test climbs to the bed, retrieves cloth from
-the wardrobe, visits the tower cache, takes the outpost key and relocks the
-cell, then opens and closes both shortcuts from either side. Each test
-starts nearby and returns by ordinary movement. These checks cover access
-and item retrieval, not combat difficulty or a full expedition.
+Hamlet DME and launch it alone offline without `photos.json`. Expect seven
+`GROVE` successes, two `GROVE caravan` lines with `party=3 returned=1`,
+and `GROVE complete errors=0`. The test climbs to the bed, retrieves cloth,
+visits the tower cache, takes the outpost key, relocks the cell and toggles
+all four shortcuts from both sides. Each caravan walks from the surface to
+the main caves and back through the same forest stairs. Combat difficulty
+still needs a playtest.
+
+For matching bridge and cloister shots use the following station-relative
+`photos.json` in a fresh camera world. The entrances are on local forest
+level 2. Both interiors and both tunnel mouths are on level 1.
+
+```json
+[[23,79,9],[25,79,8],[108,59,9],[108,60,8],[32,69,8],[98,49,8]]
+```
 
 For the raised deck above the forest causeway, append
 `#include "tools\map_audit\hamlet_ferry_test.dm"` to a separate disposable
@@ -665,7 +674,10 @@ for ordering since a different world can generate different rooms.
 
 The camera now defaults to full visibility. The local lobby viewer has
 `see_in_dark = 100` and lighting plane alpha zero. Check the `CAMERA` log
-and the actual PNGs. For normal lighting, create an empty file named
+and the actual PNGs. If dark source sprites are hard to read, create
+`tmp/production/inspect-shadows` to double RGB on the inspection client
+only. Fully black pixels stay black. Keep `--check-center` enabled for
+targeted views. For normal lighting, create an empty file named
 `tmp/production/game-lighting` before connecting. Only this second pass
 can be used to judge placement and light levels of candles and torches.
 

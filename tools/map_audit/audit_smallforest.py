@@ -33,6 +33,8 @@ ROUTE_LINES = [
     [(62, 15), (55, 18), (48, 24), (42, 28), (36, 32)],
 ]
 MODULES = {
+    "Bridge Den": ((16, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 5, 2, 0),
+    "Green Cloister": ((98, 49, 118, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
     "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
     "Drow Outpost": ((101, 76, 123, 95), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
     "Wizard Tower": ((62, 9, 74, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 3, 0),
@@ -277,10 +279,30 @@ def audit(map_path: Path) -> None:
         if turf(x, y).startswith("/turf/open/")
     }
     reachable = flood(open_cells, {(73, 104)})
-    require(reachable == open_cells, f"{len(open_cells - reachable)} open cave cells are unreachable")
+    hidden = {(x, y) for x in range(109, 113) for y in (58, 59)}
+    require(open_cells - reachable == hidden, "Only the sealed reliquary should need a secret door")
+    require(hidden <= flood(open_cells | {(113, 59)}, {(73, 104)}), "Reliquary cannot be opened")
+    for landing, exit_tile in (((22, 80), (32, 68)), ((107, 59), (98, 48))):
+        require(landing in reachable and exit_tile in reachable, f"Forest passage cut off at {landing}")
+    for x, y, kind in ((18, 84, "food"), (28, 73, "materials"), (106, 63, "medical"), (109, 59, "misc")):
+        tile = get(x, y)
+        require(atom(tile, "/obj/structure/closet/crate/chest/wicker") and
+                atom(tile, "/obj/effect/spawner/lootdrop/roguetown/dungeon/" + kind),
+                f"Missing forest cache or contents at {(x, y)}")
+    require(atom(get(109, 59), "/obj/item/roguecoin/silver"), "Missing guaranteed cloister offering")
+    for x, y, clue in ((29, 73, "rusty chain"), (113, 65, "green walk")):
+        scroll = atom(get(x, y), "/obj/item/paper/scroll")
+        require(scroll and clue in scroll.variables.get("info", "") and atom(get(x, y), "/obj/structure/table"),
+                f"Missing tabletop clue at {(x, y)}")
+    for x, y in ((24, 80), (24, 81), (24, 82), (109, 59), (110, 59), (111, 59)):
+        require(len(get(x, y, 2).atoms) == 2 and turf(x, y, 2).startswith("/turf/open/floor/")
+                and turf(x, y, 2) not in GENERATOR_TURFS,
+                f"Forest party cannot queue at {(x, y)}")
     audit_rewards(tiles)
     audit_forest_rooms(tiles)
     audit_shortcuts(tiles, {
+        "rhhamlet_toll": ((25, 74, 1), (24, 74, 1), (26, 74, 1)),
+        "rhhamlet_vespers": ((113, 59, 1), (114, 59, 1), (112, 59, 1)),
         "rhhamlet_ossuary": ((7, 94, 1), (7, 95, 1), (7, 93, 1)),
         "rhhamlet_archive": ((122, 86, 1), (122, 85, 1), (122, 87, 1)),
     })
@@ -300,7 +322,8 @@ def audit(map_path: Path) -> None:
                     continue
                 require(int(partners[0].variables.get("dir", "2")) == direction, f"stair direction mismatch at {(x, y, z)}")
                 stair_pairs.append((x, y, z, x + dx, y + dy, z + 1))
-    require(len(stair_pairs) == 9, f"expected 9 stair pairs, got {len(stair_pairs)}")
+    new_stairs = {(22, 80, 1, 23, 80, 2), (107, 59, 1, 108, 59, 2)}
+    require(len(stair_pairs) == 11 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
 
     for name, (bounds, expected_area, expected_mobs, expected_loot, expected_keys) in MODULES.items():
         x1, y1, x2, y2 = bounds
@@ -321,7 +344,9 @@ def audit(map_path: Path) -> None:
                         vertical.append((x, y, candidate.path))
         require(counts["area"] > 0, f"{name} area is missing")
         require((counts["mobs"], counts["loot"], counts["keys"]) == (expected_mobs, expected_loot, expected_keys), f"{name} population mismatch: {dict(counts)}")
-        require(not vertical, f"{name} has unpaired vertical atoms: {vertical}")
+        expected = [(x, y, "/obj/structure/stairs") for x, y, _, _, _, _ in new_stairs
+                    if x1 <= x <= x2 and y1 <= y <= y2]
+        require(vertical == expected, f"{name} has unpaired vertical atoms: {vertical}")
 
     path_counts: Counter[str] = Counter()
     lock_ids = set()
@@ -391,7 +416,7 @@ def audit(map_path: Path) -> None:
     require(openspace_count == 13495, f"canopy openspace count changed: {openspace_count}")
 
     print(f"OK {map_path}")
-    print(f"  connected_open_cells={len(open_cells)} protected_route_cells={len(routes)} stair_pairs={len(stair_pairs)}")
+    print(f"  connected_open_cells={len(reachable)} hidden={len(hidden)} protected_route_cells={len(routes)} stair_pairs={len(stair_pairs)}")
     print(f"  surface_trees={tree_count} canopy_openspace={openspace_count} locks={','.join(sorted(lock_ids))}")
     for name, (bounds, _, expected_mobs, expected_loot, expected_keys) in MODULES.items():
         print(f"  {name}: bounds={bounds} mobs={expected_mobs} loot={expected_loot} keys={expected_keys}")

@@ -8,6 +8,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/Initialize()
 	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
 		CRASH("Expected an empty Hamlet server")
+	if(fexists("tmp/production/photos.json"))
+		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
 	addtimer(CALLBACK(src, PROC_REF(run_checks)), 4 SECONDS)
 	return SS_INIT_SUCCESS
@@ -107,10 +109,65 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			return FALSE
 	return get_turf(H) == start
 
+// Start on the forest road. Walk three characters in single file through
+// the stairs and out to the public cave, then reverse the order to return.
+/datum/controller/subsystem/hamlet_forest_test/proc/caravan(western)
+	var/cave = SSmapping.station_start+7
+	var/list/route = western ? list(SOUTH,SOUTH,WEST,WEST,WEST,SOUTH,SOUTH) : list(WEST,WEST)
+	var/list/party = list()
+	var/list/origins = list()
+	for(var/i in 0 to 2)
+		var/turf/spot = western ? locate(24,80+i,cave+1) : locate(109+i,59,cave+1)
+		var/mob/living/carbon/human/consistent/H = new(spot)
+		H.mind_initialize()
+		H.cmode = FALSE
+		party += H
+		origins += spot
+	if(western)
+		for(var/i in 1 to 9)
+			route += EAST
+		route += list(SOUTH,SOUTH,SOUTH,SOUTH,EAST,EAST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)
+	else
+		for(var/i in 1 to 9)
+			route += WEST
+		for(var/i in 1 to 6)
+			route += SOUTH
+		route += list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,SOUTH)
+	var/turf/exit_tile = western ? locate(32,68,cave) : locate(98,48,cave)
+	var/success = TRUE
+	for(var/reverse in 0 to 1)
+		for(var/step_index in 3 to length(route))
+			for(var/i in 1 to 3)
+				var/index = reverse ? 4-i : i
+				var/mob/living/carbon/human/H = party[index]
+				var/n = reverse ? length(route)-step_index+4-index : step_index+1-index
+				var/direction = reverse ? turn(route[n],180) : route[n]
+				var/turf/target = get_step(H,direction)
+				var/obj/structure/stairs/stairs = locate() in H.loc
+				if(stairs)
+					target = stairs.get_transit_destination(direction)
+				H.Move(get_step(H,direction),direction)
+				if(!target || get_turf(H) != target || istype(target,/turf/open/transparent/openspace))
+					log_world("GROVE party blocked [index] at [H.x],[H.y],[H.z] dir=[direction]")
+					success = FALSE
+					break
+			if(!success)
+				break
+			sleep(2)
+		if(!success || (!reverse && get_turf(party[1]) != exit_tile))
+			success = FALSE
+			break
+	for(var/i in 1 to 3)
+		var/mob/living/carbon/human/H = party[i]
+		if(get_turf(H) != origins[i])
+			success = FALSE
+		qdel(H)
+	return success
+
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -127,8 +184,17 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = shortcut(H,7,94,SOUTH,6,95,7,93)
 			if("archive")
 				success = shortcut(H,122,86,NORTH,122,84,121,87)
+			if("toll")
+				success = shortcut(H,25,74,EAST,23,74,26,73)
+			if("vespers")
+				success = shortcut(H,113,59,WEST,114,60,112,58)
 		log_world("GROVE [test[1]] success=[!!success] at [H.x],[H.y],[H.z]")
 		if(!success)
 			errors++
 		qdel(H)
+	for(var/site in list("bridge","cloister"))
+		var/passed = caravan(site == "bridge")
+		log_world("GROVE caravan [site] party=3 returned=[passed]")
+		if(!passed)
+			errors++
 	log_world("GROVE complete errors=[errors]")

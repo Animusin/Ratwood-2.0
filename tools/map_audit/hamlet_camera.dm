@@ -61,6 +61,10 @@ SUBSYSTEM_DEF(hamlet_camera)
 	if(!game_light)
 		observer.mob.lighting_alpha = LIGHTING_PLANE_ALPHA_INVISIBLE
 		observer.mob.sync_lighting_plane_alpha()
+		// Optional inspection pass for very dark source art. Preserve zero
+		// pixels so the PNG checker still detects missing terrain.
+		if(fexists("tmp/production/inspect-shadows"))
+			observer.color = list(2,0,0, 0,2,0, 0,0,2)
 	log_world("CAMERA game_light=[game_light] alpha=[observer.mob.lighting_alpha] see_in_dark=[observer.mob.see_in_dark]")
 	observer.perspective = EYE_PERSPECTIVE
 	var/verify_png = fexists("tmp/production/photo-check/ready")

@@ -41,6 +41,23 @@ def audit_galleries(level, thrones):
         print(f"vigil throne={x},{y},{z} entrances={len(ports)} gallery=connected")
 
 
+def audit_fork(level, center):
+    """Prove both aisles work even with the opposite half and side passages closed."""
+    x, y, z = center
+    other = x, y + 23, z
+    spans = []
+    for side in (-1, 1):
+        aisle = {(x + side * dx, y + dy, z) for dx in range(7) for dy in range(24)}
+        blocked = level.walk - aisle
+        out = level.search(center, exclude=blocked, **WALK)
+        back = level.search(center, exclude=blocked, reverse=True, **WALK)
+        targets = {other, (x + side * 6, y + 11, z)}
+        missing = targets - (out.keys() & back.keys())
+        require(not missing, f"Blocked fork at {center} on side {side}: {missing}")
+        spans.append(len(path(out, other)) - 1)
+    return spans
+
+
 def audit(source):
     require(source.suffix == ".jsonl", "Supply the dungeon.jsonl from hamlet_survey.dm")
     level = City(source)
@@ -77,25 +94,26 @@ def audit(source):
     require(sorted(exits) == sorted(p for p, _ in BRANCHES.values()), f"Unexpected ladders: {exits}")
     for name, (start, center) in BRANCHES.items():
         local = {"ossuary", "archive"} if name == "hamlet" else {"spinners", "spring"}
-        caches = []
+        caches = {}
+        x, y, z = center
+        second = x, y + 23, z
         for p, box in level.boxes.items():
             if box.get("name") not in OPENINGS or (p[0] < 130) != (name == "hamlet"):
                 continue
             kind, dx, dy = OPENINGS[box["name"]]
-            caches.append(kind)
             cx, cy = p[0] - dx, p[1] - dy
+            require(kind not in caches, f"{name} duplicate cache: {kind}")
+            caches[kind] = (cx, cy, p[2])
             if (cx, cy, p[2]) != center:
                 # The survey doesn't say which socket was used. Reject rooms
                 # where every possible socket is within the protected radius.
                 ports = ((cx - 5, cy), (cx + 4, cy), (cx, cy - 5), (cx, cy + 4))
                 require(any(max(abs(px - start[0]), abs(py - start[1])) > 24 for px, py in ports),
                         f"{name} extra cache {kind} too close to the ladder at {p}")
-        require(len(caches) == len(set(caches)), f"{name} duplicate caches: {caches}")
-        require(set(caches) <= local | {"cistern"}, f"{name} incorrect caches: {caches}")
-        x, y, z = center
-        rooms = [kind for title, (kind, dx, dy) in OPENINGS.items()
-                 if level.boxes.get((x + dx, y + dy, z), {}).get("name") == title]
-        require(len(rooms) == 1 and rooms[0] in local, f"Wrong first room at {center}: {rooms}")
+        require(local <= set(caches) <= local | {"cistern"}, f"{name} incorrect caches: {caches}")
+        locations = {caches[k]: k for k in local}
+        require(set(locations) == {center, second}, f"Incorrect sequence for {name}: {caches}")
+        west, east = audit_fork(level, center)
         out = level.search(start, **WALK)
         back = level.search(start, reverse=True, **WALK)
         reached = out.keys() & back.keys()
@@ -103,6 +121,8 @@ def audit(source):
         # lower two assembly positions occupied by the following players.
         targets = {(x, row, z) for row in range(y - 6, y + 5)}
         targets.update({(x - 5, y, z), (x + 4, y, z)})
+        targets.update((x, row, z) for row in range(y + 18, y + 28))
+        targets.update({(x - 5, y + 23, z), (x + 4, y + 23, z)})
         require(targets <= reached, f"{name} blocked or one-way: {sorted(targets - reached)}")
         require(all((p[0] < 130) == (name == "hamlet") for p in out),
                 f"{name} crosses the dungeon divider")
@@ -115,7 +135,8 @@ def audit(source):
         population = sum(any(q in nearby and p not in level.denied.get(q, ())
                              and p not in level.crawl_edges.get(q, ())
                              for q in (p, *(offset(p, d) for d in STEP))) for p in mobs)
-        print(f"{name} room={rooms[0]} caches={','.join(sorted(caches))} out={len(path(out, center))-1} "
+        print(f"{name} room={locations[center]} second={locations[second]} "
+              f"west={west} east={east} depth={len(path(out, second))-1} caches={','.join(sorted(caches))} out={len(path(out, center))-1} "
               f"back={len(path(back, center))-1} dry_exits={len(continuation)} "
               f"dry_round_trip_tiles={len(reached)} within35={len(nearby)} mobs35={population}")
 

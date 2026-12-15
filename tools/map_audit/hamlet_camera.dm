@@ -30,13 +30,23 @@ SUBSYSTEM_DEF(hamlet_camera)
 	if(!istype(observer?.mob, /mob/dead/new_player))
 		return
 	var/list/frames = json_decode(file2text("tmp/production/photos.json"))
+	var/panorama = ("dungeon-atlas" in frames)
+	if(panorama)
+		if(length(frames) != 1 || SSmapping.current_map.map_name != "Rogue Hamlet" || fexists("tmp/production/game-lighting"))
+			CRASH("Use dungeon-atlas alone in a full-visibility Hamlet test world")
+		// 41 by 35 tiles per shot. Keep both floors in the same generation,
+		// including the edge of the map and at least one tile of overlap.
+		frames = list()
+		for(var/y in list(183,154,120,86,52,18))
+			for(var/x in list(21,61,101,141,180))
+				frames += list(list(x,y,6),list(x,y,7))
 	if("dungeon" in frames)
 		if(SSmapping.current_map.map_name != "Rogue Hamlet")
 			CRASH("Generated-room tour requires Rogue Hamlet")
 		frames = dungeon_frames() + (frames - list("dungeon"))
 	observer.mob.hud_used?.show_hud(HUD_STYLE_NOHUD)
 	observer.mob.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
-	observer.change_view("21x17")
+	observer.change_view(panorama ? "41x35" : "21x17")
 	// Inspect actual source sprites even on completely unlit tiles. Only
 	// the local lobby viewer in the disposable camera build sees this.
 	var/game_light = fexists("tmp/production/game-lighting")
@@ -59,7 +69,7 @@ SUBSYSTEM_DEF(hamlet_camera)
 			return
 		if(!game_light)
 			var/atom/movable/screen/plane_master/lighting/plane = observer.mob.hud_used?.plane_masters["[LIGHTING_PLANE]"]
-			if(!plane || plane.alpha != LIGHTING_PLANE_ALPHA_INVISIBLE || observer.mob.see_in_dark < 11)
+			if(!plane || plane.alpha != LIGHTING_PLANE_ALPHA_INVISIBLE || observer.mob.see_in_dark != 100)
 				CRASH("Inspection lighting lost at [target.x],[target.y],[target.z]")
 		log_world("PHOTO [jointext(xyz, ",")]")
 		winset(observer, null, "command=\".screenshot auto\"")
@@ -69,7 +79,7 @@ SUBSYSTEM_DEF(hamlet_camera)
 // Follow the actual generated rooms, including those outside the two
 // reserved sockets. The camera uses station-relative z, not local DMM z.
 /datum/controller/subsystem/hamlet_camera/proc/dungeon_frames()
-	var/list/tour = list(list(99,120,6),list(160,53,6))
+	var/list/tour = list(list(99,131,6),list(160,64,6),list(99,120,6),list(160,53,6),list(99,143,6),list(160,76,6))
 	for(var/obj/structure/closet/crate/chest/crate in world)
 		if(crate.z != SSmapping.station_start+5)
 			continue
@@ -99,7 +109,7 @@ SUBSYSTEM_DEF(hamlet_camera)
 				y += 4
 		if(tag)
 			log_world("NEWROOM [tag] [x] [y]")
-			if((x == 99 && y == 120) || (x == 160 && y == 53))
+			if((x == 99 && (y == 120 || y == 143)) || (x == 160 && (y == 53 || y == 76)))
 				continue
 			tour += list(list(x,y,6))
 	for(var/obj/structure/chair/wood/rogue/throne/seat in world)

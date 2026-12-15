@@ -360,8 +360,11 @@ and the ordinary join links remain intact.
 Use a separate test DME with `#include "tools\map_audit\hamlet_dungeon_test.dm"`.
 Leave all six directional helpers in place for this test. On a regular Hamlet
 boot, check for `BRANCH Rogue Hamlet checked=2 errors=0`. The city starts in the archive
-or ossuary and the forest starts in the spring or workshop. The cistern is
-available on both sides. After the reserved opening, all five cache templates
+or ossuary and the forest starts in the spring or workshop. North of the
+opening, the carillon or causeway connects it to the other local room.
+Both aisles and the second cache must be accessible without swimming or
+climbing. Check the west and east distances separately. The cistern is
+optional on both sides. After the reserved opening, all five cache templates
 are deferred until the next socket is beyond 24 tiles. Each template can
 appear only once per branch. Within 24 tiles of each ladder (Chebyshev
 distance to the connecting socket), exclude footprints of 900 or more tiles
@@ -400,18 +403,25 @@ and item retrieval, not combat difficulty or a full expedition.
 For movement testing, append `#include "tools\map_audit\hamlet_party_test.dm"`
 to a disposable Hamlet test DME. Run the server offline without clients. Wait for
 `PARTY complete checked=2 errors=0` and six returns before stopping it.
-Each group enters in single file, gathers inside the first generated room,
-then the leader visits the cache and brings a reward back through the
-portal. In town the leader operates the hidden wall from both sides,
-leaving it closed. Check two `brought back` lines and repeat until the
-`PARTY cache` lines cover all four possible opening rooms. Run camera
-captures and Rockhill checks separately without the party test.
+Each group enters in single file and gathers inside both generated rooms.
+All three use the western aisle on the way in and the eastern aisle on
+return. The leader retrieves an item in each room and brings both through
+the portal. In town the leader operates both hidden walls from both sides,
+leaving them closed. Check six `second=` lines, two `brought back` lines and
+four distinct `PARTY cache` lines. Run camera captures and Rockhill checks
+separately without the party test.
 
 For a camera run in a new random dungeon, put `["dungeon"]` in
 `tmp/production/photos.json` before launch. The camera locates the actual
-caches after generation. It visits both opening rooms, any additional
+caches after generation. It visits both forks, the four local caches, any additional
 Hamlet rooms, both approaches and both ladders. Use the `NEWROOM` log
 to compare the same templates even when the coordinates change.
+
+Use `["dungeon-atlas"]` alone in `photos.json` for a complete two-level
+survey in one round. The camera alternates lower and upper views, working
+west to east and north to south. Expect 60 full-visibility images of 41×35
+tiles. The edge rows and columns overlap. Compare with `dungeon.jsonl`
+from this same run, since room locations change on restart.
 
 Append fixed town shots to the generated tour in `photos.json`, for example
 `["dungeon", [52,140,3], [66,150,1]]`. Check the per-frame `PHOTO` lines

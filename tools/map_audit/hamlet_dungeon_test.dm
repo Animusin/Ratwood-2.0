@@ -70,6 +70,15 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 			if(!E || E.dungeon_id != D.dungeon_id || length(E.dungeon_exits) != 1 || !(D in E.dungeon_exits))
 				errors++
 			var/turf/threshold = locate(D.dungeon_id == "forest" ? 160 : 99, D.dungeon_id == "forest" ? 48 : 115, D.z-1)
+			var/turf/fork = locate(threshold.x,threshold.y+16,threshold.z)
+			var/turf/second = locate(threshold.x,threshold.y+23,threshold.z)
+			var/landmark = D.dungeon_id == "forest" ? /obj/structure/fluff/statue/abyssor/dolomite : /obj/structure/bell_common
+			var/turf/site = get_step(fork,NORTH)
+			if(D.dungeon_id == "forest")
+				site = get_step(site,NORTH)
+			if(!(locate(landmark) in site) || !(locate(/obj/effect/dungeon_directional_helper/south) in second))
+				errors++
+				log_world("BRANCH [D.dungeon_id] failed to attach a fork and second room")
 			if(!(locate(/obj/effect/dungeon_directional_helper/south) in threshold))
 				errors++
 				log_world("BRANCH [D.dungeon_id] failed to attach a room")

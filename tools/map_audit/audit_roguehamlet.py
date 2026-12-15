@@ -135,12 +135,16 @@ def audit_gallery() -> None:
 def audit_compact_rooms() -> None:
     from audit_smallforest import audit_shortcuts, flood
 
-    entries = {(1, 6): "west", (6, 10): "north", (6, 1): "south", (10, 6): "east"}
-    for kind, enemies in (("ossuary", 2), ("spinners", 2), ("cistern", 3), ("archive", 2), ("spring", 1)):
+    for kind, enemies in (("ossuary", 2), ("spinners", 2), ("cistern", 3), ("archive", 2), ("spring", 1),
+                          ("carillon", 1), ("causeway", 2)):
+        fork = kind in ("carillon", "causeway")
+        side = 13 if fork else 10
+        mid = side // 2 + 1
+        entries = {(1, mid): "west", (mid, side): "north", (mid, 1): "south", (side, mid): "east"}
         path = Path(f"_maps/dungeon_generator/room/hamlet_{kind}.dmm")
         levels, size = parse_tgm(path)
         grid = {(t.x, t.y, t.z): t for level in levels.values() for t in level}
-        require(tuple(size) == (10, 10, 2) and len(grid) == 200, f"Bad room bounds in {kind}")
+        require(tuple(size) == (side, side, 2) and len(grid) == 2 * side**2, f"Bad room bounds in {kind}")
         walkable = set()
         exits = {}
         guards = []
@@ -153,7 +157,7 @@ def audit_compact_rooms() -> None:
                 continue
             if floor.startswith(FLOOR) and not things:
                 walkable.add((x, y))
-            if x in (1, 10) or y in (1, 10):
+            if x in (1, side) or y in (1, side):
                 if (x, y) not in entries:
                     require(floor.startswith("/turf/closed/"), f"Open edge in {kind} at {(x, y)}")
             for thing in things:
@@ -169,7 +173,11 @@ def audit_compact_rooms() -> None:
                             f"Loose {thing} in {kind} at {(x, y)}")
         require(exits == entries, f"Offset mismatch in {kind}")
         require(len(guards) == len(set(guards)) == enemies, f"Encounter changed in {kind}")
-        require(set(entries) <= flood(walkable, {(6, 6)}), f"Isolated entrance in {kind}")
+        require(set(entries) <= flood(walkable, {(mid, 1)}), f"Isolated entrance in {kind}")
+        if fork:
+            for sign in (-1, 1):
+                aisle = {p for p in walkable if (p[0] - mid) * sign >= 0}
+                require((mid, side) in flood(aisle, {(mid, 1)}), f"Missing bypass in {kind} on side {sign}")
         if kind in ("ossuary", "archive"):
             circuit, row = ("sacristy", 8) if kind == "ossuary" else ("folio", 3)
             audit_shortcuts(grid, {circuit: ((4, row, 1), (3, row, 1), (5, row, 1))})
@@ -212,8 +220,8 @@ def audit_dungeon(dungeon: Grid, city: Grid, forest: Grid) -> None:
                 for p, direction in sockets.items() if direction == "north"}
     require(openings == expected, f"Incorrect reserved dungeon rooms: {openings}")
     for x, y, _ in expected:
-        for i in range(x - 5, x + 5):
-            for j in range(y + 1, y + 11):
+        for i in range(x - 6, x + 7):
+            for j in range(y + 1, y + 34):
                 for z in (1, 2):
                     tile = dungeon[i, j, z]
                     require(len(tile.atoms) == 2 and tile.atoms[-2].path == "/turf/closed/dungeon_void",

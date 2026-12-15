@@ -97,6 +97,24 @@ SUBSYSTEM_DEF(hamlet_party_test)
 	if(travel(H,steps,TRUE) && reward.loc == H)
 		return reward
 
+// The followers start one and two tiles behind the leader. Cross the
+// west aisle on the way in, the east one on the return trip.
+/datum/controller/subsystem/hamlet_party_test/proc/cross_fork(mob/living/carbon/human/H, forest, index, returning)
+	var/list/steps = list()
+	for(var/i in 1 to 7+index)
+		steps += NORTH
+	var/width = (forest && !returning) ? 1 : 3
+	for(var/i in 1 to width)
+		steps += (returning ? EAST : WEST)
+	var/lengthwise = forest ? 7 : 6
+	for(var/i in 1 to lengthwise)
+		steps += NORTH
+	for(var/i in 1 to width)
+		steps += (returning ? WEST : EAST)
+	for(var/i in 1 to 16-index-lengthwise)
+		steps += NORTH
+	return travel(H,steps,returning)
+
 /datum/controller/subsystem/hamlet_party_test/proc/visit(obj/structure/dungeon_entry/gate, list/party)
 	if(length(gate.dungeon_exits) != 1)
 		return FALSE
@@ -131,8 +149,20 @@ SUBSYSTEM_DEF(hamlet_party_test)
 	if(!reward || leader.x != column || leader.y != top)
 		log_world("PARTY cache failed [gate.dungeon_id] at [leader.x],[leader.y]")
 		return FALSE
+	for(var/i in 1 to 3)
+		var/mob/living/carbon/human/H = party[i]
+		if(!cross_fork(H,forest,i,FALSE) || H.x != column || H.y != top+24-i)
+			return FALSE
+		log_world("PARTY [gate.dungeon_id] member=[i] second=[H.x],[H.y],[H.z]")
+	leader.swap_hand()
+	var/obj/item/second = retrieve(leader,forest)
+	if(!second || second.type == reward.type || leader.x != column || leader.y != top+23)
+		log_world("PARTY second cache failed [gate.dungeon_id] at [leader.x],[leader.y]")
+		return FALSE
 	for(var/i = 3, i >= 1, i--)
 		var/mob/living/carbon/human/H = party[i]
+		if(!cross_fork(H,forest,i,TRUE) || H.x != column || H.y != top-i+1)
+			return FALSE
 		for(var/y in ladder.y to top-i)
 			if(!advance(H,SOUTH))
 				return FALSE
@@ -145,9 +175,9 @@ SUBSYSTEM_DEF(hamlet_party_test)
 			log_world("PARTY failed to return from [gate.dungeon_id]")
 			return FALSE
 		if(i == 1)
-			if(reward.loc != H)
+			if(reward.loc != H || second.loc != H)
 				return FALSE
-			log_world("PARTY [gate.dungeon_id] brought back [reward.type]")
+			log_world("PARTY [gate.dungeon_id] brought back [reward.type] and [second.type]")
 		log_world("PARTY [gate.dungeon_id] member=[i] returned=[H.x],[H.y],[H.z]")
 		qdel(H)
 	return TRUE

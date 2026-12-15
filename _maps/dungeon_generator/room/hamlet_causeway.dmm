@@ -1,0 +1,496 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"A" = (
+/turf/open/transparent/openspace,
+/area/rogue/under/tomb/cave/wet)
+"B" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/under/tomb/cave/wet)
+"D" = (
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"F" = (
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/wet)
+"G" = (
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"I" = (
+/obj/effect/wisp{
+	color = "#94ddd2";
+	light_color = "#5ba2a6";
+	light_outer_range = 5
+	},
+/turf/open/water/cleanshallow,
+/area/rogue/under/tomb/cave/wet)
+"K" = (
+/obj/structure/flora/rock/pile,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/wet)
+"L" = (
+/obj/structure/flora/rogueshroom/happy/mushroom5,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"M" = (
+/obj/structure/flora/tinymushrooms,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"O" = (
+/obj/structure/fluff/statue/abyssor/dolomite,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/wet)
+"R" = (
+/obj/structure/flora/ausbushes/reedbush,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"S" = (
+/obj/structure/flora/shroomstump,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"U" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/wet)
+"V" = (
+/obj/structure/flora/mushroomcluster,
+/obj/effect/wisp{
+	color = "#94ddd2";
+	light_color = "#5ba2a6";
+	light_outer_range = 5
+	},
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"W" = (
+/turf/open/water/cleanshallow,
+/area/rogue/under/tomb/cave/wet)
+"e" = (
+/obj/effect/dungeon_directional_helper/east,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"n" = (
+/obj/effect/dungeon_directional_helper/north,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"s" = (
+/obj/effect/dungeon_directional_helper/south,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"w" = (
+/obj/effect/dungeon_directional_helper/west,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+
+(1,1,1) = {"
+B
+B
+B
+B
+B
+B
+w
+B
+B
+B
+B
+B
+B
+"}
+
+(2,1,1) = {"
+B
+B
+B
+G
+G
+U
+D
+W
+I
+R
+B
+B
+B
+"}
+
+(3,1,1) = {"
+B
+B
+V
+R
+F
+F
+D
+W
+W
+W
+M
+B
+B
+"}
+
+(4,1,1) = {"
+B
+M
+W
+W
+W
+F
+D
+R
+W
+F
+G
+S
+B
+"}
+
+(5,1,1) = {"
+B
+R
+W
+I
+F
+F
+D
+F
+F
+F
+K
+V
+B
+"}
+
+(6,1,1) = {"
+B
+F
+F
+D
+D
+D
+D
+D
+D
+D
+F
+F
+B
+"}
+
+(7,1,1) = {"
+n
+D
+D
+W
+O
+G
+W
+W
+W
+D
+D
+D
+s
+"}
+
+(8,1,1) = {"
+B
+F
+D
+W
+R
+M
+W
+I
+W
+D
+F
+R
+B
+"}
+
+(9,1,1) = {"
+B
+G
+D
+D
+W
+F
+W
+W
+W
+D
+F
+G
+B
+"}
+
+(10,1,1) = {"
+B
+K
+F
+F
+D
+D
+D
+D
+D
+D
+L
+B
+B
+"}
+
+(11,1,1) = {"
+B
+B
+U
+M
+W
+W
+D
+F
+G
+F
+S
+B
+B
+"}
+
+(12,1,1) = {"
+B
+B
+B
+G
+R
+I
+D
+F
+V
+M
+B
+B
+B
+"}
+
+(13,1,1) = {"
+B
+B
+B
+B
+B
+B
+e
+B
+B
+B
+B
+B
+B
+"}
+
+(1,1,2) = {"
+B
+B
+B
+B
+B
+B
+A
+B
+B
+B
+B
+B
+B
+"}
+
+(2,1,2) = {"
+B
+B
+B
+A
+A
+A
+A
+A
+A
+A
+B
+B
+B
+"}
+
+(3,1,2) = {"
+B
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+B
+"}
+
+(4,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+"}
+
+(5,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+"}
+
+(6,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+"}
+
+(7,1,2) = {"
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+"}
+
+(8,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+"}
+
+(9,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+"}
+
+(10,1,2) = {"
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+B
+"}
+
+(11,1,2) = {"
+B
+B
+A
+A
+A
+A
+A
+A
+A
+A
+A
+B
+B
+"}
+
+(12,1,2) = {"
+B
+B
+B
+A
+A
+A
+A
+A
+A
+A
+B
+B
+B
+"}
+
+(13,1,2) = {"
+B
+B
+B
+B
+B
+B
+A
+B
+B
+B
+B
+B
+B
+"}

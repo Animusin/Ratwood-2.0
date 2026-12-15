@@ -58,10 +58,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
-/obj/structure/table/wood/crafted{
-	icon_state = "longtable";
-	dir = 1
-	},
+/obj/structure/table/wood/fancy/red,
 /obj/item/reagent_containers/food/snacks/rogue/breadslice,
 /turf/open/floor/rogue/wood,
 /area/rogue/under/tomb/indoors/church)
@@ -139,16 +136,6 @@
 /obj/effect/dungeon_directional_helper/south,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/tomb)
-"xw" = (
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/obj/structure/table/wood/crafted{
-	icon_state = "longtable"
-	},
-/obj/item/reagent_containers/food/snacks/rogue/breadslice,
-/turf/open/floor/rogue/wood,
-/area/rogue/under/tomb/indoors/church)
 "zi" = (
 /obj/structure/fluff/railing/border{
 	dir = 6
@@ -162,7 +149,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/tomb/indoors/church)
 "BT" = (
-/obj/structure/table/wood/crafted,
+/obj/structure/table/wood/fancy/royalblue,
 /obj/item/book/rogue/necra,
 /turf/open/floor/rogue/wood,
 /area/rogue/under/tomb/indoors/church)
@@ -302,10 +289,7 @@
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
-/obj/structure/table/wood/crafted{
-	icon_state = "longtable_mid";
-	dir = 1
-	},
+/obj/structure/table/wood/fancy/red,
 /obj/item/reagent_containers/glass/bottle/rogue/redwine,
 /turf/open/floor/rogue/wood,
 /area/rogue/under/tomb/indoors/church)
@@ -703,7 +687,7 @@ Gd
 Gd
 Gd
 Gd
-xw
+lm
 SQ
 gQ
 HA

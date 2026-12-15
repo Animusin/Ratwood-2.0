@@ -94,7 +94,10 @@ SUBSYSTEM_DEF(dungeon_generator)
 			created_types += template
 			created_types[template] = template.rarity
 
-	if(looking_for_love.opening_group && try_pickedtype_first(looking_for_love.opening_group, direction, creator, looking_for_love))
+	if(looking_for_love.opening_group && try_pickedtype_first(looking_for_love.opening_group, direction, creator))
+		if(looking_for_love.opening_group == /datum/map_template/dungeon/room/hamlet && istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+			if(!extend_hamlet_approach(creator))
+				stack_trace("Incomplete Hamlet dungeon approach at [creator.x],[creator.y]")
 		return
 	var/picked_type = pickweight(parent_types)
 	var/picking = TRUE
@@ -104,7 +107,7 @@ SUBSYSTEM_DEF(dungeon_generator)
 			if(not_enough_entries || prob(10 + created_since))
 				picked_type = /datum/map_template/dungeon/entry
 
-	if(!try_pickedtype_first(picked_type, direction, creator, looking_for_love))
+	if(!try_pickedtype_first(picked_type, direction, creator))
 		var/list/true_list = room_candidates(creator)
 		while(picking)
 			if(!GET_TURF_ABOVE(creator))
@@ -321,10 +324,35 @@ SUBSYSTEM_DEF(dungeon_generator)
 		choices[piece] = weight
 	return choices
 
-/datum/controller/subsystem/dungeon_generator/proc/try_pickedtype_first(picked_type, direction, turf/creator, obj/effect/dungeon_directional_helper/looking_for_love)
+// The first cache's north port is ten rows beyond the reserved socket.
+// Place a fork and the other local cache before any side passage can
+// occupy the site. Leave the six side ports for normal random growth.
+/datum/controller/subsystem/dungeon_generator/proc/extend_hamlet_approach(turf/first)
+	var/room = first.x > 130 ? "causeway" : "carillon"
+	var/datum/map_template/fork = new("_maps/dungeon_generator/room/hamlet_[room].dmm", room, TRUE)
+	var/turf/join = locate(first.x, first.y+9, first.z)
+	var/turf/start = locate(first.x-6, first.y+10, first.z)
+	var/turf/end = locate(first.x+6, first.y+32, first.z+1)
+	var/obj/effect/dungeon_directional_helper/north/entry = locate() in join
+	if(!entry || !end || fork.width != 13 || fork.height != 13)
+		return FALSE
+	for(var/turf/tile as anything in block(start, end))
+		if(tile.type != /turf/closed/dungeon_void)
+			return FALSE
+	if(!fork.load(start))
+		return FALSE
+	markers -= entry
+	var/turf/edge = locate(first.x, first.y+22, first.z)
+	var/obj/effect/dungeon_directional_helper/north/exit_port = locate() in edge
+	if(!exit_port || !try_pickedtype_first(/datum/map_template/dungeon/room/hamlet, SOUTH, get_step(edge,NORTH)))
+		return FALSE
+	markers -= exit_port
+	return TRUE
+
+/datum/controller/subsystem/dungeon_generator/proc/try_pickedtype_first(picked_type, direction, turf/creator)
 	var/picking = TRUE
 
-	var/list/true_list = room_candidates(creator, looking_for_love.opening_group == /datum/map_template/dungeon/room/hamlet)
+	var/list/true_list = room_candidates(creator, picked_type == /datum/map_template/dungeon/room/hamlet)
 	while(picking)
 		if(!length(true_list))
 			return FALSE

@@ -203,6 +203,34 @@ SUBSYSTEM_DEF(hamlet_tailor_test)
 	stand.MannequinUnequip(product,"shirt")
 	return pick_up(product)
 
+/datum/controller/subsystem/hamlet_tailor_test/proc/dye_order()
+	stage = "dye"
+	var/obj/machinery/gear_painter/vat = locate() in tile(48,100,3)
+	if(!vat || vat.inserted || !vat.is_operational() || !follow_route("WWS") || !actor.Adjacent(vat))
+		return FALSE
+	var/obj/item/book/rogue/swatchbook/samples = locate() in actor.GetAllContents()
+	if(!samples || actor.get_active_held_item() != product)
+		return FALSE
+	// Stand in for the client-only colour picker, then use the station handlers.
+	usr = actor
+	vat.attackby(product,actor)
+	if(vat.inserted != product || product.loc != vat)
+		return FALSE
+	samples.open = TRUE
+	samples.swatchbookcolor = "#7894BB"
+	vat.attackby(samples,actor)
+	if(vat.activecolor != samples.swatchbookcolor)
+		return FALSE
+	vat.Topic(null,list("paint_primary"=1))
+	if(vat.inserted == product)
+		vat.Topic(null,list("eject"=1))
+	if(vat.inserted || product.loc != vat.loc || !product.atom_colours || product.atom_colours[FIXED_COLOUR_PRIORITY] != samples.swatchbookcolor)
+		return FALSE
+	if(!pick_up(product) || !follow_route("NEE"))
+		return FALSE
+	log_world("TAILOR dyed [product.type] at [vat.x],[vat.y] color=[samples.swatchbookcolor]")
+	return TRUE
+
 /datum/controller/subsystem/hamlet_tailor_test/proc/deliver()
 	stage = "return"
 	if(!follow_route("WNNNWWSSSEENN") || !threshold(TRUE) || !follow_route("NEES") || !actor.Adjacent(board))
@@ -241,7 +269,7 @@ SUBSYSTEM_DEF(hamlet_tailor_test)
 	log_world("TAILOR buyer=[buyer.dna.species.type] fits=[buyer.dna.species.type in product.allowed_race] gender=[buyer.gender] shirt=[buyer.wear_shirt]")
 	if(!buyer.equip_to_slot_if_possible(product,SLOT_SHIRT))
 		return FALSE
-	return buyer.get_item_by_slot(SLOT_SHIRT) == product
+	return buyer.get_item_by_slot(SLOT_SHIRT) == product && product.atom_colours[FIXED_COLOUR_PRIORITY] == "#7894BB"
 
 /datum/controller/subsystem/hamlet_tailor_test/proc/run_test()
 	var/turf/start = tile(50,102)
@@ -272,7 +300,7 @@ SUBSYSTEM_DEF(hamlet_tailor_test)
 	buyer.real_name = "Customer Test"
 	buyer.mind_initialize()
 	buyer.cmode = FALSE
-	var/success = keys && HAS_TRAIT(actor,TRAIT_EFFICIENT_WEAVER) && showroom() && post() && sew() && deliver()
+	var/success = keys && HAS_TRAIT(actor,TRAIT_EFFICIENT_WEAVER) && showroom() && post() && sew() && dye_order() && deliver()
 	log_world("TAILOR complete success=[!!success] stage=[stage] steps=[steps] actor=[actor.x],[actor.y],[actor.z]")
 	qdel(actor)
 	qdel(buyer)

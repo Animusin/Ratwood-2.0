@@ -238,9 +238,12 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   The customer brings the exact price in copper. Check refusal of an unpaid
   order, a claim without keys, premature payment and collection by the wrong
   party. Verify two strands yield two pieces of cloth, the same sewn tunic
-  goes from the table to the mannequin and the paying customer, and the
-  coins actually dispensed match the price. This uses server handlers and
-  does not exercise browser controls. Keep the camera and survey separate.
+  goes from the table to the mannequin, through the dye station at
+  (48,100,3) and on to the paying customer. Require a `TAILOR dyed` line
+  with `color=#7894BB` and check that the coins dispensed match the price.
+  The test supplies the colour picker result to the tailor's own swatchbook
+  and checks that the buyer wears the dyed tunic. Browser controls still
+  need a client check. Keep the camera and survey separate.
 * `#include "tools\map_audit\hamlet_clinic_test.dm"` tests a Head Physician
   and an Apothecary in consecutive shifts in one disposable Hamlet world.
   Keep the world empty and separate from any camera or survey runs.

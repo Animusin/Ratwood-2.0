@@ -748,6 +748,25 @@ instead of the movement test. Run the same preparation command with
 `--camera --original` for the shared layout and `--camera` for the Hamlet
 version. These passes use the same seven views.
 
+Check every non-void tile in a set of full-visibility frames against
+the survey from the same run. Start the watcher before the daemon. Retain
+the capture directory including `frames.jsonl`, original PNGs, survey
+JSONL files and the packed bounds used at startup. For example, with
+station start 2 and a wide series covering the six linked maps, run
+
+```sh
+python tools/map_audit/check_hamlet_coverage.py tmp/production/capture --packed tmp/production/packed.json --station-start 2 --maps dream vl_manor banditmountain lichlair wretchfort centcom --out tmp/coverage.csv
+```
+
+For a dungeon atlas use `--maps dungeon` and omit `--packed`. Use the
+station start reported in the survey log. The checker reads every accepted
+frame and picks a nonblack 32 px tile with the largest available margin.
+It reports local coordinates and fails if a non-void tile is absent or
+black in every shot. Only `/turf/closed/void` is excluded. Open space,
+walls and grilles are checked. Inspect failures in Dream Seeker before
+taking more photos. A visible background can still hide a missing object.
+The check does not change player vision or modify the PNGs.
+
 The survey can also capture shared maps. Supply `tmp/production/packed.json`
 in the test world with entries of the form
 `"map_name": [x_offset, y_offset, first_world_z, width, height, levels]`

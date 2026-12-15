@@ -14485,10 +14485,6 @@
 	pixel_x = -4;
 	pixel_y = 6
 	},
-/obj/item/reagent_containers/glass/mortar{
-	pixel_x = 7;
-	pixel_y = -6
-	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/church)
 "jWE" = (
@@ -17819,12 +17815,12 @@
 	pixel_y = 5
 	},
 /obj/item/reagent_containers/glass/bottle/rogue/manapot{
-	pixel_y = -5;
-	pixel_x = -6
+	pixel_x = -10;
+	pixel_y = -9
 	},
 /obj/item/clothing/neck/roguetown/talkstone{
-	pixel_x = 7;
-	pixel_y = -5
+	pixel_x = 2;
+	pixel_y = -9
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/magician)
@@ -19681,15 +19677,15 @@
 	pixel_y = 4
 	},
 /obj/item/rogueweapon/surgery/hemostat{
-	pixel_x = -5;
-	pixel_y = -6
+	pixel_x = -9;
+	pixel_y = -9
 	},
 /obj/structure/fluff/walldeco/med4{
 	pixel_y = 32
 	},
 /obj/item/rogueweapon/surgery/hemostat{
-	pixel_x = 8;
-	pixel_y = -7
+	pixel_x = 9;
+	pixel_y = -6
 	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors)
@@ -30379,6 +30375,10 @@
 /area/rogue/indoors/shelter/town)
 "vsU" = (
 /obj/structure/table/wood/poor/alt,
+/obj/item/reagent_containers/glass/mortar{
+	pixel_x = -2;
+	pixel_y = 1
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/church)
 "vtj" = (
@@ -30754,16 +30754,16 @@
 "vGW" = (
 /obj/structure/table/wood/poor/alt,
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -9;
-	pixel_y = 7
+	pixel_x = -10;
+	pixel_y = 6
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -1;
-	pixel_y = -6
+	pixel_x = -5;
+	pixel_y = -9
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 8;
-	pixel_y = 4
+	pixel_x = 9;
+	pixel_y = -1
 	},
 /obj/item/candle/yellow/lit{
 	pixel_x = 0;
@@ -33672,18 +33672,21 @@
 	},
 /obj/structure/rack/rogue,
 /obj/item/clothing/shoes/roguetown/shortboots{
-	pixel_x = -9;
-	pixel_y = -7
+	pixel_x = -10;
+	pixel_y = -2
 	},
 /obj/item/clothing/suit/roguetown/shirt/robe/mage{
-	pixel_x = 8;
-	pixel_y = -6
+	pixel_x = 10;
+	pixel_y = -9
 	},
 /obj/item/clothing/head/roguetown/roguehood/mage{
-	pixel_x = -8;
+	pixel_x = -10;
 	pixel_y = 5
 	},
-/obj/item/roguekey/tower,
+/obj/item/roguekey/tower{
+	pixel_x = -3;
+	pixel_y = -3
+	},
 /obj/item/rogueweapon/woodstaff{
 	pixel_x = -13;
 	pixel_y = -17

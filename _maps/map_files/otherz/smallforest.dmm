@@ -9,13 +9,6 @@
 /obj/effect/decal/remains/saiga,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods)
-"af" = (
-/obj/structure/fluff/railing/border{
-	icon_state = "border";
-	dir = 10
-	},
-/turf/open/transparent/openspace,
-/area/rogue/indoors/shelter/woods)
 "ag" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /turf/open/floor/rogue/dirt/road,
@@ -37,9 +30,6 @@
 /area/rogue/outdoors/woods)
 "an" = (
 /turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors/shelter/woods)
-"ap" = (
-/turf/open/floor/rogue/dirt,
 /area/rogue/indoors/shelter/woods)
 "aq" = (
 /obj/structure/flora/roguegrass/water,
@@ -82,10 +72,6 @@
 	dir = 8
 	},
 /area/rogue/indoors/shelter/woods)
-"aN" = (
-/obj/item/reagent_containers/glass/cup/wooden/crafted,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods)
 "aO" = (
 /turf/closed/mineral/random/rogue,
 /area/rogue/outdoors/woods)
@@ -315,13 +301,6 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
-"eN" = (
-/obj/item/paper/scroll{
-	pixel_x = 7;
-	pixel_y = -4
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/wizarddungeon)
 "eR" = (
 /obj/structure/table/wood,
 /turf/open/floor/rogue/hexstone,
@@ -500,17 +479,6 @@
 /mob/living/carbon/human/species/skeleton/npc/cultist,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/wizarddungeon)
-"hM" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable"
-	},
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/kitchen/spoon,
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "horzw"
-	},
-/area/rogue/indoors/shelter/woods)
 "hQ" = (
 /obj/effect/decal/cleanable/debris/woody,
 /obj/structure/fluff/walldeco/church/line{
@@ -786,10 +754,6 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
-"mM" = (
-/obj/structure/roguewindow,
-/turf/open/transparent/openspace,
-/area/rogue/indoors/shelter/woods)
 "mS" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -932,22 +896,10 @@
 /obj/structure/ritualcircle/zizo,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
-"pY" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/wooden/crafted,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods)
 "qe" = (
 /mob/living/carbon/human/species/skeleton/npc/dungeon,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
-"qg" = (
-/obj/structure/roguewindow,
-/turf/open/floor/rogue/grass,
-/area/rogue/indoors/shelter/woods)
 "qi" = (
 /obj/machinery/light/rogue/candle/red{
 	pixel_y = -32
@@ -1001,12 +953,6 @@
 /mob/living/carbon/human/species/skeleton/npc/cultist,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/sunkenchurch)
-"ru" = (
-/obj/structure/chair/wood/rogue{
-	dir = 1
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/shelter/woods)
 "rw" = (
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 8
@@ -1172,11 +1118,6 @@
 	},
 /obj/effect/spawner/lootdrop/potion_stats,
 /turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/drowfort)
-"uZ" = (
-/obj/structure/table/wood/poor,
-/obj/effect/spawner/lootdrop/roguetown/dungeon/money,
-/turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/drowfort)
 "va" = (
 /obj/structure/fluff/railing/fence{
@@ -1363,18 +1304,6 @@
 	icon_state = "vertw"
 	},
 /area/rogue/under/dungeon/drowfort)
-"xu" = (
-/obj/structure/table/wood/poor,
-/obj/item/natural/feather{
-	pixel_x = -4;
-	pixel_y = 3
-	},
-/obj/item/paper/scroll{
-	pixel_x = 6;
-	pixel_y = 3
-	},
-/turf/open/floor/rogue/grasspurple,
-/area/rogue/under/dungeon/wizarddungeon)
 "xJ" = (
 /obj/structure/ritualcircle/zizo,
 /turf/open/floor/rogue/ruinedwood{
@@ -1750,18 +1679,6 @@
 /obj/effect/spawner/lootdrop/general_loot_mid,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
-"Dc" = (
-/obj/structure/table/wood/poor,
-/obj/item/paper/scroll{
-	pixel_x = -5;
-	pixel_y = 5
-	},
-/obj/item/natural/feather{
-	pixel_x = 6;
-	pixel_y = 4
-	},
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/dungeon/drowfort)
 "Df" = (
 /obj/machinery/light/rogue/lanternpost{
 	dir = 1
@@ -2039,13 +1956,6 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
-"IB" = (
-/obj/structure/flora/ausbushes/brflowers,
-/obj/effect/wisp/bluegreen,
-/obj/machinery/light/rogue/candle/blue/l,
-/obj/item/roguecoin/gold/pile,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/dungeon/drowfort)
 "IN" = (
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
@@ -2139,11 +2049,6 @@
 	icon_state = "horzw"
 	},
 /area/rogue/under/dungeon/sunkenchurch)
-"Kn" = (
-/obj/structure/table/wood/poor,
-/obj/item/reagent_containers/glass/bottle/alchemical,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/dungeon/wizarddungeon)
 "Kv" = (
 /obj/structure/table/wood/poor,
 /turf/open/floor/rogue/hexstone,
@@ -2234,13 +2139,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
-"LL" = (
-/obj/structure/table/wood/poor,
-/obj/item/paper/scroll{
-	pixel_y = 6
-	},
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/dungeon/drowfort)
 "LN" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -2276,10 +2174,6 @@
 "MO" = (
 /turf/open/water/river,
 /area/rogue/outdoors/woods)
-"MR" = (
-/obj/machinery/light/rogue/candle/blue/l,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/dungeon/drowfort)
 "MW" = (
 /obj/effect/landmark/quest_spawner/generic,
 /turf/open/floor/rogue/cobblerock,
@@ -2535,14 +2429,6 @@
 "QK" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/cave)
-"QV" = (
-/obj/structure/chair/wood/rogue{
-	dir = 4
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "horzw"
-	},
-/area/rogue/indoors/shelter/woods)
 "QZ" = (
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/naturalstone,
@@ -2568,10 +2454,6 @@
 "RH" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/dungeon/wizarddungeon)
-"RM" = (
-/obj/structure/table/wood/folding,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/under/dungeon/drowfort)
 "RQ" = (
 /obj/structure/fluff/statue/gargoyle/candles,
 /turf/open/floor/rogue/ruinedwood{
@@ -2697,10 +2579,6 @@
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
-"Tv" = (
-/obj/structure/bed/rogue/inn/hay,
-/turf/open/floor/rogue/twig,
-/area/rogue/indoors/shelter/woods)
 "Tw" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /obj/structure/deadbodyrandom/low,
@@ -2717,14 +2595,6 @@
 /obj/structure/flora/roguegrass/thorn_bush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods)
-"TX" = (
-/obj/structure/rack/rogue,
-/obj/machinery/light/rogue/candle/blue{
-	pixel_y = -32
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/dungeon/drowfort)
 "TZ" = (
 /obj/effect/wisp,
 /turf/open/floor/rogue/grasscold,
@@ -2841,11 +2711,6 @@
 "VM" = (
 /obj/structure/fluff/statue/gargoyle/moss/candles,
 /turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/sunkenchurch)
-"VN" = (
-/obj/structure/table/wood/fancy/red,
-/obj/effect/spawner/lootdrop/roguetown/dungeon/money,
-/turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/sunkenchurch)
 "VP" = (
 /obj/structure/fluff/walldeco/church/line,

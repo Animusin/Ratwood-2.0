@@ -589,6 +589,23 @@ caravan returns up the same forest stairs. The church caravan turns around
 at the first grille (15, 96) while the other groups reach the public caves.
 Combat difficulty still needs a playtest.
 
+To check first contact separately, include only
+`#include "tools\map_audit\hamlet_scout_test.dm"` in a disposable Hamlet
+DME. Use two empty offline worlds. Leave `tmp/production/cave-approach`
+absent in the first and create this empty file in the second. Keep clients
+disconnected. This harness enables life, NPC and AI ticks in the test lobby.
+It registers the scout for the same spatial wakeups as a connected player.
+
+Expect five `SCOUT` summaries with `pass=1` per world and
+`GROVE complete scout cave=0 errors=0` or `cave=1 errors=0`. The scout
+waits up to five seconds per step for the first five steps, then one second
+per step. The first underground step must be quiet. A later step must
+provoke a response and the scout must return conscious to the starting
+tile. `awake` counts nearby active AI, while `engaged` records a target or
+enemy reference to this scout. A moving creature may change the first
+contact point. Check the runtime log even when the scout returns.
+These observations do not measure party survival or net loot.
+
 For matching bridge and cloister shots use the following station-relative
 `photos.json` in a fresh camera world. The entrances are on local forest
 level 2. Both interiors and both tunnel mouths are on level 1.

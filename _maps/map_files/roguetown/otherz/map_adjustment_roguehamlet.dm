@@ -113,6 +113,15 @@
 		return "back in the Hamlet lands. Take the western road from the east edge of the Grove"
 	return null
 
+// In the forest, a cultist can request a rank without a skill datum.
+// No skill grants no rank. Leave every real skill and other maps to the parent.
+/mob/living/carbon/human/species/skeleton/npc/cultist/get_skill_level(skill)
+	if(isnull(skill) && SSmapping.current_map?.map_name == "Rogue Hamlet")
+		var/area/room = get_area(src)
+		if(istype(room, /area/rogue/under/dungeon/wizarddungeon) || istype(room, /area/rogue/under/dungeon/sunkenchurch))
+			return SKILL_LEVEL_NONE
+	return ..()
+
 // Keep the sheltered clearing free from the surrounding forest's random ambushes.
 /area/rogue/outdoors/woods/hamlet_camp
 	name = "Woodland camp"

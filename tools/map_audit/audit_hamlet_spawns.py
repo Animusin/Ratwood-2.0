@@ -187,6 +187,13 @@ def compare(pre, post, out):
                     and new.get(path) == "1c26638ce3091d0b56acee3852dd5bf1ff804d2a"):
                 print(f"  Reviewed LateChoices service labels in {path}")
                 continue
+            # The only change in this pair is a null rank fallback in two forest rooms.
+            # Continue checking the complete normalized map adjustment for further changes.
+            if (filename == "rules.json" and path == "_maps/map_files/roguetown/otherz/map_adjustment_roguehamlet.dm"
+                    and old.get(path) == "spawn-only/188f2c70f913fca0e9816f8962ed27badd4d2aaee5bd1e98529a70ddc5f2061c"
+                    and new.get(path) == "spawn-only/00aa3f3ab10aad16c424009d9ecf77662689ebfea43040ed67cb7c2e8b9b4786"):
+                print(f"  Reviewed forest skill lookup in {path}")
+                continue
             # Dispatch the unchanged chooser only if its human still exists.
             if (filename == "rules.json" and path == "code/modules/jobs/job_types/roguetown/roguetown.dm"
                     and old.get(path) == "b87465018ce79a5e4d5abc0a233ef23e5c4e3a36"

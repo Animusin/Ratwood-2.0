@@ -15507,14 +15507,7 @@
 "kHU" = (
 /obj/structure/rack/rogue/shelf/biggest,
 /obj/machinery/light/rogue/candle/blue/l,
-/obj/item/roguestatue/silver{
-	pixel_x = -6;
-	pixel_y = 4
-	},
-/obj/item/clothing/shoes/roguetown/shortboots{
-	pixel_x = 7;
-	pixel_y = -5
-	},
+/obj/item/roguestatue/silver,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/magician)
 "kHV" = (
@@ -29165,27 +29158,14 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/mountains)
 "uxC" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/grown/log/tree/small{
-	pixel_x = -7;
-	pixel_y = 6
+/obj/structure/closet/crate/chest/crate{
+	name = "firewood crate"
 	},
-/obj/item/grown/log/tree/small{
-	pixel_x = 7;
-	pixel_y = 6
-	},
-/obj/item/grown/log/tree/stick{
-	pixel_x = -9;
-	pixel_y = -4
-	},
-/obj/item/natural/bundle/stick{
-	pixel_x = 1;
-	pixel_y = -8
-	},
-/obj/item/flint{
-	pixel_x = 9;
-	pixel_y = -3
-	},
+/obj/item/grown/log/tree/small,
+/obj/item/grown/log/tree/small,
+/obj/item/grown/log/tree/stick,
+/obj/item/natural/bundle/stick,
+/obj/item/flint,
 /turf/open/floor/rogue/tile/masonic/single,
 /area/rogue/indoors/town/magician)
 "uxU" = (
@@ -31457,6 +31437,7 @@
 /area/rogue/indoors)
 "whr" = (
 /obj/structure/closet/crate/roguecloset/dark,
+/obj/item/clothing/shoes/roguetown/shortboots,
 /obj/item/clothing/shoes/roguetown/simpleshoes/white,
 /obj/item/clothing/suit/roguetown/shirt/robe/courtmage,
 /obj/item/clothing/suit/roguetown/shirt/robe/wizard,

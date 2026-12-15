@@ -38,6 +38,9 @@ SUPPLIES = {
     (60, 122, 2): {"flashlight/flare/torch/lantern": 2},
     (70, 53, 2): {"grown/log/tree/stick": 4, "reagent_containers/glass/bucket": 1},
     (91, 130, 2): {"seeds/treesap": 1},
+    (78, 160, 4): {"clothing/shoes/roguetown/shortboots": 1},
+    (81, 160, 4): {"grown/log/tree/small": 2, "grown/log/tree/stick": 1,
+                   "natural/bundle/stick": 1, "flint": 1},
 }
 
 

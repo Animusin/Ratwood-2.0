@@ -1,0 +1,134 @@
+// Include only in a disposable, unoccupied Hamlet DME.
+// Test short interactions on the loaded map, not combat or pathfinding.
+SUBSYSTEM_DEF(hamlet_forest_test)
+	name = "Hamlet forest paths"
+	init_stage = INITSTAGE_LAST
+	ss_flags = SS_NO_FIRE
+
+/datum/controller/subsystem/hamlet_forest_test/Initialize()
+	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
+		CRASH("Expected an empty Hamlet server")
+	Master.sleep_offline_after_initializations = FALSE
+	addtimer(CALLBACK(src, PROC_REF(run_checks)), 4 SECONDS)
+	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/hamlet_forest_test/proc/walk_path(mob/living/carbon/human/H, list/steps, reverse = FALSE)
+	for(var/n in 1 to length(steps))
+		var/direction = reverse ? turn(steps[length(steps)+1-n],180) : steps[n]
+		var/turf/dest = get_step(H,direction)
+		var/obj/structure/stairs/S = locate() in H.loc
+		if(S)
+			dest = S.get_transit_destination(direction)
+		if(!dest || istype(dest,/turf/open/transparent/openspace))
+			log_world("GROVE missing floor from [H.x],[H.y],[H.z] dir=[direction]")
+			return FALSE
+		H.Move(get_step(H,direction),direction)
+		sleep(2)
+		if(get_turf(H) != dest)
+			log_world("GROVE blocked at [H.x],[H.y],[H.z] toward [dest.x],[dest.y],[dest.z]")
+			return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_forest_test/proc/open_and_take(mob/living/carbon/human/H, x, y, kind)
+	var/turf/T = locate(x,y,H.z)
+	var/obj/structure/closet/crate/C = locate() in T
+	if(!C || C.locked || C.opened || !H.Adjacent(C))
+		return
+	var/obj/item/I = locate(kind) in C
+	if(!I || !C.open(H) || !H.Adjacent(I))
+		return
+	I.attack_hand(H)
+	C.close(H)
+	if(H.get_active_held_item() == I && !C.opened)
+		return I
+
+/datum/controller/subsystem/hamlet_forest_test/proc/house(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/steps = list(WEST,WEST,WEST,NORTH,EAST,EAST,EAST,EAST)
+	var/obj/structure/bed/B = locate() in locate(62,117,H.z+1)
+	if(!walk_path(H,steps) || !B || !H.Adjacent(B))
+		return FALSE
+	var/obj/item/cloth = open_and_take(H,63,117,/obj/item/natural/cloth)
+	return cloth && walk_path(H,steps,TRUE) && get_turf(H) == start && cloth.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/wizard(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/steps = list(SOUTH,SOUTH,SOUTH,SOUTH,EAST,EAST,EAST)
+	if(!walk_path(H,steps))
+		return FALSE
+	var/obj/item/sample = open_and_take(H,69,9,/obj/item)
+	return sample && walk_path(H,steps,TRUE) && get_turf(H) == start && sample.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/outpost(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/obj/item/roguekey/key = locate() in locate(106,81,H.z)
+	var/obj/structure/mineral_door/bars/door = locate() in locate(108,80,H.z)
+	if(!key || !H.Adjacent(key) || !door?.locked)
+		return FALSE
+	key.attack_hand(H)
+	if(H.get_active_held_item() != key || !walk_path(H,list(EAST)) || !H.Adjacent(door))
+		return FALSE
+	door.trykeylock(key,H)
+	if(door.locked)
+		return FALSE
+	H.myPath = list(get_turf(door))
+	door.attack_hand(H)
+	sleep(5)
+	var/list/steps = list(SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)
+	if(!door.door_opened || !walk_path(H,steps))
+		return FALSE
+	H.swap_hand()
+	var/obj/item/sample = open_and_take(H,107,76,/obj/item)
+	if(!sample || !walk_path(H,steps,TRUE))
+		return FALSE
+	H.swap_hand()
+	door.Close(TRUE)
+	sleep(5)
+	door.trykeylock(key,H)
+	return door.locked && !door.door_opened && walk_path(H,list(WEST)) && get_turf(H) == start && sample.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/shortcut(mob/living/carbon/human/H, x, y, direction, first_x, first_y, last_x, last_y)
+	var/turf/start = get_turf(H)
+	var/obj/structure/secret_wall_controller/wall = locate() in locate(x,y,H.z)
+	var/obj/structure/lever/first = locate() in locate(first_x,first_y,H.z)
+	var/obj/structure/lever/last = locate() in locate(last_x,last_y,H.z)
+	if(!wall || !first || !last || !(first in wall.redstone_attached) || !(last in wall.redstone_attached) || wall.is_open)
+		return FALSE
+	for(var/n in 1 to 4)
+		var/obj/structure/lever/control = (n == 1 || n == 4) ? first : last
+		if(!H.Adjacent(control))
+			return FALSE
+		control.attack_hand(H)
+		sleep(16)
+		if(wall.is_open != (n%2) || isopenturf(get_turf(wall)) != wall.is_open)
+			log_world("GROVE [wall.redstone_id] toggle [n] failed")
+			return FALSE
+		if(n%2 && !walk_path(H,list(direction,direction),n == 3))
+			return FALSE
+	return get_turf(H) == start
+
+/datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
+	var/errors = 0
+	var/cave = SSmapping.station_start+7
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave)))
+		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
+		H.mind_initialize()
+		H.cmode = FALSE
+		H.used_hand = 1
+		var/success
+		switch(test[1])
+			if("house")
+				success = house(H)
+			if("wizard")
+				success = wizard(H)
+			if("outpost")
+				success = outpost(H)
+			if("ossuary")
+				success = shortcut(H,7,94,SOUTH,6,95,7,93)
+			if("archive")
+				success = shortcut(H,122,86,NORTH,122,84,121,87)
+		log_world("GROVE [test[1]] success=[!!success] at [H.x],[H.y],[H.z]")
+		if(!success)
+			errors++
+		qdel(H)
+	log_world("GROVE complete errors=[errors]")

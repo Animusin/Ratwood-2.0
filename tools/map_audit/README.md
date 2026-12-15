@@ -38,7 +38,8 @@ python tools/map_audit/inspect_tgm.py `
 `audit_smallforest.py` enforces Rogue Hamlet's forest invariants: three
 levels, nine stair pairs, connected and generator-proof cave routes, curated
 mini-dungeon populations, matching keys and locks, the surface tree count and
-the repaired canopy bridge.
+the repaired canopy bridge. It checks the cabin floor around the stairwell,
+wall candle mounts, the landing at the gate and selected table settings.
 
 ```powershell
 python tools/map_audit/audit_smallforest.py
@@ -310,6 +311,15 @@ at most 35 steps. `mobs35` includes animals and bodies on or within one
 unobstructed cardinal step of those tiles. It ignores combat. Both counts
 describe that run only.
 
+To exercise the three forest levels, append
+`#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
+Hamlet DME and launch it alone offline. Expect five `GROVE` successes and
+`GROVE complete errors=0`. The test climbs to the bed, retrieves cloth from
+the wardrobe, visits the tower cache, takes the outpost key and relocks the
+cell, then opens and closes both shortcuts from either side. Each test
+starts nearby and returns by ordinary movement. These checks cover access
+and item retrieval, not combat difficulty or a full expedition.
+
 For movement testing, append `#include "tools\map_audit\hamlet_party_test.dm"`
 to a disposable Hamlet test DME. Run the server offline without clients. Wait for
 `PARTY complete checked=2 errors=0` and six returns before stopping it.
@@ -336,7 +346,7 @@ and the actual PNGs. For normal lighting, create an empty file named
 `tmp/production/game-lighting` before connecting. Only this second pass
 can be used to judge placement and light levels of candles and torches.
 
-### Find gaps in the city inspection
+### Find gaps in the city or forest inspection
 
 Use a fresh survey to make `surfaces.csv` with `audit_surface_visibility.py`
 and `fixtures.csv` with `audit_fixtures.py`. Keep the camera coordinates
@@ -346,6 +356,16 @@ edited rooms in the list. From the repository root, for example,
 
 ```powershell
 python tools/map_audit/plan_hamlet_views.py tmp/survey/surfaces.csv tmp/survey/fixtures.csv --seen tmp/survey/verified.json --out tmp/survey/photos.json
+```
+
+For the three forest levels use the loaded forest survey. This mode targets
+interiors, dungeon floors, camps, machinery and structures outside the
+wild scenery. It skips scattered dirt caches, rocks, webs and vegetation.
+Pass station-relative camera coordinates (Z8–10) in `--seen`. The output
+also uses Z8–10, corresponding to local forest Z1–3.
+
+```powershell
+python tools/map_audit/plan_hamlet_views.py --forest tmp/survey/forest.jsonl --out tmp/survey/forest-photos.json
 ```
 
 The planner creates a new file without overwriting an existing queue.

@@ -186,6 +186,55 @@ def audit_rewards(tiles):
             require(control.variables.get("redstone_id", "").strip('"') == net, f"Broken {net} at {pos}")
 
 
+def audit_forest_rooms(tiles):
+    """Keep the staircase void, but not the other gaps in the cabin floor."""
+    for x in range(58, 65):
+        for y in range(114, 119):
+            pos = x, y, 3
+            require((tiles[pos].atoms[-2].path == OPENSPACE) == (pos == (61, 115, 3)),
+                    f"Check cabin floor at {pos}")
+    for z in (2, 3):
+        require(atom(tiles[61, 117, z], "/obj/machinery/light/rogue/candle/weak"),
+                f"Missing cabin light on Z{z}")
+    for p, tile in tiles.items():
+        x, y, z = p
+        for obj in tile.atoms[:-2]:
+            if obj.path.startswith("/obj/machinery/light/rogue/candle") and "/floorcandle" not in obj.path:
+                side = obj.path.split("/")[-1]
+                dx = int(obj.variables.get("pixel_x", {"r": 32, "l": -32}.get(side, 0)))
+                dy = int(obj.variables.get("pixel_y", 0 if side in ("l", "r") else 32))
+                mount = (x + dx // 32, y + dy // 32, z)
+                require((dx, dy) in ((0, 32), (0, -32), (32, 0), (-32, 0)) and mount in tiles
+                        and tiles[mount].atoms[-2].path.startswith("/turf/closed/"),
+                        f"Floating wall candle at {p} facing {mount}")
+
+    for pos, item, count in (
+        ((75, 108, 2), "reagent_containers/glass/cup/wooden/crafted", 2),
+        ((113, 89, 1), "roguecoin/gold/pile", 1),
+        ((68, 9, 1), "paper/scroll", 1),
+        ((70, 19, 1), "paper/scroll", 1),
+        ((119, 91, 1), "paper/scroll", 1),
+        ((120, 91, 1), "paper/scroll", 1),
+    ):
+        objects = [a for a in tiles[pos].atoms if a.path == "/obj/item/" + item]
+        require(atom(tiles[pos], "/obj/structure/table/") and len(objects) == count,
+                f"Check table and {item} at {pos}")
+        if item == "paper/scroll":
+            require(objects[0].variables.get("keep_mapped_offset") == "1", f"Unpinned scroll at {pos}")
+
+    for pos, kind in (((33, 101, 1), "money"), ((121, 85, 1), "money"), ((113, 77, 1), "materials")):
+        drop = atom(tiles[pos], "/obj/effect/spawner/lootdrop/roguetown/dungeon/" + kind)
+        require(drop and drop.variables == {"paired_display": "1"}, f"Check paired display at {pos}")
+    for x in (108, 116):
+        require(atom(tiles[x, 17, 1], "/obj/machinery/light/rogue/firebowl/standing/blue"),
+                f"Missing light near the forest gate at x={x}")
+    for x in range(111, 116):
+        for y in (16, 17):
+            tile = tiles[x, y, 1]
+            require(tile.atoms[-2].path.startswith("/turf/open/floor/") and len(tile.atoms) == 2,
+                    f"Blocked forest gate landing at {(x, y)}")
+
+
 def audit(map_path: Path) -> None:
     tiles_by_z, size = parse_tgm(map_path)
     require(size == (128, 128, 3), f"expected 128x128x3, got {size}")
@@ -230,6 +279,7 @@ def audit(map_path: Path) -> None:
     reachable = flood(open_cells, {(73, 104)})
     require(reachable == open_cells, f"{len(open_cells - reachable)} open cave cells are unreachable")
     audit_rewards(tiles)
+    audit_forest_rooms(tiles)
     audit_shortcuts(tiles, {
         "rhhamlet_ossuary": ((7, 94, 1), (7, 95, 1), (7, 93, 1)),
         "rhhamlet_archive": ((122, 86, 1), (122, 85, 1), (122, 87, 1)),
@@ -334,7 +384,7 @@ def audit(map_path: Path) -> None:
     for x in range(32, 36):
         require(turf(x, 85, 3) == turf(32, 85, 3) != OPENSPACE, f"broken forest bridge at x={x}")
     require(tree_count == 2928, f"surface tree count changed: {tree_count}")
-    require(openspace_count == 13498, f"canopy openspace count changed: {openspace_count}")
+    require(openspace_count == 13495, f"canopy openspace count changed: {openspace_count}")
 
     print(f"OK {map_path}")
     print(f"  connected_open_cells={len(open_cells)} protected_route_cells={len(routes)} stair_pairs={len(stair_pairs)}")

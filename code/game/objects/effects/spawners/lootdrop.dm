@@ -10,6 +10,8 @@
 	var/list/loot
 	//Whether the items should be distributed to offsets 0,1,-1,2,-2,3,-3.. This overrides pixel_x/y on the spawner itself
 	var/fan_out_items = TRUE
+	/// Space two small rolls apart on a mapped tabletop without changing their turf or loot table.
+	var/paired_display = FALSE
 	var/probby = 100
 	var/list/spawned
 
@@ -32,6 +34,9 @@
 						spawned_loot.pixel_x = pixel_x
 					if (pixel_y != 0)
 						spawned_loot.pixel_y = pixel_y
+				else if (mapload && paired_display && lootcount == 2)
+					spawned_loot.pixel_x = loot_spawned ? 7 : -7
+					spawned_loot.pixel_y = loot_spawned ? -4 : 4
 				else
 					if (loot_spawned)
 						spawned_loot.pixel_x = spawned_loot.pixel_y = ((!(loot_spawned%2)*loot_spawned/2)*-1)+((loot_spawned%2)*(loot_spawned+1)/2*1)

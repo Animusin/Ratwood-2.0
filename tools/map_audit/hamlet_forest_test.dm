@@ -4,6 +4,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	name = "Hamlet forest paths"
 	init_stage = INITSTAGE_LAST
 	ss_flags = SS_NO_FIRE
+	var/list/pursuit
+	var/list/awake
 
 /datum/controller/subsystem/hamlet_forest_test/Initialize()
 	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
@@ -11,6 +13,18 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(fexists("tmp/production/photos.json"))
 		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
+	if(fexists("tmp/production/river-bank"))
+		pursuit = list()
+		awake = list()
+		SSmobs.runlevels |= RUNLEVEL_LOBBY
+		SShumannpc.runlevels |= RUNLEVEL_LOBBY
+		SSai_controllers.runlevels |= RUNLEVEL_LOBBY
+		SSai_movement.runlevels |= RUNLEVEL_LOBBY
+		SSai_behaviors.runlevels |= RUNLEVEL_LOBBY
+		SSmovement.runlevels |= RUNLEVEL_LOBBY
+		SSiconupdates.runlevels |= RUNLEVEL_LOBBY
+		addtimer(CALLBACK(src, PROC_REF(bank)), 7 SECONDS)
+		return SS_INIT_SUCCESS
 	addtimer(CALLBACK(src, PROC_REF(run_checks)), 4 SECONDS)
 	return SS_INIT_SUCCESS
 
@@ -25,7 +39,17 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			log_world("GROVE missing floor from [H.x],[H.y],[H.z] dir=[direction]")
 			return FALSE
 		H.Move(get_step(H,direction),direction)
-		sleep(2)
+		// Allow a second to look around on each step in the occupied den.
+		var/samples = pursuit && H.z == SSmapping.station_start+7 ? 5 : 1
+		for(var/i in 1 to samples)
+			sleep(2)
+			if(!pursuit)
+				continue
+			for(var/mob/living/carbon/human/species/goblin/npc/G in range(10,H))
+				if(G.mode != NPC_AI_SLEEP && G.mode != NPC_AI_OFF && (G in SShumannpc.processing))
+					awake |= G
+				if(G.target == H || (H in G.enemies))
+					pursuit |= G
 		if(get_turf(H) != dest)
 			log_world("GROVE blocked at [H.x],[H.y],[H.z] toward [dest.x],[dest.y],[dest.z]")
 			return FALSE
@@ -227,7 +251,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 
 // The ruined tollhouse only opens from the weigh room. A visitor from
 // the road must be able to turn back even while the gate is down.
-/datum/controller/subsystem/hamlet_forest_test/proc/tollhouse(mob/living/carbon/human/H)
+/datum/controller/subsystem/hamlet_forest_test/proc/tollhouse(mob/living/carbon/human/H, leave_by_road = FALSE)
 	var/turf/start = get_turf(H)
 	var/list/approach = list(WEST,WEST,WEST,SOUTH,SOUTH,WEST,WEST,
 		SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,WEST,WEST,WEST,NORTH,NORTH,EAST)
@@ -238,6 +262,28 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(!gate?.density || !winch || !(gate in winch.redstone_attached))
 		return FALSE
 	var/turf/road = locate(16,75,H.z+1)
+	if(!leave_by_road && !check_grille(road,gate,winch))
+		return FALSE
+	var/list/till = list(WEST,WEST,WEST)
+	var/obj/item/payment
+	if(walk_path(H,till))
+		payment = open_and_take(H,10,76,/obj/item/roguecoin/gilbranze)
+	if(!payment || !walk_path(H,till,TRUE) || !H.Adjacent(winch))
+		return FALSE
+	winch.attack_hand(H)
+	sleep(16)
+	var/list/exit_steps = list(EAST,EAST,EAST,EAST,EAST,SOUTH,WEST,WEST,WEST)
+	if(gate.density || !walk_path(H,exit_steps) || get_turf(H) != road || payment.loc != H)
+		return FALSE
+	if(leave_by_road)
+		return TRUE
+	if(!walk_path(H,exit_steps,TRUE))
+		return FALSE
+	winch.attack_hand(H)
+	sleep(16)
+	return gate.density && walk_path(H,approach,TRUE) && get_turf(H) == start && payment.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/check_grille(turf/road, obj/structure/bars/passage/gate, obj/structure/lever/winch)
 	var/mob/living/carbon/human/consistent/visitor = new(road)
 	visitor.mind_initialize()
 	visitor.cmode = FALSE
@@ -245,20 +291,53 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/safe = walk_path(visitor,descent) && visitor.Adjacent(gate) && !visitor.Adjacent(winch)
 	safe = safe && walk_path(visitor,descent,TRUE) && get_turf(visitor) == road
 	qdel(visitor)
-	var/list/till = list(WEST,WEST,WEST)
-	if(!safe || !walk_path(H,till))
-		return FALSE
-	var/obj/item/payment = open_and_take(H,10,76,/obj/item/roguecoin/gilbranze)
-	if(!payment || !walk_path(H,till,TRUE) || !H.Adjacent(winch))
-		return FALSE
-	winch.attack_hand(H)
-	sleep(16)
-	var/list/exit_steps = list(EAST,EAST,EAST,EAST,EAST,SOUTH,WEST,WEST,WEST)
-	if(gate.density || !walk_path(H,exit_steps) || get_turf(H) != road || !walk_path(H,exit_steps,TRUE))
-		return FALSE
-	winch.attack_hand(H)
-	sleep(16)
-	return gate.density && walk_path(H,approach,TRUE) && get_turf(H) == start && payment.loc == H
+	return safe
+
+// From the ford to the old tollhouse. The public path and bait must work
+// every time. Continuing through the occupied den is a separate observation.
+/datum/controller/subsystem/hamlet_forest_test/proc/bank()
+	var/turf/start = locate(28,44,SSmapping.station_start+8)
+	var/mob/living/carbon/human/consistent/H = new(start)
+	H.mind_initialize()
+	H.used_hand = 1
+	H.cmode = FALSE
+	H.enable_client_mobs_in_contents()
+	var/list/south = bank_steps("WWWWNNNNNWWNNWNNNNNWWNNNNNNN")
+	var/list/north = bank_steps("NNNNEENNNNWWNWWWNNN")
+	var/list/dock = bank_steps("EEE")
+	var/list/ledge = bank_steps("ENE")
+	var/list/bridge = bank_steps("WNNNNEEEEEEEEEN")
+	var/list/home = south + north
+	var/safe = walk_path(H,south) && walk_path(H,dock) && at_scroll(H,21,64)
+	var/obj/item/bait
+	if(safe)
+		bait = open_and_take(H,22,64,/obj/item/natural/worms)
+		safe = bait?.isbait && walk_path(H,list(EAST)) && is_valid_fishing_spot(get_step(H,EAST))
+	if(safe)
+		safe = walk_path(H,ledge.Copy(2)) && is_valid_fishing_spot(get_step(H,EAST))
+	if(safe)
+		safe = walk_path(H,ledge,TRUE) && walk_path(H,dock,TRUE) && walk_path(H,north)
+	var/turf/gate = locate(16,75,start.z)
+	safe = safe && H.loc == gate && walk_path(H,home,TRUE) && H.loc == start && H.stat == CONSCIOUS && bait.loc == H
+	log_world("GROVE river bank=[!!safe] bait=[!!bait] hp=[H.health] at=[H.x],[H.y] steps=[length(home)]")
+	if(safe)
+		H.swap_hand()
+		var/entry = walk_path(H,home) && walk_path(H,bridge) && H.x == 24 && H.y == 80
+		var/through = entry && tollhouse(H,TRUE)
+		var/returned = through && walk_path(H,home,TRUE) && H.loc == start && H.stat == CONSCIOUS
+		var/obj/item/roguecoin/gilbranze/token = locate() in H
+		log_world("GROVE river entry=[!!entry] awake=[length(awake)] contacts=[length(pursuit)] coin=[!!token] through=[!!through] returned=[!!returned] hp=[H.health] at=[H.x],[H.y],[H.z]")
+		safe = entry && length(awake)
+	H.clear_important_client_contents()
+	qdel(H)
+	log_world("GROVE complete bank errors=[!safe]")
+
+/datum/controller/subsystem/hamlet_forest_test/proc/bank_steps(path)
+	var/list/dirs = list("W"=WEST,"E"=EAST,"N"=NORTH,"S"=SOUTH)
+	var/list/steps = list()
+	for(var/i in 1 to length(path))
+		steps += dirs[copytext(path,i,i+1)]
+	return steps
 
 // Ring a wrong peal and then the funeral peal. Leave with the offering.
 /datum/controller/subsystem/hamlet_forest_test/proc/knell(mob/living/carbon/human/H)

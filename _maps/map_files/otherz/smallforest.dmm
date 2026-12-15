@@ -172,6 +172,13 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/oldgoblincamp)
+"bw" = (
+/obj/structure/fluff/signage{
+	name = "split oar";
+	desc = "A split oar stands on end. A fish is carved on its north face. The southern blade bears a crescent."
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "by" = (
 /obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
 /obj/structure/closet/crate/chest/wicker{
@@ -827,6 +834,12 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/drowfort)
+"hl" = (
+/obj/structure/chair/smallbench{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "hq" = (
 /obj/machinery/light/rogue/candle/floorcandle/alt,
 /turf/open/floor/rogue/blocks/bluestone,
@@ -1209,6 +1222,10 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods)
+"km" = (
+/obj/structure/flora/ausbushes/brflowers,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/outdoors/woods)
 "kq" = (
 /obj/structure/fluff/psycross/zizocross/stone,
 /turf/open/floor/rogue/cobble,
@@ -1220,6 +1237,13 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/oldgoblincamp)
+"kv" = (
+/obj/structure/fluff/signage{
+	name = "ford marker";
+	desc = "A carved fish points north to the ford. A crescent points south to the astronomer. Follow the carved reeds west around the rock for the fishing ledge and the tollhouse."
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "ky" = (
 /obj/structure/fluff/statue/gargoyle,
 /turf/open/floor/rogue/hexstone,
@@ -2724,6 +2748,10 @@
 /obj/machinery/light/rogue/candle/green/l,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/tricksntraps)
+"yR" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "yT" = (
 /obj/structure/flora/rogueshroom/unhappy/angel,
 /turf/open/floor/rogue/cobble/mossy,
@@ -2844,6 +2872,12 @@
 "zZ" = (
 /obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods)
+"Ag" = (
+/obj/machinery/light/rogue/lanternpost{
+	dir = 1
+	},
+/turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/woods)
 "Ai" = (
 /obj/structure/fluff/traveltile{
@@ -3305,6 +3339,10 @@
 	},
 /turf/open/floor/rogue/woodturned,
 /area/rogue/under/dungeon/sunkenchurch)
+"El" = (
+/obj/effect/decal/cleanable/debris/stony,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods)
 "Eo" = (
 /obj/effect/decal/remains/human,
 /mob/living/simple_animal/hostile/retaliate/rogue/wolf_undead,
@@ -3710,12 +3748,20 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/woods)
-"HP" = (
-/obj/structure/fluff/signage{
-	name = "ford marker";
-	desc = "A carved fish points north to the ford. A crescent points south to the astronomer."
+"HO" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/paper/scroll{
+	name = "A tally of bites";
+	info = "Two carp at the shallow lip and a boot in the current. Three turnips for the bridge, they said. I left one on the shelf above the goblin stairs. The old clerk kept his coin by a green flame.";
+	keep_mapped_offset = 1;
+	pixel_x = -6;
+	pixel_y = 3
 	},
-/turf/open/floor/rogue/grassgrey,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = 6;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods)
 "HQ" = (
 /obj/structure/fluff/walldeco/chains,
@@ -3750,6 +3796,13 @@
 	},
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
+"Ig" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "bait basket"
+	},
+/obj/item/natural/worms,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "Ii" = (
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/cobble,
@@ -4058,6 +4111,13 @@
 /obj/machinery/light/rogue/candle/red,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/sunkenchurch)
+"Ky" = (
+/obj/structure/fluff/railing/wood{
+	dir = 2;
+	icon_state = "woodrailing"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "KB" = (
 /obj/structure/chair/stool/rogue{
 	dir = 1
@@ -4881,6 +4941,10 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/tricksntraps)
+"Rr" = (
+/obj/structure/flora/ausbushes/fernybush,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "Rt" = (
 /turf/open/floor/rogue/blocks/green,
 /area/rogue/outdoors/woods)
@@ -5111,6 +5175,13 @@
 /obj/structure/deadbodyrandom/low,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"Tx" = (
+/obj/structure/fluff/railing/wood{
+	dir = 1;
+	icon_state = "woodrailing"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "TA" = (
 /obj/structure/flora/mushroomcluster,
 /turf/open/floor/rogue/naturalstone,
@@ -5234,6 +5305,13 @@
 /obj/structure/fluff/walldeco/chains,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"UD" = (
+/obj/structure/fluff/signage{
+	name = "tollhouse marker";
+	desc = "West to the old tollhouse. The cart entrance opens from below. To find the goblins, keep north for the bridge."
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "UI" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -5563,6 +5641,10 @@
 "XZ" = (
 /obj/structure/flora/ausbushes/brflowers,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/woods)
+"Ya" = (
+/obj/machinery/light/rogue/lanternpost,
+/turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/woods)
 "Yj" = (
 /obj/structure/table/finestone,
@@ -24310,10 +24392,10 @@ KN
 ZA
 jN
 Lg
-sN
+iW
 ub
 ab
-Jc
+iW
 ub
 ub
 ab
@@ -24326,13 +24408,13 @@ Jc
 Jc
 sN
 Jc
-Jc
+Bm
 Bm
 ZL
 jN
 ZA
 jN
-sN
+Lg
 Jc
 Jc
 Jc
@@ -24570,7 +24652,7 @@ Uh
 Lg
 sN
 ub
-Jc
+ub
 ab
 fF
 om
@@ -24583,7 +24665,7 @@ lQ
 lQ
 lQ
 lQ
-Jc
+Bm
 Lg
 Sy
 Bm
@@ -24592,7 +24674,7 @@ Bm
 Sy
 FG
 Jc
-Jc
+Bm
 Bm
 Sy
 FG
@@ -24721,7 +24803,7 @@ Jc
 Bm
 Jc
 Bm
-Jc
+bw
 Jc
 Jc
 ZL
@@ -24838,22 +24920,22 @@ dZ
 xF
 iW
 iW
-sN
+ub
 Bm
 Bm
 FG
-Jc
-Jc
-Jc
-Jc
-Jc
-Jc
-sN
-sN
-sN
-sN
-sN
-sN
+ub
+ub
+ub
+ub
+ub
+ub
+ub
+ub
+ub
+iW
+ub
+al
 Bm
 Sy
 FG
@@ -24968,24 +25050,24 @@ fF
 fF
 Bm
 Bm
-Jc
+LM
 Lg
-Jc
-Jc
-Jc
+SZ
+af
+ub
 aH
-sN
-Jc
-Jc
-Bm
-Jc
-Jc
-sN
+SZ
+yR
+SZ
+wq
+SZ
+SZ
+Rr
 Lg
-sN
-sN
-sN
-Jc
+SZ
+xO
+vi
+Ya
 Bm
 Jc
 Lg
@@ -25097,28 +25179,28 @@ Jc
 Bm
 Jc
 Jc
-Jc
-Jc
-Jc
-sN
-Jc
-Jc
-Jc
-Jc
-Bm
-Jc
-Jc
-Jc
-Jc
-sN
-sN
+SZ
+iW
+ub
+ub
+al
+iW
+vi
+Tx
+HO
+xO
+hl
+Rr
+SZ
 sN
 sN
 sN
-sN
-sN
-sN
-sN
+ub
+iW
+al
+xO
+xO
+Ia
 Lg
 sN
 Jc
@@ -25228,18 +25310,18 @@ Jc
 Jc
 Jc
 Bm
-Jc
-sN
+UD
+jH
 Jc
 Jc
 aH
-sN
-Jc
-Jc
-Jc
-Jc
-sN
-Lg
+SZ
+Tx
+Ig
+xO
+Ky
+os
+SZ
 sN
 Lu
 vW
@@ -25248,9 +25330,9 @@ Lu
 Lu
 Lu
 sN
-sN
-sN
-sN
+al
+iW
+ub
 Lg
 Jc
 Jc
@@ -25360,15 +25442,15 @@ Jc
 sN
 sN
 sN
-sN
+SZ
 aH
 sN
-sN
-sN
-sN
-sN
-sN
-sN
+os
+An
+An
+An
+km
+Ag
 Lu
 Lu
 Lu
@@ -25379,10 +25461,10 @@ lQ
 Lu
 Lu
 Lu
-sN
-sN
-sN
-sN
+os
+ub
+SZ
+Rr
 Lg
 sN
 Lg
@@ -25493,9 +25575,9 @@ sN
 aH
 vW
 Lu
-al
-al
-al
+LM
+An
+An
 Lu
 vW
 vW
@@ -25510,12 +25592,12 @@ lQ
 lQ
 lQ
 aO
-sN
-sN
-sN
-sN
-sN
-sN
+El
+iW
+ub
+ub
+ub
+ub
 sN
 sN
 aA
@@ -25643,10 +25725,10 @@ aO
 aO
 aO
 aO
-sN
-sN
-sN
-sN
+SZ
+jH
+ub
+SZ
 sN
 sN
 sN
@@ -25775,7 +25857,7 @@ aO
 aO
 aO
 aO
-Lg
+ub
 xh
 sN
 Lg
@@ -25905,7 +25987,7 @@ aO
 sN
 Jc
 Jc
-Jc
+ub
 Df
 af
 SZ
@@ -26036,7 +26118,7 @@ af
 Bm
 SZ
 SZ
-HP
+kv
 iW
 SZ
 SZ

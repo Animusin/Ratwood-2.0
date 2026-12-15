@@ -290,6 +290,7 @@ def audit_forest_rooms(tiles):
         ((124, 59, 1), "paper/scroll", 1),
         ((111, 59, 1), "paper/scroll", 1),
         ((38, 55, 2), "paper/scroll", 1),
+        ((21, 64, 2), "paper/scroll", 1),
         ((70, 18, 1), "paper/scroll", 1),
         ((70, 19, 1), "paper/scroll", 1),
         ((107, 93, 2), "paper/scroll", 1),
@@ -409,6 +410,15 @@ def audit(map_path: Path) -> None:
         require(len(get(x, y, 2).atoms) == 2 and turf(x, y, 2).startswith("/turf/open/floor/")
                 and turf(x, y, 2) not in GENERATOR_TURFS,
                 f"Forest party cannot queue at {(x, y)}")
+    basket = get(22, 64, 2)
+    require(atom(basket, "/obj/structure/closet/crate/chest/wicker") and
+            atom(basket, "/obj/item/natural/worms"), "Missing bait at the fishing ledge")
+    require(turf(24, 63, 2) == "/turf/open/water/cleanshallow" and
+            turf(25, 64, 2) == "/turf/open/water/river", "Fishing ledge lost one of its fishing spots")
+    for x in range(20, 23):
+        for y in (60, 61):
+            require(turf(x, y, 2) not in GENERATOR_TURFS and not atom(get(x, y, 2), "/obj/structure/flora/newtree"),
+                    f"Tree could hide the fishing bench at {(x, y)}")
     # The grass generator can grow a tree over the toll notice from two rows away.
     for x in range(16, 20):
         for y in (72, 73):

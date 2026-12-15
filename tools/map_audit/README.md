@@ -615,6 +615,17 @@ enemy reference to this scout. A moving creature may change the first
 contact point. Check the runtime log even when the scout returns.
 These observations do not measure party survival or net loot.
 
+For a separate trip, run `hamlet_forest_test.dm` alone in a fresh offline
+world with an empty `tmp/production/river-bank` file. This enables lobby AI.
+Expect `GROVE river bank=1 bait=1` after the 47-step trail and a return via
+the same path. The detour checks the note, the bait basket and both fishing
+spots without rolling for a catch. The scout then approaches the bridge and
+allows one second per step underground. Check `entry=1`, a positive `awake`
+count and `GROVE complete bank errors=0`. Record targeting (`contacts`), the
+toll token (`coin`), passage through the gate (`through`) and arrival at the
+ford (`returned`) separately. A guard may interrupt the scout. The regular
+forest test still checks the entire route with the NPCs idle.
+
 For matching bridge and cloister shots use the following station-relative
 `photos.json` in a fresh camera world. The entrances are on local forest
 level 2. Both interiors and both tunnel mouths are on level 1.

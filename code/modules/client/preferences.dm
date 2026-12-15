@@ -1074,22 +1074,33 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		ordered[indices[i]] = backups[i]
 	return ordered
 
-/proc/hamlet_service_suggestions(latejoin = FALSE)
+/proc/hamlet_service_suggestions(latejoin = FALSE, list/first_choices = list(), list/medium_choices = list())
 	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
 		return
 	if(latejoin)
 		return hamlet_unclaimed_jobs(null, TRUE)
 	if(SSticker.HasRoundStarted())
 		return
-	var/list/first_choices = list()
 	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
 		if(player.ready != PLAYER_READY_TO_PLAY || !player.client?.prefs)
 			continue
 		var/list/choices = player.client.prefs.job_preferences
 		for(var/title in choices)
 			if(choices[title] == JP_HIGH)
-				first_choices[title] = TRUE
+				first_choices[title]++
+			else if(choices[title] == JP_MEDIUM)
+				medium_choices[title] = TRUE
 	return hamlet_unclaimed_jobs(first_choices)
+
+// A private heads-up for the viewer's own High pick. Preview the seat that
+// pressing Ready would unlock, without counting an already-ready player twice.
+/proc/hamlet_contested_pick(datum/job/role, ready_votes, viewer_ready)
+	if(!length(role?.slot_population_thresholds) || !ready_votes)
+		return FALSE
+	var/limit = role.admin_position_limit
+	if(isnull(limit))
+		limit = role.scaled_slot_limit(role.spawn_positions, role.get_slot_scaling_population() + !viewer_ready)
+	return limit > 0 && ready_votes + !viewer_ready > limit
 
 /datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
 	if(!SSjob)
@@ -1114,11 +1125,23 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB) // this is to catch those that used the previous definition and reset.
 			joblessrole = RETURNTOLOBBY
 		HTML += "<i>Click on an unlocked Class to get more information</i><br>"
-		var/list/service_suggestions = hamlet_service_suggestions()
+		var/list/first_choices = list()
+		var/list/medium_choices = list()
+		var/list/service_suggestions = hamlet_service_suggestions(FALSE, first_choices, medium_choices)
+		var/list/needs_backup
 		if(!isnull(service_suggestions))
+			var/mob/dead/new_player/viewer = user
+			if(istype(viewer))
+				for(var/title in job_preferences)
+					if(job_preferences[title] != JP_HIGH)
+						continue
+					if(hamlet_contested_pick(SSjob.GetJob(title), first_choices[title], viewer.ready == PLAYER_READY_TO_PLAY))
+						HTML += "<font color='#eda678'>Your High pick would have more applicants than slots. Consider a Medium backup.</font><br>"
+					break
 			HTML += "<i>Equally ranked town backups favour services with no staff.</i><br>"
 		if(length(service_suggestions))
-			HTML += "<font color='#e5c078'>*</font> No ready player has this service as their first choice. Consider it as a backup.<br>"
+			needs_backup = hamlet_unclaimed_jobs(medium_choices)
+			HTML += "Ready players' service picks &nbsp; <font color='#e5c078'>**</font> No High or Medium &nbsp; <font color='#e5c078'>*</font> Medium but no High<br>"
 		HTML += "<b>If Role Unavailable:</b><font color='purple'><a href='?_src_=prefs;preference=job;task=nojob'>[joblessrole]</a></font><BR>"
 		HTML += "<script type='text/javascript'>function setJobPrefRedirect(level, rank) { window.location.href='?_src_=prefs;preference=job;task=setJobLevel;level=' + level + ';text=' + encodeURIComponent(rank); return false; }</script>"
 		HTML += "<table width='100%' cellpadding='1' cellspacing='0'><tr><td width='20%'>" // Table within a table for alignment, also allows you to easily add more colomns.
@@ -1234,7 +1257,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			var/job_display = used_name
 			if(service_suggestions?[job.type])
-				job_display = "<font color='#e5c078'>*</font> [job_display]"
+				job_display = "<font color='#e5c078'>[needs_backup[job.type] ? "**" : "*"]</font> [job_display]"
 			//job_display += " <a href='?src=[REF(job)];explainjob=1'>{?}</a></span>"
 //			if((job_preferences[SSjob.overflow_role] == JP_LOW) && (rank != SSjob.overflow_role) && !is_banned_from(user.ckey, SSjob.overflow_role))
 //				HTML += "<font color=orange>[rank]</font></td><td></td></tr>"

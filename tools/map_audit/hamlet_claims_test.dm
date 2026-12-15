@@ -62,6 +62,32 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 	var/datum/job/farm = SSjob.GetJobType(/datum/job/roguetown/farmer)
 	var/datum/job/tailor = SSjob.GetJobType(/datum/job/roguetown/tailor)
 	var/failures = 0
+	// Read one real lobby ballot at each ready state. A Medium volunteer
+	// covers their service for the second star only. Low never suppresses it.
+	var/datum/job/doctor = SSjob.GetJobType(/datum/job/roguetown/physician)
+	var/datum/job/chemist = SSjob.GetJobType(/datum/job/roguetown/apothecary)
+	var/list/trial = list()
+	trial[servant.title] = JP_HIGH
+	trial[doctor.title] = JP_MEDIUM
+	trial[farm.title] = JP_LOW
+	prefs.job_preferences = trial
+	var/initial_ready = player.ready
+	for(var/state in list(initial_ready, PLAYER_READY_TO_PLAY))
+		player.ready = state
+		var/list/high = list()
+		var/list/medium = list()
+		var/list/suggest = hamlet_service_suggestions(FALSE, high, medium)
+		var/list/unstaffed = hamlet_unclaimed_jobs(medium)
+		var/ready = state == PLAYER_READY_TO_PLAY
+		var/ok = !!high[servant.title] == ready && !!medium[doctor.title] == ready && !medium[farm.title]
+		ok = ok && suggest[chemist.type] && !!unstaffed[chemist.type] != ready && unstaffed[farm.type]
+		if(ready)
+			ok = ok && high[servant.title] == 1
+		prefs.SetChoices(player)
+		log_world("SIGNAL ready=[ready] medicine=[unstaffed[chemist.type] ? 2 : 1] farm=[unstaffed[farm.type] ? 2 : 1] ok=[ok]")
+		if(!ok)
+			failures++
+	player.ready = initial_ready
 	for(var/scenario in list("medium", "low", "first", "different", "closed", "restricted", "town", "spread"))
 		var/level = scenario == "low" ? JP_LOW : JP_MEDIUM
 		var/list/ballot = list()

@@ -376,6 +376,33 @@ the actual server's job types, limits and ordering helper on eligible
 ballots. It does not create thousands of network connections. The claims
 test separately checks the actual controller with one connected player.
 
+To test lobby demand, run the slot and claims tests. Expect 7,676 preview
+and ready checks on dynamic Hamlet and no active suggestions on Rockhill
+or static Hamlet. The claims test opens Class Selection before and after
+Ready. Its SIGNAL lines should show two stars for the farm in both cases.
+A Medium pick for Physician changes both medical roles from two stars to
+one. The player's own High pick warns of competition only when projected
+votes exceed the projected cap for one of the 19 scaled roles. This check
+counts the viewer once, including a seat their Ready would unlock. It
+does not predict eligibility or reserve a place.
+
+```powershell
+python tools/map_audit/simulate_hamlet_demand.py jobs.jsonl slots.log demand.csv --rounds 10000 --seed 514
+```
+
+This sensitivity test reuses the tied ballots and the town policy above.
+Assume all voters are ready and revisit their preferences in random order.
+In two hypothetical scenarios, 20% of those with a contested scaled High
+pick are willing to consider one Medium backup. Prefer services without
+High or Medium picks, then those with Medium but no High. In promote mode
+only move a Low pick up. In volunteer mode also allow a new choice, preferring
+existing Low picks among equally marked services. Exclude mandatory jobs
+from the proposed changes. Responses use a separate random stream. The
+server never edits a ballot. The model assumes eligibility and does not
+estimate real willingness to volunteer. On unchanged ballots, blocked_*
+counts the fraction of all rounds in which that service is empty and no
+remaining voter listed it after required and High assignments.
+
 To measure how much voluntary latejoin choices could change coverage, use
 the current Hamlet server captures for both inputs.
 

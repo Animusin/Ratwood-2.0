@@ -12,12 +12,14 @@ from simulate_hamlet_slots import ESSENTIAL, GARRISON, POOLS, ROLES, limits, rea
 SERVICE = {job: group for group, jobs in ESSENTIAL.items() for job in jobs}
 
 
-def ballots(rng, count, scenario):
+def ballots(rng, count, scenario, rank=None):
     """High, two medium, two low. Use the same shuffled job order for all voters."""
     rare = set(POOLS["care"] + POOLS["craft"])
     pool = [job for job in ROLES for _ in range(1 if scenario == "scarce" and job in rare else 4)]
     order = rng.sample(ROLES, len(ROLES))
-    rank = {job: i for i, job in enumerate(order)}
+    if rank is None:
+        rank = {}
+    rank.update({job: i for i, job in enumerate(order)})
     choices = []
     for _ in range(count):
         picks = []
@@ -97,13 +99,18 @@ def distribute(choices, caps, town, prefer, diversify=False):
     return assigned, result
 
 
-def compare(caps, steps, rounds, seed, replay=None):
-    rng = random.Random(seed)
+def town_jobs(steps):
     town = (set(steps) | SERVICE.keys()) - {"merchant"}
     expanded = town | set("villager niteman tailor archivist crier clerk".split())
     expanded.update("butler chaplain jester steward wapprentice magician hand prince".split())
     expanded.update("templar martyr puritan absolver".split())
     expanded.update("rookie veteran dungeoneer captain wardenmaster marshal".split())
+    return town, expanded
+
+
+def compare(caps, steps, rounds, seed, replay=None):
+    rng = random.Random(seed)
+    town, expanded = town_jobs(steps)
     for n in (40, 45, 50):
         cap = limits(caps, steps, n)
         for scenario in ("uniform", "military", "scarce"):

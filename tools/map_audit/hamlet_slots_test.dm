@@ -71,6 +71,7 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 		var/list/living = list()
 		var/mob/dead/new_player/unready = new
 		lobby += unready
+		var/demand_checks = 0
 		for(var/population in 0 to 100)
 			if(population)
 				var/mob/dead/new_player/ready = new
@@ -98,9 +99,16 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 				for(var/threshold in J.slot_population_thresholds)
 					if(population >= threshold)
 						wanted++
+				var/next_limit = wanted + ((population + 1) in J.slot_population_thresholds)
+				if(hamlet_contested_pick(J, wanted, TRUE) || !hamlet_contested_pick(J, wanted + 1, TRUE))
+					errors++
+				if(hamlet_contested_pick(J, next_limit - 1, FALSE) || !hamlet_contested_pick(J, next_limit, FALSE))
+					errors++
+				demand_checks += 4
 				if(J.get_position_limit() != wanted || SSjob.get_latejoin_position_limit(J) != wanted)
 					log_world("SLOTS FAIL [population] [J.type] wanted [wanted] got [J.get_position_limit()] [SSjob.get_latejoin_position_limit(J)]")
 					errors++
+		log_world("DEMAND ready and preview checks=[demand_checks] errors=[errors]")
 		GLOB.player_list -= living
 		for(var/datum/job/J as anything in scaled)
 			if(SSjob.get_latejoin_position_limit(J) != 1 || J.get_position_limit() != J.spawn_positions)
@@ -112,6 +120,8 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 			for(var/override in list(0, -1, 5))
 				J.set_admin_position_limit(override)
 				if(J.get_position_limit() != override || SSjob.get_latejoin_position_limit(J) != override)
+					errors++
+				if(hamlet_contested_pick(J, 5, TRUE) || hamlet_contested_pick(J, 5, FALSE) != (override == 5))
 					errors++
 			J.reset_admin_position_limit()
 			if(SSjob.get_latejoin_position_limit(J) != 1 || J.total_positions != J.spawn_positions)

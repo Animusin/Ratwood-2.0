@@ -436,6 +436,21 @@ west to east and north to south. Expect 60 full-visibility images of 41×35
 tiles. The edge rows and columns overlap. Compare with `dungeon.jsonl`
 from this same run, since room locations change on restart.
 
+Check either complete panoramic run with Pillow installed. Pass the
+directory of survey JSONL files, a directory containing only the original
+PNGs in capture order (lexicographically sorted, e.g. 001.png, 002.png)
+and DreamDaemon stderr from that run.
+
+```sh
+python tools/map_audit/audit_hamlet_panorama.py survey/ screenshots/ daemon.err
+```
+
+The check requires a full-visibility camera log and complete tile coverage.
+It flags a map cell if all 1024 pixels are RGB black in every overlapping
+shot, except where the server identified a closed void. It cannot verify
+the chronological order of renamed images or detect partly obscured
+objects. Inspect the screenshots as well.
+
 Append fixed town shots to the generated tour in `photos.json`, for example
 `["dungeon", [52,140,3], [66,150,1]]`. Check the per-frame `PHOTO` lines
 for ordering since a different world can generate different rooms.

@@ -61,6 +61,60 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/obj/item/sample = open_and_take(H,69,9,/obj/item)
 	return sample && walk_path(H,steps,TRUE) && get_turf(H) == start && sample.loc == H
 
+// Walk in from the road, read all three desks, then test both sides of the seal.
+/datum/controller/subsystem/hamlet_forest_test/proc/observatory(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/entry = list(EAST,EAST,EAST,EAST,EAST,EAST,EAST,EAST,NORTH,NORTH,EAST,EAST,EAST,EAST,EAST)
+	var/list/bank = list(EAST,EAST,EAST,EAST,SOUTH,EAST,EAST)
+	var/list/hearth = list(EAST,NORTH)
+	var/list/roof = list(EAST,SOUTH,SOUTH,SOUTH,EAST,EAST,NORTH,NORTH,NORTH,WEST,NORTH)
+	var/list/globe = list(SOUTH,WEST,WEST)
+	var/list/library = list(NORTH,NORTH,NORTH,NORTH,EAST,EAST)
+	var/list/seal = list(SOUTH,SOUTH,SOUTH,EAST,EAST,EAST,EAST)
+	var/list/case_path = list(EAST,EAST,EAST,EAST)
+	if(!walk_path(H,entry) || !walk_path(H,bank) || !walk_path(H,bank,TRUE))
+		return FALSE
+	if(!walk_path(H,hearth) || !at_scroll(H,69,16) || !walk_path(H,hearth,TRUE))
+		return FALSE
+	if(!walk_path(H,roof) || H.z != start.z+1)
+		return FALSE
+	var/obj/structure/telescope/scope = locate() in locate(69,16,H.z)
+	if(!scope || !H.Adjacent(scope) || !walk_path(H,globe) || !at_scroll(H,66,14))
+		return FALSE
+	if(!walk_path(H,globe,TRUE) || !walk_path(H,roof,TRUE) || !walk_path(H,library) || H.z != start.z-1)
+		return FALSE
+	if(!at_scroll(H,70,19) || !walk_path(H,seal))
+		return FALSE
+	var/obj/structure/secret_wall_controller/wall = locate() in locate(74,15,H.z)
+	var/obj/structure/lever/release = locate() in locate(75,16,H.z)
+	if(!wall || !release || !(release in wall.redstone_attached) || wall.is_open)
+		return FALSE
+	H.say("The river remembers")
+	sleep(16)
+	if(wall.is_open)
+		return FALSE
+	H.say("The river remembers the sky")
+	sleep(16)
+	if(!wall.is_open || !walk_path(H,case_path))
+		return FALSE
+	var/obj/item/moon = open_and_take(H,78,15,/obj/item/clothing/neck/roguetown/psicross/noc/bronze)
+	if(!moon || !walk_path(H,list(WEST,WEST)) || !H.Adjacent(release))
+		return FALSE
+	for(var/n in 1 to 2)
+		release.attack_hand(H)
+		sleep(16)
+		if(wall.is_open != (n == 2))
+			return FALSE
+	if(!walk_path(H,list(WEST,WEST)))
+		return FALSE
+	H.say("The river remembers the sky")
+	sleep(16)
+	return !wall.is_open && walk_path(H,seal,TRUE) && walk_path(H,library,TRUE) && walk_path(H,entry,TRUE) && get_turf(H) == start && moon.loc == H
+
+/datum/controller/subsystem/hamlet_forest_test/proc/at_scroll(mob/living/carbon/human/H, x, y)
+	var/obj/item/paper/scroll/page = locate() in locate(x,y,H.z)
+	return page && length(page.info) && H.Adjacent(page)
+
 /datum/controller/subsystem/hamlet_forest_test/proc/outpost(mob/living/carbon/human/H)
 	var/turf/start = get_turf(H)
 	var/obj/item/roguekey/key = locate() in locate(106,81,H.z)
@@ -226,7 +280,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -237,6 +291,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = house(H)
 			if("wizard")
 				success = wizard(H)
+			if("observatory")
+				success = observatory(H)
 			if("outpost")
 				success = outpost(H)
 			if("ossuary")

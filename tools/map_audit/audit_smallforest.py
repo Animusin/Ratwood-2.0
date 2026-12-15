@@ -37,7 +37,7 @@ MODULES = {
     "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
     "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
     "Drow Outpost": ((101, 76, 123, 95), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
-    "Wizard Tower": ((62, 9, 74, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 3, 0),
+    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 3, 0),
 }
 
 
@@ -238,6 +238,9 @@ def audit_forest_rooms(tiles):
         ((17, 74, 2), "paper/scroll", 1),
         ((20, 75, 1), "paper/scroll", 1),
         ((68, 9, 1), "paper/scroll", 1),
+        ((69, 16, 2), "paper/scroll", 1),
+        ((66, 14, 3), "paper/scroll", 1),
+        ((76, 17, 1), "paper/scroll", 1),
         ((119, 61, 1), "paper/scroll", 1),
         ((124, 59, 1), "paper/scroll", 1),
         ((111, 59, 1), "paper/scroll", 1),
@@ -306,9 +309,29 @@ def audit(map_path: Path) -> None:
         if turf(x, y).startswith("/turf/open/")
     }
     reachable = flood(open_cells, {(73, 104)})
-    hidden = {(x, y) for x in range(109, 113) for y in (58, 59)}
-    require(open_cells - reachable == hidden, "Only the sealed reliquary should need a secret door")
-    require(hidden <= flood(open_cells | {(113, 59)}, {(73, 104)}), "Reliquary cannot be opened")
+    reliquary = {(x, y) for x in range(109, 113) for y in (58, 59)}
+    observatory = {(x, y) for y, start, end in ((14, 76, 78), (15, 75, 78), (16, 75, 78), (17, 76, 77))
+                   for x in range(start, end + 1)}
+    hidden = reliquary | observatory
+    require(open_cells - reachable == hidden, "Unexpected sealed room or bypass in the forest")
+    for wall, chamber in (((113, 59), reliquary), ((74, 15), observatory)):
+        require(flood(open_cells | {wall}, {(73, 104)}) & hidden == chamber, f"Bad secret entrance at {wall}")
+
+    seal = atom(get(74, 15), "/obj/effect/mapping_helpers/secret_door_creator")
+    release = atom(get(75, 16), "/obj/structure/lever")
+    require(seal and release and seal.variables.get("auto_close_delay") == "0" and
+            seal.variables.get("redstone_id") == release.variables.get("redstone_id") == '"rhhamlet_stars"',
+            "Broken observatory escape lever")
+    words = []
+    for ordinal, pos in (("I", (69, 16, 2)), ("II", (66, 14, 3)), ("III", (70, 19, 1))):
+        scroll = atom(get(*pos), "/obj/item/paper/scroll")
+        require(scroll and atom(get(*pos), "/obj/structure/table"), f"Missing observation at {pos}")
+        number, _, observation = scroll.variables.get("info", "").strip('"').partition(". ")
+        require(number == ordinal and observation, f"Bad observation at {pos}")
+        words.append(observation.partition(".")[0].lower())
+    require(" ".join(words) == seal.variables.get("open_phrase", "").strip('"'), "Observations do not open the seal")
+    require(atom(get(78, 15), "/obj/structure/closet/crate/chest/neu") and
+            atom(get(78, 15), "/obj/item/clothing/neck/roguetown/psicross/noc/bronze"), "Missing astronomer's case")
     for landing, exit_tile in (((22, 80), (32, 68)), ((107, 59), (98, 48))):
         require(landing in reachable and exit_tile in reachable, f"Forest passage cut off at {landing}")
     for x, y, kind in ((18, 84, "food"), (28, 73, "materials"), (106, 63, "medical"), (109, 59, "misc")):
@@ -331,6 +354,12 @@ def audit(map_path: Path) -> None:
             require(turf(x, y, 2).startswith(("/turf/open/floor/rogue/cobble",
                                              NATURALSTONE, "/turf/closed/wall/")),
                     f"Generator turf below ruined tollhouse at {(x, y)}")
+    # Keep the timber walk, the lamp and the south window visible across forest seeds.
+    for x, y in ([(x, 12) for x in range(55, 59)] + [(55, 10), (55, 11), (56, 10), (56, 11),
+                 (58, 13), (58, 14), (68, 7), (68, 8), (69, 7), (69, 8)]):
+        require(turf(x, y, 2).startswith(("/turf/open/floor/rogue/ruinedwood", NATURALSTONE,
+                                         "/turf/open/floor/rogue/cobble", "/turf/open/floor/rogue/grasspurple")),
+                f"Generator turf on observatory approach at {(x, y)}")
     audit_rewards(tiles)
     audit_forest_rooms(tiles)
     audit_shortcuts(tiles, {
@@ -356,7 +385,8 @@ def audit(map_path: Path) -> None:
                 require(int(partners[0].variables.get("dir", "2")) == direction, f"stair direction mismatch at {(x, y, z)}")
                 stair_pairs.append((x, y, z, x + dx, y + dy, z + 1))
     new_stairs = {(17, 76, 1, 18, 76, 2), (22, 80, 1, 23, 80, 2), (107, 59, 1, 108, 59, 2)}
-    require(len(stair_pairs) == 12 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
+    new_stairs.update({(67, 16, 1, 67, 15, 2), (70, 12, 2, 70, 13, 3)})
+    require(len(stair_pairs) == 14 and new_stairs <= set(stair_pairs), f"Check forest stairs: {stair_pairs}")
 
     for name, (bounds, expected_area, expected_mobs, expected_loot, expected_keys) in MODULES.items():
         x1, y1, x2, y2 = bounds
@@ -377,8 +407,9 @@ def audit(map_path: Path) -> None:
                         vertical.append((x, y, candidate.path))
         require(counts["area"] > 0, f"{name} area is missing")
         require((counts["mobs"], counts["loot"], counts["keys"]) == (expected_mobs, expected_loot, expected_keys), f"{name} population mismatch: {dict(counts)}")
-        expected = [(x, y, "/obj/structure/stairs") for x, y, _, _, _, _ in new_stairs
-                    if x1 <= x <= x2 and y1 <= y <= y2]
+        step = "/obj/structure/stairs/stone" if name == "Wizard Tower" else "/obj/structure/stairs"
+        expected = [(x, y, step) for x, y, z, _, _, _ in new_stairs
+                    if z == 1 and x1 <= x <= x2 and y1 <= y <= y2]
         require(sorted(vertical) == sorted(expected), f"{name} has unpaired vertical atoms: {vertical}")
 
     path_counts: Counter[str] = Counter()
@@ -446,7 +477,7 @@ def audit(map_path: Path) -> None:
     for x in range(32, 36):
         require(turf(x, 85, 3) == turf(32, 85, 3) != OPENSPACE, f"broken forest bridge at x={x}")
     require(tree_count == 2928, f"surface tree count changed: {tree_count}")
-    require(openspace_count == 13495, f"canopy openspace count changed: {openspace_count}")
+    require(openspace_count == 13427, f"canopy openspace count changed: {openspace_count}")
 
     print(f"OK {map_path}")
     print(f"  connected_open_cells={len(reachable)} hidden={len(hidden)} protected_route_cells={len(routes)} stair_pairs={len(stair_pairs)}")

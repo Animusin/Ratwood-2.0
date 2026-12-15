@@ -66,6 +66,31 @@ def audit_fork(level, center):
     return spans
 
 
+def audit_ferry(level, supplies):
+    """Check the raised deck from either ladder with the entire lower bypass excluded."""
+    bounds = {(x, y, 2) for x in range(154, 167) for y in range(58, 71)}
+    landings = {(157, 64, 1), (164, 64, 1)}
+    deck = {(x, y, 2) for x, y, _ in landings}
+    hatch, inside = (160, 61, 2), (160, 60, 2)
+    require(landings | deck <= level.ladders, "Missing ferry ladder")
+    require(hatch in level.secrets, "Ferry secret wall missing")
+    box = level.boxes.get((161, 60, 2), {})
+    require(box.get("name") == "ferryman's hamper" and not any(
+        box.get(key) for key in ("locked", "welded", "opened")), "Check ferry hamper")
+    expected = ["/obj/item/reagent_containers/food/snacks/rogue/crackerscooked"] * 3 + ["/obj/item/natural/fibers"]
+    require(sorted(supplies) == sorted(expected), f"Unexpected ferry supplies: {supplies}")
+    targets = deck | {(156, 62, 2), (164, 62, 2), (160, 63, 2), (160, 62, 2)}
+    for start in sorted(landings):
+        blocked = level.walk - bounds - {start}
+        for reverse in (False, True):
+            closed = level.search(start, exclude=blocked, reverse=reverse, **WALK)
+            require(targets <= closed.keys(), f"Ferry deck blocked at {start}: {targets - closed.keys()}")
+            require(inside not in closed, f"Ferry secret bypassed at {start}")
+            opened = level.search(start, exclude=blocked, reverse=reverse, secrets=True, **WALK)
+            require(inside in opened, f"Ferry chamber blocked at {start}")
+    print("ferry ladders=2 deck=connected chamber=sealed release=connected")
+
+
 def audit(source):
     require(source.suffix == ".jsonl", "Supply the dungeon.jsonl from hamlet_survey.dm")
     level = City(source)
@@ -77,8 +102,11 @@ def audit(source):
     shelves = {}
     scenery = 0
     archive = None
+    supplies = []
     for p, _, _, objects in tiles(source):
         for obj in objects:
+            if p == (161, 60, 2) and obj.get("container") == "/obj/structure/closet/crate/chest/wicker":
+                supplies.append(obj["type"])
             if obj["type"] in SCENERY and "view" in obj:
                 icon, states = SCENERY[obj["type"]]
                 view = obj["view"]
@@ -101,6 +129,7 @@ def audit(source):
                               and o["type"].startswith("/obj/item/book/")]
     print(f"legacy scenery sprites checked={scenery}")
     audit_galleries(level, thrones & altars)
+    audit_ferry(level, supplies)
     if archive:
         x, y, z = archive
         books = [shelves.get((x + offset, y + 6, z), []) for offset in (0, 1, 6)]

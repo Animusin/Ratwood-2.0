@@ -166,6 +166,50 @@ def audit_supper() -> None:
     print("  supper seats=2 settings=6 clear_aisle=10")
 
 
+def audit_ferry(grid: Grid) -> None:
+    """The upper deck is optional. Only the small pantry needs the spoken line."""
+    from audit_smallforest import flood
+
+    upper = {p[:2]: t for p, t in grid.items() if p[2] == 2}
+    ladders = {(4, 7), (11, 7)}
+    for z in (1, 2):
+        found = {p[:2] for p, t in grid.items() if p[2] == z and "/obj/structure/ladder" in atom_paths(t)}
+        require(found == ladders, f"Ferry ladder mismatch on level {z}")
+    aisle = set()
+    for pos, tile in upper.items():
+        floor = tile.atoms[-2].path
+        things = atom_paths(tile)
+        if pos[0] in (1, 13) or pos[1] in (1, 13):
+            require(floor in {OPENSPACE, "/turf/closed/mineral/rogue/bedrock"} and len(tile.atoms) == 2,
+                    f"Unexpected ferry exit at {pos}")
+        if floor.startswith(FLOOR) and not any(p.startswith(("/obj/structure/table", "/obj/structure/closet",
+                                                             "/obj/structure/bed")) for p in things):
+            aisle.add(pos)
+        for thing in things:
+            require(not thing.startswith(("/mob/", "/obj/effect/dungeon_directional_helper/")),
+                    f"Unexpected spawn on ferry deck at {pos}")
+            if thing.startswith("/obj/item/"):
+                require(any(t.startswith(("/obj/structure/table", "/obj/structure/closet", "/obj/structure/bed"))
+                            for t in things), f"Loose {thing} on ferry deck at {pos}")
+    door = upper[7, 4].atoms[0]
+    latch = upper[6, 3].atoms[0]
+    require(door.path == "/obj/effect/mapping_helpers/secret_door_creator" and latch.path == "/obj/structure/lever"
+            and door.variables.get("redstone_id") == latch.variables.get("redstone_id") == '"ferryman"'
+            and door.variables.get("auto_close_delay") == "0", "Check ferry latch and wall")
+    phrase = door.variables.get("open_phrase", "").strip('"')
+    require(phrase == "still waters carry us home", "Check ferry call")
+    for x, line in ((3, "still waters"), (11, "carry us home")):
+        require(line in upper[x, 4].atoms[0].variables.get("desc", "").lower(), f"Missing ferry board at {x}")
+    for x in range(3, 12):
+        require(any(a.path == "/obj/structure/fluff/railing/border" and a.variables.get("dir") == "1"
+                    for a in upper[x, 7].atoms), f"Missing ferry railing at {x}")
+    for start in ladders:
+        reached = flood(aisle, {start})
+        require(ladders | {(3, 5), (11, 5), (7, 6), (7, 5)} <= reached, f"Ferry walk blocked from {start}")
+        require((7, 3) not in reached and (7, 3) in flood(aisle | {(7, 4)}, {start}),
+                f"Check ferry pantry access from {start}")
+
+
 def audit_compact_rooms() -> None:
     from audit_smallforest import audit_shortcuts, flood
 
@@ -186,10 +230,12 @@ def audit_compact_rooms() -> None:
             things = [a.path for a in tile.atoms[:-2]]
             floor = tile.atoms[-2].path
             if z == 2:
+                if kind == "causeway":
+                    continue
                 require(not things and floor in {OPENSPACE, "/turf/closed/mineral/rogue/bedrock"},
                         f"Unexpected upper floor in {kind}")
                 continue
-            if floor.startswith(FLOOR) and not things:
+            if floor.startswith(FLOOR) and (not things or kind == "causeway" and things == ["/obj/structure/ladder"]):
                 walkable.add((x, y))
             if x in (1, side) or y in (1, side):
                 if (x, y) not in entries:
@@ -212,6 +258,8 @@ def audit_compact_rooms() -> None:
             for sign in (-1, 1):
                 aisle = {p for p in walkable if (p[0] - mid) * sign >= 0}
                 require((mid, side) in flood(aisle, {(mid, 1)}), f"Missing bypass in {kind} on side {sign}")
+        if kind == "causeway":
+            audit_ferry(grid)
         if kind in ("ossuary", "archive"):
             circuit, row = ("sacristy", 8) if kind == "ossuary" else ("folio", 3)
             audit_shortcuts(grid, {circuit: ((4, row, 1), (3, row, 1), (5, row, 1))})

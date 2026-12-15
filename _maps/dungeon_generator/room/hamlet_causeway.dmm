@@ -1,4 +1,129 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"a" = (
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"b" = (
+/obj/structure/bed/rogue,
+/obj/item/bedsheet/rogue/cloth{
+	color = "#789C9C"
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"e" = (
+/obj/effect/dungeon_directional_helper/east,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"f" = (
+/obj/structure/fluff/walldeco/bath/wallrope{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/cave/wet)
+"h" = (
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"i" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/table/wood/fancy/royalblue,
+/obj/structure/bell_common{
+	name = "ferry bell";
+	desc = "A verse is engraved inside the rim. Between the blue flames, speak the west board and then the east in a single breath.";
+	pixel_y = 5
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"k" = (
+/obj/effect/decal/carpet/kover_purple{
+	color = "#94E4F0"
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"l" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"m" = (
+/obj/structure/fluff/walldeco{
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "signwrote";
+	name = "western ferry board";
+	desc = "The ferryman called across the water. His words are carved here in deep strokes. STILL WATERS.";
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/cave/wet)
+"n" = (
+/obj/effect/dungeon_directional_helper/north,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"p" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -6;
+	pixel_y = 0
+	},
+/obj/machinery/light/rogue/candle/floorcandle/alt{
+	pixel_x = 6
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"q" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "ferryman's hamper"
+	},
+/obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
+/obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
+/obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
+/obj/item/natural/fibers,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"r" = (
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/cave/wet)
+"s" = (
+/obj/effect/dungeon_directional_helper/south,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"v" = (
+/obj/effect/mapping_helpers/secret_door_creator{
+	auto_close_delay = 0;
+	floor_turf = /turf/open/floor/rogue/ruinedwood;
+	open_phrase = "still waters carry us home";
+	redstone_id = "ferryman"
+	},
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/cave/wet)
+"w" = (
+/obj/effect/dungeon_directional_helper/west,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"x" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/candle/yellow/lit{
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -6;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
+"z" = (
+/obj/structure/fluff/walldeco{
+	icon = 'icons/roguetown/misc/structure.dmi';
+	icon_state = "signwrote";
+	name = "eastern ferry board";
+	desc = "The passengers answered. Smaller hands have cut the words CARRY US HOME.";
+	deconstructible = 0
+	},
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/under/tomb/cave/wet)
 "A" = (
 /turf/open/transparent/openspace,
 /area/rogue/under/tomb/cave/wet)
@@ -22,6 +147,12 @@
 	},
 /turf/open/water/cleanshallow,
 /area/rogue/under/tomb/cave/wet)
+"J" = (
+/obj/structure/fluff/walldeco/bath/wallrope{
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
 "K" = (
 /obj/structure/flora/rock/pile,
 /turf/open/floor/rogue/cobble/mossy,
@@ -34,9 +165,30 @@
 /obj/structure/flora/tinymushrooms,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/tomb/cave/wet)
+"N" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/ladder,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/tomb/cave/wet)
 "O" = (
 /obj/structure/fluff/statue/abyssor/dolomite,
 /turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/tomb/cave/wet)
+"P" = (
+/obj/structure/lever{
+	name = "ferryman's latch";
+	desc = "A brass catch set into the floor. A worn groove leads to the stone panel.";
+	redstone_id = "ferryman"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/tomb/cave/wet)
+"Q" = (
+/obj/machinery/light/rogue/candle/blue{
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/wood,
 /area/rogue/under/tomb/cave/wet)
 "R" = (
 /obj/structure/flora/ausbushes/reedbush,
@@ -45,6 +197,14 @@
 "S" = (
 /obj/structure/flora/shroomstump,
 /turf/open/floor/rogue/grasspurple,
+/area/rogue/under/tomb/cave/wet)
+"T" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/obj/structure/table/wood/poor/alt,
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/wood,
 /area/rogue/under/tomb/cave/wet)
 "U" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
@@ -62,20 +222,8 @@
 "W" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/tomb/cave/wet)
-"e" = (
-/obj/effect/dungeon_directional_helper/east,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/tomb/cave/wet)
-"n" = (
-/obj/effect/dungeon_directional_helper/north,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/tomb/cave/wet)
-"s" = (
-/obj/effect/dungeon_directional_helper/south,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/tomb/cave/wet)
-"w" = (
-/obj/effect/dungeon_directional_helper/west,
+"Z" = (
+/obj/structure/ladder,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/tomb/cave/wet)
 
@@ -94,7 +242,6 @@ B
 B
 B
 "}
-
 (2,1,1) = {"
 B
 B
@@ -110,7 +257,6 @@ B
 B
 B
 "}
-
 (3,1,1) = {"
 B
 B
@@ -126,7 +272,6 @@ M
 B
 B
 "}
-
 (4,1,1) = {"
 B
 M
@@ -134,7 +279,7 @@ W
 W
 W
 F
-D
+Z
 R
 W
 F
@@ -142,7 +287,6 @@ G
 S
 B
 "}
-
 (5,1,1) = {"
 B
 R
@@ -158,7 +302,6 @@ K
 V
 B
 "}
-
 (6,1,1) = {"
 B
 F
@@ -174,7 +317,6 @@ F
 F
 B
 "}
-
 (7,1,1) = {"
 n
 D
@@ -190,7 +332,6 @@ D
 D
 s
 "}
-
 (8,1,1) = {"
 B
 F
@@ -206,7 +347,6 @@ F
 R
 B
 "}
-
 (9,1,1) = {"
 B
 G
@@ -222,7 +362,6 @@ F
 G
 B
 "}
-
 (10,1,1) = {"
 B
 K
@@ -238,7 +377,6 @@ L
 B
 B
 "}
-
 (11,1,1) = {"
 B
 B
@@ -246,7 +384,7 @@ U
 M
 W
 W
-D
+Z
 F
 G
 F
@@ -254,7 +392,6 @@ S
 B
 B
 "}
-
 (12,1,1) = {"
 B
 B
@@ -270,7 +407,6 @@ B
 B
 B
 "}
-
 (13,1,1) = {"
 B
 B
@@ -302,7 +438,6 @@ B
 B
 B
 "}
-
 (2,1,2) = {"
 B
 B
@@ -310,15 +445,14 @@ B
 A
 A
 A
-A
-A
-A
-A
+B
+B
+B
+B
 B
 B
 B
 "}
-
 (3,1,2) = {"
 B
 B
@@ -326,15 +460,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
+T
+b
+h
+m
+B
 B
 B
 "}
-
 (4,1,2) = {"
 B
 A
@@ -342,15 +475,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+N
+h
+h
+f
+B
+B
 B
 "}
-
 (5,1,2) = {"
 B
 A
@@ -358,15 +490,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+l
+h
+h
+r
+B
+B
 B
 "}
-
 (6,1,2) = {"
 B
 A
@@ -374,15 +505,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+l
+h
+Q
+r
+P
+p
 B
 "}
-
 (7,1,2) = {"
 A
 A
@@ -390,15 +520,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+i
+k
+h
+v
+D
+D
 A
 "}
-
 (8,1,2) = {"
 B
 A
@@ -406,15 +535,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+l
+h
+Q
+r
+q
+J
 B
 "}
-
 (9,1,2) = {"
 B
 A
@@ -422,15 +550,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
-A
+l
+h
+a
+f
+B
+B
 B
 "}
-
 (10,1,2) = {"
 B
 A
@@ -438,15 +565,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
+l
+h
+x
+r
+B
 B
 B
 "}
-
 (11,1,2) = {"
 B
 B
@@ -454,15 +580,14 @@ A
 A
 A
 A
-A
-A
-A
-A
-A
+N
+h
+h
+z
+B
 B
 B
 "}
-
 (12,1,2) = {"
 B
 B
@@ -470,15 +595,14 @@ B
 A
 A
 A
-A
-A
-A
-A
+B
+B
+B
+B
 B
 B
 B
 "}
-
 (13,1,2) = {"
 B
 B

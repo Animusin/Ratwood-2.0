@@ -554,6 +554,17 @@ cell, then opens and closes both shortcuts from either side. Each test
 starts nearby and returns by ordinary movement. These checks cover access
 and item retrieval, not combat difficulty or a full expedition.
 
+For the raised deck above the forest causeway, append
+`#include "tools\map_audit\hamlet_ferry_test.dm"` to a separate disposable
+DME. Create `tmp/production/ferry-test` before starting an empty Hamlet
+world. Wait for `FERRY complete success=1 stage=home ladders=4`.
+Two visitors read the signs and bell, try the spoken phrase at a distance
+and in reverse order, open the passage, shut it from outside, use the
+release inside, check closure while occupied, take one ration and switch
+sides. Run the party, balance and camera checks in separate worlds.
+The route audit also checks the deck in both directions from each ladder,
+with the lower paths excluded and the pantry closed, then open.
+
 For movement testing, append `#include "tools\map_audit\hamlet_party_test.dm"`
 to a disposable Hamlet test DME. Run the server offline without clients. Wait for
 `PARTY complete checked=2 errors=0` and six returns before stopping it.

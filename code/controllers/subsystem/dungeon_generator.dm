@@ -329,7 +329,8 @@ SUBSYSTEM_DEF(dungeon_generator)
 // occupy the site. Leave the six side ports for normal random growth.
 /datum/controller/subsystem/dungeon_generator/proc/extend_hamlet_approach(turf/first)
 	var/room = first.x > 130 ? "causeway" : "carillon"
-	var/datum/map_template/fork = new("_maps/dungeon_generator/room/hamlet_[room].dmm", room, TRUE)
+	// Scope devices on both levels of the fork like the surrounding rooms.
+	var/datum/map_template/dungeon/fork = new("_maps/dungeon_generator/room/hamlet_[room].dmm", room, TRUE)
 	var/turf/join = locate(first.x, first.y+9, first.z)
 	var/turf/start = locate(first.x-6, first.y+10, first.z)
 	var/turf/end = locate(first.x+6, first.y+32, first.z+1)

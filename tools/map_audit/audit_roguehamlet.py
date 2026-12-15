@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 
+from access_graph import has_seat_back
 from audit_access import DRAIN, audit_access
 from audit_economy import audit_economy
 from audit_housekeeping import audit_housekeeping
@@ -292,10 +293,9 @@ def audit_city(city: Grid) -> None:
                 stairs[pos] = int(atom.variables.get("dir", "2"))
             elif path.startswith("/obj/structure/mineral_door") and atom.variables.get("locked") in ("1", "TRUE"):
                 locks[pos] = atom.variables.get("lockid", "").strip('"')
-            elif path.startswith(("/obj/structure/fluff/railing", "/obj/structure/fluff/statue",
-                                  "/obj/structure/chair/bench")):
+            elif has_seat_back(path) or path.startswith(("/obj/structure/fluff/railing", "/obj/structure/fluff/statue")):
                 heading = int(atom.variables.get("dir", "2"))
-                if path.startswith("/obj/structure/chair/bench"):
+                if has_seat_back(path):
                     heading = {1: 2, 2: 1, 4: 8, 8: 4}.get(heading)
                 if heading in STEPS:
                     dx, dy = STEPS[heading]

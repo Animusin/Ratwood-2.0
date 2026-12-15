@@ -29,6 +29,12 @@ COOKWARE = {ITEM + "cooking/pan", ITEM + "reagent_containers/glass/bucket/pot"}
 # container after the world loads, including the tailor's spare key.
 FOOD = "reagent_containers/food/snacks/"
 SUPPLIES = {
+    (87, 116, 1): {"storage/roguebag": 3},
+    (87, 116, 3): {"storage/roguebag": 3},
+    (60, 95, 2): {"clothing/cloak/half/brown": 1, "clothing/shoes/roguetown/sandals": 1},
+    (86, 98, 2): {"grown/log/tree/small": 2, "natural/bundle/stick": 2, "reagent_containers/glass/bucket": 1},
+    (90, 122, 2): {"reagent_containers/glass/bowl": 5, "kitchen/spoon": 2},
+    (97, 93, 2): {"ash": 1, "rogueore/silver": 1},
     (51, 149, 1): {FOOD + "rogue/crackerscooked": 1, "bedsheet/rogue/cloth": 2},
     (60, 145, 1): {FOOD + "rogue/meat/steak": 5, FOOD + "rogue/meat/bacon": 3},
     (60, 146, 1): {FOOD + "egg": 6, FOOD + "rogue/meat/poultry": 3},
@@ -47,6 +53,13 @@ SUPPLIES = {
 # A generic support check would accept a scroll on a chair or a table
 # completely masked by prison bars. Check the actual service counters.
 DISPLAY = {
+    (125, 39, 1): "bait",
+    (108, 116, 1): "reagent_containers/glass/cup/wooden",
+    (117, 101, 1): "storage/bag/tray",
+    (99, 93, 2): "pestle",
+    (58, 102, 3): "book/rogue/law",
+    (60, 100, 3): "reagent_containers/glass/cup/silver",
+    (71, 105, 4): "reagent_containers/glass/bottle/rogue/wine",
     (73, 154, 1): "book_crafting_kit",
     (73, 148, 1): "paper/scroll",
     (74, 148, 1): "candle/yellow/lit",

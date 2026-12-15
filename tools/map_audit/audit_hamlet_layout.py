@@ -23,6 +23,8 @@ def group(path):
         return "closed"
     if path == "/obj/effect/spawner/roguemap/metal_bars":
         return "bars"
+    if path == STRUCT + "roguemachine/vendor":
+        return "merchant vendor"
     if path.startswith(STRUCT):
         name = path[len(STRUCT):].split("/")[0]
         if name in GROUPS:
@@ -45,6 +47,8 @@ def positions(tiles):
                 result["ship"].add(p)
                 if atom.variables.get("opacity") == "0" or atom.path == HULL + "/roguewindow":
                     result["ship windows"].add(p)
+            if atom.path == STRUCT + "bars/shop":
+                result["shop shutter"].add(p)
             kind = group(atom.path)
             if kind:
                 result[kind].add(p)
@@ -145,6 +149,13 @@ def check_reference(actual, source):
     # chest can occupy the corner, without blocking the entrance.
     expected["chair"].remove((60, 122, 2))
     expected["chair"].add((61, 121, 2))
+    # The counter moved one square west so buyers can reach the machine
+    # directly from the public aisle. The old machine cell holds the table.
+    expected["merchant vendor"].remove((58, 100, 2))
+    expected["merchant vendor"].add((57, 100, 2))
+    expected["shop shutter"].add((57, 100, 2))
+    expected["table"].remove((57, 100, 2))
+    expected["table"].add((58, 100, 2))
     # Three active starts, the guild's workstations, the clinic cauldron,
     # bank machines, treasury key storage and the inn's beer keg.
     expected["table"] -= {
@@ -165,6 +176,8 @@ def check_world(actual, capture):
                 kind = group(atom["type"])
                 if kind and "container" not in atom:
                     p = x, y, z
+                    if atom["type"] == STRUCT + "bars/shop":
+                        seen["shop shutter"].add(p)
                     if atom["type"].startswith(HULL):
                         require(atom["density"], f"Non-solid hull at {p}")
                         seen["ship"].add(p)

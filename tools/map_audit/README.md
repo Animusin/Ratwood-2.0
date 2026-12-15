@@ -132,13 +132,20 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,
   merchant stock and pricing, plus rental and entry for every guest room.
-  The merchant opens both public doors and secures the staff gate. An
+  The merchant collects the desk keys, leaves the office, uses the stairs,
+  locks the office and staff doors behind them and walks to the stock and
+  counter. The merchant opens both public doors and secures the staff gate. An
   unkeyed customer walks from the farm to the vendor and back with a
   purchased pouch. Require `farm customer paid=1 returned=1`. Customers
   bring test coins. The test calls server-side TGUI actions directly and
   moves actors between other sites. Check the client screens separately.
   The law book check picks up the book diagonally from the aisle without
-  climbing over the rack. Require eleven success lines, seven distinct rentals,
+  climbing over the rack. Check drink service, access to the mortar, spare
+  satchels on both levels, yard storage and the open rack by the paddock.
+  The archivist walks from the start to the supplies, combines two scrolls,
+  returns and binds a book. Text is supplied in place of client editor input.
+  Neither the title dialog nor persistent publishing is exercised.
+  Require eighteen success lines, seven distinct rentals,
   `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
   test farmer with Soilson skills. Use a fresh world. The farmer walks
@@ -328,6 +335,25 @@ The camera now defaults to full visibility. The local lobby viewer has
 and the actual PNGs. For normal lighting, create an empty file named
 `tmp/production/game-lighting` before connecting. Only this second pass
 can be used to judge placement and light levels of candles and torches.
+
+### Find gaps in the city inspection
+
+Use a fresh survey to make `surfaces.csv` with `audit_surface_visibility.py`
+and `fixtures.csv` with `audit_fixtures.py`. Keep the camera coordinates
+of verified, current city screenshots as a JSON array of [x,y,z] triples.
+Omit `--seen` to start a new inspection. Do not include outdated views of
+edited rooms in the list. From the repository root, for example,
+
+```powershell
+python tools/map_audit/plan_hamlet_views.py tmp/survey/surfaces.csv tmp/survey/fixtures.csv --seen tmp/survey/verified.json --out tmp/survey/photos.json
+```
+
+The planner creates a new file without overwriting an existing queue.
+Copy the resulting file to `tmp/production/photos.json` in a separate
+camera test world. It reserves a one-tile margin on each side of the
+21×17 view for shifted sprites. Check the source PNGs and any changed
+rooms again. Geometric coverage alone says nothing about occlusion,
+areas without fixtures, other maps, or playability.
 
 ### Vigil and cistern
 

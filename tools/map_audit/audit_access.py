@@ -89,7 +89,22 @@ def locks(city):
         require((x, y, 1) in bars, f"Missing upright bars at {(x, y, 1)}")
 
 
+def merchant_route(city):
+    # The left seat is in the only straight aisle to the upstairs landing.
+    west, seat = (58, 100, 3), (59, 100, 3)
+    require(seat in city.adjacent[west] and west in city.adjacent[seat],
+            "A seat back obstructs the merchant landing")
+    start, counter = (59, 103, 3), (57, 101, 2)
+    keys = city.keys[(59, 102, 3)]
+    require({"merchant", "shop"} <= keys, "Missing desk keyring")
+    for reverse in (True, False):
+        seen = city.search(start, keys, reverse=reverse, water=0, climbing=False,
+                           crawling=False, windows=False, furniture=False)
+        require(counter in seen, "No walking route between the merchant desk and the counter")
+
+
 def routes(city):
+    merchant_route(city)
     # The upper bound merges even non-returning paths. A key on an
     # unreachable return branch must not unlock an unguarded winch either.
     targets = {(60, 84, 1), (72, 84, 1), (55, 109, 1), (50, 109, 1), (53, 116, 1),

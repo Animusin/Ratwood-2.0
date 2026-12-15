@@ -223,11 +223,73 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	log_world("WORKSHOP open shop entry=[entry.locked] lobby=[lobby.locked] staff=[gate.locked]")
 	return gate.locked && !gate.door_opened && follow_route(H,list(list(59,101),list(57,101)),keys)
 
-/datum/controller/subsystem/hamlet_workshop_test/proc/merchant(mob/living/H)
+// Walk from the actual merchant start, using the keyring from the desk.
+// Both the private office and the staff door should be secure behind us.
+/datum/controller/subsystem/hamlet_workshop_test/proc/secure_door(mob/living/H, obj/item/keys, x, y)
+	var/obj/structure/mineral_door/D = locate() in locate(x,y,H.z)
+	if(!D || !H.Adjacent(D))
+		return FALSE
+	if(D.door_opened)
+		D.Close(TRUE)
+		sleep(5)
+	if(!D.locked)
+		D.trykeylock(keys,H)
+	return D.locked && !D.door_opened
+
+/datum/controller/subsystem/hamlet_workshop_test/proc/merchant_route(mob/living/carbon/human/H, obj/item/keys)
+	var/z = H.z
+	if(!keys || !follow_route(H,list(list(57,103),list(57,100)),keys) || !secure_door(H,keys,57,101))
+		return FALSE
+	if(!follow_route(H,list(list(59,100),list(59,98)),keys))
+		return FALSE
+	H.Move(get_step(H,SOUTH),SOUTH)
+	sleep(3)
+	if(get_turf(H) != locate(59,97,z-1))
+		log_world("WORKSHOP merchant stairs stopped at [H.x],[H.y],[H.z]")
+		return FALSE
+	if(!follow_route(H,list(list(59,96),list(61,96),list(61,99)),keys) || !secure_door(H,keys,61,98))
+		return FALSE
+	return follow_route(H,list(list(61,100),list(59,100),list(59,101),list(57,101)),keys)
+
+// The visitor table has its own drink service. Check the real cork and
+// pour handlers and make sure no liquid disappears during the transfer.
+/datum/controller/subsystem/hamlet_workshop_test/proc/serve_wine(mob/living/carbon/human/H)
+	if(!follow_route(H,list(list(59,100)),null))
+		return FALSE
+	var/turf/site = locate(60,100,H.z)
+	var/obj/item/reagent_containers/glass/bottle/rogue/wine/B = take(H,site,/obj/item/reagent_containers/glass/bottle/rogue/wine)
+	var/obj/item/reagent_containers/glass/cup/silver/C = locate() in site
+	if(!B?.closed || !C || !H.Adjacent(C) || C.reagents.total_volume)
+		return FALSE
+	var/before = B.reagents.total_volume
+	B.attack_self(H)
+	H.used_intent = new /datum/intent/pour(H,B)
+	B.attack_obj(C,H)
+	B.attack_self(H)
+	var/served = C.reagents.total_volume
+	log_world("WORKSHOP hospitality bottle=[B.reagents.total_volume] cup=[served] sealed=[B.closed]")
+	return B.closed && served > 0 && C.reagents.has_reagent(/datum/reagent/consumable/ethanol/wine,served) && B.reagents.total_volume + served == before
+
+/datum/controller/subsystem/hamlet_workshop_test/proc/physician_bench(mob/living/carbon/human/H)
+	var/turf/site = open_stock(H,97,93)
+	if(!site || !(locate(/obj/item/ash) in site))
+		return FALSE
+	var/obj/item/sample = take(H,site,/obj/item/rogueore/silver)
+	if(!sample || !follow_route(H,list(list(99,94)),null))
+		return FALSE
+	H.swap_hand()
+	var/turf/bench = locate(99,93,H.z)
+	var/obj/item/pestle/P = take(H,bench,/obj/item/pestle)
+	var/obj/item/reagent_containers/glass/mortar/M = locate() in bench
+	return P && M && H.Adjacent(M) && sample.loc == H
+
+/datum/controller/subsystem/hamlet_workshop_test/proc/merchant(mob/living/carbon/human/H)
 	var/obj/item/keys = take(H,locate(59,102,H.z),/obj/item/storage/keyring/merchant)
 	var/z = SSmapping.station_start+1
 	var/obj/structure/roguemachine/vendor/S = locate() in locate(57,100,z)
-	H.forceMove(locate(57,101,z))
+	if(!merchant_route(H,keys))
+		log_world("WORKSHOP merchant route stopped at [H.x],[H.y],[H.z]")
+		return FALSE
 	log_world("WORKSHOP merchant key=[!!keys] seller=[!!S] behind counter=[H.Adjacent(S)]")
 	if(!keys || !S?.locked || !H.Adjacent(S))
 		return FALSE
@@ -236,9 +298,11 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 		log_world("WORKSHOP merchant lock mismatch")
 		return FALSE
 	H.swap_hand()
-	H.forceMove(locate(60,101,z))
+	if(!follow_route(H,list(list(60,101)),null))
+		return FALSE
 	var/obj/item/P = take(H,locate(60,102,z),/obj/item/storage/belt/rogue/pouch)
-	H.forceMove(locate(57,101,z))
+	if(!follow_route(H,list(list(57,101)),null))
+		return FALSE
 	if(!P)
 		log_world("WORKSHOP failed to collect pouch")
 		return FALSE
@@ -283,16 +347,66 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 		return FALSE
 	return take(H,site,/obj/item/book/rogue/law) == book && H.x == 44 && H.y == 114
 
+// The text normally comes from the client editor. Use two known strings
+// on real scrolls, then run the ordinary manuscript and binding handlers.
+// A clientless character cannot title or publish the resulting book.
+/datum/controller/subsystem/hamlet_workshop_test/proc/bind_book(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/obj/structure/chair/wood/rogue/fancy/seat = locate() in start
+	if(!seat || !follow_route(H,list(list(74,149)),null) || QDELETED(seat))
+		return FALSE
+	var/turf/stock = open_stock(H,75,149)
+	if(!stock || !(locate(/obj/item/natural/feather) in stock))
+		return FALSE
+	var/obj/item/paper/scroll/first = take(H,stock,/obj/item/paper/scroll)
+	var/obj/item/paper/scroll/second = locate() in stock
+	if(!first || !second || first == second || first.info || second.info || !H.Adjacent(second))
+		return FALSE
+	first.info = "First leaf"
+	second.info = "Second leaf"
+	second.attackby(first,H)
+	var/obj/item/manuscript/pages = locate() in H
+	if(!pages || !QDELETED(first) || !QDELETED(second) || pages.number_of_pages != 2)
+		return FALSE
+	if(!follow_route(H,list(list(74,154)),null) || get_turf(H) != start || QDELETED(seat))
+		return FALSE
+	if(H.get_active_held_item() == pages)
+		H.swap_hand()
+	var/obj/item/kit = take(H,locate(73,154,H.z),/obj/item/book_crafting_kit)
+	if(!kit || !H.is_holding(pages))
+		return FALSE
+	pages.attackby(kit,H)
+	sleep(2)
+	var/obj/item/book/rogue/playerbook/book = locate() in H
+	log_world("WORKSHOP archive returned=[get_turf(H) == start] seat=[!QDELETED(seat)] bound=[!!book]")
+	return book && QDELETED(pages) && QDELETED(kit) && book.player_book_text == "<p>Second leaf</p><p>First leaf</p>"
+
 /datum/controller/subsystem/hamlet_workshop_test/proc/run_checks()
 	var/errors = 0
 	for(var/list/test as anything in list(\
 		list("farm",55,64,2,55,63), list("inn",81,103,1,81,104),\
 		list("keep",59,143,1,60,143), list("east",90,123,2,90,122),\
 		list("herbs",66,116,1), list("weave",54,103,3), list("vial",69,114,1),\
+		list("hospitality",59,99,3), list("physician",97,94,2),\
+		list("firewood",86,97,2,86,98,/obj/item/reagent_containers/glass/bucket),\
+		list("paddock",75,49,2), list("archive",74,154,1),\
+		list("cellar bags",88,116,1,87,116,/obj/item/storage/roguebag),\
+		list("chapel bags",87,115,3,87,116,/obj/item/storage/roguebag),\
 		list("law",44,116,2), list("merchant",59,103,3), list("loft",53,65,3), list("rent",73,101,2)))
 		var/mob/living/carbon/human/H = worker(test[2],test[3],test[4])
 		var/success
 		switch(test[1])
+			if("hospitality")
+				success = serve_wine(H)
+			if("physician")
+				success = physician_bench(H)
+			if("archive")
+				success = bind_book(H)
+			if("paddock")
+				success = take(H,locate(76,49,H.z),/obj/item/grown/log/tree/stick)
+			if("firewood", "cellar bags", "chapel bags")
+				var/turf/site = open_stock(H,test[5],test[6])
+				success = site && take(H,site,test[7])
 			if("law")
 				success = law_book(H)
 			if("rent")

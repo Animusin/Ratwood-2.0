@@ -44,6 +44,13 @@ STATIC_SOLID = (
 STATIC_CLIMB = (STRUCT + "table", CHEST + "/crate", "/obj/machinery/light/rogue/firebowl")
 
 
+def has_seat_back(kind):
+    # Crossing the back of a wooden chair knocks it down and cancels the
+    # move. This audit requires a route that keeps the furniture intact.
+    return (kind.startswith(STRUCT + "chair/bench")
+            or (kind.startswith(STRUCT + "chair/wood/rogue")
+                and not kind.startswith(STRUCT + "chair/wood/rogue/throne")))
+
 def scalar(value):
     """Literal initial values only. Unresolved expressions remain readable."""
     if value in ("NORTH", "SOUTH", "EAST", "WEST"):
@@ -271,8 +278,8 @@ class City:
                 self.covered.add(p)  # /ladder has BLOCK_Z_OUT_DOWN.
         elif kind.startswith(STRUCT + "stairs") and heading in STEP:
             self.stairs[p] = heading
-        elif kind.startswith(STRUCT + "chair/bench"):
-            # A church pew blocks movement across its back in either
+        elif has_seat_back(kind):
+            # Avoid crossing the back of a chair or church pew in either
             # direction even when empty. The aisle along the seat stays open.
             if a.get("density"):
                 self.solid.add(p)

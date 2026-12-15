@@ -991,6 +991,44 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		unclaimed += options
 	return unclaimed
 
+/// Exact types only. Do not opt in descendants, visitors or new special jobs
+/// simply because they have roundstart slots.
+/proc/hamlet_town_backup(datum/job/role)
+	if(length(role.slot_population_thresholds))
+		return TRUE
+	var/static/list/other_town_jobs = list(
+		/datum/job/roguetown/villager,
+		/datum/job/roguetown/niteman,
+		/datum/job/roguetown/tailor,
+		/datum/job/roguetown/archivist,
+		/datum/job/roguetown/crier,
+		/datum/job/roguetown/clerk,
+		/datum/job/roguetown/butler,
+		/datum/job/roguetown/chaplain,
+		/datum/job/roguetown/jester,
+		/datum/job/roguetown/steward,
+		/datum/job/roguetown/wapprentice,
+		/datum/job/roguetown/magician,
+		/datum/job/roguetown/hand,
+		/datum/job/roguetown/prince,
+		/datum/job/roguetown/templar,
+		/datum/job/roguetown/martyr,
+		/datum/job/roguetown/puritan,
+		/datum/job/roguetown/absolver,
+		/datum/job/roguetown/rookie,
+		/datum/job/roguetown/veteran,
+		/datum/job/roguetown/dungeoneer,
+		/datum/job/roguetown/captain,
+		/datum/job/roguetown/wardenmaster,
+		/datum/job/roguetown/marshal,
+	)
+	if(role.type in other_town_jobs)
+		return TRUE
+	for(var/list/group as anything in hamlet_service_groups())
+		if(role.type in group)
+			return TRUE
+	return FALSE
+
 /// Only reorder the player's equally rated town backups. Preserve the shared
 /// shuffle, including every unselected job and the order within each group.
 /proc/hamlet_backup_order(list/jobs, list/choices, level)
@@ -1003,14 +1041,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/datum/job/role = SSjob.GetJob(title)
 		if(!role || role.required || role.antag_job || (title in GLOB.villain_positions))
 			return jobs
-		if(!length(role.slot_population_thresholds))
-			var/in_service = FALSE
-			for(var/list/group as anything in hamlet_service_groups())
-				if(role.type in group)
-					in_service = TRUE
-					break
-			if(!in_service)
-				return jobs
+		if(!hamlet_town_backup(role))
+			return jobs
 		tied += role
 	if(length(tied) < 2)
 		return jobs
@@ -1018,6 +1050,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// Use actual allocations at this point, not the pregame first-choice hints.
 	var/list/vacant = hamlet_unclaimed_jobs(null)
 	var/list/first = list()
+	var/list/unfilled = list()
 	var/list/rest = list()
 	var/list/indices = list()
 	for(var/i in 1 to length(jobs))
@@ -1027,12 +1060,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		indices += i
 		if(vacant[role.type])
 			first += role
+		else if(!role.current_positions && role.spawn_positions && role.get_position_limit())
+			unfilled += role
 		else
 			rest += role
-	if(!length(first) || !length(rest))
+	// Empty service, then a new profession, then another seat in an occupied job.
+	// Keep the initial shuffle when all options fall in the same bucket.
+	if(max(length(first), length(unfilled), length(rest)) == length(indices))
 		return jobs
 	var/list/ordered = jobs.Copy()
-	var/list/backups = first + rest
+	var/list/backups = first + unfilled + rest
 	for(var/i in 1 to length(indices))
 		ordered[indices[i]] = backups[i]
 	return ordered

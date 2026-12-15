@@ -142,8 +142,22 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	doctor.current_positions = 0
 	if(given[1] != farm || given[3] != servant || given[4] != chemist)
 		return FALSE
-	picks[visitor.title] = JP_MEDIUM
-	if(hamlet_backup_order(jobs, picks, JP_MEDIUM) != jobs)
+	for(var/excluded in list(visitor, SSjob.GetJobType(/datum/job/roguetown/mercenary), SSjob.GetJobType(/datum/job/roguetown/merchant), SSjob.GetJobType(/datum/job/roguetown/bandit)))
+		var/datum/job/other = excluded
+		picks[other.title] = JP_MEDIUM
+		if(hamlet_backup_order(jobs, picks, JP_MEDIUM) != jobs)
+			return FALSE
+		picks -= other.title
+	var/datum/job/tailor = SSjob.GetJobType(/datum/job/roguetown/tailor)
+	picks.Cut()
+	picks[servant.title] = JP_LOW
+	picks[tailor.title] = JP_LOW
+	picks[farm.title] = JP_LOW
+	var/list/mixed = list(servant, visitor, tailor, farm)
+	servant.current_positions = 1
+	given = hamlet_backup_order(mixed, picks, JP_LOW)
+	servant.current_positions = 0
+	if(given[1] != farm || given[2] != visitor || given[3] != tailor || given[4] != servant || mixed[1] != servant)
 		return FALSE
 	picks.Cut()
 	for(var/level in list(JP_HIGH, JP_MEDIUM, JP_LOW))
@@ -157,7 +171,7 @@ SUBSYSTEM_DEF(hamlet_slots_test)
 	farm.set_admin_position_limit(0)
 	given = hamlet_backup_order(jobs, picks, JP_LOW)
 	farm.reset_admin_position_limit()
-	return given == jobs
+	return given[1] == servant && given[4] == farm
 
 // Replay eligible synthetic ballots with the server's own job datums, service
 // groups, preference ordering and ready-player caps. The separate claims test

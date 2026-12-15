@@ -153,7 +153,7 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   Hamlet world with its own data directory. Connect exactly one local
   Dream Seeker to the lobby within 120 seconds and leave it unready.
   This test temporarily supplies preference lists, suspends the pregame
-  countdown and saves test preferences in that world. Require six
+  countdown and saves test preferences in that world. Require eight
   `DISTRIBUTE` lines with `ok=1` and `CLAIM complete pairs=114 failures=0`.
   Each pair starts two requests on the same connection. Both observe the
   last free seat before either attempts assignment. Only one should succeed.
@@ -320,10 +320,18 @@ response to suggestions. Check live caps and service hints separately with
 
 For ties, use a current dynamic Hamlet server log and a survey of the same
 roster. Give each applicant one high pick, two medium picks and two low
-picks. Both runs share the shuffled voter order, occupation order and
-limits. Compare the original shuffle with priority for otherwise empty
-services within the same tier. No required assignments or first choices
-may differ. The model assumes eligibility and stops before fallback.
+picks. All three runs share the shuffled voter order, occupation order
+and limits. Compare the original shuffle, the previous 28-job service
+preference and the current 52-job town rule. With only town choices at
+the same medium or low level, try unstaffed services first, then empty
+professions, then repeat seats. Preserve the shuffle within each group.
+Required assignments and first choices must be identical across all runs.
+The model assumes eligibility and stops before fallback.
+
+The possible column gives an optimistic ceiling. Fix required and high
+assignments. Match each missing service to a different remaining candidate
+who listed it at either backup level. This diagnostic ignores the order of
+the two backup levels. It never feeds back into the server or the replay.
 
 ```powershell
 python tools/map_audit/simulate_hamlet_backups.py jobs.jsonl slots.log backups.csv --rounds 10000 --seed 514 --replay ballots.json

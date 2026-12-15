@@ -209,8 +209,8 @@ def compare(pre, post, out):
                 print(f"  Reviewed Hamlet backup ordering in {path}")
                 continue
             if (filename == "rules.json" and path == "hamlet_backup_policy" and path not in old
-                    and new.get(path) == "564045723982f92aaa62e92200665162698bcc2e0d21a4755ac86c87c0678a5b"):
-                print("  Reviewed Hamlet service groups and equal-priority ordering")
+                    and new.get(path) == "a5ac365aefe3c67fd42222fcb23c8084a6ca7a32574cf59a85101d3d63d5f376"):
+                print("  Reviewed Hamlet groups and 52-job equal-priority ordering")
                 continue
             failures.append(f"Review rule change in {path}")
     # The southernmost dream marker originally had eleven safe tiles for

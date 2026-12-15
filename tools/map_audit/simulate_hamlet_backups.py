@@ -32,7 +32,34 @@ def ballots(rng, count, scenario):
     return choices
 
 
-def distribute(choices, caps, town, prefer):
+def coverage_bound(choices, fixed):
+    """Can any matching of the remaining volunteers cover the missing services?
+
+    Ignore the difference between medium and low here only. Each missing
+    service needs one candidate and a candidate can only fill one service.
+    """
+    needed = set(ESSENTIAL) - {SERVICE.get(job) for job, tier in fixed.values()}
+    applicants = {group: [] for group in needed}
+    for i, row in enumerate(choices):
+        if i not in fixed:
+            for group in {SERVICE.get(job) for tier in row[1:] for job in tier} & needed:
+                applicants[group].append(i)
+    taken = {}
+
+    def match(group, seen):
+        for i in applicants[group]:
+            if i in seen:
+                continue
+            seen.add(i)
+            if i not in taken or match(taken[i], seen):
+                taken[i] = group
+                return True
+        return False
+
+    return int(all(match(group, set()) for group in sorted(needed)))
+
+
+def distribute(choices, caps, town, prefer, diversify=False):
     assigned = {}
     seats = Counter()
     covered = set()
@@ -54,7 +81,10 @@ def distribute(choices, caps, town, prefer):
                 continue
             picks = row[tier]
             if prefer and tier and town.issuperset(picks):
-                picks = sorted(picks, key=lambda job: job not in SERVICE or SERVICE[job] in covered)
+                picks = sorted(picks, key=lambda job: (
+                    job not in SERVICE or SERVICE[job] in covered,
+                    diversify and bool(seats[job]),
+                ))
             for job in picks:
                 if seats[job] < caps[job]:
                     take(i, job, tier)
@@ -70,25 +100,34 @@ def distribute(choices, caps, town, prefer):
 def compare(caps, steps, rounds, seed, replay=None):
     rng = random.Random(seed)
     town = (set(steps) | SERVICE.keys()) - {"merchant"}
+    expanded = town | set("villager niteman tailor archivist crier clerk".split())
+    expanded.update("butler chaplain jester steward wapprentice magician hand prince".split())
+    expanded.update("templar martyr puritan absolver".split())
+    expanded.update("rookie veteran dungeoneer captain wardenmaster marshal".split())
     for n in (40, 45, 50):
         cap = limits(caps, steps, n)
         for scenario in ("uniform", "military", "scarce"):
-            totals = [Counter(), Counter()]
+            totals = [Counter(), Counter(), Counter()]
             for iteration in range(rounds):
                 choices = ballots(rng, n, scenario)
                 original, before = distribute(choices, cap, town, False)
-                updated, after = distribute(choices, cap, town, True)
+                previous, service = distribute(choices, cap, town, True)
+                updated, after = distribute(choices, cap, expanded, True, diversify=True)
                 if replay is not None and iteration < 10:
                     replay.setdefault(n, []).append(dict(scenario=scenario, ballots=choices,
                                                          expected=[updated.get(i, (None,))[0] for i in range(n)]))
 
                 def fixed(pair):
                     return pair[1] == 0 or pair[0] in ("lord", "merchant")
-                assert {i: x for i, x in original.items() if fixed(x)} == {
-                    i: x for i, x in updated.items() if fixed(x)}
-                totals[0].update(before)
-                totals[1].update(after)
-            for policy, results in zip(("shuffle", "service"), totals):
+                locked = {i: x for i, x in original.items() if fixed(x)}
+                possible = coverage_bound(choices, locked)
+                for assigned, result, total in zip((original, previous, updated), (before, service, after), totals):
+                    assert locked == {i: x for i, x in assigned.items() if fixed(x)}
+                    assert result["staffed"] <= possible
+                    assert all(job in choices[i][tier] for i, (job, tier) in assigned.items())
+                    result["possible"] = possible
+                    total.update(result)
+            for policy, results in zip(("shuffle", "service", "town"), totals):
                 yield dict(players=n, scenario=scenario, policy=policy, rounds=rounds, seed=seed,
                            **{key: round(value/rounds, 6) for key, value in results.items()})
 

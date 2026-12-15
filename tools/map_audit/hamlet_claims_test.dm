@@ -60,13 +60,24 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 	var/last = prefs.lastclass
 	var/datum/job/servant = SSjob.GetJobType(/datum/job/roguetown/servant)
 	var/datum/job/farm = SSjob.GetJobType(/datum/job/roguetown/farmer)
+	var/datum/job/tailor = SSjob.GetJobType(/datum/job/roguetown/tailor)
 	var/failures = 0
-	for(var/scenario in list("medium", "low", "first", "different", "closed", "restricted"))
+	for(var/scenario in list("medium", "low", "first", "different", "closed", "restricted", "town", "spread"))
 		var/level = scenario == "low" ? JP_LOW : JP_MEDIUM
 		var/list/ballot = list()
 		ballot[servant.title] = scenario == "first" ? JP_HIGH : level
 		ballot[farm.title] = scenario == "different" ? JP_LOW : level
 		var/expected = (scenario == "medium" || scenario == "low") ? farm.title : servant.title
+		if(scenario == "town")
+			ballot -= servant.title
+			ballot[tailor.title] = level
+			expected = farm.title
+		if(scenario == "spread")
+			ballot -= farm.title
+			ballot[tailor.title] = level
+			servant.set_admin_position_limit(2)
+			servant.current_positions = 1
+			expected = tailor.title
 		if(scenario == "closed")
 			farm.set_admin_position_limit(0)
 		var/list/restrictions = player.mind.restricted_roles
@@ -81,7 +92,11 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 		if(scenario == "closed")
 			farm.reset_admin_position_limit()
 		SSjob.release_failed_spawn(player)
-		if(!ok || farm.current_positions || servant.current_positions)
+		if(scenario == "spread")
+			ok = ok && servant.current_positions == 1
+			servant.current_positions = 0
+			servant.reset_admin_position_limit()
+		if(!ok || farm.current_positions || servant.current_positions || tailor.current_positions)
 			failures++
 	prefs.job_preferences = saved
 	prefs.lastclass = last

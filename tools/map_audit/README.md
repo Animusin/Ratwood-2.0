@@ -260,6 +260,17 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   baking advance through extra processing ticks. This checks the recipe
   and access, not elapsed round time or full outfit generation. Require
   `FARM complete success=1 stage=serve` and an empty runtime error log.
+* `#include "tools\map_audit\hamlet_market_test.dm"` runs a queue of
+  50 sequential buyers in a fresh offline world. Use it alone, once on
+  Rogue Hamlet and once on Rockhill. Each buyer walks up to the public
+  stockpile, pays the current quote with test coins, takes one item and
+  walks away. Once local wheat runs out, an attempted local purchase must
+  preserve the full payment. The buyer then imports wheat if available
+  and affordable for the treasury, falling back to local oats or rice.
+  Check the four `MARKET served=` lines at 25, 40, 45 and 50 and require
+  `MARKET complete served=50 balance=0` with no runtime errors. These
+  checkpoints share the same stock. This tests single purchases without
+  farm deliveries, excluding household income and concurrent clients.
 * `#include "tools\map_audit\hamlet_grain_test.dm"` exercises the grain
   economy. Run once in each fresh, offline world (Hamlet and Rockhill).
   The farmer starts with the Soilson farming rank and keyring, no money

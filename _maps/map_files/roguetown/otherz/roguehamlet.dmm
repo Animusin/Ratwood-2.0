@@ -2863,6 +2863,7 @@
 /obj/item/clothing/shoes/roguetown/ridingboots,
 /obj/item/clothing/shoes/roguetown/boots,
 /obj/item/roguegem,
+/obj/item/clothing/shoes/roguetown/shortboots,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter/rtfield)
 "bSp" = (
@@ -4933,11 +4934,6 @@
 /obj/structure/closet/crate/chest/neu,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors)
-"dpK" = (
-/obj/item/natural/bundle/cloth,
-/obj/item/natural/cloth,
-/turf/open/floor/rogue/dirt/ambush,
-/area/rogue/under/cavewet)
 "dpL" = (
 /obj/structure/fluff/railing/border,
 /turf/open/floor/rogue/ruinedwood{
@@ -5655,10 +5651,6 @@
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
 /area/rogue/indoors)
-"dOd" = (
-/obj/item/storage/backpack/rogue/satchel/heartfelt,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors/shelter/rtfield)
 "dOo" = (
 /obj/structure/chair/wood/rogue/chair4{
 	dir = 8
@@ -8399,6 +8391,18 @@
 /obj/machinery/light/rogue/torchholder/r,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/sewer)
+"fIi" = (
+/obj/structure/fluff/railing/fence{
+	icon_state = "fence";
+	dir = 8
+	},
+/obj/structure/table/wood/poor/alt,
+/obj/item/natural/bundle/cloth{
+	pixel_x = 5;
+	pixel_y = 5
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/under/cavewet)
 "fIm" = (
 /obj/structure/table/wood,
 /obj/item/pestle{
@@ -10970,6 +10974,7 @@
 "hBb" = (
 /obj/structure/bed/rogue/shit,
 /obj/item/clothing/head/roguetown/bardhat,
+/obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/rtfield)
 "hBx" = (
@@ -13916,6 +13921,11 @@
 "jBS" = (
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/town/roofs)
+"jCp" = (
+/obj/machinery/light/rogue/candle/weak,
+/obj/item/chair/stool/bar/rogue/crafted,
+/turf/open/floor/rogue/twig,
+/area/rogue/outdoors)
 "jCF" = (
 /obj/effect/decal/cobbleedge{
 	dir = 1
@@ -14467,10 +14477,6 @@
 /obj/item/reagent_containers/glass/bucket,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
-"jWp" = (
-/obj/item/clothing/shoes/roguetown/shortboots,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/shelter/rtfield)
 "jWv" = (
 /obj/structure/table/wood,
 /obj/item/rogueweapon/shovel{
@@ -15648,6 +15654,10 @@
 "kLR" = (
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors/town/tavern)
+"kMc" = (
+/obj/item/natural/cloth,
+/turf/open/floor/rogue/dirt/ambush,
+/area/rogue/under/cavewet)
 "kNh" = (
 /obj/effect/decal/shadow_floor{
 	dir = 4
@@ -17101,6 +17111,11 @@
 "lNn" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/magician)
+"lNo" = (
+/obj/structure/bed/rogue/shit,
+/obj/item/storage/backpack/rogue/satchel/heartfelt,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors/shelter/rtfield)
 "lNI" = (
 /obj/effect/decal/cobbleedge{
 	dir = 4;
@@ -20555,6 +20570,11 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
+"opx" = (
+/obj/structure/table/wood/poor/alt,
+/obj/machinery/light/rogue/candle/off,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors/shelter/rtfield)
 "opB" = (
 /obj/structure/roguewindow,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -23812,6 +23832,14 @@
 	dir = 8
 	},
 /obj/structure/table/wood/poor/alt,
+/obj/item/natural/bundle/cloth{
+	pixel_x = 5;
+	pixel_y = 5
+	},
+/obj/item/natural/cloth{
+	pixel_x = -5;
+	pixel_y = -7
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "qIL" = (
@@ -28206,6 +28234,10 @@
 	},
 /turf/open/floor/rogue/metal,
 /area/rogue/outdoors/exposed/manorgarri/hamlet_ward)
+"tOO" = (
+/obj/machinery/light/rogue/candle/weak,
+/turf/open/floor/rogue/twig,
+/area/rogue/outdoors)
 "tPn" = (
 /obj/structure/bed/rogue/inn/double,
 /obj/item/bedsheet/rogue/fabric_double,
@@ -33975,10 +34007,6 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/indoors)
-"yjO" = (
-/obj/item/chair/stool/bar/rogue/crafted,
-/turf/open/floor/rogue/twig,
-/area/rogue/outdoors)
 "yka" = (
 /obj/structure/closet/crate/roguecloset,
 /obj/item/paper/scroll,
@@ -52251,7 +52279,7 @@ ohq
 sSe
 ioy
 xMU
-dpK
+kpl
 qIC
 sSe
 sSe
@@ -57875,7 +57903,7 @@ foR
 evt
 cus
 hDn
-yjO
+hDn
 qEC
 evt
 foR
@@ -58067,7 +58095,7 @@ foR
 foR
 foR
 evt
-hDn
+jCp
 hDn
 hDn
 hDn
@@ -62974,7 +63002,7 @@ agY
 gwl
 uzs
 uzs
-izd
+lNo
 bSo
 uzs
 uzs
@@ -63168,7 +63196,7 @@ agY
 agY
 tdl
 hBb
-jWp
+mNP
 iEP
 iEP
 nfz
@@ -63364,7 +63392,7 @@ tdl
 uQN
 mNP
 mNP
-dOd
+iEP
 uzs
 chk
 aHB
@@ -64340,7 +64368,7 @@ iEP
 tdl
 aaj
 tdl
-iEP
+opx
 hRk
 mNP
 tdl

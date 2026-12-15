@@ -132,6 +132,40 @@ def audit_gallery() -> None:
     print(f"  vigil exits={len(ports)} guards={len(guards)} gallery=connected")
 
 
+def audit_supper() -> None:
+    root = Path("_maps/dungeon_generator/hallway")
+
+    def hallway(name):
+        levels, size = parse_tgm(root / name)
+        require(tuple(size) == (10, 4, 2), f"Incorrect bounds for {name}")
+        return {(t.x, t.y, t.z): t for level in levels.values() for t in level}
+
+    before = hallway("Malphpiece5.dmm")
+    after = hallway("hamlet_supper.dmm")
+
+    def inventory(grid):
+        return Counter(a.path for tile in grid.values() for a in tile.atoms
+                       if not a.path.startswith("/obj/structure/table/"))
+
+    require(inventory(before) == inventory(after), "Dining hall contents changed")
+    for pos, tile in after.items():
+        x, y, z = pos
+        things = atom_paths(tile)
+        if z == 1 or y != 3:
+            require(tile.atoms == before[pos].atoms, f"Dining passage changed at {pos}")
+        elif x in (2, 9):
+            chair = tile.atoms[0]
+            require(chair.path == "/obj/item/chair/rogue/fancy"
+                    and chair.variables.get("dir") == ("4" if x == 2 else "8"), f"Seat turned at {pos}")
+        elif 3 <= x <= 8:
+            items = [a for a in tile.atoms if a.path.startswith("/obj/item/")]
+            require("/obj/structure/table/wood/fancy/red" in things
+                    and len(items) == (2 if x == 6 else 1), f"Incorrect settings at {pos}")
+            if x == 6:
+                require({a.variables.get("pixel_x") for a in items} == {"-7", "7"}, "Drink overlap")
+    print("  supper seats=2 settings=6 clear_aisle=10")
+
+
 def audit_compact_rooms() -> None:
     from audit_smallforest import audit_shortcuts, flood
 
@@ -429,6 +463,7 @@ def main():
     audit_dungeon(dungeon, city, forest)
     audit_encounters()
     audit_compact_rooms()
+    audit_supper()
     audit_gallery()
     audit_economy(city, forest)
     audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))

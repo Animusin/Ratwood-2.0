@@ -112,6 +112,13 @@ SUBSYSTEM_DEF(hamlet_camera)
 			if((x == 99 && (y == 120 || y == 143)) || (x == 160 && (y == 53 || y == 76)))
 				continue
 			tour += list(list(x,y,6))
+	for(var/obj/item/reagent_containers/glass/bottle/rogue/whitewine/wine in world)
+		if(wine.z != SSmapping.station_start+6 || !isturf(wine.loc))
+			continue
+		if(!(locate(/obj/structure/table/wood/fancy/red) in wine.loc) || !(locate(/obj/item/reagent_containers/glass/cup/silver) in wine.loc))
+			continue
+		log_world("NEWROOM supper [wine.x] [wine.y]")
+		tour += list(list(wine.x,wine.y,7))
 	for(var/obj/structure/chair/wood/rogue/throne/seat in world)
 		if(seat.z != SSmapping.station_start+5 || !(locate(/obj/structure/stairs/stone) in locate(seat.x+5,seat.y-8,seat.z)))
 			continue

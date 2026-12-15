@@ -21,6 +21,14 @@ OPENINGS = {
     "registrar's strongbox": ("archive", -4, -3),
     "forager's creel": ("spring", 2, -4),
 }
+# These legacy objects used missing sprites even in full visibility.
+SCENERY = {
+    "/obj/structure/flora/tree/evil": ("icons/roguetown/misc/foliagetall.dmi", {"wv1", "wv2"}),
+    "/obj/machinery/light/rogue/campfire/pyre":
+        ("icons/roguetown/misc/lighting.dmi", {"badfire0", "badfire1", "badfiree"}),
+    "/obj/item/reagent_containers/food/snacks/smallrat/dead":
+        ("icons/roguetown/mob/monster/rat.dmi", {"srat1"}),
+}
 WALK = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
 
 
@@ -67,9 +75,16 @@ def audit(source):
     thrones = set()
     altars = set()
     shelves = {}
+    scenery = 0
     archive = None
     for p, _, _, objects in tiles(source):
         for obj in objects:
+            if obj["type"] in SCENERY and "view" in obj:
+                icon, states = SCENERY[obj["type"]]
+                view = obj["view"]
+                require(view[0] == icon and view[1] in states,
+                        f"Unexpected sprite for {obj['type']} at {p}: {view[:2]}")
+                scenery += 1
             if (obj["type"].startswith("/mob/living/") and not obj["type"].endswith("/consistent")
                     and "origin" not in obj):
                 mobs.append(p)
@@ -84,6 +99,7 @@ def audit(source):
             if obj["type"] == "/obj/structure/bookcase":
                 shelves[p] = [o["type"] for o in objects if o.get("container") == obj["type"]
                               and o["type"].startswith("/obj/item/book/")]
+    print(f"legacy scenery sprites checked={scenery}")
     audit_galleries(level, thrones & altars)
     if archive:
         x, y, z = archive

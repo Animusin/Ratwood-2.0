@@ -14,6 +14,10 @@ SUBSYSTEM_DEF(hamlet_dungeon_test)
 		compact_rooms++
 	if(compact_rooms != (hamlet ? 5 : 0))
 		errors++
+	var/datum/map_template/dungeon/hallway/Malphpiece5/dining = locate() in original
+	var/dining_map = hamlet ? "_maps/dungeon_generator/hallway/hamlet_supper.dmm" : "_maps/dungeon_generator/hallway/Malphpiece5.dmm"
+	if(!dining || dining.mappath != dining_map || dining.width != 10 || dining.height != 4 || dining.east_offset != 1 || dining.west_offset != 2)
+		errors++
 	var/datum/map_template/dungeon/room/skeletonroom/hall = locate() in original
 	var/expected_map = hamlet ? "_maps/dungeon_generator/room/hamlet_vigil.dmm" : "_maps/dungeon_generator/room/skeletonroom.dmm"
 	var/side_offset = hamlet ? 7 : 8

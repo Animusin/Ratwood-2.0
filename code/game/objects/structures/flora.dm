@@ -102,6 +102,10 @@
 
 /obj/structure/flora/tree/evil/Initialize(mapload)
 	. = ..()
+	// The dungeon uses the old tree type. Its inherited structures.dmi
+	// has no wv states. Keep the original collision and vine behaviour.
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		icon = 'icons/roguetown/misc/foliagetall.dmi'
 	icon_state = "wv[rand(1,2)]"
 	SSpoint_ambience.register_source(src, /datum/point_ambience_category/misc)
 

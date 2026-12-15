@@ -414,7 +414,11 @@ separately without the party test.
 For a camera run in a new random dungeon, put `["dungeon"]` in
 `tmp/production/photos.json` before launch. The camera locates the actual
 caches after generation. It visits both forks, the four local caches, any additional
-Hamlet rooms, both approaches and both ladders. Use the `NEWROOM` log
+Hamlet rooms, both approaches and both ladders. For each upper dining
+passage, check the six red table sections, the two facing chairs, the
+separate wine bottle and cup, and the clear aisle to the south. The number
+of these passages varies by round. Use the `NEWROOM supper` log to find
+their coordinates. Use the full `NEWROOM` log
 to compare the same templates even when the coordinates change.
 
 Use `["dungeon-atlas"]` alone in `photos.json` for a complete two-level

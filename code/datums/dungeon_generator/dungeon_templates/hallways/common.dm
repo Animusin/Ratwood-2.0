@@ -59,6 +59,13 @@
 	east_offset = 1
 	west_offset = 2
 
+// Hamlet keeps the original connections and contents. The upper dining
+// table has separate settings and a clear aisle along its south side.
+/datum/map_template/dungeon/hallway/Malphpiece5/New()
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		mappath = "_maps/dungeon_generator/hallway/hamlet_supper.dmm"
+	return ..()
+
 /datum/map_template/dungeon/hallway/Malphpiece9
 	mappath = "_maps/dungeon_generator/hallway/Malphpiece9.dmm"
 	id = "Malphpiece9"

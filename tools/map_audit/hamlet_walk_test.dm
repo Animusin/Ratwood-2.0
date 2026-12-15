@@ -106,6 +106,40 @@ SUBSYSTEM_DEF(hamlet_walk_test)
 		CHECK_TICK
 	return TRUE
 
+/datum/controller/subsystem/hamlet_walk_test/proc/wardrobe_key(list/row, returning)
+	var/list/approach = row["wardrobe"]
+	if(!follow_route(approach))
+		return FALSE
+	reason = "wardrobe"
+	var/turf/site = tile(row["storage"])
+	var/obj/structure/closet/crate/box = locate() in site
+	if(!box || box.opened || box.locked || !actor.Adjacent(box) || !box.open(actor))
+		return FALSE
+	var/obj/item/roguekey/tower/key
+	if(returning)
+		key = keys["tower"]
+		var/turf/here = get_turf(actor)
+		if(key?.loc != actor || !actor.Move(site, get_dir(actor, site)) || actor.loc != site)
+			return FALSE
+		steps++
+		actor.dropItemToGround(key)
+		if(key.loc != site || !actor.Move(here, get_dir(actor, here)) || actor.loc != here)
+			return FALSE
+		steps++
+		keys -= "tower"
+	else
+		key = locate() in site
+		if(!key || keys["tower"])
+			return FALSE
+		key.attack_hand(actor)
+		if(key.loc != actor)
+			return FALSE
+		keys["tower"] = key
+	if(!box.close(actor) || box.opened || (returning && key.loc != box))
+		return FALSE
+	containers++
+	return follow_route(row["from_wardrobe"])
+
 /datum/controller/subsystem/hamlet_walk_test/proc/round_trip(list/row)
 	var/list/route = row["outward"]
 	var/turf/start = tile(route[1])
@@ -124,6 +158,8 @@ SUBSYSTEM_DEF(hamlet_walk_test)
 		var/path = key_types[id]
 		if(path)
 			keys[id] = new path(actor)
+	if(row["wardrobe"] && !wardrobe_key(row, FALSE))
+		return FALSE
 	if(!follow_route(route))
 		return row["escorted"] && !steps && reason == "missing-key-dungeon"
 	if(row["escorted"])
@@ -153,6 +189,8 @@ SUBSYSTEM_DEF(hamlet_walk_test)
 			return FALSE
 		containers++
 	if(!follow_route(row["back"]) || actor.loc != start || length(changed))
+		return FALSE
+	if(row["wardrobe"] && (!locks || !wardrobe_key(row, TRUE) || actor.loc != start))
 		return FALSE
 	reason = "returned"
 	return TRUE

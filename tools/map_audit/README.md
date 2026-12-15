@@ -185,6 +185,12 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   and skill checks. The second run probes only the affected stretches of
   outdoor paths, in both directions. Expect 24 tiles across 47 routes
   and `WALK complete cases=21 errors=0`. Review the runtime log in both.
+
+  For another fresh server, append `--tower` to the first export command.
+  Expect `WALK complete cases=4 errors=0`. Both tower starts visit the
+  cauldron and contract ledger. Each actor starts with no keys, takes
+  the spare from the wardrobe, relocks both ways, puts the key back and
+  returns to the start. Check for two locks and two container visits per trip.
 * `#include "tools\map_audit\hamlet_tailor_test.dm"` tests a tailoring
   commission in a disposable, unoccupied Hamlet world. Require three
   `TAILOR refit` lines and `TAILOR complete success=1 stage=wear`.
@@ -322,6 +328,25 @@ one PNG per position in the BYOND screenshots folder. Match files in
 time order with `PHOTO` lines in the server log. Wait for `PHOTO done`,
 then disconnect and stop the test world. This is a review viewpoint with
 enhanced sight, so also try normal characters for reachability and lighting.
+
+To catch a black client before moving to the next position, launch this
+helper from the repository root before starting the isolated server.
+Use a fresh world and wait for `Ready for DreamDaemon`.
+
+```powershell
+python tools/map_audit/check_hamlet_camera.py $world "$HOME/Documents/BYOND/screenshots"
+```
+
+The optional check requires Pillow. The default pattern is `RATWOOD KEEP *.png`.
+Use `--pattern` to match a different game title. Keep this the only client
+saving matching images. For each requested position the helper checks the
+dimensions and RGB pixels, then copies the original PNG bytes to
+`$world/tmp/production/capture/frame-NNN.png`. A completely black image triggers
+another capture at the same position, up to five attempts. A missing reply,
+ambiguous files, or a size mismatch fails the run. Require both `PHOTO done`
+and a matching verified count. Read `capture/frames.jsonl` for rejected frames.
+This check detects an empty frame. Use the panorama audit for individual black
+tiles and confirm the contents visually.
 
 ### Visibility on furniture
 

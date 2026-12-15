@@ -29,6 +29,10 @@ COOKWARE = {ITEM + "cooking/pan", ITEM + "reagent_containers/glass/bucket/pot"}
 # container after the world loads, including the tailor's spare key.
 FOOD = "reagent_containers/food/snacks/"
 SUPPLIES = {
+    (78, 157, 2): {"roguekey/tower": 1, "clothing/shoes/roguetown/shortboots": 1,
+                   "clothing/suit/roguetown/shirt/robe/mage": 1, "clothing/head/roguetown/roguehood/mage": 1},
+    (78, 160, 1): {"clothing/neck/roguetown/talkstone": 1, "reagent_containers/powder/spice": 1,
+                   "clothing/mask/cigarette/pipe/westman": 1},
     (87, 116, 1): {"storage/roguebag": 3},
     (87, 116, 3): {"storage/roguebag": 3},
     (60, 95, 2): {"clothing/cloak/half/brown": 1, "clothing/shoes/roguetown/sandals": 1},

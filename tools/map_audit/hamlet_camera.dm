@@ -63,7 +63,13 @@ SUBSYSTEM_DEF(hamlet_camera)
 		observer.mob.sync_lighting_plane_alpha()
 	log_world("CAMERA game_light=[game_light] alpha=[observer.mob.lighting_alpha] see_in_dark=[observer.mob.see_in_dark]")
 	observer.perspective = EYE_PERSPECTIVE
+	var/verify_png = fexists("tmp/production/photo-check/ready")
+	var/request_id = 0
+	var/frame_id = 0
+	if(verify_png && fexists("tmp/production/photo-check/request-1"))
+		CRASH("Use an empty photo-check directory per camera session")
 	for(var/list/xyz as anything in frames)
+		frame_id++
 		if(!istype(observer?.mob, /mob/dead/new_player))
 			return
 		var/turf/target = locate(xyz[1], xyz[2], SSmapping.station_start + xyz[3] - 1)
@@ -74,13 +80,43 @@ SUBSYSTEM_DEF(hamlet_camera)
 		sleep(32)
 		if(!istype(observer?.mob, /mob/dead/new_player))
 			return
-		if(!game_light)
-			var/atom/movable/screen/plane_master/lighting/plane = observer.mob.hud_used?.plane_masters["[LIGHTING_PLANE]"]
-			if(!plane || plane.alpha != LIGHTING_PLANE_ALPHA_INVISIBLE || observer.mob.see_in_dark != 100)
-				CRASH("Inspection lighting lost at [target.x],[target.y],[target.z]")
+		var/accepted = FALSE
+		for(var/attempt in 1 to 5)
+			if(!istype(observer?.mob, /mob/dead/new_player))
+				return
+			if(!game_light)
+				var/atom/movable/screen/plane_master/lighting/plane = observer.mob.hud_used?.plane_masters["[LIGHTING_PLANE]"]
+				if(!plane || plane.alpha != LIGHTING_PLANE_ALPHA_INVISIBLE || observer.mob.see_in_dark != 100)
+					CRASH("Inspection lighting lost at [target.x],[target.y],[target.z]")
+			// A correct lighting plane does not guarantee a rendered client frame.
+			if(verify_png)
+				request_id++
+				text2file(json_encode(list(frame_id, attempt, xyz, panorama ? 1312 : 672, panorama ? 1120 : 544)), "tmp/production/photo-check/request-[request_id]")
+			winset(observer, null, "command=\".screenshot auto\"")
+			sleep(8)
+			if(!verify_png)
+				accepted = TRUE
+				break
+			var/reply = "tmp/production/photo-check/reply-[request_id]"
+			for(var/wait_tick in 1 to 100)
+				if(fexists(reply))
+					break
+				sleep(2)
+			var/result = file2text(reply)
+			if(result == "ok")
+				accepted = TRUE
+				break
+			if(result != "black")
+				log_world("PHOTO failed missing or invalid PNG at [jointext(xyz, ",")]")
+				return
+			log_world("CAMERA rejected black frame=[frame_id] attempt=[attempt]")
+			sleep(32)
+		if(!accepted)
+			log_world("PHOTO failed repeated black PNG at [jointext(xyz, ",")]")
+			return
 		log_world("PHOTO [jointext(xyz, ",")]")
-		winset(observer, null, "command=\".screenshot auto\"")
-		sleep(8)
+	if(verify_png)
+		text2file("[frame_id]", "tmp/production/photo-check/done")
 	log_world("PHOTO done")
 
 // Follow the actual generated rooms, including those outside the two

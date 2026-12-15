@@ -3909,9 +3909,13 @@
 	dir = 1
 	},
 /obj/item/rope/chain{
-	pixel_y = 5
+	pixel_x = -7;
+	pixel_y = 6
 	},
-/obj/item/toy/cards/deck/syndicate,
+/obj/item/toy/cards/deck/syndicate{
+	pixel_x = 6;
+	pixel_y = -4
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/magician)
 "czF" = (
@@ -13327,7 +13331,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter/rtfield)
 "jbl" = (
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "specimen chest"
+	},
 /obj/item/alch/bone,
 /obj/item/alch/sinew,
 /obj/item/alch/sinew,
@@ -13649,6 +13655,12 @@
 	dir = 8
 	},
 /area/rogue/indoors/town/manor/roguehamlet)
+"joE" = (
+/obj/effect/decal/carpet/kover_purple,
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/indoors/town/magician)
 "jpl" = (
 /obj/structure/roguewindow/openclose,
 /turf/open/floor/rogue/ruinedwood,
@@ -13827,7 +13839,8 @@
 	},
 /obj/structure/bed/rogue/inn/hay,
 /obj/item/bedsheet/rogue/cloth{
-	pixel_x = 1
+	pixel_x = 1;
+	color = "#b1a3e4"
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/magician)
@@ -15950,10 +15963,6 @@
 /area/rogue/outdoors/town/roguehamlet)
 "kOZ" = (
 /obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/powder/spice{
-	pixel_y = 6;
-	pixel_x = -7
-	},
 /obj/item/reagent_containers/powder/ozium{
 	pixel_x = 8;
 	pixel_y = 6
@@ -16949,7 +16958,11 @@
 "lAK" = (
 /obj/structure/bed/rogue,
 /obj/item/bedsheet/rogue/fabric{
-	pixel_x = -2
+	pixel_x = -2;
+	color = "#a2b9e8"
+	},
+/obj/structure/fluff/walldeco/rpainting/forest{
+	pixel_y = 32
 	},
 /turf/open/floor/rogue/ruinedwood/chevron,
 /area/rogue/indoors/town/magician)
@@ -18012,12 +18025,8 @@
 	pixel_y = 5
 	},
 /obj/item/reagent_containers/glass/bottle/rogue/manapot{
-	pixel_x = -10;
-	pixel_y = -9
-	},
-/obj/item/clothing/neck/roguetown/talkstone{
-	pixel_x = 2;
-	pixel_y = -9
+	pixel_x = 0;
+	pixel_y = -8
 	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/magician)
@@ -22458,12 +22467,16 @@
 	color = "#d5cdc4"
 	},
 /obj/item/ash{
-	pixel_x = -6;
-	pixel_y = -3
+	pixel_x = 6;
+	pixel_y = -6
 	},
 /obj/item/candle/yellow/lit{
-	pixel_x = 4;
-	pixel_y = 4
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_containers/powder/salt{
+	pixel_x = -7;
+	pixel_y = 6
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/magician)
@@ -26303,20 +26316,15 @@
 	},
 /obj/structure/table/wood/fancy/blue,
 /obj/item/reagent_containers/powder/salt{
-	pixel_x = -8;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/powder/salt{
-	pixel_x = -6;
-	pixel_y = -6
-	},
-/obj/item/reagent_containers/powder/salt{
 	pixel_x = 7;
 	pixel_y = -5
 	},
 /obj/item/rogueweapon/woodstaff{
 	pixel_x = -7;
 	pixel_y = 7
+	},
+/obj/structure/fluff/walldeco/moon{
+	pixel_y = 32
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/magician)
@@ -28093,10 +28101,6 @@
 	pixel_y = 6;
 	pixel_x = -7
 	},
-/obj/item/clothing/mask/cigarette/pipe/westman{
-	pixel_y = 6;
-	pixel_x = 8
-	},
 /obj/item/clothing/mask/cigarette/rollie/cannabis{
 	keep_mapped_offset = 1;
 	pixel_x = -7;
@@ -28125,7 +28129,9 @@
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors)
 "tyj" = (
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "elemental dusts"
+	},
 /obj/item/alch/airdust,
 /obj/item/alch/airdust,
 /obj/item/alch/earthdust,
@@ -31298,7 +31304,9 @@
 	},
 /area/rogue/indoors)
 "vPY" = (
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "bottles and tools"
+	},
 /obj/item/alch/swampdust,
 /obj/item/alch/tobaccodust,
 /obj/item/reagent_containers/glass/mortar,
@@ -31501,7 +31509,12 @@
 /obj/structure/fluff/statue/gargoyle{
 	pixel_y = 20
 	},
-/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "curios beneath the gargoyle"
+	},
+/obj/item/clothing/mask/cigarette/pipe/westman,
+/obj/item/reagent_containers/powder/spice,
+/obj/item/clothing/neck/roguetown/talkstone,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/magician)
 "vXo" = (
@@ -34042,7 +34055,10 @@
 /obj/structure/fluff/railing/border{
 	dir = 1
 	},
-/obj/structure/rack/rogue,
+/obj/structure/closet/crate/roguecloset/dark{
+	name = "tower wardrobe";
+	desc = "A hook for the tower key hangs beside the blue robes."
+	},
 /obj/item/clothing/shoes/roguetown/shortboots{
 	pixel_x = -10;
 	pixel_y = -2
@@ -99441,7 +99457,7 @@ xkk
 hbj
 kmH
 eYB
-eYB
+joE
 eYB
 sqj
 xkk

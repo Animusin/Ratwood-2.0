@@ -39,6 +39,25 @@ def select(starts, work):
                    outward=outward, back=back)
 
 
+def tower(work):
+    """Use only the physical spare key for both tower starts and both exits."""
+    for row in work:
+        if row[0] not in ("Magicians Associate", "Court Magician") or row[1] == "порт":
+            continue
+        if row[3] not in ("котёл", "контракты"):
+            continue
+        outward, back = map(route, row[13:15])
+        start = point(row[2])
+        wardrobe = [[82, 159, 2], [81, 159, 2], [80, 159, 2], [79, 159, 2],
+                    [79, 158, 2], [79, 157, 2]]
+        if start == [82, 158, 2]:
+            wardrobe.insert(0, start)
+        assert wardrobe[0] == start == outward[0] == back[-1]
+        yield dict(title=row[0], goal=row[3], target=point(row[4]), path=row[5],
+                   wardrobe=wardrobe, from_wardrobe=wardrobe[::-1], storage=[78, 157, 2],
+                   keys=[], outward=outward, back=back)
+
+
 def crossings(work, baseline, current):
     """Cover both directions of every path segment intersecting moved trees."""
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -91,12 +110,18 @@ if __name__ == "__main__":
     parser.add_argument("starts", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--crossings", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--tower", action="store_true", help="Borrow and return the tower key at both starts")
+    mode.add_argument("--crossings", type=Path, nargs=2, metavar=("BEFORE", "AFTER"),
                         help="Instead export changed outdoor route segments from two Hamlet DMMs")
     args = parser.parse_args()
     cases = list(select(read(args.starts), read(args.work)))
     if len(cases) != 64:
         parser.error(f"Expected 64 roles, got {len(cases)}")
+    if args.tower:
+        cases = list(tower(read(args.work)))
+        if len(cases) != 4:
+            parser.error(f"Expected four tower trips, got {len(cases)}")
     if args.crossings:
         cases = crossings(read(args.work), *args.crossings)
     args.output.write_text(json.dumps(cases, separators=(",", ":")), encoding="utf-8")

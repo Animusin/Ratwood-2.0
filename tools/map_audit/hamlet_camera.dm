@@ -6,7 +6,8 @@ SUBSYSTEM_DEF(hamlet_camera)
 	ss_flags = SS_NO_FIRE
 
 /datum/controller/subsystem/hamlet_camera/Initialize()
-	if(SSmapping.current_map.map_name == "Rogue Hamlet" && fexists("tmp/production/photos.json"))
+	var/reference = SSmapping.current_map.map_name == "Rockhill" && fexists("tmp/production/rockhill-reference")
+	if((SSmapping.current_map.map_name == "Rogue Hamlet" || reference) && fexists("tmp/production/photos.json"))
 		Master.sleep_offline_after_initializations = FALSE
 		addtimer(CALLBACK(src, PROC_REF(capture_rooms)), 10 SECONDS)
 	return SS_INIT_SUCCESS
@@ -30,6 +31,8 @@ SUBSYSTEM_DEF(hamlet_camera)
 		return
 	var/list/frames = json_decode(file2text("tmp/production/photos.json"))
 	if("dungeon" in frames)
+		if(SSmapping.current_map.map_name != "Rogue Hamlet")
+			CRASH("Generated-room tour requires Rogue Hamlet")
 		frames = dungeon_frames() + (frames - list("dungeon"))
 	observer.mob.hud_used?.show_hud(HUD_STYLE_NOHUD)
 	observer.mob.sight = SEE_TURFS | SEE_MOBS | SEE_OBJS

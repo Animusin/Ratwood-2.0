@@ -42,7 +42,11 @@ def group(path):
 def positions(tiles):
     result = defaultdict(set)
     for p, tile in tiles.items():
+        made_bed = any(group(a.path) == "bed" for a in tile.atoms)
         for atom in tile.atoms:
+            if made_bed and atom.path.startswith("/obj/item/bedsheet/rogue/"):
+                shift = tuple(int(atom.variables.get(k, 0)) for k in ("pixel_x", "pixel_y"))
+                result["bedding"].add((*p, atom.path, *shift))
             if atom.path.startswith(HULL):
                 result["ship"].add(p)
                 if atom.variables.get("opacity") == "0" or atom.path == HULL + "/roguewindow":
@@ -88,6 +92,10 @@ def audit_layout(actual):
             require(count >= minimum, f"Z{z} {kind}: {count} cells, expected at least {minimum}")
     require(len(actual["bars"] & actual["roguewindow"]) >= 12, "Lost bars on glazed windows")
     require(actual["roguethrone"], "Lost the throne")
+    # Items with both offsets zero are scattered by /obj/item/Initialize.
+    linen = actual["bedding"]
+    require(len({p[:3] for p in linen}) >= 65, "Missing bedding on a mapped bed")
+    require(all(dx or dy for *_, dx, dy in linen), "Randomized bedsheet on a made bed")
     require(len(actual["ship"]) >= 94 and len(actual["ship windows"]) >= 17,
             "Check the hull, masts, seven windows and ten portholes")
     stairs = actual["oriented stairs"]
@@ -117,6 +125,9 @@ def check_reference(actual, source):
     require(sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == SOURCE_SHA256,
             "Expected the original OpenKeep 92e58e24d1 Hamlet, not a converted map")
     expected = read(source)
+    # Original sheet types and item offsets differ. Compare the beds themselves
+    # to OpenKeep and check exact sheet placement against the loaded Hamlet map.
+    expected.pop("bedding", None)
     # City entrance to the two-branch dungeon and its approach in former rock.
     expected["closed"] -= {(x, y, 1) for x in range(61, 69) for y in range(74, 78)}
     expected["closed"] -= {(68, 78, 1), (69, 76, 1), (69, 77, 1), (69, 78, 1)}
@@ -135,6 +146,9 @@ def check_reference(actual, source):
     # from the church door to the new bunks on the level below.
     expected["railing"].remove((88, 116, 2))
     expected["railing"].update((88, y, 2) for y in (118, 119, 120))
+    # The bedside drawer used to be the only way around the chair back in room II.
+    expected["bed"].remove((80, 102, 3))
+    expected["bed"].add((78, 102, 3))
     expected["bed"].remove((89, 114, 3))
     expected["bed"].add((89, 115, 3))
     expected["table"].remove((89, 115, 3))
@@ -173,6 +187,11 @@ def check_world(actual, capture):
         for line in lines:
             x, y, z, _, atoms = json.loads(line)
             for atom in atoms:
+                if atom["type"].startswith("/obj/item/bedsheet/rogue/") and "container" not in atom:
+                    view = atom.get("view")
+                    require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
+                            f"Invisible bedding at {(x, y, z)}")
+                    seen["bedding"].add((x, y, z, atom["type"], *view[3:5]))
                 kind = group(atom["type"])
                 if kind and "container" not in atom:
                     p = x, y, z

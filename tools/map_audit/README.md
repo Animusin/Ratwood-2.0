@@ -96,6 +96,10 @@ The reference check counts both layers of barred windows and collapses
 two duplicate frames. It accounts for the dungeon approach, the locked
 church doors, the gate platforms, the steward's counter, the moved guild
 and watch-room stools, the Keeper's room and the bunks directly below it.
+In guest room II the bed and drawer have traded places so the guest can
+reach the bed without climbing. At least 65 beds must carry sheets with
+nonzero mapped offsets to prevent random displacement on initialization.
+The survey verifies their exact coordinates, types and offsets in the world.
 Eleven former table locations serve starts, equipment or storage. Ten
 other cells have tables, including the courtyard stands, the warden's
 desk and the two stone tables in the tower.
@@ -178,7 +182,13 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   The archivist walks from the start to the supplies, combines two scrolls,
   returns and binds a book. Text is supplied in place of client editor input.
   Neither the title dialog nor persistent publishing is exercised.
-  Require eighteen success lines, seven distinct rentals,
+  Starting at the public counter, the guest buys each of seven keys,
+  walks to the room, locks the door, lies down, gets up and returns.
+  Each entry must log `returned=1 locked=1`. The Innkeeper withdraws all
+  seven payments from the staff side and deposits 220 downstairs.
+  The Bathmaster checks withdrawal access, collects soap and closes the
+  chest. Both workers return to their start tiles with their job keys.
+  Require twenty success lines, seven distinct rentals,
   `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
   test farmer with Soilson skills. Use a fresh world. The farmer walks
@@ -253,6 +263,10 @@ New-Item -ItemType Directory -Force tmp/production | Out-Null
 '[[54,154,1],[73,153,1],[73,149,1],[51,148,1],[59,145,1],[74,145,1]]' |
     Set-Content -Encoding ascii -LiteralPath tmp/production/photos.json
 ```
+
+For a Rockhill reference, create an empty `tmp/production/rockhill-reference`
+in a separate local test world and supply explicit Rockhill coordinates.
+The automatic dungeon tour is specific to Hamlet.
 
 Connect one local Dream Seeker client to the empty test world within
 three minutes of initialization. Stay in the lobby. The camera moves

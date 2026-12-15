@@ -125,51 +125,156 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	log_world("WORKSHOP sale [product.type] price=[price] paid=[S.profits-old_revenue] remaining=[S.budget] received=[product.loc==H]")
 	return QDELETED(coins) && product.loc == H && !(product in S.held_items) && S.profits == old_revenue + price && !S.budget
 
+// Walk both ways on the same path. Each letter is a cardinal step.
+// Only ordinary movement may change floors. Leave each keyed door locked.
+/datum/controller/subsystem/hamlet_workshop_test/proc/inn_walk(mob/living/carbon/human/H, route, obj/item/key, reverse = FALSE)
+	var/static/list/headings = list("E"=EAST,"W"=WEST,"S"=SOUTH,"N"=NORTH)
+	var/obj/structure/mineral_door/behind
+	for(var/i in 1 to length(route))
+		var/index = reverse ? length(route)-i+1 : i
+		var/direction = headings[copytext(route,index,index+1)]
+		if(!direction)
+			return FALSE
+		if(reverse)
+			direction = turn(direction,180)
+		var/turf/next = get_step(H,direction)
+		var/obj/structure/stairs/stair = locate() in H.loc
+		var/turf/expected = stair?.get_transit_destination(direction) || next
+		var/obj/structure/mineral_door/door = locate() in next
+		if(door && !door.door_opened)
+			if(door.locked)
+				if(!H.Adjacent(door) || key?.loc != H)
+					return FALSE
+				door.trykeylock(key,H)
+				if(door.locked)
+					return FALSE
+				behind = door
+			H.myPath = list(next)
+			door.attack_hand(H)
+			sleep(5)
+		if((locate(/obj/structure/closet) in expected) || (locate(/obj/structure/chair/wood/rogue) in expected))
+			log_world("WORKSHOP blocked by furniture [expected.x],[expected.y],[expected.z]")
+			return FALSE
+		H.Move(next,direction)
+		sleep(stair ? 3 : 1)
+		if(get_turf(H) != expected)
+			log_world("WORKSHOP blocked [next.x],[next.y],[next.z] dir=[direction] from [H.x],[H.y],[H.z]")
+			return FALSE
+		if(behind && behind != door)
+			if(!H.Adjacent(behind))
+				return FALSE
+			if(behind.door_opened)
+				behind.Close(TRUE)
+				sleep(5)
+			if(!behind.locked)
+				behind.trykeylock(key,H)
+			if(!behind.locked || behind.door_opened)
+				return FALSE
+			behind = null
+	return !behind
+
 /datum/controller/subsystem/hamlet_workshop_test/proc/rent(mob/living/carbon/human/H)
-	var/obj/structure/roguemachine/vendor/S = locate() in locate(72,101,H.z)
+	var/obj/structure/roguemachine/vendor/innhamlet/S = locate() in locate(72,101,H.z)
 	var/turf/counter = get_turf(H)
+	var/landing = "SSSEESSSEEE"
+	var/upper = "[landing]NNNEEEEN"
+	// Door, bed and route from the customer's side of the counter.
 	var/list/rooms = list(
-		/obj/item/roguekey/roomi = list(77,96,3),
-		/obj/item/roguekey/roomii = list(78,100,3),
-		/obj/item/roguekey/roomiii = list(74,100,3),
-		/obj/item/roguekey/roomiv = list(71,100,3),
-		/obj/item/roguekey/roomv = list(79,100,4),
-		/obj/item/roguekey/roomvi = list(77,96,4),
-		/obj/item/storage/keyring/innfancyi = list(72,100,4),
+		/obj/item/roguekey/roomi = list(77,96,3,80,93,"[landing]NEESESSE"),
+		/obj/item/roguekey/roomii = list(78,100,3,78,102,"[landing]NNNNEENNN"),
+		/obj/item/roguekey/roomiii = list(74,100,3,75,102,"[landing]NNNNWWNNEN"),
+		/obj/item/roguekey/roomiv = list(71,100,3,71,102,"[landing]NNNNWWWWWNNN"),
+		/obj/item/roguekey/roomv = list(79,100,4,80,101,"[upper]WNNE"),
+		/obj/item/roguekey/roomvi = list(77,96,4,80,96,"[upper]WWWWSSSEESEEN"),
+		/obj/item/storage/keyring/innfancyi = list(72,100,4,75,102,"[upper]WWWWWWWWNNEEEN"),
 	)
 	if(!S || length(S.held_items) != length(rooms))
 		return FALSE
 	for(var/kind in rooms)
 		var/list/pos = rooms[kind]
-		var/turf/spot = locate(pos[1],pos[2],SSmapping.station_start+pos[3]-1)
-		var/obj/structure/mineral_door/D = locate() in spot
+		var/z = SSmapping.station_start+pos[3]-1
+		var/obj/structure/mineral_door/D = locate() in locate(pos[1],pos[2],z)
+		var/turf/site = locate(pos[4],pos[5],z)
+		var/obj/structure/bed/rogue/inn/bed = locate() in site
+		var/obj/item/bedsheet/rogue/sheet = locate() in site
 		var/obj/item/K = locate(kind) in S
 		log_world("WORKSHOP booking [kind]")
-		if(!D?.locked || !K || !buy(H,S,K,istype(K,/obj/item/storage/keyring) ? 100 : 20))
+		if(!D?.locked || !bed || !sheet || !K || !buy(H,S,K,istype(K,/obj/item/storage/keyring) ? 100 : 20))
 			return FALSE
-		var/direction = pos[2] == 96 ? EAST : NORTH
-		H.forceMove(get_step(spot,turn(direction,180)))
-		if(!H.Adjacent(D))
+		if(!inn_walk(H,pos[6],K) || H.loc != site || !D.locked || D.door_opened)
 			return FALSE
-		D.trykeylock(K,H)
-		log_world("WORKSHOP room=[D.name] locked=[D.locked]")
-		if(D.locked)
+		if(!bed.user_buckle_mob(H,H) || H.buckled != bed || !bed.user_unbuckle_mob(H,H) || H.buckled)
 			return FALSE
-		var/turf/inside = get_step(spot,direction)
-		H.myPath = list(spot,inside)
-		D.attack_hand(H)
-		sleep(3)
-		if(!D.door_opened || !H.Move(spot,direction) || !H.Move(inside,direction))
+		if(!inn_walk(H,pos[6],K,TRUE) || H.loc != counter || !D.locked || D.door_opened || K.loc != H)
 			return FALSE
-		D.Close(TRUE)
-		sleep(3)
-		D.trykeylock(K,H)
-		if(!D.locked || get_turf(H) != inside)
-			return FALSE
-		log_world("WORKSHOP rented [D.name] with [K.type]")
+		log_world("WORKSHOP rented [D.name] with [K.type] bed=[bed.x],[bed.y] steps=[2*length(pos[6])] returned=1 locked=1")
 		qdel(K)
-		H.forceMove(counter)
 	return !length(S.held_items) && S.profits == 220
+
+// The last guest has returned to the public side of the machine. Walk
+// the owner in from the bar, collect the income and bank it downstairs.
+/datum/controller/subsystem/hamlet_workshop_test/proc/innkeeper(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	if(!(locate(/obj/effect/landmark/start/barkeeper) in start))
+		return FALSE
+	H.job = "Innkeeper"
+	H.mind.assigned_role = H.job
+	H.equipOutfit(/datum/outfit/job/roguetown/barkeep/basic)
+	var/obj/item/storage/keyring/innkeep/keys = locate() in H
+	var/obj/structure/roguemachine/vendor/innhamlet/shop = locate() in locate(72,101,H.z)
+	var/route = "NNEENNWW"
+	usr = H
+	if(!keys || !shop?.locked || shop.profits != 220 || !inn_walk(H,route,keys) || !H.Adjacent(shop))
+		return FALSE
+	var/datum/tgui/ui = new(H,shop,shop.tgui_id)
+	shop.attackby(keys,H)
+	shop.ui_act("withdraw_profits",list(),ui,ui.state)
+	qdel(ui)
+	shop.attackby(keys,H)
+	if(!shop.locked || shop.profits)
+		return FALSE
+	// A single stack holds at most 20 gold. Collect any overflow at the counter.
+	for(var/obj/item/roguecoin/gold/G in get_turf(H))
+		if(!H.put_in_hands(G))
+			return FALSE
+	var/obj/structure/roguemachine/vaultbank/bank = SStreasury.find_jawbank_for_fund_id("innkeeper")
+	var/datum/fund/F = SStreasury.resolve_fund_by_id("innkeeper")
+	var/cellar = "EEEEEENEENWW"
+	if(!F || !bank || !inn_walk(H,cellar,keys) || H.loc != get_step(bank,bank.dir) || !H.Adjacent(bank))
+		return FALSE
+	var/before = F.balance
+	for(var/obj/item/roguecoin/gold/coin in H)
+		if(H.is_holding(coin))
+			bank.attackby(coin,H)
+	if(F.balance-before != 220 || !inn_walk(H,cellar,keys,TRUE) || !inn_walk(H,route,keys,TRUE))
+		return FALSE
+	log_world("WORKSHOP innkeeper banked=[F.balance-before] returned=[H.loc == start]")
+	return H.loc == start
+
+/datum/controller/subsystem/hamlet_workshop_test/proc/bathmaster(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	if(!(locate(/obj/effect/landmark/start/nightman) in start))
+		return FALSE
+	H.job = "Bathmaster"
+	H.mind.assigned_role = H.job
+	H.equipOutfit(/datum/outfit/job/roguetown/niteman/basic)
+	var/obj/item/storage/keyring/nightman/keys = locate() in H
+	var/obj/structure/roguemachine/vaultbank/bank = SStreasury.find_jawbank_for_fund_id("bathhouse")
+	var/route = "WWSWSWWWWWNNN"
+	usr = H
+	if(!keys || !bank || !inn_walk(H,route,keys) || H.loc != get_step(bank,bank.dir) || !H.Adjacent(bank))
+		return FALSE
+	if(!bank.can_withdraw(H,10) || !inn_walk(H,"W",keys))
+		return FALSE
+	var/turf/stock = open_stock(H,77,99)
+	if(!stock)
+		return FALSE
+	var/obj/structure/closet/crate/C = locate() in stock
+	var/obj/item/soap/bath/soap = take(H,stock,/obj/item/soap/bath)
+	if(!soap || !C || !C.close(H) || !inn_walk(H,"E",keys) || !inn_walk(H,route,keys,TRUE))
+		return FALSE
+	log_world("WORKSHOP bathmaster returned=[H.loc == start] soap=[soap.loc == H] closed=[!C.opened]")
+	return H.loc == start && soap.loc == H && !C.opened
 
 // Walk a cardinal route in either direction. Only the merchant carries keys.
 /datum/controller/subsystem/hamlet_workshop_test/proc/follow_route(mob/living/carbon/human/H, list/route, obj/item/keys, retrace = FALSE)
@@ -392,7 +497,8 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 		list("paddock",75,49,2), list("archive",74,154,1),\
 		list("cellar bags",88,116,1,87,116,/obj/item/storage/roguebag),\
 		list("chapel bags",87,115,3,87,116,/obj/item/storage/roguebag),\
-		list("law",44,116,2), list("merchant",59,103,3), list("loft",53,65,3), list("rent",73,101,2)))
+		list("law",44,116,2), list("merchant",59,103,3), list("loft",53,65,3), list("rent",71,101,2),\
+		list("innkeeper",73,97,2), list("bathmaster",86,97,1)))
 		var/mob/living/carbon/human/H = worker(test[2],test[3],test[4])
 		var/success
 		switch(test[1])
@@ -409,6 +515,10 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 				success = site && take(H,site,test[7])
 			if("law")
 				success = law_book(H)
+			if("innkeeper")
+				success = innkeeper(H)
+			if("bathmaster")
+				success = bathmaster(H)
 			if("rent")
 				success = rent(H)
 			if("merchant")

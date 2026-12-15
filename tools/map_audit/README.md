@@ -268,13 +268,19 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   locks the office and staff doors behind them and walks to the stock and
   counter. The merchant opens both public doors and secures the staff gate. An
   unkeyed customer walks from the farm to the vendor and back with a
-  purchased pouch. Require `farm customer paid=1 returned=1`. Customers
+  purchased pouch. Require `farm customer paid=1 returned=1`. The merchant is
+  moved to each of four market entrances with that desk ring, walks through
+  the locked door, opens the iron chest, checks its key against all four
+  tills, operates the matching one and returns to the street. An unkeyed
+  shopper approaches from the other side. Require four distinct
+  `WORKSHOP stall=` lines with `chest=1 till=1`. Customers
   bring test coins. The test calls server-side TGUI actions directly and
   moves actors between other sites. Check the client screens separately.
   The law book check picks up the book diagonally from the aisle without
   climbing over the rack. Check drink service, access to the mortar, spare
   satchels on both levels, yard storage and the open rack by the paddock.
-  The archivist walks from the start to the supplies, combines two scrolls,
+  The archivist walks past the quill on the reading table, checks reach,
+  takes two scrolls from the chest, combines them,
   returns and binds a book. Text is supplied in place of client editor input.
   Neither the title dialog nor persistent publishing is exercised.
   Starting at the public counter, the guest buys each of seven keys,
@@ -283,7 +289,7 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   seven payments from the staff side and deposits 220 downstairs.
   The Bathmaster checks withdrawal access, collects soap and closes the
   chest. Both workers return to their start tiles with their job keys.
-  Require twenty success lines, seven distinct rentals,
+  Require twenty-one success lines, seven distinct rentals,
   `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
   test farmer with Soilson skills. Use a fresh world. The farmer walks

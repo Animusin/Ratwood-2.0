@@ -441,7 +441,58 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	var/returned = sold && follow_route(customer,road,null,TRUE) && P.loc == customer
 	log_world("WORKSHOP farm customer paid=[sold] returned=[returned] at [customer.x],[customer.y]")
 	qdel(customer)
-	return returned
+	return returned && stalls(H,keys)
+
+// Keep the merchant's desk ring. Move between shop entrances, then walk
+// in and out normally. Only the matching till key may unlock a machine.
+/datum/controller/subsystem/hamlet_workshop_test/proc/stalls(mob/living/carbon/human/H, obj/item/ring)
+	var/list/vendors = list()
+	for(var/list/p in list(list(63,77),list(69,75),list(63,69),list(69,71)))
+		var/obj/structure/roguemachine/vendor/V = locate() in locate(p[1],p[2],H.z)
+		if(!V?.locked || V.key_fits(ring))
+			return FALSE
+		vendors += V
+	var/index = 0
+	for(var/list/p in list(\
+		list(61,73,"NNNN",60,77,"E"), list(71,77,"SSSS",72,73,"NNW"),\
+		list(61,71,"SSS",61,67,"NE"), list(71,67,"NNNN",72,71,"W")))
+		index++
+		var/obj/structure/roguemachine/vendor/V = vendors[index]
+		H.forceMove(locate(p[1],p[2],H.z))
+		var/obj/structure/closet/crate/C = locate() in locate(p[4],p[5],H.z)
+		if(!C?.locked || !inn_walk(H,p[3],ring) || !H.Adjacent(C))
+			return FALSE
+		C.trykeylock(ring,H)
+		if(C.locked || !C.open(H))
+			return FALSE
+		H.swap_hand()
+		var/obj/item/roguekey/key = take(H,get_turf(C),/obj/item/roguekey)
+		if(!key || key.lockid != "stall[index]" || !C.close(H))
+			return FALSE
+		for(var/obj/structure/roguemachine/vendor/other in vendors)
+			if(!!other.key_fits(key) != (other == V))
+				return FALSE
+		H.swap_hand()
+		C.trykeylock(ring,H)
+		if(!C.locked || !inn_walk(H,p[6],ring) || !H.Adjacent(V))
+			return FALSE
+		H.swap_hand()
+		V.attackby(key,H)
+		if(V.locked)
+			return FALSE
+		V.attackby(key,H)
+		H.swap_hand()
+		var/mob/living/carbon/human/customer = worker(V.x == 63 ? 65 : 67,V.y,2)
+		var/step_in = V.x == 63 ? "W" : "E"
+		var/public_side = inn_walk(customer,step_in,null) && customer.Adjacent(V) && inn_walk(customer,step_in,null,TRUE)
+		qdel(customer)
+		if(!public_side || !V.locked || !inn_walk(H,p[6],ring,TRUE) || !inn_walk(H,p[3],ring,TRUE))
+			return FALSE
+		log_world("WORKSHOP stall=[index] key=[key.lockid] chest=[C.locked] till=[V.locked] returned=[H.x],[H.y]")
+		H.dropItemToGround(key)
+		qdel(key)
+	return TRUE
+
 
 /datum/controller/subsystem/hamlet_workshop_test/proc/loft(mob/living/H)
 	var/obj/item/millstone/M = locate() in locate(52,66,H.z)
@@ -468,10 +519,13 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 /datum/controller/subsystem/hamlet_workshop_test/proc/bind_book(mob/living/carbon/human/H)
 	var/turf/start = get_turf(H)
 	var/obj/structure/chair/wood/rogue/fancy/seat = locate() in start
-	if(!seat || !follow_route(H,list(list(74,149)),null) || QDELETED(seat))
+	if(!seat || !follow_route(H,list(list(74,151)),null) || QDELETED(seat))
+		return FALSE
+	var/obj/item/natural/feather/quill = locate() in locate(73,151,H.z)
+	if(!quill || !H.Adjacent(quill) || !follow_route(H,list(list(74,149)),null))
 		return FALSE
 	var/turf/stock = open_stock(H,75,149)
-	if(!stock || !(locate(/obj/item/natural/feather) in stock))
+	if(!stock)
 		return FALSE
 	var/obj/item/paper/scroll/first = take(H,stock,/obj/item/paper/scroll)
 	var/obj/item/paper/scroll/second = locate() in stock

@@ -188,6 +188,12 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
     require(any(a.path == "/obj/structure/mineral_door/swing_door" and
                 a.variables.get("lockid") == '"shop"' and a.variables.get("locked") in ("1", "TRUE")
                 for a in city[58, 99, 2].atoms), "Keep the staff entrance locked")
+    for index, (x, y) in enumerate(((63, 77), (69, 75), (63, 69), (69, 71)), 1):
+        stall = city[x, y, 2]
+        controls = [a.variables.get("keycontrol") for a in stall.atoms
+                    if a.path == "/obj/structure/roguemachine/vendor"]
+        require(controls == [f'"stall{index}"'], f"Check control key for stall {index}")
+        require(all(clear(city[x + dx, y, 2]) for dx in (-1, 1)), f"Blocked stall {index}")
     # Each purchase at the tavern must correspond to one existing room.
     require(machines["vendor/innhamlet"] == 1 and not machines["vendor/inn"] and not machines["vendor/innrockhill"],
             "Hamlet needs its own inn inventory")

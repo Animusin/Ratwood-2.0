@@ -67,10 +67,11 @@ def locks(city):
         (87, 114, 3): "keeper2",
         (79, 146, 3): "manor", (79, 144, 3): "manor",
         (74, 42, 3): "house2", (47, 53, 2): "house4", (90, 58, 3): "walls", (61, 117, 2): "walls",
-        (60, 77, 2): "shop", (72, 73, 2): "shop", (61, 67, 2): "shop", (72, 71, 2): "shop",
     }.items():
         require(city.boxes.get(p, {}).get("lockid") == key, f"Wrong chest lock at {p}")
     for p, (lock_id, contents) in {
+        (60, 77, 2): ("shop", {"stall1"}), (72, 73, 2): ("shop", {"stall2"}),
+        (61, 67, 2): ("shop", {"stall3"}), (72, 71, 2): ("shop", {"stall4"}),
         (51, 147, 1): ("garrison", {"dungeon", "walls", "armory"}),
         (53, 136, 3): ("steward", {"vault", "hand", "tower"}),
         (53, 137, 3): ("steward", {"steward", "shop", "dungeon"}),

@@ -34,7 +34,7 @@ ROUTE_LINES = [
 ]
 MODULES = {
     "Bridge Den": ((16, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 5, 2, 0),
-    "Green Cloister": ((98, 49, 118, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
+    "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
     "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
     "Drow Outpost": ((101, 76, 123, 95), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
     "Wizard Tower": ((62, 9, 74, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 3, 0),
@@ -181,6 +181,15 @@ def audit_rewards(tiles):
         at(p, "/obj/structure/closet/crate/chest")
     at((122, 91), "/obj/item/roguecoin/gold/pile")
     require((122, 90) in reach((101, 85)), "Archive inaccessible from the drow shrine")
+    # Between the two cloister aisles the eastern rooms bypass the closed grille.
+    choir = {(x, y) for x, y in walkable if 114 <= x <= 124 and 54 <= y <= 64}
+    crossing = flood(choir, {(114, 58)})
+    require((114, 56) in crossing and (114, 56) not in flood(
+            {p for p in choir if p[0] < 120}, {(114, 58)}), "Broken scriptorium detour")
+    for pos, part in (((114, 57), "bars/passage"), ((122, 61), "lever"), ((118, 54), "lever")):
+        control = at(pos, "/obj/structure/" + part)
+        require(control.variables.get("redstone_id", "").strip('"') == "rhhamlet_choir",
+                f"Wrong choir circuit at {pos}")
     for x, net in ((16, "cryptdungeon4"), (20, "cryptdungeon3")):
         require((x + 1, 96) in walkable and (x - 1, 96) in walkable, f"Blocked crypt gate at {x}")
         for pos, part in (((x, 96), "bars/passage"), ((x - 1, 95), "lever"), ((x + 1, 95), "lever")):
@@ -214,6 +223,9 @@ def audit_forest_rooms(tiles):
         ((75, 108, 2), "reagent_containers/glass/cup/wooden/crafted", 2),
         ((113, 89, 1), "roguecoin/gold/pile", 1),
         ((68, 9, 1), "paper/scroll", 1),
+        ((119, 61, 1), "paper/scroll", 1),
+        ((124, 59, 1), "paper/scroll", 1),
+        ((111, 59, 1), "paper/scroll", 1),
         ((70, 19, 1), "paper/scroll", 1),
         ((119, 91, 1), "paper/scroll", 1),
         ((120, 91, 1), "paper/scroll", 1),

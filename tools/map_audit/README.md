@@ -562,11 +562,13 @@ describe that run only.
 
 To exercise the three forest levels, append
 `#include "tools\map_audit\hamlet_forest_test.dm"` to a separate disposable
-Hamlet DME and launch it alone offline without `photos.json`. Expect seven
+Hamlet DME and launch it alone offline without `photos.json`. Expect eight
 `GROVE` successes, two `GROVE caravan` lines with `party=3 returned=1`,
 and `GROVE complete errors=0`. The test climbs to the bed, retrieves cloth,
 visits the tower cache, takes the outpost key, relocks the cell and toggles
-all four shortcuts from both sides. Each caravan walks from the surface to
+all four hidden walls from both sides. It walks the eastern scriptorium with
+the choir grille closed, opens the grille at the south winch, crosses in both
+directions and closes it from the desk. Each caravan walks from the surface to
 the main caves and back through the same forest stairs. Combat difficulty
 still needs a playtest.
 
@@ -575,7 +577,7 @@ For matching bridge and cloister shots use the following station-relative
 level 2. Both interiors and both tunnel mouths are on level 1.
 
 ```json
-[[23,79,9],[25,79,8],[108,59,9],[108,60,8],[32,69,8],[98,49,8]]
+[[23,79,9],[25,79,8],[108,59,9],[108,60,8],[117,60,8],[32,69,8],[98,49,8]]
 ```
 
 For the raised deck above the forest causeway, append

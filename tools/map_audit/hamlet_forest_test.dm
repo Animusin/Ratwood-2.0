@@ -164,10 +164,31 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		qdel(H)
 	return success
 
+// The long passage through the scriptorium stays open even with the grille down.
+/datum/controller/subsystem/hamlet_forest_test/proc/choir(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/obj/structure/bars/passage/gate = locate() in locate(114,57,H.z)
+	var/obj/structure/lever/desk = locate() in locate(122,61,H.z)
+	var/obj/structure/lever/porch = locate() in locate(118,54,H.z)
+	if(!gate?.density || !desk || !porch || !(gate in desk.redstone_attached) || !(gate in porch.redstone_attached))
+		return FALSE
+	var/list/north = list(EAST,EAST,EAST,EAST,SOUTH,SOUTH,SOUTH)
+	var/list/south = list(SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST)
+	var/list/aisle = list(WEST,NORTH,WEST,WEST,WEST,NORTH,NORTH)
+	if(!walk_path(H,north) || !H.Adjacent(desk) || !walk_path(H,south) || !H.Adjacent(porch))
+		return FALSE
+	porch.attack_hand(H)
+	sleep(16)
+	if(gate.density || !walk_path(H,aisle) || !walk_path(H,aisle,TRUE) || !walk_path(H,south,TRUE) || !H.Adjacent(desk))
+		return FALSE
+	desk.attack_hand(H)
+	sleep(16)
+	return gate.density && walk_path(H,north,TRUE) && get_turf(H) == start
+
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("outpost",107,81,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -186,6 +207,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 				success = shortcut(H,122,86,NORTH,122,84,121,87)
 			if("toll")
 				success = shortcut(H,25,74,EAST,23,74,26,73)
+			if("choir")
+				success = choir(H)
 			if("vespers")
 				success = shortcut(H,113,59,WEST,114,60,112,58)
 		log_world("GROVE [test[1]] success=[!!success] at [H.x],[H.y],[H.z]")

@@ -8,11 +8,18 @@ import time
 from PIL import Image
 
 
-def inspect_png(data, size):
+def inspect_png(data, size, *, check_center=False):
     with Image.open(BytesIO(data), formats=["PNG"]) as image:
         if image.size != size:
             raise ValueError(f"Expected {size}, got {image.size}")
-        return "ok" if image.convert("RGB").getbbox() else "black"
+        rgb = image.convert("RGB")
+        if check_center:
+            # Both camera views have an odd number of 32 px tiles per axis.
+            if any(d % 64 != 32 for d in size):
+                raise ValueError(f"No central 32 px tile in {size}")
+            x, y = (d // 2 for d in size)
+            rgb = rgb.crop((x - 16, y - 16, x + 16, y + 16))
+        return "ok" if rgb.getbbox() else "black"
 
 
 def publish(path, data):
@@ -21,7 +28,7 @@ def publish(path, data):
     temporary.rename(path)
 
 
-def watch(world, screenshots, pattern, timeout):
+def watch(world, screenshots, pattern, timeout, *, check_center=False):
     root = world / "tmp/production"
     control = root / "photo-check"
     dest = root / "capture"
@@ -57,7 +64,7 @@ def watch(world, screenshots, pattern, timeout):
         try:
             index, attempt, xyz, width, height = json.loads(marker.read_text())
             data = source.read_bytes()
-            result = inspect_png(data, (width, height))
+            result = inspect_png(data, (width, height), check_center=check_center)
         except (OSError, json.JSONDecodeError):
             # Dream Seeker or DreamDaemon may still be writing.
             continue
@@ -83,5 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("screenshots", type=Path)
     parser.add_argument("--pattern", default="RATWOOD KEEP *.png")
     parser.add_argument("--timeout", type=int, default=600, help="Seconds to wait for the first frame")
+    parser.add_argument("--check-center", action="store_true",
+                        help="Retake when the central 32 px tile is black, even with visible surroundings")
     args = parser.parse_args()
-    watch(args.world, args.screenshots, args.pattern, args.timeout)
+    watch(args.world, args.screenshots, args.pattern, args.timeout, check_center=args.check_center)

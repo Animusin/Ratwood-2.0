@@ -366,8 +366,10 @@ dimensions and RGB pixels, then copies the original PNG bytes to
 another capture at the same position, up to five attempts. A missing reply,
 ambiguous files, or a size mismatch fails the run. Require both `PHOTO done`
 and a matching verified count. Read `capture/frames.jsonl` for rejected frames.
-This check detects an empty frame. Use the panorama audit for individual black
-tiles and confirm the contents visually.
+For close-ups of occupied rooms add `--check-center` to retry even when the
+surroundings are visible but the central 32 × 32 tile is solid RGB black.
+Leave this off when touring voids or deliberate darkness. Use the panorama
+audit for the remaining tiles and confirm the contents visually.
 
 ### Visibility on furniture
 

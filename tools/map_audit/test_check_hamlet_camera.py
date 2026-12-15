@@ -26,6 +26,25 @@ class CameraCheck(unittest.TestCase):
         with self.assertRaises(ValueError):
             inspect_png(sample(1), (3, 2))
 
+    def test_black_target_with_visible_edges(self):
+        for size in [(672, 544), (1312, 1120)]:
+            x, y = (d // 2 for d in size)
+            image = Image.new("RGB", size)
+            for point in [(x - 17, y), (x + 16, y), (x, y - 17), (x, y + 16)]:
+                image.putpixel(point, (255, 255, 255))
+            data = BytesIO()
+            image.save(data, format="PNG")
+            self.assertEqual(inspect_png(data.getvalue(), size), "ok")
+            self.assertEqual(inspect_png(data.getvalue(), size, check_center=True), "black")
+            for point in [(x - 16, y - 16), (x + 15, y + 15)]:
+                image.putpixel(point, (1, 0, 0))
+                data = BytesIO()
+                image.save(data, format="PNG")
+                self.assertEqual(inspect_png(data.getvalue(), size, check_center=True), "ok")
+                image.putpixel(point, (0, 0, 0))
+        with self.assertRaises(ValueError):
+            inspect_png(sample(1), (2, 2), check_center=True)
+
     def test_retake_same_position(self):
         with tempfile.TemporaryDirectory() as folder:
             world = Path(folder)

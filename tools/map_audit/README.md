@@ -439,6 +439,34 @@ leaving them closed. Check six `second=` lines, two `brought back` lines and
 four distinct `PARTY cache` lines. Run camera captures and Rockhill checks
 separately without the party test.
 
+Repeat in a new world with an empty file named `tmp/production/party-market`.
+The leaders now collect salt, cured hide, honey and silk. They walk to the
+city stockpile after returning through their respective portals. The forest
+leader uses the west road's normal travel action. The script supplies the
+interaction timestamp and creates a test bank account for each seller.
+Require four `PARTY sale` lines with positive, matching payouts and one
+additional unit in stock per sale. These checks use server movement and
+interaction handlers. They do not measure client speed or combat outcomes.
+
+For separate price and population snapshots, include only the survey
+in an isolated world. Create `tmp/production/dungeon-balance` before
+launch. This exports just the two dungeon levels. Appraising objects may
+initialize randomized prices, so keep this out of play and camera runs.
+Save each dungeon.jsonl in a distinct directory named for that run.
+
+```powershell
+python tools/map_audit/audit_dungeon_balance.py "$out" "$hamlet/dungeon.jsonl" "$rockhill/dungeon.jsonl"
+```
+
+Use `--baseline path/to/old/dungeon.jsonl` for pre-change Hamlet surveys
+that lack the new trade goods. The checker verifies the paired cache
+contents separately from the approach counts. The latter use dry, returnable
+paths to the tile or a cardinal neighbor within 15, 35 or 55 steps.
+Secret mechanisms are not operated. Overlapping entrances must not be added
+together. Conscious creatures include wildlife. Appraisals are nominal, and
+quotes assume unchanged stocks and treasury funds. Only the party run
+exercises sales.
+
 For a camera run in a new random dungeon, put `["dungeon"]` in
 `tmp/production/photos.json` before launch. The camera locates the actual
 caches after generation. It visits both forks, the four local caches, any additional

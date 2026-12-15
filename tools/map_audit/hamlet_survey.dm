@@ -65,7 +65,42 @@ SUBSYSTEM_DEF(hamlet_survey)
 		info["light"] = list(A.light_outer_range,A.light_power,A.light_color)
 	return info
 
-/proc/hm_dump_grid(id, width, height, zstart, levels, include_sprite, x_offset = 0, y_offset = 0)
+// Opt-in only. Appraising an item can initialize its randomized sellprice.
+// A quote assumes an account and enough Treasury funds. It excludes
+// overflow exports and is never used to pay a character.
+/proc/hm_dungeon_balance(atom/movable/A, list/info)
+	if(isliving(A))
+		var/mob/living/M = A
+		info["awake"] = M.stat == CONSCIOUS
+		info["dead"] = M.stat == DEAD
+		return
+	if(!isitem(A))
+		return
+	var/obj/item/I = A
+	info["fixed"] = !!I.anchored
+	if(I.anchored)
+		return
+	info["appraisal"] = I.get_real_price() || 0
+	if(istype(I, /obj/item/roguebin))
+		return
+	var/obj/item/natural/bundle/B = istype(I, /obj/item/natural/bundle) ? I : null
+	for(var/datum/roguestock/R in SStreasury.stockpile_datums)
+		if(B)
+			if(B.stacktype != R.item_type)
+				continue
+		else if(!istype(I, R.item_type) || !R.check_item(I))
+			continue
+		if(!R.accept_toggle_enabled || R.stockpile_amount >= R.stockpile_limit)
+			return
+		R.refresh_auto_price()
+		if(B)
+			info["quote"] = R.payout_price * B.amount
+		else
+			var/list/settlement = R.get_quality_settlement(I)
+			info["quote"] = settlement["seller_payout"]
+		return
+
+/proc/hm_dump_grid(id, width, height, zstart, levels, include_sprite, x_offset = 0, y_offset = 0, balance = FALSE)
 	var/outfile = "tmp/production/capture/[id].jsonl"
 	if(fexists(outfile))
 		CRASH("Refusing to overwrite [outfile]")
@@ -82,12 +117,16 @@ SUBSYSTEM_DEF(hamlet_survey)
 						continue
 					// A multi-tile gate blocks every turf, but draws once at its origin.
 					var/list/record = hm_atom(A,include_sprite && A.loc == T)
+					if(balance && A.loc == T)
+						hm_dungeon_balance(A,record)
 					if(A.loc != T)
 						record["origin"] = list(A.x-x_offset,A.y-y_offset,A.z-zstart+1)
 					atoms += list(record)
 					if(istype(A,/obj/structure/closet) || istype(A,/obj/item/storage/keyring) || istype(A,/obj/structure/bookcase) || istype(A,/obj/structure/mannequin))
 						for(var/obj/item/I in A)
 							var/list/entry = hm_atom(I,FALSE)
+							if(balance)
+								hm_dungeon_balance(I,entry)
 							entry["container"] = "[A.type]"
 							atoms += list(entry)
 				var/area/AR = T.loc
@@ -114,6 +153,10 @@ SUBSYSTEM_DEF(hamlet_survey)
 	var/town = SSmapping.station_start
 	var/hamlet = SSmapping.current_map.map_name == "Rogue Hamlet"
 	log_world("SURVEY [SSmapping.current_map.map_name] first z [town]")
+	if(fexists("tmp/production/dungeon-balance"))
+		hm_dump_grid("dungeon",200,200,town+5,2,FALSE, balance = TRUE)
+		log_world("SURVEY complete dungeon balance [SSmapping.current_map.map_name]")
+		return
 	hm_dump_grid("city",hamlet ? 128 : 255,hamlet ? 192 : 430,town,5,TRUE)
 	hm_dump_grid("dungeon",200,200,town+5,2,TRUE)
 	if(hamlet)

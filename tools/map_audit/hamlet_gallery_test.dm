@@ -52,7 +52,9 @@ SUBSYSTEM_DEF(hamlet_gallery_test)
 		var/obj/structure/closet/crate/chest/C = locate() in get_step(H, NORTH)
 		if(C?.name != "sluice keeper's box" || C.locked || !H.Adjacent(C))
 			return FALSE
-		reward = locate(/obj/item/natural/rock/coal) in C
+		if(!(locate(/obj/item/rogueore/copper) in C) || !(locate(/obj/item/rogueore/tin) in C))
+			return FALSE
+		reward = locate(/obj/item/rogueore/coal) in C
 		if(!reward || !C.open(H) || !H.Adjacent(reward))
 			return FALSE
 		reward.attack_hand(H)

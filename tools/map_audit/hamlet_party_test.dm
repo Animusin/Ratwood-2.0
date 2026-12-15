@@ -4,10 +4,12 @@ SUBSYSTEM_DEF(hamlet_party_test)
 	name = "Hamlet dungeon party"
 	init_stage = INITSTAGE_LAST
 	ss_flags = SS_NO_FIRE
+	var/market_run = FALSE
 
 /datum/controller/subsystem/hamlet_party_test/Initialize()
 	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
 		CRASH("Expected an empty Hamlet server")
+	market_run = fexists("tmp/production/party-market")
 	Master.sleep_offline_after_initializations = FALSE
 	addtimer(CALLBACK(src, PROC_REF(run_party)), 4 SECONDS)
 	return SS_INIT_SUCCESS
@@ -55,24 +57,24 @@ SUBSYSTEM_DEF(hamlet_party_test)
 		C = locate() in locate(H.x+2,H.y-4,H.z)
 		if(C?.name == "forager's creel")
 			steps = list(EAST,EAST,SOUTH,SOUTH,SOUTH)
-			reward_type = /obj/item/reagent_containers/food/snacks/rogue/truffles
+			reward_type = market_run ? /obj/item/reagent_containers/food/snacks/rogue/honey : /obj/item/reagent_containers/food/snacks/rogue/truffles
 		else
 			C = locate() in locate(H.x-4,H.y-2,H.z)
 			if(C?.name != "weaver's basket")
 				return
 			steps = list(WEST,WEST,WEST,WEST,SOUTH)
-			reward_type = /obj/item/flint
+			reward_type = market_run ? /obj/item/natural/silk : /obj/item/flint
 	else
 		C = locate() in locate(H.x-4,H.y-3,H.z)
 		if(C?.name == "registrar's strongbox")
 			steps = list(EAST,SOUTH,SOUTH,SOUTH,WEST,WEST)
-			reward_type = /obj/item/clothing/mask/rogue/spectacles
+			reward_type = market_run ? /obj/item/natural/hide/cured : /obj/item/clothing/mask/rogue/spectacles
 		else
 			C = locate() in locate(H.x-4,H.y+3,H.z)
 			if(C?.name != "sexton's effects")
 				return
 			steps = list(NORTH,NORTH,WEST)
-			reward_type = /obj/item/clothing/ring/quartz
+			reward_type = market_run ? /obj/item/reagent_containers/powder/salt : /obj/item/clothing/ring/silver
 	log_world("PARTY cache [C.name] at [C.x],[C.y]")
 	if(!travel(H,steps))
 		return
@@ -96,6 +98,78 @@ SUBSYSTEM_DEF(hamlet_party_test)
 			return
 	if(travel(H,steps,TRUE) && reward.loc == H)
 		return reward
+
+// The return trips start one tile south of each dungeon entrance. Exercise
+// stairs, doors and the forest travel tile before selling the original items.
+/datum/controller/subsystem/hamlet_party_test/proc/walk_to_market(mob/living/carbon/human/H, route)
+	var/static/list/headings = list("E" = EAST, "W" = WEST, "N" = NORTH, "S" = SOUTH)
+	for(var/segment in splittext(route, " "))
+		var/direction = headings[copytext(segment,1,2)]
+		for(var/i in 1 to text2num(copytext(segment,2)))
+			var/turf/next = get_step(H,direction)
+			var/obj/structure/mineral_door/door = locate() in next
+			if(door && door.density)
+				if(door.locked || !H.Adjacent(door))
+					log_world("PARTY locked [next.x],[next.y],[next.z]")
+					return FALSE
+				H.myPath = list(next)
+				door.attack_hand(H)
+				sleep(5)
+			if(!advance(H,direction))
+				return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_party_test/proc/sell_item(mob/living/carbon/human/H, obj/structure/roguemachine/stockpile/depot, obj/item/I)
+	if(H.get_active_held_item() != I)
+		H.swap_hand()
+	if(H.get_active_held_item() != I)
+		return FALSE
+	for(var/datum/roguestock/R in SStreasury.stockpile_datums)
+		if(!istype(I,R.item_type) || !R.check_item(I))
+			continue
+		R.refresh_auto_price()
+		var/list/quote = R.get_quality_settlement(I)
+		var/prior = SStreasury.get_balance(H)
+		var/starting_stock = R.stockpile_amount
+		var/kind = I.type
+		depot.attackby(I,H)
+		var/paid = SStreasury.get_balance(H)-prior
+		log_world("PARTY sale [kind] expected=[quote["seller_payout"]] credited=[paid] stock=[starting_stock]->[R.stockpile_amount]")
+		return QDELETED(I) && paid > 0 && paid == quote["seller_payout"] && R.stockpile_amount == starting_stock+1
+	log_world("PARTY no buyer [I.type]")
+	return FALSE
+
+/datum/controller/subsystem/hamlet_party_test/proc/sell_haul(mob/living/carbon/human/H, forest, list/haul)
+	if(forest)
+		// Stay on stone underground and follow the road above ground.
+		// The generator can obstruct the shorter route with plants or logs.
+		if(!walk_to_market(H,"W1 N2 W1 N2 W2 N5 W1 N2 W1 N2 W1 N1 W1 N1 W1 N2 W1 N1 W1 N1 W1 N1 W1 N1 W1 N1 W1 N1 W3 N4 E1 S1 E3 N4 E1 N3 E1 N1 E7 N1 E4 S1 E2 S3 E5 S1 E1 S1 E3 S1 E2 S1 E3 S1"))
+			return FALSE
+		var/obj/structure/fluff/traveltile/road = locate() in get_step(H,EAST)
+		if(!road || road.aportalgoesto != "hamlet_west" || !H.Adjacent(road))
+			return FALSE
+		H.last_client_interact = world.time
+		road.attack_hand(H)
+		log_world("PARTY west road [H.x],[H.y],[H.z]")
+		if(H.x != 1 || abs(H.y-136) > 1 || H.z != SSmapping.station_start+1 || !advance(H,EAST))
+			return FALSE
+		if(H.y != 136 && !advance(H,H.y < 136 ? NORTH : SOUTH))
+			return FALSE
+		if(!walk_to_market(H,"E10 N1 E10 S1 E2 S15 W1 S29 E1 S1 E7 S1 E1 S1 E2 S1 E7 S4 E1 S1 E5 S1 E8 S4 E4 S6 E6 N14 W1 N2 W4 N3 W4"))
+			return FALSE
+	else if(!walk_to_market(H,"E5 N2 E2 N1 E1 S2 W7 N9 W1 N2 W4 N3 W4"))
+		return FALSE
+	var/obj/structure/roguemachine/stockpile/depot = locate() in locate(56,92,SSmapping.station_start+1)
+	if(!depot || !H.Adjacent(depot))
+		return FALSE
+	H.job = "Adventurer"
+	H.mind.assigned_role = H.job
+	H.real_name = forest ? "Forest Courier" : "City Courier"
+	SStreasury.create_bank_account(H,0)
+	for(var/obj/item/I in haul)
+		if(!sell_item(H,depot,I))
+			return FALSE
+	return TRUE
 
 // The followers start one and two tiles behind the leader. Cross the
 // west aisle on the way in, the east one on the return trip.
@@ -179,6 +253,9 @@ SUBSYSTEM_DEF(hamlet_party_test)
 				return FALSE
 			log_world("PARTY [gate.dungeon_id] brought back [reward.type] and [second.type]")
 		log_world("PARTY [gate.dungeon_id] member=[i] returned=[H.x],[H.y],[H.z]")
+		if(i == 1 && market_run && !sell_haul(H,forest,list(reward,second)))
+			log_world("PARTY market failed [gate.dungeon_id] at [H.x],[H.y],[H.z]")
+			return FALSE
 		qdel(H)
 	return TRUE
 

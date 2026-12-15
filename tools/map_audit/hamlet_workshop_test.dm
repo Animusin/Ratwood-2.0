@@ -34,13 +34,23 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 		if(H.get_active_held_item() == I)
 			return I
 
-/datum/controller/subsystem/hamlet_workshop_test/proc/mill(mob/living/H, x, y)
+/datum/controller/subsystem/hamlet_workshop_test/proc/mill(mob/living/H, x, y, work_x)
 	var/turf/site = open_stock(H,x,y)
 	if(!site)
 		return FALSE
-	var/obj/item/millstone/M = locate() in site
 	var/obj/item/W = take(H,site,/obj/item/reagent_containers/food/snacks/grown/wheat)
-	if(!W || !M || !H.Adjacent(M))
+	if(!W)
+		return FALSE
+	if(work_x)
+		// In the abbey the mill sits on the counter west of the grain chest.
+		var/turf/approach = locate(work_x,H.y,H.z)
+		if(!H.Move(approach,get_dir(H,approach)) || H.loc != approach)
+			return FALSE
+		site = locate(work_x,y,H.z)
+		if(!(locate(/obj/structure/table) in site))
+			return FALSE
+	var/obj/item/millstone/M = locate() in site
+	if(!M || !H.Adjacent(M))
 		return FALSE
 	var/list/before = site.contents.Copy()
 	M.attackby(W,H)
@@ -490,11 +500,11 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 	var/errors = 0
 	for(var/list/test as anything in list(\
 		list("farm",55,64,2,55,63), list("inn",81,103,1,81,104),\
-		list("keep",59,143,1,60,143), list("east",90,123,2,90,122),\
+		list("keep",59,143,1,60,143), list("east",90,123,2,90,122,89),\
 		list("herbs",66,116,1), list("weave",54,103,3), list("vial",69,114,1),\
 		list("hospitality",59,99,3), list("physician",97,94,2),\
 		list("firewood",86,97,2,86,98,/obj/item/reagent_containers/glass/bucket),\
-		list("paddock",75,49,2), list("archive",74,154,1),\
+		list("paddock",75,49,2), list("kindling",71,53,2), list("archive",74,154,1),\
 		list("cellar bags",88,116,1,87,116,/obj/item/storage/roguebag),\
 		list("chapel bags",87,115,3,87,116,/obj/item/storage/roguebag),\
 		list("law",44,116,2), list("merchant",59,103,3), list("loft",53,65,3), list("rent",71,101,2),\
@@ -509,7 +519,10 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 			if("archive")
 				success = bind_book(H)
 			if("paddock")
-				success = take(H,locate(76,49,H.z),/obj/item/grown/log/tree/stick)
+				success = take(H,locate(76,49,H.z),/obj/item/grown/log/tree/small)
+			if("kindling")
+				var/turf/wood = open_stock(H,70,53)
+				success = wood && take(H,wood,/obj/item/grown/log/tree/stick)
 			if("firewood", "cellar bags", "chapel bags")
 				var/turf/site = open_stock(H,test[5],test[6])
 				success = site && take(H,site,test[7])
@@ -532,7 +545,7 @@ SUBSYSTEM_DEF(hamlet_workshop_test)
 			if("vial")
 				success = vial(H)
 			else
-				success = mill(H,test[5],test[6])
+				success = mill(H,test[5],test[6],length(test) >= 7 ? test[7] : null)
 		log_world("WORKSHOP [test[1]] success=[!!success]")
 		if(!success)
 			errors++

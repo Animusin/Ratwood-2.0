@@ -214,10 +214,10 @@ def check_reference(actual, source):
     expected["table"].remove((57, 100, 2))
     expected["table"].add((58, 100, 2))
     # Three active starts, the guild's workstations, the clinic cauldron,
-    # bank machines, treasury key storage and the inn's beer keg.
+    # bank machines and treasury key storage.
     expected["table"] -= {
         (46, 93, 2), (87, 75, 3), (90, 124, 1), (46, 91, 2), (49, 92, 1),
-        (50, 92, 1), (66, 114, 1), (66, 150, 1), (80, 126, 3), (67, 160, 2), (75, 97, 2),
+        (50, 92, 1), (66, 114, 1), (66, 150, 1), (80, 126, 3), (67, 160, 2),
     }
     compare(expected, actual, "OpenKeep")
 

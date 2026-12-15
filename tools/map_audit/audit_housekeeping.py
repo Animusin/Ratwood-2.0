@@ -87,6 +87,9 @@ PLACED_OFFSETS = {
     (43, 113, 2): [(1, 2)], (68, 158, 2): [(-6, 7)], (55, 111, 3): [(5, 4)],
     (56, 111, 3): [(-6, 6)], (56, 110, 3): [(-5, -5)], (66, 161, 3): [(-6, 4)],
     (85, 74, 2): [(-5, 1)], (85, 74, 3): [(-6, 1)], (65, 116, 1): [(-7, 7), (-6, -6)],
+    (60, 97, 1): [(1, 4)], (76, 91, 1): [(-7, 4)], (73, 100, 2): [(-5, 4)],
+    (79, 95, 2): [(-6, 5)], (55, 95, 3): [(-4, 4)], (70, 106, 3): [(6, 4)],
+    (71, 91, 3): [(-1, 3)], (61, 104, 4): [(-2, 4)], (80, 102, 4): [(-5, 4)],
     (75, 118, 1): [(1, 3)], (72, 119, 4): [(-3, 3)], (91, 125, 1): [(-7, 5)],
     (70, 118, 1): [(-6, 3)], (72, 118, 1): [(-6, 3)], (79, 126, 3): [(-6, 3)],
     (56, 156, 3): [(-6, 3)], (90, 125, 3): [(-8, 0)],
@@ -103,6 +106,9 @@ OFFSET_TYPES = {ITEM + "paper", ITEM + "paper/scroll"} | {
 FITTINGS = {
     (48, 100, 1): {"clothing/suit/roguetown/shirt/tunic", "clothing/under/roguetown/tights"},
     (48, 101, 1): {"clothing/suit/roguetown/shirt/robe"},
+    (62, 100, 2): {"clothing/suit/roguetown/shirt/undershirt/puritan"},
+    (62, 101, 2): {"clothing/suit/roguetown/shirt/dress"},
+    (62, 102, 2): {"clothing/suit/roguetown/shirt/robe/mage", "clothing/head/roguetown/roguehood/mage"},
     (76, 119, 1): {"clothing/suit/roguetown/shirt/undershirt", "clothing/under/roguetown/tights",
                    "clothing/cloak/apron"},
 }

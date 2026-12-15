@@ -3318,7 +3318,8 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "chC" = (
-/obj/structure/roguemachine/vaultbank/bathhouse,
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/item/rogue/instrument/harp,
 /turf/open/floor/rogue/ruinedwood/spiral{
 	color = "#d9c9b0"
 	},
@@ -3799,7 +3800,9 @@
 /turf/closed/wall/mineral/rogue/wooddark/horizontal,
 /area/rogue/indoors)
 "cxs" = (
-/obj/structure/roguemachine/steward,
+/obj/structure/roguemachine/steward{
+	report_table_dir = 4
+	},
 /obj/structure/roguemachine/atm,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors)
@@ -5382,7 +5385,10 @@
 /obj/structure/table/wood{
 	icon_state = "tablewood_alt"
 	},
-/obj/item/natural/feather,
+/obj/item/natural/feather{
+	pixel_x = 6;
+	pixel_y = -6
+	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors)
 "dFI" = (
@@ -5970,9 +5976,8 @@
 /turf/open/water/sewer,
 /area/rogue/under/town/sewer)
 "dYW" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/rogue/instrument/harp,
 /obj/structure/fluff/walldeco/maidensigil,
+/obj/structure/roguemachine/vaultbank/bathhouse,
 /turf/open/floor/rogue/ruinedwood/spiral{
 	color = "#d9c9b0"
 	},
@@ -9518,8 +9523,20 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/magician)
 "gvw" = (
-/obj/structure/roguemachine/vaultbank/innkeeper,
 /obj/effect/decal/shadow_floor,
+/obj/item/reagent_containers/glass/bottle/rogue/beer/blackgoat{
+	pixel_x = -9;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hagwoodbitter{
+	pixel_x = 0;
+	pixel_y = 4
+	},
+/obj/structure/rack/rogue,
+/obj/item/reagent_containers/glass/bottle/rogue/beer{
+	pixel_x = 9;
+	pixel_y = 3
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "gvX" = (
@@ -15142,22 +15159,10 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/graveyard)
 "krT" = (
-/obj/item/reagent_containers/glass/bottle/rogue/beer/blackgoat{
-	pixel_x = -9;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/glass/bottle/rogue/beer/hagwoodbitter{
-	pixel_x = 0;
-	pixel_y = 4
-	},
-/obj/structure/rack/rogue,
 /obj/effect/decal/shadow_floor{
 	dir = 1
 	},
-/obj/item/reagent_containers/glass/bottle/rogue/beer{
-	pixel_x = 9;
-	pixel_y = 3
-	},
+/obj/structure/roguemachine/vaultbank/innkeeper,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "krX" = (

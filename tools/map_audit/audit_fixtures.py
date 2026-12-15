@@ -15,6 +15,14 @@ CHAIR = S + 'chair/wood'
 SHELF = S + 'rack/rogue/shelf'
 FENCE = S + 'fluff/railing/stonehedge'
 SIGN = S + 'fluff/'
+BANK_SITES = {
+    "steward": (52, 140, 3),
+    "vaultbank": (66, 150, 1),
+    "vaultbank/merchant": (60, 104, 3),
+    "vaultbank/church": (80, 126, 3),
+    "vaultbank/bathhouse": (78, 99, 1),
+    "vaultbank/innkeeper": (79, 104, 1),
+}
 MOUNT = {1:(0,-1), 2:(0,1), 4:(-1,0), 8:(1,0)}
 
 
@@ -25,7 +33,7 @@ def targets(x, y, z, offset):
 def audit(capture, output):
     walls, objects, fixtures = set(), {}, {}
     blocked, warded = set(), set()
-    machines = {S+'roguemachine/steward': (52,140,3), S+'roguemachine/vaultbank': (66,150,1)}
+    machines = {S+'roguemachine/'+kind: p for kind, p in BANK_SITES.items()}
     seen = []
     with capture.open('rb') as stream:
         for line in stream:
@@ -54,6 +62,8 @@ def audit(capture, output):
     records,errors,counts = [],[],Counter()
     if sorted(seen) != sorted((kind, p, 2) for kind,p in machines.items()):
         errors.append(('treasury', seen, 'expected one south-facing machine at each site'))
+    if not has((53,140,3), TABLE) or has((52,140,3), '/obj/item/paper/steward_report'):
+        errors.append(((53,140,3),'steward','missing writing table or paper covering terminal'))
     for x,y,z in machines.values():
         if (x,y-1,z) in blocked:
             errors.append(((x,y,z),'operator','blocked access from south'))

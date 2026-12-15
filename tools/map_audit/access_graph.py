@@ -258,6 +258,8 @@ class City:
             self.levers[p] = a.get("redstone_id")
         elif kind.startswith(WINCH):
             self.controls[p] = a.get("gid")
+            if a.get("density", True):
+                self.solid.add(p)
         elif kind.startswith(HATCH):
             if kind.startswith(HATCH + "/gatehatch"):
                 self.bridges.add(p)

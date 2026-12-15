@@ -4,7 +4,8 @@
 import argparse
 from pathlib import Path
 
-from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED, STEP, fits, offset
+from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED, RING, STEP, fits, offset
+from audit_fixtures import BANK_SITES
 from audit_smallforest import AuditFailure, require
 
 
@@ -103,7 +104,39 @@ def merchant_route(city):
         require(counter in seen, "No walking route between the merchant desk and the counter")
 
 
+def bank_routes(city):
+    """Check the operator tile from each actual job landmark with its own keys."""
+    for role, ring, machine in (
+        ("merchant", "merchant", "vaultbank/merchant"),
+        ("barkeeper", "innkeep", "vaultbank/innkeeper"),
+        ("nightman", "nightman", "vaultbank/bathhouse"),
+        ("priest", "priest", "vaultbank/church"),
+        ("steward", "steward", "steward"),
+    ):
+        kind = RING + "/" + ring
+        keys = city.defaults.key_ids({"type": kind, **city.defaults.get(kind)})
+        require(keys and city.starts[role], f"Missing keys or starts for {role}")
+        front = offset(BANK_SITES[machine], 2)
+        for start in city.starts[role]:
+            for reverse in (False, True):
+                seen = city.search(start, keys, reverse=reverse, water=0, climbing=False,
+                                   furniture=False, windows=False, crawling=False)
+                require(front in seen, f"No {role} route between {start} and {front}, reverse={reverse}")
+                if role != "steward":
+                    continue
+                vault = offset(BANK_SITES["vaultbank"], 2)
+                chest = (53, 136, 3)
+                require(vault not in seen, "Steward can walk to the crown bank without collecting the vault key")
+                require(offset(chest, 4) in seen and chest in city.boxes and fits(city.boxes[chest], keys)
+                        and city.boxes[chest].get("locked") and "vault" in city.keys[chest],
+                        f"Check locked vault key chest at {chest}")
+                with_key = city.search(offset(chest, 4), keys | {"vault"}, reverse=reverse, water=0,
+                                       climbing=False, furniture=False, windows=False, crawling=False)
+                require(vault in with_key, f"No route from the key chest to the crown bank, reverse={reverse}")
+
+
 def routes(city):
+    bank_routes(city)
     merchant_route(city)
     # The upper bound merges even non-returning paths. A key on an
     # unreachable return branch must not unlock an unguarded winch either.
@@ -174,9 +207,13 @@ def routes(city):
         for p in SALT_PASSAGES:
             require(p in seen, f"No escort path to {p} with dungeon key (reverse={reverse})")
     require(SALT_PASSAGES[0] not in city.search(ESCORT_HALL), f"Keyless route past {ESCORT_GATE}")
+    # Dense winches must be operated from the walkway immediately south.
+    for p, gate in (((66, 86, 3), "townin"), ((66, 134, 3), "lord")):
+        require(city.controls.get(p) == gate and p in city.solid and p not in city.denied[offset(p, 2)],
+                f"Check winch and operator access at {p}")
     for keys, goals in (
         (GUARD, [*SALT_PASSAGES, (55, 109, 1), *city.starts["dungeoneer"], *city.starts["prisonerr"]]),
-        ({"walls"}, [(60, 84, 1), (72, 84, 1), (66, 86, 3), (66, 134, 3)]),
+        ({"walls"}, [(60, 84, 1), (72, 84, 1), (66, 85, 3), (66, 133, 3)]),
         ({"physician"}, [(79, 120, 1), (67, 115, 1), *city.starts["apothecary"]]),
         ({"church", "graveyard", "keeper"}, [(73, 125, 2), *city.starts["druid"]]),
         ({"keeper", "keeper2", "church", "graveyard"}, [(87, 115, 3), (88, 116, 3), *city.starts["keeper"]]),

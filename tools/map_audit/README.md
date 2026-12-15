@@ -125,6 +125,19 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   It waits for the delayed container callbacks. Wait for `SURVEY complete`
   in the DreamDaemon log before stopping the test world. Start each
   capture in an empty directory.
+* `#include "tools\map_audit\hamlet_payroll_test.dm"` advances the
+  economy one day on ten test accounts. Run on both Hamlet and Rockhill
+  under the default configuration. Require `PAYROLL complete accounts=10
+  credited=245 expected=245 errors=0`. The Hamlet probe also removes the
+  writing table to test report output after the table is gone.
+* `#include "tools\map_audit\hamlet_treasury_test.dm"` walks a Steward
+  from spawn through the office and the vault and back, relocks doors,
+  returns the key and deposits the withdrawal. The four service tests
+  start on the south operator tile and use server handlers directly,
+  including an unrelated role denied withdrawal. Require `CASH returned
+  steps=184 locks=10`, four lines with `front=1` and `CASH complete errors=0`.
+  Use `audit_access.py` on the same map to check outbound and return
+  paths from the service starts with the corresponding keyrings.
 * `#include "tools\map_audit\hamlet_slots_test.dm"` tests both ready and
   latejoin limits from 0 to 100, a population drop and manual slot limits.
   Check the log for `SLOTS complete` with zero failures. Expect 19 scaled

@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
+from audit_fixtures import BANK_SITES
 from audit_smallforest import require
 from render_tgm import Tile, spawn_blockers
 
@@ -136,8 +137,8 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
                 elif atom.path.startswith("/obj/structure/roguemachine/"):
                     machine = atom.path.removeprefix("/obj/structure/roguemachine/")
                     machines[machine] += 1
-                    if machine in ("steward", "vaultbank"):
-                        expected = (52, 140, 3) if machine == "steward" else (66, 150, 1)
+                    if machine in BANK_SITES:
+                        expected = BANK_SITES[machine]
                         require(tiles is city and pos == expected, f"Misplaced {machine} at {pos}")
                         require(atom.variables.get("dir", "2") in ("2", "SOUTH"),
                                 f"{machine} must face south at {pos}")
@@ -157,7 +158,8 @@ def audit_economy(city: dict[tuple[int, int, int], Tile], forest: dict[tuple[int
     for region, capacity in ((names[grove], 5 + 3 + 3), (names[mountain], 3 + 3 + 2)):
         require(spawners[region, "generic"] >= capacity, f"Too few general quest sites in {region}")
         require(spawners[region, "defense"] >= 1, f"No dedicated blockade site in {region}")
-    require(machines["steward"] == machines["vaultbank"] == 1, "Expected one Nerve Master and one crown JAWBANK")
+    for machine in BANK_SITES:
+        require(machines[machine] == 1, f"Expected exactly one {machine}")
     # A diagonal click from the public side used to hit the locked swing
     # door at (58,99). The machine needs clear approaches on both sides.
     counter = {a.path for a in city[57, 100, 2].atoms}

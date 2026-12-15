@@ -12813,6 +12813,11 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/shop)
+"iJt" = (
+/obj/structure/flora/roguegrass/herb/random,
+/obj/structure/flora/roguegrass/herb/random,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors)
 "iJu" = (
 /obj/structure/mineral_door/wood/red{
 	lockid = "nightman"
@@ -60587,8 +60592,8 @@ brs
 brs
 brs
 chk
-gwl
 agY
+gwl
 agY
 gwl
 lnu
@@ -60974,8 +60979,8 @@ brs
 aHB
 aHB
 gwl
-agY
 dhx
+agY
 gwl
 agY
 agY
@@ -61364,7 +61369,7 @@ agY
 gwl
 agY
 gwl
-gwl
+agY
 gwl
 agY
 agY
@@ -61557,7 +61562,7 @@ aAr
 bPl
 bPl
 agY
-agY
+gwl
 agY
 agY
 gwl
@@ -61756,7 +61761,7 @@ gwl
 agY
 agY
 gwl
-agY
+gwl
 gwl
 dEd
 agY
@@ -61957,7 +61962,7 @@ agY
 agY
 gwl
 agY
-agY
+gwl
 gwl
 dEd
 gwl
@@ -62143,13 +62148,13 @@ gwl
 agY
 gwl
 agY
-gwl
+agY
 gwl
 gwl
 gwl
 gwl
 dEd
-agY
+gwl
 gwl
 dEd
 gwl
@@ -62340,12 +62345,12 @@ agY
 agY
 dwS
 agY
-gwl
-agY
-gwl
 agY
 agY
-gwl
+agY
+agY
+agY
+agY
 gwl
 hMh
 gwl
@@ -62534,7 +62539,7 @@ gwl
 gwl
 gwl
 agY
-agY
+gwl
 gwl
 agY
 aIx
@@ -62731,14 +62736,14 @@ gwl
 agY
 agY
 agY
-agY
-gwl
 gwl
 gwl
 agY
+agY
+gwl
 gwl
 agY
-agY
+bPl
 gwl
 gwl
 gwl
@@ -62928,7 +62933,7 @@ agY
 bPl
 bPl
 gwl
-bPl
+chk
 chk
 gwl
 gwl
@@ -63121,13 +63126,13 @@ gwl
 gwl
 agY
 agY
+bPl
 agY
-bPl
 chk
 chk
-bPl
-bPl
-bPl
+agY
+agY
+agY
 agY
 agY
 agY
@@ -63317,12 +63322,12 @@ chk
 gwl
 chk
 chk
-chk
+bPl
 aIx
-agY
+bPl
 gaZ
 aHB
-aAr
+aJp
 brs
 brs
 brs
@@ -66275,7 +66280,7 @@ agY
 aaj
 chk
 aAr
-aAr
+aJp
 fqr
 kXJ
 aaj
@@ -66469,7 +66474,7 @@ agY
 dhx
 bic
 agY
-aJp
+aAr
 aAr
 fqr
 aAr
@@ -71764,7 +71769,7 @@ gwl
 agY
 gwl
 gwl
-agY
+gwl
 chk
 agY
 gwl
@@ -72151,7 +72156,7 @@ brs
 gwl
 chk
 agY
-gwl
+agY
 agY
 chk
 gwl
@@ -72316,7 +72321,7 @@ aAr
 aAr
 chk
 agY
-aAr
+fqr
 ahd
 agY
 agY
@@ -72509,7 +72514,7 @@ nLa
 mVZ
 nLa
 eRt
-dhx
+agY
 aHB
 wYh
 ckC
@@ -72549,8 +72554,8 @@ brs
 aHB
 aHB
 agY
-gwl
 agY
+gwl
 lnu
 lnu
 lnu
@@ -76301,7 +76306,7 @@ bPl
 agY
 agY
 agY
-agY
+bPl
 bPl
 sqy
 chk
@@ -76497,7 +76502,7 @@ bPl
 agY
 chk
 bPl
-jIB
+iJt
 chk
 dZz
 dZz
@@ -76689,9 +76694,9 @@ bPl
 bPl
 chk
 bPl
+bPl
+bPl
 chk
-bPl
-bPl
 mfT
 dZz
 dZz
@@ -77079,7 +77084,7 @@ chk
 bPl
 bPl
 chk
-bPl
+agY
 chk
 dZz
 dZz
@@ -77466,7 +77471,7 @@ agY
 aHB
 eRg
 bOg
-agY
+bPl
 agY
 bPl
 aAr
@@ -77535,7 +77540,7 @@ chk
 aAr
 aHB
 aAr
-dhx
+agY
 fcf
 eRt
 nLa
@@ -77544,7 +77549,7 @@ nLa
 eRt
 chk
 chk
-dhx
+agY
 aAr
 agY
 chk
@@ -77667,7 +77672,7 @@ agY
 bPl
 bPl
 bPl
-bPl
+agY
 agY
 agY
 agY
@@ -77730,7 +77735,7 @@ aHB
 brs
 aAr
 agY
-agY
+dhx
 agY
 agY
 agY
@@ -77739,7 +77744,7 @@ agY
 agY
 agY
 chk
-aAr
+fqr
 aAr
 agY
 agY
@@ -77864,7 +77869,7 @@ fKJ
 mmv
 mmv
 fKJ
-agY
+bPl
 bPl
 agY
 agY

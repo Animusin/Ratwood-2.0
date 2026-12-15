@@ -165,6 +165,26 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   the runtime log. A valid book must still move to the starting floor.
   The same test schedules two character callbacks. One character is
   deleted before the timers fire. Require `CHOICE callbacks=1`.
+* `#include "tools\map_audit\hamlet_walk_test.dm"` uses a local copy of
+  `tmp/production/cases.json` in an isolated empty world. Generate the file
+  from the two UTF-8 work report exports, with map-local coordinates.
+  Run each command for a **separate** fresh server. The second command
+  also needs mapmerge2's bidict dependency and the Hamlet map before and
+  after the tree moves. The before file is from revision 501603cabe.
+
+  ```powershell
+  python tools/map_audit/export_hamlet_walks.py starts-current.csv work-current.csv tmp/production/cases.json
+  python tools/map_audit/export_hamlet_walks.py starts-current.csv work-current.csv tmp/production/cases.json --crossings before.dmm after.dmm
+  ```
+
+  For the first run require `WALK complete cases=64 errors=0`. One short
+  trip per job checks actual movement, stairs, ladders, adjacent targets,
+  supply containers and locking doors behind the actor. The prisoner
+  must stop at the first dungeon lock. Keys come from the role inventory
+  export. This checks travel independently of equipping, client timing
+  and skill checks. The second run probes only the affected stretches of
+  outdoor paths, in both directions. Expect 24 tiles across 47 routes
+  and `WALK complete cases=21 errors=0`. Review the runtime log in both.
 * `#include "tools\map_audit\hamlet_workshop_test.dm"` uses the real map
   supplies and consumes them. Run it in a fresh world separate from any
   capture. It checks milling, weaving, herb processing, vial purchases,

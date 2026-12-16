@@ -648,6 +648,97 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	sleep(16)
 	return !wall.is_open && follow_steps(list(EAST,SOUTH,SOUTH,EAST)) && actor.loc == start
 
+// Walk through each flap and leave it in its mapped state.
+/datum/controller/subsystem/hamlet_passage_test/proc/through_flap(direction)
+	var/obj/structure/roguetent/flap = locate() in get_step(actor,direction)
+	if(!flap || !actor.Adjacent(flap))
+		return FALSE
+	var/closed = flap.density
+	if(closed)
+		flap.attack_hand(actor)
+	if(flap.density || !follow_steps(list(direction,direction)))
+		return FALSE
+	if(closed)
+		flap.attack_hand(actor)
+	return flap.density == closed
+
+/datum/controller/subsystem/hamlet_passage_test/proc/sluice_gate(direction)
+	var/obj/structure/mineral_door/bars/gate = locate() in get_step(actor,direction)
+	if(!gate?.locked || !actor.Adjacent(gate))
+		return FALSE
+	var/obj/item/roguekey/garrison/wrong = new(actor)
+	var/obj/item/roguekey/walls/key = new(actor)
+	gate.trykeylock(wrong,actor)
+	if(!gate.locked)
+		return FALSE
+	gate.trykeylock(key,actor)
+	if(!pass_door(direction) || !pass_door(REVERSE_DIR(direction)))
+		return FALSE
+	gate.trykeylock(key,actor)
+	return gate.locked
+
+/datum/controller/subsystem/hamlet_passage_test/proc/sluices()
+	var/z = base_z
+	begin(locate(61,120,z))
+	if(!follow_steps(list(WEST,WEST,WEST,WEST)) || !pass_door(WEST))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST,WEST,WEST,WEST,WEST,WEST,WEST,NORTH,NORTH,NORTH)) || !sluice_gate(NORTH))
+		return FALSE
+	begin(locate(75,107,z))
+	if(!follow_steps(list(EAST,EAST)) || !pass_door(EAST))
+		return FALSE
+	for(var/i in 1 to 14)
+		if(!follow_steps(list(EAST)))
+			return FALSE
+	if(!sluice_gate(EAST))
+		return FALSE
+	begin(locate(58,105,z))
+	if(!through_flap(SOUTH) || !follow_steps(list(SOUTH,EAST,EAST)) || !through_flap(EAST) || actor.loc != locate(62,102,z))
+		return FALSE
+	begin(locate(67,111,z))
+	if(!follow_steps(list(SOUTH,SOUTH,SOUTH,WEST)) || !pass_door(WEST) || !follow_steps(list(WEST,NORTH)))
+		return FALSE
+	var/obj/item/paper/logbook = locate() in locate(62,109,z)
+	if(!logbook || !actor.Adjacent(logbook) || !follow_steps(list(SOUTH,EAST)) || !pass_door(EAST))
+		return FALSE
+	begin(locate(75,111,z))
+	if(!through_flap(EAST) || !follow_steps(list(SOUTH,EAST,EAST)) || actor.loc != locate(79,110,z))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST,NORTH)) || !through_flap(WEST))
+		return FALSE
+	begin(locate(75,104,z))
+	if(!through_flap(SOUTH) || !follow_steps(list(WEST,WEST,WEST,SOUTH,WEST,WEST,WEST)) || !through_flap(WEST))
+		return FALSE
+	return actor.loc == locate(67,101,z)
+
+// Both dining tables used to run into furniture at the end of the row.
+/datum/controller/subsystem/hamlet_passage_test/proc/dining_aisles()
+	var/z = base_z+1
+	var/obj/structure/mineral_door/door = locate() in locate(76,57,z)
+	var/obj/structure/table/bench = locate() in locate(77,59,z)
+	var/obj/structure/closet/crate/chest/cups = locate() in locate(77,56,z)
+	begin(locate(75,57,z))
+	if(!door?.locked || !bench || !cups || !actor.Adjacent(door))
+		return FALSE
+	var/obj/item/roguekey/garrison/key = new(actor)
+	door.trykeylock(key,actor)
+	if(!pass_door(EAST) || !follow_steps(list(NORTH)) || !actor.Adjacent(bench))
+		return FALSE
+	if(!follow_steps(list(EAST,SOUTH,SOUTH)) || !actor.Adjacent(cups))
+		return FALSE
+	if(!follow_steps(list(EAST,WEST,NORTH,WEST)) || !pass_door(WEST))
+		return FALSE
+	door.trykeylock(key,actor)
+	if(!door.locked || actor.loc != locate(75,57,z))
+		return FALSE
+	z = base_z+7
+	var/turf/start = locate(33,83,z)
+	var/obj/structure/rack/rogue/rack = locate() in locate(29,86,z)
+	begin(start)
+	if(!rack || !follow_steps(list(NORTH,NORTH)) || actor.loc != locate(33,85,z))
+		return FALSE
+	return follow_steps(list(SOUTH,SOUTH)) && actor.loc == start
+
 // The reader stays at the west window while a second person walks the
 // north turn both ways. Test the exposed edge before leaving them there.
 /datum/controller/subsystem/hamlet_passage_test/proc/choir()
@@ -775,6 +866,14 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!sluices())
+			fail("sluices [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE sluices grates=2 shelters=4")
+		if(!dining_aisles())
+			fail("dining aisles [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE dining garrison=1 den=1")
 		if(!choir())
 			fail("choir [actor?.x],[actor?.y],[actor?.z]")
 		else

@@ -199,6 +199,9 @@ def check_reference(actual, source):
     expected["oriented railing"].update({(71, 119, 3, 1), (71, 122, 3, 2)})
     expected["table"].add((71, 120, 3))
     expected["chair"].add((71, 121, 3))
+    # Retain the garrison worktable by the window, clear of the south stools.
+    expected["table"].remove((78, 56, 2))
+    expected["table"].add((77, 59, 2))
     # The bedside drawer used to be the only way around the chair back in room II.
     expected["bed"].remove((80, 102, 3))
     expected["bed"].add((78, 102, 3))

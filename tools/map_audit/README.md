@@ -131,6 +131,14 @@ onto the west gallery chair tile, tries a step east over the railing
 and picks up the book. With that tile still occupied, a second actor
 walks from the south ladder to the east ladder and back via the north turn.
 
+Expect `PASSAGE sluices grates=2 shelters=4`. At each outer grate
+the actor tries a garrison key, unlocks with a walls key, steps through
+both ways and relocks. Separate walks cover the two interior gates and
+four shelters. The route starts on the west walkway beside the drain.
+`PASSAGE dining garrison=1 den=1` checks the kitchen door with a
+garrison key, both sides of the work area and the two steps between
+the stool rows in the forest den in each direction.
+
 Check the Heart Beast separately with
 `PASSAGE sanctum shutters=3 rack=1 returned=1`. From the landing the
 walker tries both Keeper keys, reaches the linked stone rack, opens all

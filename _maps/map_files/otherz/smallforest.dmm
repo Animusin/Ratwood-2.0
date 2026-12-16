@@ -2958,6 +2958,11 @@
 /obj/structure/flora/rogueshroom/unhappy/fat,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/cave)
+"AW" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/obj/structure/rack/rogue,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/oldgoblincamp)
 "AX" = (
 /obj/structure/chair/smallbench{
 	dir = 1
@@ -9582,7 +9587,7 @@ sM
 Ur
 bX
 Th
-JU
+AW
 yc
 yc
 yc
@@ -10104,7 +10109,7 @@ bX
 Th
 pn
 uL
-oH
+yc
 yc
 uD
 pn

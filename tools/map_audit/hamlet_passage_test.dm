@@ -895,12 +895,114 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			return FALSE
 	return TRUE
 
+// Church keys from the surface gate to the winding sheets and wash room.
+// Stay off the graves, beds and tables, then carry a sheet back outside.
+/datum/controller/subsystem/hamlet_passage_test/proc/crypt_round()
+	var/turf/start = locate(78,67,base_z+1)
+	var/obj/item/burial_shroud/sheet = locate() in locate(82,73,base_z)
+	var/obj/structure/table/optable/slab = locate() in locate(90,73,base_z)
+	var/obj/structure/bed/bunk = locate() in locate(86,69,base_z)
+	if(!sheet || !slab || !bunk)
+		return FALSE
+	begin(start)
+	var/obj/item/storage/keyring/churchie/ring = new(actor)
+	var/list/descent = list(NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,EAST,EAST,SOUTH,SOUTH,SOUTH)
+	if(!pass_door(NORTH) || !follow_steps(descent) || !study_door(ring,SOUTH,SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH,SOUTH,SOUTH,EAST,EAST,EAST)) || !pass_door(EAST))
+		return FALSE
+	if(!follow_steps(list(EAST)) || !actor.Adjacent(bunk) || !follow_steps(list(WEST)) || !pass_door(WEST))
+		return FALSE
+	if(!follow_steps(list(NORTH)) || !pass_door(NORTH) || !follow_steps(list(NORTH,NORTH)) || !actor.Adjacent(sheet))
+		return FALSE
+	sheet.attack_hand(actor)
+	if(!actor.is_holding(sheet) || !follow_steps(list(NORTH,NORTH,NORTH,EAST,EAST,EAST,SOUTH)) || !pass_door(SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,EAST,EAST,EAST,EAST)) || !actor.Adjacent(slab))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST,WEST,WEST,NORTH)) || !pass_door(NORTH))
+		return FALSE
+	if(!follow_steps(list(NORTH,WEST,WEST,WEST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH)) || !pass_door(SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,WEST,WEST,WEST,NORTH,NORTH,NORTH,NORTH)) || !study_door(ring,NORTH,NORTH))
+		return FALSE
+	for(var/i = length(descent), i > 0, i--)
+		if(!follow_steps(list(REVERSE_DIR(descent[i]))))
+			return FALSE
+	return pass_door(SOUTH) && actor.loc == start && actor.is_holding(sheet)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/veteran_rooms()
+	var/z = base_z+2
+	var/turf/start = locate(79,60,z)
+	var/obj/structure/bed/bunk = locate() in locate(77,61,z)
+	var/obj/structure/rack/supplies = locate() in locate(75,61,z)
+	var/obj/structure/closet/crate/roguecloset/wardrobe = locate() in locate(77,58,z)
+	var/obj/item/paper/scroll/bill = locate() in locate(77,57,z)
+	if(!bunk || !supplies || !wardrobe || !bill || !(locate(/obj/structure/table) in bill.loc))
+		return FALSE
+	begin(start)
+	var/obj/item/storage/keyring/guardcastle/ring = new(actor)
+	if(!study_door(ring,WEST,WEST) || !actor.Adjacent(bunk) || !follow_steps(list(WEST,WEST)) || !actor.Adjacent(supplies))
+		return FALSE
+	if(!follow_steps(list(EAST,EAST)) || !study_door(ring,EAST,EAST) || !follow_steps(list(EAST,EAST)))
+		return FALSE
+	if(!study_door(ring,SOUTH,SOUTH) || !follow_steps(list(WEST,WEST,WEST)) || !actor.Adjacent(wardrobe))
+		return FALSE
+	if(!follow_steps(list(SOUTH)) || !actor.Adjacent(bill))
+		return FALSE
+	bill.attack_hand(actor)
+	if(!actor.is_holding(bill) || !follow_steps(list(NORTH,EAST,EAST,EAST)) || !study_door(ring,NORTH,NORTH))
+		return FALSE
+	return follow_steps(list(WEST,WEST)) && actor.loc == start && actor.is_holding(bill)
+
+// Enter from the street. Every container must have a walkable square
+// directly in front of it. A diagonal reach past the keg is insufficient.
+/datum/controller/subsystem/hamlet_passage_test/proc/yard_store()
+	var/turf/start = locate(79,53,base_z+1)
+	begin(start)
+	if(!follow_steps(list(NORTH,EAST,EAST,NORTH,NORTH,WEST,WEST,WEST)))
+		return FALSE
+	for(var/y in 56 to 59)
+		var/obj/structure/closet/crate/chest/box = locate() in locate(77,y,base_z)
+		if(!box || get_step(actor,WEST) != box.loc || !actor.Adjacent(box) || !follow_steps(list(NORTH)))
+			return FALSE
+	if(!follow_steps(list(WEST)))
+		return FALSE
+	for(var/x in 77 to 81)
+		var/obj/structure/rack/rogue/shelf/shelf = locate() in locate(x,61,base_z)
+		if(!shelf || get_step(actor,NORTH) != shelf.loc || !actor.Adjacent(shelf))
+			return FALSE
+		if(x < 81 && !follow_steps(list(EAST)))
+			return FALSE
+	var/obj/item/reagent_containers/glass/cup/wooden/cup = locate() in locate(81,61,base_z)
+	var/obj/structure/fermentation_keg/cask = locate() in locate(81,58,base_z)
+	if(!cup || !cask || !actor.Adjacent(cup))
+		return FALSE
+	cup.attack_hand(actor)
+	if(!actor.is_holding(cup) || !follow_steps(list(SOUTH)) || !actor.Adjacent(cask))
+		return FALSE
+	if(!follow_steps(list(WEST,SOUTH,SOUTH,SOUTH,EAST,SOUTH,SOUTH,WEST,WEST,SOUTH)))
+		return FALSE
+	return actor.loc == start && actor.is_holding(cup)
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
 		if(!sluices())
 			fail("sluices [actor?.x],[actor?.y],[actor?.z]")
 		else
 			log_world("PASSAGE sluices grates=2 shelters=4")
+		if(!crypt_round())
+			fail("crypt round [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE crypt churchie=1 sheet=1 returned=1")
+		if(!veteran_rooms())
+			fail("veteran rooms [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE veteran doors=2 bill=1 returned=1")
+		if(!yard_store())
+			fail("yard store [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE yard store crates=4 shelves=5 cup=1 returned=1")
 		if(!dining_aisles())
 			fail("dining aisles [actor?.x],[actor?.y],[actor?.z]")
 		else

@@ -139,6 +139,16 @@ four shelters. The route starts on the west walkway beside the drain.
 garrison key, both sides of the work area and the two steps between
 the stool rows in the forest den in each direction.
 
+Expect `PASSAGE crypt churchie=1 sheet=1 returned=1`. The walk starts outside
+the cemetery gate, uses the church key ring on the lower grille, visits the
+bunks and takes a winding sheet to the wash room and back to the street.
+For `PASSAGE veteran doors=2 bill=1 returned=1` the guardcastle ring must
+open and relock both doors in both directions. The actor returns to the
+landing carrying the watch bill. For `PASSAGE yard store crates=4 shelves=5 cup=1 returned=1`
+the actor walks down from the street, approaches each crate from the east
+and each shelf from the south, picks up the cup, visits the keg and goes
+back upstairs with the cup.
+
 Expect `PASSAGE shelf aisles=4`. For the wine cellar, bathhouse,
 warden's kitchen and washroom, check the shelf and item offsets against
 the supporting wall. Walk in, take an item and walk out. The village key

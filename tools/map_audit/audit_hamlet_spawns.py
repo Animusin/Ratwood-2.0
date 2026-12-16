@@ -233,6 +233,15 @@ def compare(pre, post, out):
         for action, point in (("missing", old), ("new", new)):
             moves[action]["smallforest.dmm", *point, 1, "npc",
                           "/mob/living/carbon/human/species/" + species, "{}"] += 1
+    # Keep both reserve pairs off the escort route, one of each per locked cell.
+    for role, old, new in (
+        ("prisonerb", (54, 154), (52, 154)),
+        ("prisonerb", (56, 154), (56, 156)),
+        ("hostage", (54, 153), (50, 153)),
+        ("hostage", (55, 152), (57, 158)),
+    ):
+        for action, point in (("missing", old), ("new", new)):
+            moves[action]["roguehamlet.dmm", *point, 1, "start", START + role, "{}"] += 1
     # Permanent encounters are pinned to individual tiles in each source map.
     encounters = Counter(
         ("smallforest.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
@@ -266,7 +275,7 @@ def compare(pre, post, out):
                 failures.append(f"Review {action} spawn or route {row}")
     for action, remaining in moves.items():
         if +remaining:
-            failures.append(f"Expected forest threshold changes ({action}): {+remaining}")
+            failures.append(f"Expected spawn moves ({action}): {+remaining}")
     output(out / "changes.csv", ["change", *fields], deltas)
     return failures
 

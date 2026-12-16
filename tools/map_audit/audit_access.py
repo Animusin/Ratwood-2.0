@@ -205,9 +205,17 @@ def routes(city):
     for role in ("courtagent", "dt/courtslave"):
         require(city.starts[role] and all(p in leave and p in enter for p in city.starts[role]),
                 f"No return path via audience door for {role}")
-    for p in city.starts["prisonerr"]:
+    # Reaching the jailer is already an escape, even if the outer jail stays locked.
+    cells = city.starts["prisonerr"]
+    captives = {p for role in ("prisonerr", "prisonerb", "hostage") for p in city.starts[role]}
+    require(len(cells) == 2 and len(captives) == 6, "Expected six distinct captive starts")
+    for start in cells:
+        inside = city.search(start)
+        for role in ("prisonerr", "prisonerb", "hostage"):
+            require(len(set(city.starts[role]) & inside.keys()) == 1, f"Check {role} in cell at {start}")
+    for p in captives:
         escaped = city.search(p)
-        require(MARKET not in escaped, f"Prisoner can walk out at {p}")
+        require(MARKET not in escaped and ESCORT_HALL not in escaped, f"Unsecured cell at {p}")
         for q, ids in city.keys.items():
             require(not (ids & GUARD and city.approach(q, escaped)), f"Prisoner in reach of keys at {q}")
     # A guard escorting a prisoner needs a dry walking route entirely on the cell level.
@@ -215,7 +223,7 @@ def routes(city):
     require(escort in city.starts["dungeoneer"], f"Missing dungeoneer start at {escort}")
     for reverse in (False, True):
         seen = city.search(escort, {"dungeon"}, reverse=reverse, allowed_z={1}, furniture=False, **ordinary)
-        for p in SALT_PASSAGES:
+        for p in (*SALT_PASSAGES, *captives):
             require(p in seen, f"No escort path to {p} with dungeon key (reverse={reverse})")
     require(SALT_PASSAGES[0] not in city.search(ESCORT_HALL), f"Keyless route past {ESCORT_GATE}")
     # Dense winches must be operated from the walkway immediately south.
@@ -348,9 +356,10 @@ def jump_checks(city):
     seen = city.search(MARKET, FREE_KEYS, gates=True, jumps=2, skill=2, jump_from_hang=True)
     for p in targets:
         require(not city.approach(p, seen), f"Early jump from a hang at {p}")
-    for p in city.starts["prisonerr"]:
-        escaped = city.search(p, jumps=2)
-        require(MARKET not in escaped, f"Prisoner can jump out at {p}")
+    for role in ("prisonerr", "prisonerb", "hostage"):
+        for p in city.starts[role]:
+            escaped = city.search(p, jumps=2, skill=3, jump_from_hang=True)
+            require(MARKET not in escaped and ESCORT_HALL not in escaped, f"Open cell at {p}")
     print(f"  jump_routes={sum(map(len, city.jump_edges().values()))}")
 
 

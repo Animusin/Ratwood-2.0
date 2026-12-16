@@ -12107,6 +12107,13 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roguehamlet)
+"hEN" = (
+/obj/structure/fluff/walldeco/painting/seraphina{
+	pixel_y = 32
+	},
+/obj/effect/landmark/start/hostage,
+/turf/open/floor/rogue/carpet/lord/center,
+/area/rogue/indoors/town/cell)
 "hEY" = (
 /obj/structure/table/wood/large_table{
 	dir = 6
@@ -12181,12 +12188,6 @@
 	},
 /turf/open/floor/rogue/church,
 /area/rogue/under/town/basement)
-"hGk" = (
-/obj/structure/fluff/walldeco/painting/seraphina{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/carpet/lord/center,
-/area/rogue/indoors/town/cell)
 "hGt" = (
 /obj/structure/fluff/walldeco/psybanner{
 	pixel_y = 32
@@ -17646,6 +17647,13 @@
 /obj/machinery/light/rogue/oven/south,
 /turf/open/floor/rogue/tile/checkeralt,
 /area/rogue/indoors)
+"kXs" = (
+/obj/structure/fluff/walldeco/painting/queen{
+	pixel_x = -32
+	},
+/obj/effect/landmark/start/hostage,
+/turf/open/floor/rogue/carpet/lord/center,
+/area/rogue/indoors/town/cell)
 "kXG" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/twig{
@@ -24594,12 +24602,6 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/magician)
-"pub" = (
-/obj/structure/fluff/walldeco/painting/queen{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/carpet/lord/center,
-/area/rogue/indoors/town/cell)
 "pug" = (
 /obj/structure/mannequin/male/female,
 /obj/item/clothing/suit/roguetown/shirt/dress,
@@ -25905,12 +25907,6 @@
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/church)
-"qme" = (
-/obj/structure/fluff/walldeco/chains{
-	icon_state = "chains3"
-	},
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/indoors/town/cell)
 "qmi" = (
 /obj/structure/chair/wood/rogue/fancy{
 	dir = 1
@@ -28033,11 +28029,6 @@
 /obj/structure/fermentation_keg/random/beer,
 /turf/open/floor/rogue/church,
 /area/rogue/under)
-"rOa" = (
-/obj/machinery/light/rogue/torchholder/r,
-/obj/effect/landmark/start/hostage,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/town/cell)
 "rOc" = (
 /obj/structure/table/fine,
 /turf/open/floor/rogue/ruinedwood,
@@ -29570,10 +29561,6 @@
 	smooth = 0
 	},
 /area/rogue/indoors/town/warden)
-"sKU" = (
-/obj/effect/landmark/start/prisonerb,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/town/cell)
 "sLa" = (
 /obj/structure/fluff/walldeco/vinez/offset{
 	dir = 1;
@@ -30652,6 +30639,13 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
+"tuX" = (
+/obj/structure/fluff/walldeco/chains{
+	icon_state = "chains3"
+	},
+/obj/effect/landmark/start/prisonerb,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/indoors/town/cell)
 "tuZ" = (
 /obj/effect/decal/cobbleedge{
 	dir = 1;
@@ -30669,6 +30663,11 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains)
+"tvd" = (
+/obj/structure/fluff/walldeco/chains,
+/obj/effect/landmark/start/prisonerb,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/cell)
 "tvn" = (
 /obj/structure/closet/crate/chest/neu,
 /obj/item/rogueweapon/hammer/iron,
@@ -31834,10 +31833,6 @@
 /obj/structure/flora/roguegrass/maneater,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roguehamlet)
-"ujZ" = (
-/obj/structure/fluff/walldeco/chains,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/cell)
 "ukb" = (
 /obj/structure/chair/stool/rogue,
 /obj/item/natural/bundle/fibers,
@@ -34657,10 +34652,6 @@
 /obj/machinery/light/rogue/hearth,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/shelter/rtfield)
-"wbT" = (
-/obj/effect/landmark/start/hostage,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/town/cell)
 "wbV" = (
 /obj/effect/decal/carpet/kover_black{
 	pixel_x = 16;
@@ -47371,7 +47362,7 @@ hcr
 nji
 ced
 bFU
-pub
+kXs
 sKf
 rkb
 mbn
@@ -47758,7 +47749,7 @@ ced
 ced
 kSe
 ced
-ujZ
+tvd
 mMW
 iMU
 kNn
@@ -48146,8 +48137,8 @@ ced
 hVw
 oJF
 fyo
-sKU
-wbT
+bWp
+fgs
 sDi
 hIo
 bWp
@@ -48342,7 +48333,7 @@ ced
 ced
 jWI
 bWp
-rOa
+lJN
 uev
 fgs
 wIg
@@ -48532,9 +48523,9 @@ xfY
 ced
 xQA
 jVj
-qme
+tuX
 tCo
-sKU
+bWp
 bWp
 ced
 ced
@@ -48724,7 +48715,7 @@ mwm
 teg
 xfY
 ced
-hGk
+hEN
 fkF
 gQZ
 tCo

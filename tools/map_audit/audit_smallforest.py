@@ -252,7 +252,9 @@ def audit_rewards(tiles):
         at((x, 109), "/obj/structure/table/finestone")
         at((x, 109), "/obj/structure/bell_common/hamlet/" + bell)
     for x, net in ((16, "cryptdungeon4"), (20, "cryptdungeon3")):
-        require((x + 1, 96) in walkable and (x - 1, 96) in walkable, f"Blocked crypt gate at {x}")
+        for y in (96, 97):
+            require(all((side, y) in walkable for side in (x - 1, x + 1)),
+                    f"Blocked crypt gate at {x},{y}")
         for pos, part in (((x, 96), "bars/passage"), ((x, 97), "bars/passage"), ((x - 1, 95), "lever"), ((x + 1, 95), "lever")):
             control = at(pos, "/obj/structure/" + part)
             require(control.variables.get("redstone_id", "").strip('"') == net, f"Broken {net} at {pos}")

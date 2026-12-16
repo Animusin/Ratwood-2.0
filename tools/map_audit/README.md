@@ -733,6 +733,16 @@ forest entrance with the same scroll. Repeat in a second world with both
 files present to observe pursuit. Check the last position and contacts
 in `GROVE church ai=1` even if the visitor fails to return.
 
+Add `tmp/production/church-party` alongside `church-run` to replace the
+solo visitor with five walkers. They descend in single file and split
+into two rows at the first grille. The last person through closes each
+gate. Four wait at the east exit while one walks to the cells and nave.
+On the way back they pass the recessed chest via the shallow water.
+With idle AI require four `closed behind five` lines, five distinct
+`member` lines with `returned=1`, one `carried=1` and `success=1` on
+`GROVE complete church party=5 ai=0`. Add `forest-rewards` to observe
+the group with active AI. The walkers do not fight or change course.
+
 To check first contact separately, include only
 `#include "tools\map_audit\hamlet_scout_test.dm"` in a disposable Hamlet
 DME. Use two empty offline worlds. Leave `tmp/production/cave-approach`

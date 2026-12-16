@@ -710,6 +710,15 @@ scroll beside the stream, the other passes the green lamp and sign. They
 swap routes and return. Require `GROVE wash crossed=1 returned=1` and
 `GROVE complete wash errors=0`. These walks run without combat.
 
+Create `tmp/production/marsh-road` in a fresh test world for a continuous
+walk from the south ford to the observatory. Leave other route flags absent.
+The traveller passes the shrine sign and crosses three swamp tiles on the
+61-step approach. The observatory check visits both stairs, tests the seal
+and takes the bronze moon. The same traveller must bring it back to the ford.
+Require `GROVE marsh ai=0` with `success=1` and `GROVE complete marsh ai=0`.
+Add `forest-rewards` on a separate load to observe interruptions with active
+AI. Check position, contacts and the result separately from the idle walk.
+
 For one continuous church trip, create `tmp/production/church-run` in a
 fresh test world. Leave `forest-rewards` absent for the idle walk. Require
 `GROVE church ai=0` with `carried=1 returned=1` and `success=1`. The visitor

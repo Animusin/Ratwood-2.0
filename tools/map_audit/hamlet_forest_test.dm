@@ -17,6 +17,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(fexists("tmp/production/wash-road"))
 		addtimer(CALLBACK(src, PROC_REF(wash_road)), 4 SECONDS)
 		return SS_INIT_SUCCESS
+	var/marsh = fexists("tmp/production/marsh-road")
+	if(marsh && !fexists("tmp/production/forest-rewards"))
+		addtimer(CALLBACK(src, PROC_REF(marsh_road)), 7 SECONDS)
+		return SS_INIT_SUCCESS
 	var/church = fexists("tmp/production/church-run")
 	if(church && !fexists("tmp/production/forest-rewards"))
 		addtimer(CALLBACK(src, PROC_REF(church_run)), 7 SECONDS)
@@ -32,7 +36,9 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		SSai_behaviors.runlevels |= RUNLEVEL_LOBBY
 		SSmovement.runlevels |= RUNLEVEL_LOBBY
 		SSiconupdates.runlevels |= RUNLEVEL_LOBBY
-		if(church)
+		if(marsh)
+			addtimer(CALLBACK(src, PROC_REF(marsh_road)), 7 SECONDS)
+		else if(church)
 			addtimer(CALLBACK(src, PROC_REF(church_run)), 7 SECONDS)
 		else if(expedition)
 			addtimer(CALLBACK(src, PROC_REF(try_rewards)), 7 SECONDS)
@@ -530,6 +536,33 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(!walk_path(traveller,list(SOUTH,SOUTH)) || !walk_path(traveller,south,TRUE))
 		return FALSE
 	return walk_path(reader,bank_steps("WNNNNWN")) && walk_path(reader,north)
+
+// Keep the same traveller and the original reward from the ford to the vault and back.
+/datum/controller/subsystem/hamlet_forest_test/proc/marsh_road()
+	var/turf/start = locate(29,46,SSmapping.station_start+8)
+	var/obj/structure/closet/crate/C = locate() in locate(78,15,start.z-1)
+	var/obj/item/clothing/neck/roguetown/psicross/noc/bronze/moon = locate() in C
+	if(!C || !moon || moon.loc != C)
+		CRASH("Expected the bronze moon in the observatory")
+	var/mob/living/carbon/human/consistent/H = new(start)
+	H.mind_initialize()
+	H.used_hand = 1
+	H.cmode = FALSE
+	if(expedition)
+		H.enable_client_mobs_in_contents()
+	var/list/bank = bank_steps("SSSSWSSSSSSSSSSSS")
+	var/list/crossing = bank_steps("ESEESEEESSEEEEEEEESSSSSSESSSSSEEEEEESEEESSEE")
+	var/obj/structure/fluff/customsign/wrote/marker = locate() in locate(27,30,start.z)
+	var/shrine = walk_path(H,bank) && marker?.wrotesign && H.Adjacent(marker)
+	var/arrived = shrine && walk_path(H,crossing) && H.loc == locate(54,12,start.z)
+	var/recovered = arrived && observatory(H) && moon.loc == H && !C.opened
+	var/returned = recovered && walk_path(H,crossing,TRUE) && walk_path(H,bank,TRUE) && H.loc == start
+	var/success = returned && H.stat == CONSCIOUS && moon.loc == H
+	log_world("GROVE marsh ai=[expedition] shrine=[!!shrine] arrived=[!!arrived] recovered=[!!recovered] returned=[!!returned] awake=[length(awake)] contacts=[length(pursuit)] hp=[H.health] at=[H.x],[H.y],[H.z] success=[!!success]")
+	if(expedition)
+		H.clear_important_client_contents()
+	qdel(H)
+	log_world("GROVE complete marsh ai=[expedition]")
 
 // The surface entrance, grilles, steward and nave must work in one life.
 // Keep the field observation separate from the reproducible idle walk.

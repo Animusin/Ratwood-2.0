@@ -141,6 +141,10 @@
 /obj/structure/flora/roguegrass/thorn_bush,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods)
+"bk" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "bn" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -638,6 +642,10 @@
 	dir = 1
 	},
 /turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
+"fl" = (
+/obj/structure/flora/roguegrass/water/reeds,
+/turf/open/water/swamp,
 /area/rogue/outdoors/woods)
 "fn" = (
 /obj/effect/decal/cleanable/blood/old,
@@ -1640,6 +1648,12 @@
 /obj/structure/flora/hotspring_rocks/small/three,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods)
+"oc" = (
+/obj/structure/fluff/customsign/wrote{
+	wrotesign = "For the girl who kept the night watch. Her father still leaves a light in the tower. Follow the bank east to the blue flame, then wade south between the trees."
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/woods)
 "og" = (
 /obj/structure/flora/hotspring_rocks/small/two,
 /turf/open/floor/rogue/cobble/mossy,
@@ -1866,6 +1880,14 @@
 /obj/structure/fluff/statue/gargoyle/moss/candles,
 /turf/open/water/swamp,
 /area/rogue/under/dungeon/sunkenchurch)
+"qj" = (
+/obj/structure/flora/hotspring_rocks/small/four,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
+"qm" = (
+/obj/structure/fluff/statue/noc,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/outdoors/woods)
 "qo" = (
 /obj/structure/fluff/statue/knight/interior,
 /turf/open/floor/rogue/cobble/mossy,
@@ -5095,6 +5117,10 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/woodturned,
 /area/rogue/under/dungeon/sunkenchurch)
+"RO" = (
+/obj/machinery/light/rogue/firebowl/standing/blue,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "RQ" = (
 /obj/structure/fluff/statue/gargoyle/candles,
 /turf/open/floor/rogue/ruinedwood{
@@ -5881,6 +5907,10 @@
 /obj/structure/fluff/statue/pillar,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave/dungeon1)
+"YB" = (
+/obj/machinery/light/rogue/firebowl/standing/blue,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "YC" = (
 /obj/item/fishingcage,
 /turf/open/floor/rogue/naturalstone,
@@ -25797,10 +25827,10 @@ sN
 Jc
 Bm
 sN
-Jc
-Jc
+Rr
+vi
 sN
-Jc
+bk
 sN
 Jc
 Bm
@@ -25927,8 +25957,8 @@ sN
 sN
 Lg
 Lg
-sN
-sN
+SZ
+RO
 Bm
 sN
 sN
@@ -26051,15 +26081,15 @@ xh
 sN
 Lg
 Jc
-Jc
-Jc
+SZ
+jH
 Lg
-sN
-sN
-sN
-sN
-sN
-sN
+qj
+os
+vi
+al
+qm
+iW
 Lg
 sN
 Jc
@@ -26181,17 +26211,17 @@ Df
 af
 SZ
 jH
-Jc
-Jc
-Jc
-Jc
-Jc
-Jc
+ub
+ub
+ub
+ub
+iW
 al
 al
-sN
-sN
-Jc
+iW
+Pv
+oc
+jH
 sN
 at
 at
@@ -26317,13 +26347,13 @@ ub
 al
 al
 al
+iW
 al
 al
 al
 al
-sN
-sN
-at
+uq
+fl
 Jc
 Jc
 at
@@ -26450,7 +26480,7 @@ MO
 UU
 al
 al
-al
+iW
 al
 al
 al
@@ -26581,11 +26611,11 @@ MO
 MO
 UU
 al
+iW
 al
+SZ
 Jc
-Jc
-Jc
-at
+fl
 at
 sN
 at
@@ -26712,9 +26742,9 @@ UU
 MO
 UU
 ub
-ub
-Jc
-at
+iW
+iW
+fl
 at
 aH
 at
@@ -26843,10 +26873,10 @@ UU
 MO
 UU
 ub
-Jc
+ab
 at
 ub
-at
+fl
 at
 at
 at
@@ -26972,10 +27002,10 @@ UU
 MO
 UU
 UU
-ub
-Jc
+ab
+iW
 at
-at
+fl
 at
 at
 at
@@ -27102,9 +27132,9 @@ UU
 UU
 UU
 UU
-ub
-ub
-at
+xO
+xO
+xO
 Jc
 Jc
 aA
@@ -27233,9 +27263,9 @@ UU
 MO
 MO
 UU
-at
-ub
-Jc
+xO
+xO
+os
 Jc
 Jc
 at
@@ -27363,8 +27393,8 @@ MO
 UU
 UU
 UU
-ub
-ub
+ab
+ab
 aA
 ub
 at
@@ -27494,8 +27524,8 @@ UU
 UU
 UU
 ub
-ub
-Jc
+iW
+Rr
 at
 at
 Jc
@@ -27624,11 +27654,11 @@ UU
 UU
 To
 UU
-ub
-at
+xO
+fl
 ub
 aA
-Jc
+bk
 at
 at
 Jc
@@ -27754,7 +27784,7 @@ UU
 UU
 UU
 UU
-at
+xO
 at
 Jc
 aA
@@ -27884,9 +27914,9 @@ UU
 UU
 UU
 UU
-ub
-Jc
-at
+ab
+vi
+fl
 aA
 at
 aq
@@ -28014,9 +28044,9 @@ UU
 UU
 UU
 UU
-ub
-at
-Jc
+iW
+fl
+lO
 aA
 aA
 aq
@@ -28144,17 +28174,17 @@ To
 UU
 To
 UU
-ub
+xO
+xO
+xO
 at
-Jc
 at
-at
-ub
-ub
-aA
+iW
+ab
+fl
 aq
-Jc
-Jc
+xx
+ab
 ub
 aA
 Jc
@@ -28274,18 +28304,18 @@ UU
 UU
 UU
 To
-al
+YB
 at
-aA
+vi
 aq
 aq
-ub
-ub
+ab
+iW
 at
-ub
-ub
-Jc
-ub
+ab
+ab
+iW
+iW
 aA
 aA
 sN
@@ -28405,18 +28435,18 @@ UU
 UU
 al
 al
-at
+fl
 aA
 at
 aA
 ub
 at
-at
-Jc
-aA
-Jc
-ub
-at
+fl
+NU
+jH
+vR
+xO
+aq
 sN
 sN
 Jc
@@ -28545,8 +28575,8 @@ Jc
 aA
 Jc
 aq
-aq
-at
+xO
+fl
 at
 at
 at
@@ -28674,8 +28704,8 @@ ub
 ub
 at
 at
-at
 aq
+xO
 at
 ub
 Jc
@@ -28804,9 +28834,9 @@ aA
 aA
 at
 Jc
-Jc
-ub
-Jc
+Rr
+xO
+oa
 aA
 aA
 aA
@@ -28935,9 +28965,9 @@ Jc
 aA
 aA
 aA
+xO
 at
-at
-at
+fl
 at
 aA
 at
@@ -29060,14 +29090,14 @@ Jc
 aq
 at
 Jc
-Jc
+bk
 aq
 aq
-Jc
-Jc
-ub
-ub
-ub
+SZ
+vi
+xO
+iW
+iW
 aA
 aA
 Jc
@@ -29196,8 +29226,8 @@ aq
 at
 aq
 aq
-ub
-ub
+xO
+al
 aA
 Jc
 aq
@@ -29324,10 +29354,10 @@ Jc
 ub
 at
 Jc
-Jc
-at
-at
-Jc
+SZ
+fl
+xO
+iW
 ac
 ub
 aq
@@ -29456,10 +29486,10 @@ at
 aq
 at
 at
+xO
+iW
 ub
-ub
-ub
-at
+fl
 ub
 Jc
 Jc
@@ -29584,11 +29614,11 @@ at
 Jc
 ub
 aq
-Jc
-Jc
-Jc
+os
+iB
+al
 ub
-ub
+iW
 at
 Jc
 ub
@@ -29718,7 +29748,7 @@ Jc
 aA
 aA
 aA
-ub
+iW
 iW
 wT
 Jc

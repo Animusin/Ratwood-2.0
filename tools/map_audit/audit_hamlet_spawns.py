@@ -263,15 +263,19 @@ def compare(pre, post, out):
     encounters = Counter(
         ("smallforest.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
         for species, positions in (
-            ("goblin/npc/cave", [(22, 85), (29, 82), (32, 82), (21, 74), (28, 75)]),
-            ("skeleton/npc/miner", [(104, 65), (113, 63), (116, 64), (114, 55)]),
+            ("goblin/npc/cave", [(22, 85), (29, 82), (32, 82), (21, 74)]),
+            ("goblin/npc/large/cave", [(28, 75)]),
+            ("skeleton/npc/cultist", [(104, 65)]),
+            ("skeleton/npc/miner", [(113, 63), (116, 64), (114, 55)]),
         ) for x, y in positions
     )
     encounters.update(
         ("roguehamlet.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
         for species, positions in (
-            ("goblin/npc/cave", [(18, 105), (15, 110), (21, 113), (21, 117), (18, 122), (13, 125)]),
-            ("goblin/npc/sea", [(88, 43), (91, 34), (96, 36)]),
+            ("goblin/npc/cave", [(18, 105), (15, 110), (21, 113), (21, 117), (18, 122)]),
+            ("goblin/npc/large/cave", [(13, 125)]),
+            ("goblin/npc/sea", [(88, 43), (91, 34)]),
+            ("goblin/npc/large/sea", [(96, 36)]),
             ("skeleton/npc/easy", [(110, 104)]),
             ("skeleton/npc/medium", [(103, 120), (114, 116), (117, 118)]),
         ) for x, y in positions

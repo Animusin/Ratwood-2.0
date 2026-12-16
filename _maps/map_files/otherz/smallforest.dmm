@@ -581,6 +581,14 @@
 "eA" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/hamlet_camp)
+"eQ" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "bridge tolls"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/obj/item/roguegem/yellow,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/oldgoblincamp)
 "eS" = (
 /obj/structure/roguewindow,
 /turf/open/floor/rogue/ruinedwood{
@@ -939,13 +947,6 @@
 /mob/living/carbon/human/species/skeleton/npc/cultist,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/wizarddungeon)
-"hM" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "votive offerings"
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/tricksntraps)
 "hN" = (
 /obj/structure/table/wood/poor,
 /obj/item/reagent_containers/glass/cup/wooden/crafted{
@@ -1495,6 +1496,10 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"mw" = (
+/mob/living/carbon/human/species/goblin/npc/large/cave,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/oldgoblincamp)
 "mz" = (
 /obj/effect/decal/cleanable/blood/old{
 	icon_state = "floor2"
@@ -2085,6 +2090,10 @@
 /obj/machinery/light/rogue/candle/weak,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/woods)
+"sh" = (
+/mob/living/carbon/human/species/skeleton/npc/cultist,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/tricksntraps)
 "si" = (
 /obj/machinery/light/rogue/candle/floorcandle/alt,
 /turf/open/floor/rogue/hexstone,
@@ -3404,6 +3413,14 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/water/swamp,
 /area/rogue/under/dungeon/sunkenchurch)
+"CS" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "votive offerings"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/obj/item/roguegem/green,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/tricksntraps)
 "CW" = (
 /obj/structure/fluff/psycross/zizocross/stone,
 /turf/open/floor/rogue/ruinedwood{
@@ -4188,13 +4205,6 @@
 "Jc" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods)
-"Je" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "bridge tolls"
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/oldgoblincamp)
 "Jf" = (
 /obj/effect/decal/cleanable/blood/tracks{
 	dir = 4
@@ -5260,10 +5270,6 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
-"Rd" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/oldgoblincamp)
 "Re" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -9914,9 +9920,9 @@ qr
 RJ
 pn
 Ii
-Rd
+mw
 sT
-Je
+eQ
 Hl
 Th
 bX
@@ -19804,7 +19810,7 @@ bX
 bX
 Kq
 MD
-XE
+sh
 zr
 MD
 uP
@@ -20066,7 +20072,7 @@ uP
 bh
 zr
 zr
-hM
+CS
 Kq
 RB
 Dg

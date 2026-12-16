@@ -44,6 +44,8 @@ def locks(city):
             city.key_hashes[kind].add(value)
     for p, key in {
         (89, 77, 2): "warden", (90, 77, 2): "warden", (86, 73, 3): "warden",
+        (17, 124, 1): "hamlet_burrow", (112, 117, 2): "spooky_village", (104, 119, 2): "spooky_village",
+        (55, 56, 2): "butcher", (58, 53, 2): "butcher",
         (50, 67, 2): "farm", (57, 62, 2): "farm", (75, 92, 1): "nightmaiden",
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
         (63, 85, 1): "walls", (67, 83, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
@@ -84,6 +86,7 @@ def locks(city):
         (60, 77, 2): ("shop", {"stall1"}), (72, 73, 2): ("shop", {"stall2"}),
         (61, 67, 2): ("shop", {"stall3"}), (72, 71, 2): ("shop", {"stall4"}),
         (51, 147, 1): ("garrison", {"dungeon", "walls", "armory"}),
+        (52, 136, 2): ("steward", {"butcher"}),
         (53, 136, 3): ("steward", {"vault", "hand", "tower"}),
         (53, 137, 3): ("steward", {"steward", "shop", "dungeon"}),
         (80, 93, 2): ("innkeep", {"tavern", "innkeep"}),
@@ -188,6 +191,7 @@ def routes(city):
         ((67, 115, 1), (67, 117, 1), "physician"),
         ((47, 94, 2), (45, 93, 2), "crafterguild"),
         ((50, 102, 2), (49, 102, 2), "tailor"),
+        ((55, 53, 2), (55, 52, 2), "butcher"),
         ((72, 48, 2), (70, 47, 2), "house1"),
         ((77, 60, 3), (75, 61, 3), "garrison"),
     ):
@@ -314,11 +318,30 @@ def forest_watch(city, forest):
     print(f"  grove_camp_landings={len(camps)} watch_gate=2 bypass={len(path(public, end)) - 1}")
 
 
+def cave_stores(city):
+    """Check each side of the lever grille separately, then the keyed storeroom."""
+    walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False, allowed_z={1})
+    key, prize = (11, 120, 1), (16, 128, 1)
+    require("hamlet_burrow" in city.keys.get(key, ()) and key in city.boxes
+            and not city.boxes[key].get("locked"), "Missing accessible forge key")
+    for reverse in (False, True):
+        start = city.search((6, 111, 1), reverse=reverse, **walk)
+        require((8, 110, 1) in start and (8, 109, 1) in start, "Cannot reach west cave lever")
+        inner = (10, 109, 1)
+        before = city.search(inner, reverse=reverse, **walk)
+        require((10, 110, 1) in before and city.approach(key, before), "Cave key or return lever blocked")
+        require(not city.approach(prize, before), "Forge store bypass")
+        after = city.search(inner, {"hamlet_burrow"}, reverse=reverse, **walk)
+        require(city.approach(prize, after), "No return path through the forge store")
+        coast = city.search((112, 34, 1), reverse=reverse, **{**walk, "water": 3})
+        require(city.approach((88, 41, 1), coast), "Coastal cache unreachable")
+
+
 def village_stores(city):
     """Check normal walking access in the eastern ruins, with and without the local key."""
     road = (111, 134, 2)
     open_stores = {(112, 132, 2), (117, 119, 2), (99, 112, 2)}
-    locked_stores = {(111, 110, 2), (112, 104, 2), (101, 102, 2)}
+    locked_stores = {(111, 119, 2), (105, 120, 2), (111, 110, 2), (112, 104, 2), (101, 102, 2)}
     walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False, allowed_z={2})
     require("spooky_village" in city.keys.get((111, 131, 2), ()), "Missing village key")
     for keys in (set(), {"spooky_village"}):
@@ -502,6 +525,7 @@ def audit_access(source=CITY):
     if city.dynamic:
         doorway_lanes(city)
         garrison_routes(city)
+        cave_stores(city)
         village_stores(city)
         watch_yard(city)
         west_road(city)

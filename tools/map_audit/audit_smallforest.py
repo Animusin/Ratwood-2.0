@@ -219,6 +219,10 @@ def audit_rewards(tiles):
     # The road visitor can always turn back. Only the den side has a winch.
     at((10, 76), "/obj/structure/closet/crate/chest/old_crate")
     at((10, 76), "/obj/item/roguecoin/gilbranze")
+    for start, chest, gem in (((22, 80), (28, 73), "yellow"), ((107, 59), (106, 63), "green")):
+        at(chest, "/obj/structure/closet/crate/chest/wicker")
+        at(chest, "/obj/item/roguegem/" + gem)
+        require(beside(chest, reach(start)), f"Blocked gem basket at {chest}")
     require(all((19, y) in walkable for y in range(74, 79)), "West burrow passage blocked")
     gate = at((15, 76), "/obj/structure/bars/passage")
     winch = at((13, 76), "/obj/structure/lever")

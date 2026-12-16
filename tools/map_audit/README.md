@@ -725,6 +725,16 @@ Require `GROVE marsh ai=0` with `success=1` and `GROVE complete marsh ai=0`.
 Add `forest-rewards` on a separate load to observe interruptions with active
 AI. Check position, contacts and the result separately from the idle walk.
 
+To walk the same road in a group, add `tmp/production/marsh-party` alongside
+`marsh-road`. The leader visits the new dock and approaches the bookcase
+from inside. All three climb to the telescope, descend to the library and
+cross the voice seal. One controls the door while two visitors walk opposite
+banks of the reflecting pool. Require `GROVE stars both banks, door closed`,
+three `returned=1` entries, one `carried=1` and `success=1` on
+`GROVE complete marsh party=3 ai=0`. The leader must return the original
+bronze moon to the ford. Repeat with `forest-rewards` to observe contacts
+and interruptions. The walkers do not fight or choose another path.
+
 For one continuous church trip, create `tmp/production/church-run` in a
 fresh test world. Leave `forest-rewards` absent for the idle walk. Require
 `GROVE church ai=0` with `carried=1 returned=1` and `success=1`. The visitor

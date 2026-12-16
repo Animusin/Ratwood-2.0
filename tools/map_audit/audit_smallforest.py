@@ -190,6 +190,9 @@ def audit_rewards(tiles):
     for p in ((107, 76), (69, 9)):
         at(p, "/obj/effect/spawner/lootdrop/potion_stats")
         at(p, "/obj/structure/closet/crate/chest")
+    for x in (75, 78):
+        require(all((x, y) in walkable and not atom(tiles[x, y, 1], "/obj/structure/fluff/statue")
+                    for y in range(9, 13)), f"Obstructed pool bank at {x}")
     # The shuttle admits a party to the caves or to the silk store, never both.
     south = at((102, 90), "/obj/structure/bars/passage")
     east = at((105, 94), "/obj/structure/bars/passage")
@@ -299,6 +302,8 @@ def audit_forest_rooms(tiles):
         ((69, 16, 2), "paper/scroll", 1),
         ((66, 14, 3), "paper/scroll", 1),
         ((76, 17, 1), "paper/scroll", 1),
+        ((77, 8, 1), "paper/scroll", 1),
+        ((78, 14, 2), "paper/scroll", 1),
         ((119, 61, 1), "paper/scroll", 1),
         ((124, 59, 1), "paper/scroll", 1),
         ((111, 59, 1), "paper/scroll", 1),
@@ -385,6 +390,11 @@ def audit(map_path: Path) -> None:
     reliquary = {(x, y) for x in range(109, 113) for y in (58, 59)}
     observatory = {(x, y) for y, start, end in ((14, 76, 78), (15, 75, 78), (16, 75, 78), (17, 76, 77))
                    for x in range(start, end + 1)}
+    observatory.add((74, 12))
+    observatory.update((x, y) for x in range(75, 79) for y in range(9, 13))
+    observatory.update((x, y) for x in (76, 77) for y in (8, 13))
+    require(all(turf(x, y) == "/turf/open/water/cleanshallow" for x in (76, 77) for y in (10, 11)),
+            "Check the reflecting pool under the observatory")
     vestry = {(x, y) for x in range(14, 17) for y in range(106, 110)}
     hidden = reliquary | observatory | vestry
     require(open_cells - reachable == hidden, "Unexpected sealed room or bypass in the forest")

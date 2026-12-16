@@ -328,21 +328,6 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
-"cx" = (
-/obj/structure/table/finer,
-/obj/item/natural/feather{
-	pixel_x = -7;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	name = "the last observation";
-	info = "Beloved, I saw your star again in the water. My little bronze moon is yours. The medicine is still behind the crooked bookcase, where we used to hide from the master.";
-	keep_mapped_offset = 1;
-	pixel_x = 7;
-	pixel_y = -3
-	},
-/turf/open/floor/rogue/blocks/bluestone,
-/area/rogue/under/dungeon/wizarddungeon)
 "cz" = (
 /obj/machinery/light/rogue/candle/blue/r,
 /obj/structure/flora/rogueshroom/unhappy/metal,
@@ -553,6 +538,9 @@
 "ek" = (
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods)
+"en" = (
+/turf/open/water/cleanshallow,
+/area/rogue/under/dungeon/wizarddungeon)
 "eq" = (
 /obj/structure/fluff/customsign/wrote{
 	wrotesign = "Violet vats to the north. Green chapel to the south. The boards east of here belong to the washers."
@@ -790,6 +778,18 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/closed/wall/mineral/rogue/stone/moss,
 /area/rogue/under/dungeon/sunkenchurch)
+"gG" = (
+/obj/structure/table/wood/poor,
+/obj/item/paper/scroll{
+	name = "a tide table";
+	info = "Third bell. Leave the lamp burning. When the river is too rough to read from the dock, we take our bearings in the still water below the study.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/woodturned,
+/area/rogue/outdoors/woods)
 "gI" = (
 /obj/structure/closet/crate/chest/wicker{
 	name = "ferryman's basket"
@@ -976,6 +976,12 @@
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"ip" = (
+/obj/structure/chair/smallbench{
+	dir = 1
+	},
+/turf/open/floor/rogue/woodturned,
+/area/rogue/under/dungeon/wizarddungeon)
 "iq" = (
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/woodturned,
@@ -1359,21 +1365,6 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
-"ly" = (
-/obj/structure/table/finer,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -6;
-	pixel_y = 2
-	},
-/obj/item/paper/scroll{
-	name = "the first observation";
-	info = "I. THE RIVER. Take the second reading on the roof and the third in the library below. Our old master set the seal by voice. The three who took his books still walk among the shelves.";
-	keep_mapped_offset = 1;
-	pixel_x = 7;
-	pixel_y = -3
-	},
-/turf/open/floor/rogue/blocks/green,
-/area/rogue/under/dungeon/wizarddungeon)
 "lA" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /obj/structure/fluff/walldeco/vinez/blue{
@@ -1602,6 +1593,22 @@
 	},
 /turf/open/floor/rogue/woodturned,
 /area/rogue/under/dungeon/drowfort)
+"nH" = (
+/obj/structure/table/finer,
+/obj/item/natural/feather{
+	pixel_x = -7;
+	pixel_y = 4
+	},
+/obj/item/paper/scroll{
+	name = "the last observation";
+	info = "Beloved, I saw your star again in the water. My little bronze moon is yours. The medicine is still behind the crooked bookcase, where we used to hide from the master.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 7;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "nK" = (
 /obj/structure/flora/roguetree/burnt,
 /turf/open/floor/rogue/grass,
@@ -1986,6 +1993,13 @@
 "rB" = (
 /turf/open/floor/rogue/wood,
 /area/rogue/under/dungeon/tricksntraps)
+"rE" = (
+/obj/structure/fluff/walldeco/moon{
+	pixel_x = 0;
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "rN" = (
 /turf/open/water/swamp,
 /area/rogue/under/cavewet)
@@ -2234,6 +2248,22 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"tZ" = (
+/obj/structure/table/wood/poor,
+/obj/item/natural/feather{
+	pixel_x = -6;
+	pixel_y = 4
+	},
+/obj/item/paper/scroll{
+	name = "the third observation";
+	info = "III. THE SKY. Speak the three observations as one, facing the blue flame on the east wall. The other pages are by the hearth and up among the stars.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 8;
+	pixel_y = -4
+	},
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/under/dungeon/wizarddungeon)
 "ub" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods)
@@ -2271,6 +2301,10 @@
 /obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
+"uo" = (
+/obj/structure/chair/smallbench,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/outdoors/woods)
 "uq" = (
 /obj/structure/flora/hotspring_rocks/small/two,
 /turf/open/floor/rogue/grassgrey,
@@ -2292,12 +2326,6 @@
 /obj/structure/fluff/nest,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/oldgoblincamp)
-"uF" = (
-/obj/structure/lever{
-	redstone_id = "rhhamlet_stars"
-	},
-/turf/open/floor/rogue/blocks/bluestone,
-/area/rogue/under/dungeon/wizarddungeon)
 "uH" = (
 /obj/structure/trap/bogtrap/kneestingers,
 /turf/open/water/river{
@@ -2392,6 +2420,13 @@
 /obj/structure/fluff/statue/gargoyle/moss/candles,
 /turf/open/water/swamp,
 /area/rogue/under/dungeon/sunkenchurch)
+"vD" = (
+/obj/structure/lever{
+	redstone_id = "rhhamlet_stars"
+	},
+/obj/machinery/light/rogue/candle/l,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "vF" = (
 /obj/machinery/light/rogue/candle/green/r,
 /turf/open/floor/rogue/cobble/mossy,
@@ -2421,6 +2456,21 @@
 /obj/structure/fermentation_keg,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods)
+"vQ" = (
+/obj/machinery/light/rogue/candle{
+	pixel_y = -32
+	},
+/obj/structure/table/wood/poor,
+/obj/item/paper/scroll{
+	name = "the girl's reply";
+	info = "Father, you were right. The river does keep the stars. I found mine here between the reeds. If the ferryman comes again, give him back his fare. I walked home.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 0;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/woodturned,
+/area/rogue/under/dungeon/wizarddungeon)
 "vR" = (
 /obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/cobblerock,
@@ -2916,6 +2966,14 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"zL" = (
+/obj/structure/bookcase/random,
+/obj/structure/fluff/walldeco/vinez/blue{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/wizarddungeon)
 "zM" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -3291,6 +3349,10 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/tricksntraps)
+"Di" = (
+/obj/structure/flora/roguegrass/water/reeds,
+/turf/open/water/cleanshallow,
+/area/rogue/under/dungeon/wizarddungeon)
 "Dj" = (
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/naturalstone,
@@ -3434,6 +3496,13 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods)
+"Em" = (
+/obj/structure/fluff/walldeco/vinez{
+	pixel_x = -32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/under/dungeon/wizarddungeon)
 "Eo" = (
 /obj/effect/decal/remains/human,
 /mob/living/simple_animal/hostile/retaliate/rogue/wolf_undead,
@@ -3658,6 +3727,10 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/tricksntraps)
+"Gw" = (
+/obj/machinery/light/rogue/lanternpost,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/outdoors/woods)
 "Gx" = (
 /obj/structure/fluff/walldeco/vinez{
 	pixel_x = -32;
@@ -3893,21 +3966,6 @@
 "Ic" = (
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/drowfort)
-"Ie" = (
-/obj/structure/table/wood/poor,
-/obj/item/natural/feather{
-	pixel_x = -6;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	name = "the third observation";
-	info = "III. THE SKY. Speak the three observations as one, facing the blue flame on the east wall. The other pages are by the hearth and up among the stars.";
-	keep_mapped_offset = 1;
-	pixel_x = 8;
-	pixel_y = -4
-	},
-/turf/open/floor/rogue/grasspurple,
-/area/rogue/under/dungeon/wizarddungeon)
 "Ig" = (
 /obj/structure/closet/crate/chest/wicker{
 	name = "bait basket"
@@ -3960,6 +4018,22 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"Iv" = (
+/obj/structure/table/finer,
+/obj/item/natural/feather{
+	pixel_x = -7;
+	pixel_y = 4
+	},
+/obj/item/paper/scroll{
+	name = "the second observation";
+	info = "II. REMEMBERS. The stars drowned at dawn. The river held them a moment longer.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 7;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/blocks/green,
+/area/rogue/outdoors/woods)
 "Iw" = (
 /obj/machinery/light/rogue/candle/blue,
 /turf/open/floor/rogue/concrete,
@@ -4434,6 +4508,10 @@
 /obj/structure/flora/rogueshroom/unhappy/white,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/cave)
+"Me" = (
+/obj/machinery/light/rogue/candle/blue/l,
+/turf/open/floor/rogue/blocks/green,
+/area/rogue/under/dungeon/wizarddungeon)
 "Mh" = (
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/cave)
@@ -4510,6 +4588,13 @@
 "MO" = (
 /turf/open/water/river,
 /area/rogue/outdoors/woods)
+"MQ" = (
+/obj/structure/fluff/walldeco/vinez/blue{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/blocks/green,
+/area/rogue/under/dungeon/wizarddungeon)
 "MU" = (
 /obj/structure/fluff/railing/border{
 	dir = 2
@@ -4569,6 +4654,10 @@
 /obj/structure/fluff/statue/gargoyle/moss/candles,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/tricksntraps)
+"Ns" = (
+/obj/structure/fluff/statue/noc,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "Nu" = (
 /obj/structure/flora/hotspring_rocks/small/four,
 /turf/open/floor/rogue/grasspurple,
@@ -5005,6 +5094,10 @@
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/tricksntraps)
+"Qs" = (
+/obj/structure/fluff/railing/wood,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/outdoors/woods)
 "Qu" = (
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/cobble,
@@ -5230,6 +5323,10 @@
 /obj/structure/bookcase/random,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
+"So" = (
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/under/dungeon/wizarddungeon)
 "Sp" = (
 /obj/structure/bed/rogue/inn/hay,
 /turf/open/floor/rogue/blocks,
@@ -5311,21 +5408,6 @@
 /mob/living/carbon/human/species/elf/dark/drowraider,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/drowfort)
-"Td" = (
-/obj/structure/table/finer,
-/obj/item/natural/feather{
-	pixel_x = -7;
-	pixel_y = 4
-	},
-/obj/item/paper/scroll{
-	name = "the second observation";
-	info = "II. REMEMBERS. The stars drowned at dawn. The river held them a moment longer.";
-	keep_mapped_offset = 1;
-	pixel_x = 7;
-	pixel_y = -3
-	},
-/turf/open/floor/rogue/blocks/green,
-/area/rogue/outdoors/woods)
 "Te" = (
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/outdoors/woods)
@@ -5874,6 +5956,10 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/wizarddungeon)
+"XJ" = (
+/obj/machinery/light/rogue/candle/blue/l,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/wizarddungeon)
 "XO" = (
 /obj/structure/chair/wood/rogue{
 	dir = 1
@@ -6023,6 +6109,13 @@
 "YS" = (
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
+"YU" = (
+/obj/effect/wisp{
+	pixel_x = 3;
+	pixel_y = -7
+	},
+/turf/open/water/cleanshallow,
+/area/rogue/under/dungeon/wizarddungeon)
 "YV" = (
 /obj/structure/bookcase/random/religion,
 /turf/open/floor/rogue/cobble,
@@ -6081,6 +6174,22 @@
 "Zy" = (
 /turf/open/floor/rogue/greenstone,
 /area/rogue/outdoors/woods)
+"Zz" = (
+/obj/structure/table/finer,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -6;
+	pixel_y = 2
+	},
+/obj/item/paper/scroll{
+	name = "the first observation";
+	info = "I. THE RIVER. Take the second reading on the roof and the third in the library below. Our old master set the seal by voice. The three who took his books still walk among the shelves.";
+	open = 1;
+	keep_mapped_offset = 1;
+	pixel_x = 7;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/blocks/green,
+/area/rogue/under/dungeon/wizarddungeon)
 "ZA" = (
 /obj/structure/flora/newtree{
 	base_state = "center-leaf2"
@@ -15228,7 +15337,7 @@ bX
 bX
 Pj
 fP
-Ie
+tZ
 lk
 RH
 ZG
@@ -15755,11 +15864,11 @@ Pj
 tD
 RH
 Pj
-RH
-zm
-zm
-zm
-bX
+Ns
+nS
+nS
+nS
+nS
 bX
 bX
 bX
@@ -15881,16 +15990,16 @@ bX
 bX
 nS
 nS
-uF
+vD
 zj
 nS
 nS
-bX
-bX
-bX
-bX
-bX
-bX
+Sw
+Me
+Yy
+Em
+nS
+nS
 bX
 bX
 bX
@@ -16010,17 +16119,17 @@ bX
 bX
 bX
 nS
-cx
+nH
 DU
 zj
 Sw
+XJ
+Sw
+YU
+en
+eh
+ip
 nS
-bX
-bX
-bX
-bX
-bX
-bX
 bX
 bX
 bX
@@ -16144,13 +16253,13 @@ dy
 Sw
 zj
 Sw
+zj
+Sw
+en
+Di
+eh
+vQ
 nS
-bX
-bX
-bX
-bX
-bX
-bX
 bX
 bX
 bX
@@ -16275,12 +16384,12 @@ Uc
 ot
 TE
 nS
-bX
-bX
-bX
-bX
-bX
-bX
+rE
+MQ
+Yy
+So
+nS
+nS
 bX
 bX
 bX
@@ -16405,11 +16514,11 @@ nS
 nS
 nS
 nS
-bX
-bX
-bX
-bX
-bX
+nS
+nS
+nS
+nS
+nS
 bX
 bX
 bX
@@ -31742,7 +31851,7 @@ UU
 To
 ub
 GY
-ly
+Zz
 Of
 zj
 WE
@@ -32007,7 +32116,7 @@ WM
 zi
 jb
 nt
-Sn
+zL
 RH
 Ev
 fo
@@ -32137,7 +32246,7 @@ GY
 nS
 jb
 nS
-iW
+Xu
 oD
 Te
 Te
@@ -32265,7 +32374,7 @@ sN
 al
 al
 Ev
-iW
+Pv
 al
 al
 Nb
@@ -32395,7 +32504,7 @@ Lg
 NM
 YQ
 BP
-al
+Pv
 Ow
 Nb
 Nb
@@ -32525,7 +32634,7 @@ vW
 iW
 al
 al
-iW
+An
 vW
 vW
 Lu
@@ -32655,7 +32764,7 @@ vW
 Nb
 Nb
 yZ
-al
+An
 Nb
 Lu
 Lu
@@ -32783,10 +32892,10 @@ Jc
 Jc
 Jc
 Bm
-Lu
-sN
+vW
+uo
+An
 Nb
-Lu
 Lu
 Lu
 Lu
@@ -32914,9 +33023,9 @@ Bm
 Jc
 Bm
 vW
-vW
-Lu
-Lu
+gG
+An
+Qs
 Lu
 Lu
 Lu
@@ -33044,9 +33153,9 @@ Bm
 Lu
 Nb
 vW
-vW
-Lu
-Lu
+Gw
+An
+Qs
 Lu
 Lu
 Lu
@@ -33174,7 +33283,7 @@ al
 al
 Nb
 vW
-Lu
+vW
 Lu
 Lu
 Lu
@@ -47995,7 +48104,7 @@ om
 nS
 um
 gs
-Td
+Iv
 Zy
 Rt
 Pv

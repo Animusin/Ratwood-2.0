@@ -544,14 +544,18 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/obj/item/clothing/neck/roguetown/psicross/noc/bronze/moon = locate() in C
 	if(!C || !moon || moon.loc != C)
 		CRASH("Expected the bronze moon in the observatory")
+	var/list/bank = bank_steps("SSSSWSSSSSSSSSSSS")
+	var/list/crossing = bank_steps("ESEESEEESSEEEEEEEESSSSSSESSSSSEEEEEESEEESSEE")
+	if(fexists("tmp/production/marsh-party"))
+		var/passed = caravan("stars",3,moon,bank+crossing) && !C.opened
+		log_world("GROVE complete marsh party=3 ai=[expedition] awake=[length(awake)] contacts=[length(pursuit)] success=[!!passed]")
+		return
 	var/mob/living/carbon/human/consistent/H = new(start)
 	H.mind_initialize()
 	H.used_hand = 1
 	H.cmode = FALSE
 	if(expedition)
 		H.enable_client_mobs_in_contents()
-	var/list/bank = bank_steps("SSSSWSSSSSSSSSSSS")
-	var/list/crossing = bank_steps("ESEESEEESSEEEEEEEESSSSSSESSSSSEEEEEESEEESSEE")
 	var/obj/structure/fluff/customsign/wrote/marker = locate() in locate(27,30,start.z)
 	var/shrine = walk_path(H,bank) && marker?.wrotesign && H.Adjacent(marker)
 	var/arrived = shrine && walk_path(H,crossing) && H.loc == locate(54,12,start.z)
@@ -695,15 +699,101 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	C.trykeylock(key,H)
 	return C.locked && walk_path(H,route,TRUE) && get_turf(H) == start && key.loc == H
 
-// Start on the forest road. Walk the group in single file through
-// the stairs and out to the public cave, then reverse the order to return.
-/datum/controller/subsystem/hamlet_forest_test/proc/caravan(site, party_size, obj/item/paper/scroll/letter = null)
+// First entries encode the steps separating the visitors at the start of this leg.
+/datum/controller/subsystem/hamlet_forest_test/proc/march(list/party, list/route, reverse = FALSE)
+	var/party_size = length(party)
+	for(var/step_index in party_size to length(route))
+		for(var/i in 1 to party_size)
+			var/index = reverse ? party_size+1-i : i
+			var/mob/living/carbon/human/H = party[index]
+			var/n = reverse ? length(route)-step_index+party_size+1-index : step_index+1-index
+			var/direction = reverse ? turn(route[n],180) : route[n]
+			var/turf/target = get_step(H,direction)
+			var/obj/structure/stairs/stairs = locate() in H.loc
+			if(stairs)
+				target = stairs.get_transit_destination(direction)
+			H.Move(get_step(H,direction),direction)
+			if(!target || get_turf(H) != target || istype(target,/turf/open/transparent/openspace))
+				log_world("GROVE party blocked [index] at [H.x],[H.y],[H.z] dir=[direction]")
+				return FALSE
+		var/turf/leader_tile = get_turf(party[1])
+		var/samples = expedition && leader_tile?.z == SSmapping.station_start+7 ? 5 : 1
+		for(var/tick in 1 to samples)
+			sleep(2)
+			if(expedition)
+				for(var/mob/living/carbon/human/member in party)
+					observe(member)
+	return TRUE
+
+// Rejoin the same file at each landing. The last reader stays by the inside release.
+/datum/controller/subsystem/hamlet_forest_test/proc/visit_pool(list/party)
+	var/mob/living/carbon/human/lead = party[1]
+	var/mob/living/carbon/human/reader = party[2]
+	var/mob/living/carbon/human/keeper = party[3]
+	var/list/east_exit = bank_steps("EEEES")
+	var/list/dock = bank_steps("EEEEEEE")
+	if(!walk_path(lead,east_exit) || !walk_path(lead,dock) || !at_scroll(lead,78,14) || !walk_path(lead,dock,TRUE))
+		return FALSE
+	var/obj/structure/bookcase/shelf = locate() in locate(71,11,lead.z)
+	if(!shelf || !walk_path(lead,list(SOUTH)) || !lead.Adjacent(shelf) || !walk_path(lead,list(NORTH)) || !walk_path(lead,east_exit,TRUE))
+		return FALSE
+	var/list/hearth = list(EAST,NORTH)
+	if(!walk_path(lead,hearth) || !at_scroll(lead,69,16) || !walk_path(lead,hearth,TRUE))
+		return FALSE
+	var/list/roof = bank_steps("EEESSSEENNNWN")
+	if(!march(party,roof) || keeper.z != SSmapping.station_start+9)
+		return FALSE
+	var/obj/structure/telescope/scope = locate() in locate(69,16,lead.z)
+	if(!scope || !lead.Adjacent(scope) || !walk_path(reader,list(WEST,WEST)) || !at_scroll(reader,66,14) || !walk_path(reader,list(EAST,EAST)))
+		return FALSE
+	log_world("GROVE stars dock and roof")
+	var/list/library = bank_steps("EENNNENE")
+	if(!march(party,roof,TRUE) || !march(party,library) || keeper.z != SSmapping.station_start+7)
+		return FALSE
+	var/list/seal = bank_steps("NESSSEEEE")
+	if(!at_scroll(lead,70,19) || !at_scroll(lead,70,18) || !march(party,seal))
+		return FALSE
+	var/obj/structure/secret_wall_controller/wall = locate() in locate(74,15,lead.z)
+	var/obj/structure/lever/release = locate() in locate(75,16,lead.z)
+	if(!wall || !release || wall.is_open)
+		return FALSE
+	lead.say("The river remembers the sky")
+	sleep(16)
+	var/list/doorway = bank_steps("EEEEEE")
+	if(!wall.is_open || !march(party,doorway) || !keeper.Adjacent(release))
+		return FALSE
+	release.attack_hand(keeper)
+	sleep(16)
+	if(wall.is_open || !open_and_take(lead,78,15,/obj/item/clothing/neck/roguetown/psicross/noc/bronze))
+		return FALSE
+	var/list/east = bank_steps("SSSESSSW")
+	var/list/west = bank_steps("SSSWSSS")
+	if(!walk_path(lead,east) || !walk_path(reader,west) || !at_scroll(lead,77,8))
+		return FALSE
+	log_world("GROVE stars both banks, door closed")
+	if(!walk_path(reader,west,TRUE) || !walk_path(lead,east,TRUE) || !keeper.Adjacent(release))
+		return FALSE
+	release.attack_hand(keeper)
+	sleep(16)
+	if(!wall.is_open || !march(party,doorway,TRUE))
+		return FALSE
+	lead.say("The river remembers the sky")
+	sleep(16)
+	return !wall.is_open && march(party,seal,TRUE) && march(party,library,TRUE)
+
+// Start on the forest road and reverse the order for the return trip.
+/datum/controller/subsystem/hamlet_forest_test/proc/caravan(site, party_size, obj/item/reward = null, list/road = null)
 	var/cave = SSmapping.station_start+7
 	var/turf/spot
 	var/turf/exit_tile
 	var/approach
 	var/list/route = list()
 	switch(site)
+		if("stars")
+			approach = SOUTH
+			spot = locate(29,46,cave+1)
+			exit_tile = locate(67,14,cave+1)
+			route = road + bank_steps("EEEEEEEENNEEEEE")
 		if("bridge")
 			approach = SOUTH
 			spot = locate(24,80,cave+1)
@@ -749,47 +839,27 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		origins += spot
 	var/success = TRUE
 	for(var/reverse in 0 to 1)
-		for(var/step_index in party_size to length(route))
-			for(var/i in 1 to party_size)
-				var/index = reverse ? party_size+1-i : i
-				var/mob/living/carbon/human/H = party[index]
-				var/n = reverse ? length(route)-step_index+party_size+1-index : step_index+1-index
-				var/direction = reverse ? turn(route[n],180) : route[n]
-				var/turf/target = get_step(H,direction)
-				var/obj/structure/stairs/stairs = locate() in H.loc
-				if(stairs)
-					target = stairs.get_transit_destination(direction)
-				H.Move(get_step(H,direction),direction)
-				if(!target || get_turf(H) != target || istype(target,/turf/open/transparent/openspace))
-					log_world("GROVE party blocked [index] at [H.x],[H.y],[H.z] dir=[direction]")
-					success = FALSE
-					break
-			if(!success)
-				break
-			var/turf/leader_tile = get_turf(party[1])
-			var/samples = expedition && exit_tile.z == leader_tile?.z ? 5 : 1
-			for(var/tick in 1 to samples)
-				sleep(2)
-				if(expedition)
-					for(var/mob/living/carbon/human/member in party)
-						observe(member)
+		success = march(party,route,reverse)
 		if(!success || (!reverse && get_turf(party[1]) != exit_tile))
 			success = FALSE
 			break
-		if(!reverse && letter)
-			// Four guard the far side while the courier retrieves the letter.
+		if(!reverse && site == "stars" && !visit_pool(party))
+			success = FALSE
+			break
+		if(!reverse && site == "church" && reward)
+			// Four guard the far side while the courier retrieves the reward.
 			var/mob/living/carbon/human/lead = party[1]
-			if(!crypt(lead,EAST,party) || !church_cells(lead,letter) || !crypt(lead,WEST,party))
+			if(!crypt(lead,EAST,party) || !church_cells(lead,reward) || !crypt(lead,WEST,party))
 				success = FALSE
 				break
 			// Reverse via the second lane by the recessed chest, joining the stairs at the bend.
 			route = bank_steps("NNNNNWWWWWSSSSSWSSSSSSEEEEEEEEE")
 	for(var/i in 1 to party_size)
 		var/mob/living/carbon/human/H = party[i]
-		if(get_turf(H) != origins[i] || H.stat != CONSCIOUS || (i == 1 && letter && letter.loc != H))
+		if(get_turf(H) != origins[i] || H.stat != CONSCIOUS || (i == 1 && reward && reward.loc != H))
 			success = FALSE
-		if(letter)
-			log_world("GROVE church member=[i] at=[H.x],[H.y],[H.z] hp=[H.health] returned=[get_turf(H) == origins[i]] carried=[letter.loc == H]")
+		if(reward)
+			log_world("GROVE [site] member=[i] at=[H.x],[H.y],[H.z] hp=[H.health] returned=[get_turf(H) == origins[i]] carried=[reward.loc == H]")
 		if(expedition)
 			H.clear_important_client_contents()
 		qdel(H)

@@ -788,8 +788,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return
 
 	var/list/dat = list("<div class='notice' style='font-style: normal; font-size: 14px; margin-bottom: 2px; padding-bottom: 0px'>Round Duration: [DisplayTimeText(world.time - SSticker.round_start_time, 1)] &mdash; <a href='byond://?src=[REF(src)];late_join=1'>Refresh slots</a></div>")
-	var/list/service_suggestions = hamlet_service_suggestions(TRUE)
-	var/show_service_legend = FALSE
 	for(var/datum/job/prioritized_job in SSjob.prioritized_jobs)
 		var/prioritized_position_limit = SSjob.get_latejoin_position_limit(prioritized_job)
 		if(prioritized_position_limit != -1 && prioritized_job.current_positions >= prioritized_position_limit)
@@ -823,8 +821,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			// Persistent jobs stay visible even when unavailable. Capped antagonist jobs
 			// are rendered below with a dynamic limit and without an active join link.
 			var/is_job_available = (IsJobUnavailable(job_datum.title, TRUE) == JOB_AVAILABLE)
-			if(!is_job_available && service_suggestions?[job_datum.type])
-				service_suggestions -= job_datum.type
 			if(job_datum.always_show_on_latechoices)
 				is_job_available = TRUE
 			if(is_job_available)
@@ -892,9 +888,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 						used_name += " - [job_datum.triumph_entry_cost] Triumphs"
 					if(subscriber_slot)
 						used_name += " - Scientist+ slot access"
-					if(!position_full && service_suggestions?[job_datum.type])
-						used_name = "<font color='#e5c078'>*</font> [used_name]"
-						show_service_legend = TRUE
 					if(job_datum in SSjob.prioritized_jobs && !job_datum.antag_job && !position_full)
 						dat += "<a class='job[command_bold]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title]'><span class='priority'>[used_name] ([job_datum.current_positions]/[display_position_limit])</span></a>"
 					else
@@ -913,8 +906,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 				dat += "</td><td valign='top'>"
 	dat += "</td></tr></table></center>"
 	dat += "</div></div>"
-	if(show_service_legend)
-		dat[1] += "<div><font color='#e5c078'>*</font> All positions in this service are vacant. Refresh slots to update.</div>"
 	var/datum/browser/popup = new(src, "latechoices", "Choose Class", 720, 580)
 	popup.add_stylesheet("playeroptions", 'html/browser/playeroptions.css')
 	popup.set_content(jointext(dat, ""))

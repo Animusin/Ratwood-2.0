@@ -61,6 +61,13 @@
 /obj/machinery/light/rogue/candle/floorcandle/alt,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/woods)
+"ax" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Abandoned Warden Post";
+	wrotesign = "Wardens of the Grove. Report to the town watch yard. The old footpath runs south along the rocks."
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "aA" = (
 /obj/structure/flora/roguetree,
 /turf/open/floor/rogue/dirt,
@@ -645,6 +652,11 @@
 /obj/structure/fluff/statue,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"fr" = (
+/obj/structure/chair/bench,
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/outdoors/woods)
 "fs" = (
 /obj/structure/closet/crate/chest{
 	locked = 1;
@@ -812,6 +824,13 @@
 	},
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/drowfort)
+"gQ" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalgoesto = "banditin3";
+	aportalid = "banditexit3"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods/hamlet_camp)
 "gR" = (
 /obj/structure/bed/rogue/shit,
 /turf/open/floor/rogue/grasscold,
@@ -1053,6 +1072,13 @@
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/drowfort)
+"iO" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalgoesto = "banditin";
+	aportalid = "banditexit"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods/hamlet_camp)
 "iP" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/cavewet)
@@ -1236,10 +1262,6 @@
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
-"kb" = (
-/obj/structure/flora/ausbushes/ppflowers,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods)
 "kf" = (
 /obj/structure/fluff/traveltile/wretch{
 	aportalgoesto = "wretchtradein";
@@ -1487,6 +1509,11 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
+"mJ" = (
+/turf/closed/wall/mineral/rogue/wooddark/end{
+	dir = 8
+	},
+/area/rogue/outdoors/woods)
 "mS" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -1951,6 +1978,21 @@
 /obj/item/roguecoin/gilbranze,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/oldgoblincamp)
+"rc" = (
+/obj/structure/table/wood/poor,
+/obj/item/paper{
+	name = "last entry in the watch ledger";
+	info = "Third frost. The hinge held. They went round the south rock again. We are called back to town at dusk. Leave the gate standing.";
+	keep_mapped_offset = 1;
+	pixel_x = 1;
+	pixel_y = 3
+	},
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32;
+	color = "#b3a28c"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "ri" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -2162,6 +2204,9 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/sunkenchurch)
+"tq" = (
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods/hamlet_camp)
 "ts" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
@@ -2210,6 +2255,13 @@
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/drowfort)
+"tL" = (
+/obj/structure/fluff/traveltile/wretch{
+	aportalgoesto = "wretchin1";
+	aportalid = "wretchout1"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "tN" = (
 /obj/effect/decal/cleanable/debris/woody,
 /obj/structure/fluff/walldeco/church/line{
@@ -2593,6 +2645,13 @@
 /obj/structure/closet/crate/drawer,
 /turf/open/floor/rogue/blocks/green,
 /area/rogue/under/dungeon/sunkenchurch)
+"wI" = (
+/obj/structure/fluff/traveltile/wretch{
+	aportalgoesto = "wretchin2";
+	aportalid = "wretchout2"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "wK" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods/hamlet_camp)
@@ -2669,6 +2728,14 @@
 /obj/structure/flora/ausbushes/reedbush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods)
+"xj" = (
+/obj/structure/mineral_door/bars{
+	name = "Old watch gate";
+	lockid = "warden";
+	locked = 1
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 "xk" = (
 /obj/structure/bed/rogue/inn/hay{
 	dir = 1
@@ -2692,6 +2759,14 @@
 	icon_state = "vertw"
 	},
 /area/rogue/under/dungeon/drowfort)
+"xn" = (
+/obj/structure/fluff/walldeco/vinez{
+	pixel_x = 0;
+	pixel_y = 32
+	},
+/obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "xu" = (
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/dungeon/oldgoblincamp)
@@ -3386,6 +3461,13 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/dungeon/oldgoblincamp)
+"DF" = (
+/obj/structure/barricade/crude{
+	drop_amount = 0;
+	color = "#745840"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "DH" = (
 /obj/machinery/light/rogue/hearth{
 	pixel_y = 3
@@ -4877,13 +4959,6 @@
 	},
 /turf/open/floor/rogue/greenstone,
 /area/rogue/outdoors/woods)
-"OU" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditin";
-	aportalid = "banditexit"
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods/hamlet_camp)
 "OZ" = (
 /obj/structure/fluff/railing/border{
 	dir = 8
@@ -5622,6 +5697,13 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"UO" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalgoesto = "banditin2";
+	aportalid = "banditexit2"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods/hamlet_camp)
 "UP" = (
 /obj/structure/table/wood/poor,
 /obj/item/paper/scroll{
@@ -6002,6 +6084,10 @@
 "Ya" = (
 /obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
+"Yg" = (
+/obj/structure/flora/roguetree/stump/log,
+/turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods)
 "Yj" = (
 /obj/structure/table/finestone,
@@ -31230,9 +31316,9 @@ aa
 Lg
 Lg
 ZA
-ub
-ub
-ub
+al
+al
+al
 ub
 Bm
 Bm
@@ -32531,7 +32617,7 @@ ZA
 ZA
 Bm
 Jc
-Jc
+al
 Jc
 Jc
 Lg
@@ -32659,9 +32745,9 @@ aa
 aa
 ZA
 KN
-Jc
-Jc
-Jc
+tL
+al
+al
 Jc
 sN
 Lg
@@ -33833,7 +33919,7 @@ FG
 Sy
 jN
 sN
-sN
+al
 Jc
 Jc
 Jc
@@ -33962,9 +34048,9 @@ ZA
 Bm
 Sy
 Lg
-Jc
-Jc
-Jc
+wI
+al
+al
 Jc
 Lg
 sN
@@ -37076,9 +37162,9 @@ aa
 aa
 "}
 (110,1,2) = {"
-OU
-wK
-wK
+UO
+tq
+tq
 wK
 wK
 wK
@@ -37206,10 +37292,10 @@ aa
 aa
 "}
 (111,1,2) = {"
-OU
-eA
-eA
-wK
+iO
+tq
+tq
+tq
 wK
 wK
 eA
@@ -37336,9 +37422,9 @@ aa
 aa
 "}
 (112,1,2) = {"
-OU
-wK
-wK
+iO
+tq
+tq
 wK
 wK
 wK
@@ -37466,9 +37552,9 @@ aa
 aa
 "}
 (113,1,2) = {"
-OU
-eA
-eA
+gQ
+tq
+tq
 wO
 Nj
 OD
@@ -38199,8 +38285,8 @@ sN
 ab
 ab
 ab
-sN
-sN
+Ow
+al
 aa
 aa
 aa
@@ -38326,12 +38412,12 @@ dI
 dI
 sN
 Lg
-sN
+Ia
+Bk
 ab
-ub
-ab
-sN
-sN
+ax
+al
+Ow
 aa
 aa
 aa
@@ -38455,13 +38541,13 @@ aa
 sN
 dI
 dI
-sN
-sN
-LC
-ab
-sN
-ab
-sN
+mJ
+xn
+DV
+xj
+DV
+DF
+al
 aa
 aa
 aa
@@ -38585,14 +38671,14 @@ aa
 aa
 aa
 dI
-dI
-sN
-kb
+DV
+rc
+kE
 ab
-sN
-ub
-sN
-dI
+al
+ng
+al
+Ow
 aa
 aa
 aa
@@ -38715,14 +38801,14 @@ aa
 aa
 aa
 aa
-sN
-sN
-kb
+DV
+pE
+fr
 ab
 ab
-sN
-sN
-dI
+ab
+Yg
+al
 dI
 aa
 aa
@@ -38852,7 +38938,7 @@ Sg
 ab
 ab
 ab
-dI
+LM
 dI
 aa
 aa

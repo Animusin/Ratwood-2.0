@@ -48,6 +48,9 @@ def audit_roads(maps: dict[str, Grid]) -> None:
                 here = atom.variables.get("aportalid", "").strip('"')
                 there = atom.variables.get("aportalgoesto", "").strip('"')
                 label = f"{name} {pos}"
+                if name == "roguehamlet.dmm":
+                    require(not atom.path.startswith((TRAVEL + "/bandit", TRAVEL + "/wretch"))
+                            and not here.startswith(("bandit", "wretch")), f"{label}: camp link in town")
                 if here:
                     destinations[here].append((label, there))
                 if atom.path == ARRIVAL:
@@ -61,6 +64,10 @@ def audit_roads(maps: dict[str, Grid]) -> None:
                     require(tile.atoms[-2].path.startswith(FLOOR), f"{label}: unsafe landing")
                     require(all(a.path.startswith(TRAVEL) for a in tile.atoms[:-2]), f"{label}: occupied landing")
 
+    for address in ("banditexit", "banditexit2", "banditexit3", "wretchout1", "wretchout2", "wretchtradeout"):
+        sites = destinations.get(address)
+        require(sites and all(label.startswith("smallforest.dmm ") for label, _ in sites),
+                f"{address} must land in the Grove")
     for label, here, there in connections:
         matches = destinations.get(there, [])
         require(matches, f"{label}: no destination for {there}")

@@ -3647,13 +3647,6 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
-"chl" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditin";
-	aportalid = "banditexit"
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors)
 "chT" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 8;
@@ -5556,15 +5549,6 @@
 	smooth = 0
 	},
 /area/rogue/indoors)
-"dvl" = (
-/obj/structure/fluff/traveltile/wretch{
-	aportalgoesto = "wretchin2";
-	aportalid = "wretchout2"
-	},
-/turf/open/floor/rogue/ruinedwood/turned{
-	color = "#d9c9b0"
-	},
-/area/rogue/outdoors)
 "dvp" = (
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/outdoors)
@@ -9842,15 +9826,6 @@
 	dir = 1
 	},
 /area/rogue/outdoors/town/roofs)
-"geR" = (
-/obj/structure/fluff/traveltile/wretch{
-	aportalgoesto = "wretchin1";
-	aportalid = "wretchout1"
-	},
-/turf/open/floor/rogue/ruinedwood/turned{
-	color = "#d9c9b0"
-	},
-/area/rogue/outdoors)
 "geY" = (
 /obj/item/trash/applecore,
 /obj/structure/closet/crate/chest/old_crate,
@@ -24510,13 +24485,6 @@
 "poV" = (
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/indoors/town/bath)
-"ppj" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditin3";
-	aportalid = "banditexit3"
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors)
 "ppl" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/cavewet)
@@ -31668,13 +31636,6 @@
 	dir = 4
 	},
 /area/rogue/indoors/town/garrison)
-"ubn" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditin2";
-	aportalid = "banditexit2"
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors)
 "ubo" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
@@ -64731,7 +64692,7 @@ agY
 gwl
 gwl
 agY
-aHB
+agY
 gwl
 aIx
 gwl
@@ -64925,14 +64886,14 @@ agY
 gwl
 agY
 gwl
-aHB
-aAr
-aAr
-aHB
+agY
+gwl
+agY
+agY
 gwl
 dEd
-aHB
-chl
+agY
+gwl
 gwl
 dEd
 gwl
@@ -65122,11 +65083,11 @@ gwl
 agY
 agY
 gwl
-aHB
-aAr
-aAr
-aHB
-ubn
+gwl
+gwl
+gwl
+agY
+agY
 agY
 gwl
 gwl
@@ -65318,7 +65279,7 @@ agY
 agY
 gwl
 gwl
-aAr
+gwl
 dEd
 agY
 gwl
@@ -65512,9 +65473,9 @@ gwl
 agY
 agY
 gwl
-aAr
-aAr
-ppj
+agY
+gwl
+agY
 agY
 gwl
 agY
@@ -110978,7 +110939,7 @@ dZz
 dZz
 dZz
 eZt
-dvl
+iVK
 iVK
 iVK
 ffX
@@ -111367,7 +111328,7 @@ dZz
 dZz
 eZt
 iVK
-geR
+iVK
 iVK
 ffX
 hnm

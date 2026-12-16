@@ -61,36 +61,25 @@
 		configure_town_slots()
 	return .
 
-// Exact jobs only. Leave overflow, arrivals, special roles and their subclasses alone.
-// Each list holds the population needed for slots 2, 3 and 4 (when applicable).
+// Only multi-seat town jobs share extras. Heads keep their single seat.
+// Store the actual job datums after map adjustments, never their subtypes.
 /datum/map_adjustment/template/rockhill/roguehamlet/proc/configure_town_slots()
-	var/list/steps = list(
-		/datum/job/roguetown/farmer = list(12, 32, 55),
-		/datum/job/roguetown/guildsman = list(14, 34, 58),
-		/datum/job/roguetown/knavewench = list(20),
-		/datum/job/roguetown/apothecary = list(24),
-		/datum/job/roguetown/keeper = list(30),
-		/datum/job/roguetown/gapprentice = list(32),
-		/datum/job/roguetown/nightmaiden = list(36),
-		// Keep a second city patrol before adding duplicate court guards.
-		// With 40, 45 or 50 players these six jobs offer 9, 10 or 12 seats.
-		/datum/job/roguetown/guardsman = list(16, 48, 60),
-		/datum/job/roguetown/manorguard = list(30, 55, 64),
-		/datum/job/roguetown/warden = list(40, 58, 68),
-		/datum/job/roguetown/vanguard = list(46, 62, 72),
-		/datum/job/roguetown/squire = list(44),
-		/datum/job/roguetown/knight = list(52),
-		/datum/job/roguetown/servant = list(18, 38, 62),
-		/datum/job/roguetown/churchling = list(22),
-		/datum/job/roguetown/orthodoxist = list(44),
-		/datum/job/roguetown/druid = list(38),
-		/datum/job/roguetown/councillor = list(42),
-		/datum/job/roguetown/orphan = list(24, 44, 66),
+	var/list/services = list(
+		list(/datum/job/roguetown/guardsman, /datum/job/roguetown/warden, /datum/job/roguetown/vanguard),
+		list(/datum/job/roguetown/manorguard, /datum/job/roguetown/knight, /datum/job/roguetown/squire),
+		list(/datum/job/roguetown/farmer, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice),
+		list(/datum/job/roguetown/knavewench, /datum/job/roguetown/nightmaiden),
+		list(/datum/job/roguetown/servant, /datum/job/roguetown/councillor, /datum/job/roguetown/apothecary),
+		list(/datum/job/roguetown/keeper, /datum/job/roguetown/orthodoxist, /datum/job/roguetown/druid),
+		list(/datum/job/roguetown/churchling, /datum/job/roguetown/orphan),
 	)
-	for(var/job_type in steps)
-		var/datum/job/job = SSjob.GetJobType(job_type)
-		if(job && !job.antag_job && !job.bypass_latejoin_position_limit && job.title != CONFIG_GET(string/overflow_job))
-			job.slot_population_thresholds = steps[job_type]
+	for(var/list/service as anything in services)
+		var/list/jobs = list()
+		for(var/job_type in service)
+			var/datum/job/job = SSjob.GetJobType(job_type)
+			if(job && job.spawn_positions > 1 && !job.antag_job && !job.bypass_latejoin_position_limit && job.title != CONFIG_GET(string/overflow_job))
+				jobs += job
+				job.shared_slot_jobs = jobs
 
 /datum/map_adjustment/template/rockhill/roguehamlet/quest_route_hint(turf/origin, turf/target)
 	var/first = SSmapping.station_start

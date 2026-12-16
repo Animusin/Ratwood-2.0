@@ -1,6 +1,6 @@
 /datum/config_entry/number_list/repeated_mode_adjust
 
-/// Use the fixed map maxima instead of population brackets for Hamlet's town jobs.
+/// Use the fixed map maxima instead of sharing extra slots by service for Hamlet's town jobs.
 /datum/config_entry/flag/hamlet_static_slots
 
 /datum/config_entry/keyed_list/probability

@@ -305,33 +305,17 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   entrance=restored` and `CASH complete errors=0`.
   Use `audit_access.py` on the same map to check outbound and return
   paths from the service starts with the corresponding keyrings.
-* `#include "tools\map_audit\hamlet_slots_test.dm"` tests both ready and
-  latejoin limits from 0 to 100, a population drop and manual slot limits.
-  Check the log for `SLOTS complete` with zero failures. Expect 19 scaled
-  jobs on Hamlet and zero on Rockhill or with `HAMLET_STATIC_SLOTS` enabled.
-  Verify `BACKUP enabled=1 success=1` for dynamic Hamlet and
-  `BACKUP enabled=0 success=1` for both controls.
+* `#include "tools\map_audit\hamlet_slots_test.dm"` checks ready and living
+  populations from 0 to 60, service budgets, independent first seats,
+  single-seat heads, falling population and admin overrides. Require
+  `SLOTS complete` with zero failures. Expect 19 pooled jobs in dynamic
+  Hamlet, zero on Rockhill or with `HAMLET_STATIC_SLOTS`.
 * `#include "tools\map_audit\hamlet_claims_test.dm"` exercises the standard
-  controller and final seat assignment. Use a fresh, disposable dynamic
-  Hamlet world with its own data directory. Connect exactly one local
-  Dream Seeker to the lobby within 120 seconds and leave it unready.
-  This test temporarily supplies preference lists, suspends the pregame
-  countdown and saves test preferences in that world. Require eight
-  `DISTRIBUTE` lines with `ok=1` and `CLAIM complete pairs=114 failures=0`.
-  Each pair starts two requests on the same connection. Both observe the
-  last free seat before either attempts assignment. Only one should succeed.
-  A simulated spawn failure must release it. This covers the authoritative
-  assignment check, not independent logins or network load.
-  One lobby connection also checks eight `PROMPT` cases using a separate
-  synthetic ballot. Require `ok=1` for every case. The test inspects menu
-  HTML and calls the usual preference handler before checking that only the
-  chosen backup changed. The synthetic voter leaves before role assignment.
-
-  For a separate two-client test, create `tmp/production/two-clients` in
-  the test world and connect two independent local clients before the
-  timeout. Require distinct logins and preference records, three `DUAL ready`
-  lines and a `DUAL split` line with `ok=1`. Each of the 114 pairs must
-  then use both clients. Two windows with one login cannot pass this test.
+  preference order and final assignment. Run in an isolated dynamic Hamlet
+  world with one local lobby client. Two requests observe the last free
+  seat. Only one should succeed, and failed spawn cleanup should restore
+  it. Require `CLAIM complete pairs=114 failures=0`. For two independent
+  local clients, create `tmp/production/two-clients` in the test world.
 * `#include "tools\map_audit\hamlet_outfit_test.dm"` equips two books
   without a bag. It deletes one before the delayed callback runs. Require
   `OVERFLOW complete rejected=1 pending=1 arrived=1 success=1` and check
@@ -577,119 +561,18 @@ The barrier audit checks the combined set of sprite layers for nonempty
 pixels. Client clipping, occlusion, animated frames, shaders and player
 vision still need visual inspection in Dream Seeker.
 
-## Hamlet role demand
+## Hamlet service slots
 
-Keep the baseline Hamlet survey (`jobs.jsonl`) and the server log containing
-the 19 `SLOTS /datum/job/roguetown/...` lines from the slot test. To compare
-the previous thresholds with the current checkout, use captures from the
-previous build (e.g. f372634e7c). Both builds must have the same roster and
-maximum positions. Captures from the same version give a reproducibility check.
+Each service shares one extra seat per 20 ready players at roundstart
+or 20 living players at latejoin. Each job keeps a first seat. At 40,
+45 and 50 players, fill two City Guard and two Warden positions. A
+Vanguard can still join, but another Warden must wait for a vacancy.
+Releasing a second guard seat should let either role claim the extra.
+See `docs/roguehamlet.md` for the groups.
 
-```powershell
-python tools/map_audit/simulate_hamlet_slots.py jobs.jsonl slots.log roles.csv --rounds 1000 --seed 514
-```
-
-Each policy receives identical three-choice ballots at 40, 45 and 50 players.
-The military scenario directs 55% of first picks to the six scaled garrison
-jobs. The scarce scenario reduces the weights for care and craft to a quarter.
-`guard_limit` counts those six jobs, `garrison` includes command and other
-individual roles. `empty_*` is the fraction of trials without that service.
-`all_staffed` counts rounds with all seven services represented, as a
-fraction of trials. `unlisted_*` is the fraction with no candidate listing
-that service on any tier. A listed preference may still go unassigned.
-`no_pick` is the mean number of players without a chosen job before fallback.
-The simulation assumes eligibility and does not model lobby choices in
-response to suggestions. Check live caps and service hints separately with
-`hamlet_slots_test.dm`.
-
-For ties, use a current dynamic Hamlet server log and a survey of the same
-roster. Give each applicant one high pick, two medium picks and two low
-picks. All three runs share the shuffled voter order, occupation order
-and limits. Compare the original shuffle, the previous 28-job service
-preference and the current 52-job town rule. With only town choices at
-the same medium or low level, try unstaffed services first, then empty
-professions, then repeat seats. Preserve the shuffle within each group.
-Required assignments and first choices must be identical across all runs.
-The model assumes eligibility and stops before fallback.
-
-The possible column gives an optimistic ceiling. Fix required and high
-assignments. Match each missing service to a different remaining candidate
-who listed it at either backup level. This diagnostic ignores the order of
-the two backup levels. It never feeds back into the server or the replay.
-
-```powershell
-python tools/map_audit/simulate_hamlet_backups.py jobs.jsonl slots.log backups.csv --rounds 10000 --seed 514 --replay ballots.json
-```
-
-The optional replay file contains the first ten draws per population and
-scenario. Copy it to `tmp/production/ballots.json` in the empty dynamic Hamlet
-slot test world before starting DreamDaemon. Check three `BALLOT` summaries
-for 30 rounds at each population and zero differences. The replay uses
-the actual server's job types, limits and ordering helper on eligible
-ballots. It does not create thousands of network connections. The claims
-test separately checks the actual controller with one connected player.
-
-To test lobby demand, run the slot and claims tests. Expect 7,676 preview
-and ready checks on dynamic Hamlet and no active suggestions on Rockhill
-or static Hamlet. The claims test opens Class Selection before and after
-Ready. Its SIGNAL lines should show two stars for the farm in both cases.
-A Medium pick for Physician changes both medical roles from two stars to
-one. The player's own High pick warns of competition only when projected
-votes exceed the projected cap for one of the 19 scaled roles. This check
-counts the viewer once, including a seat their Ready would unlock. It
-does not predict eligibility or reserve a place.
-
-```powershell
-python tools/map_audit/simulate_hamlet_demand.py jobs.jsonl slots.log demand.csv --rounds 10000 --seed 514
-```
-
-This sensitivity test reuses the tied ballots and the town policy above.
-Assume all voters are ready and revisit their preferences in random order.
-In two hypothetical scenarios, 20% of those with a contested scaled High
-pick are willing to consider one Medium backup. Prefer services without
-High or Medium picks, then those with Medium but no High. In promote mode
-only move a Low pick up. In volunteer mode also allow a new choice, preferring
-existing Low picks among equally marked services. Exclude mandatory jobs
-from the proposed changes. Responses use a separate random stream. The
-server never edits a ballot. The model assumes eligibility and does not
-estimate real willingness to volunteer. On unchanged ballots, blocked_*
-counts the fraction of all rounds in which that service is empty and no
-remaining voter listed it after required and High assignments.
-
-To test the specific Medium offer shown by the Hamlet lobby, run:
-
-```powershell
-python tools/map_audit/simulate_hamlet_offers.py jobs.jsonl slots.log offers.csv --rounds 10000 --seed 514 --replay ballots.json
-```
-
-This model uses the same votes and assumes 20% of players with contested
-scaled High picks consider one suggestion. Compare a shared snapshot
-(`together`) with players reopening the menu in sequence (`sequential`).
-The `low_only` group accepts only an existing Low choice. Count both
-gains and losses of full coverage against identical unedited ballots.
-The simulation assumes all roles are selectable. It omits server checks
-such as age and access restrictions. The job menu filters these in game.
-Copy the replay to `tmp/production/ballots.json` in a fresh slot test world.
-Check `OFFER selection ok=1`, three `OFFER population` lines and three
-`BALLOT population` lines. Require zero errors in all six lines.
-
-To measure how much voluntary latejoin choices could change coverage, use
-the current Hamlet server captures for both inputs.
-
-```powershell
-python tools/map_audit/simulate_hamlet_latejoin.py jobs.jsonl slots.log latejoin.csv --rounds 1000 --seed 514
-```
-
-Of 40, 45 or 50 applicants, five arrive in sequence after the initial
-assignment. The late cap counts assigned players. For the same preferences,
-0%, 50% or 100% of arrivals favour the first available highlighted job on
-their own list. Otherwise they take their first available preference.
-No choice outside that list is assigned. `joined` and `changed` are averages
-per five arrivals. These rates are assumptions for comparison. To test the
-UI, refresh the latejoin menu with a vacant service, then with one member
-assigned. All other jobs in that service should lose the gold asterisk.
-Verify that unavailable jobs never receive it and administrator priorities
-and the ordinary join links remain intact.
+The historical `simulate_hamlet_*.py` experiments use the old per-job
+thresholds and ballot policy. Use revision `2b49983da5` and matching
+captures to reproduce them. For the shared budget use the engine tests above.
 
 ## Hamlet dungeon and lighting checks
 

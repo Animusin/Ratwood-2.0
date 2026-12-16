@@ -958,194 +958,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 	onclose(user, "capturekeypress", src)
 
-/// Group public jobs by service. Before the round include ready players'
-/// first choices. At latejoin only occupied positions count.
-/proc/hamlet_service_groups()
-	var/static/list/services = list(
-		list(/datum/job/roguetown/physician, /datum/job/roguetown/apothecary),
-		list(/datum/job/roguetown/farmer),
-		list(/datum/job/roguetown/cook, /datum/job/roguetown/barkeep, /datum/job/roguetown/knavewench),
-		list(/datum/job/roguetown/guildmaster, /datum/job/roguetown/guildsman),
-		list(/datum/job/roguetown/merchant, /datum/job/roguetown/shophand),
-		list(/datum/job/roguetown/guardsman, /datum/job/roguetown/sergeant, /datum/job/roguetown/watchcaptain),
-		list(/datum/job/roguetown/priest, /datum/job/roguetown/monk, /datum/job/roguetown/keeper),
-	)
-	return services
-
-/proc/hamlet_unclaimed_jobs(list/first_choices, latejoin = FALSE)
-	var/list/unclaimed = list()
-	for(var/list/service as anything in hamlet_service_groups())
-		var/list/options = list()
-		for(var/job_type in service)
-			var/datum/job/role = SSjob.GetJobType(job_type)
-			if(!role || role.antag_job)
-				continue
-			if(!latejoin && (!role.spawn_positions || !role.get_position_limit()))
-				continue
-			if(role.current_positions || first_choices?[role.title])
-				options.Cut()
-				break
-			if(latejoin && !SSjob.get_latejoin_position_limit(role))
-				continue
-			options[role.type] = TRUE
-		unclaimed += options
-	return unclaimed
-
-/// Exact types only. Do not opt in descendants, visitors or new special jobs
-/// simply because they have roundstart slots.
-/proc/hamlet_town_backup(datum/job/role)
-	if(length(role.slot_population_thresholds))
-		return TRUE
-	var/static/list/other_town_jobs = list(
-		/datum/job/roguetown/villager,
-		/datum/job/roguetown/niteman,
-		/datum/job/roguetown/tailor,
-		/datum/job/roguetown/archivist,
-		/datum/job/roguetown/crier,
-		/datum/job/roguetown/clerk,
-		/datum/job/roguetown/butler,
-		/datum/job/roguetown/chaplain,
-		/datum/job/roguetown/jester,
-		/datum/job/roguetown/steward,
-		/datum/job/roguetown/wapprentice,
-		/datum/job/roguetown/magician,
-		/datum/job/roguetown/hand,
-		/datum/job/roguetown/prince,
-		/datum/job/roguetown/templar,
-		/datum/job/roguetown/martyr,
-		/datum/job/roguetown/puritan,
-		/datum/job/roguetown/absolver,
-		/datum/job/roguetown/rookie,
-		/datum/job/roguetown/veteran,
-		/datum/job/roguetown/dungeoneer,
-		/datum/job/roguetown/captain,
-		/datum/job/roguetown/wardenmaster,
-		/datum/job/roguetown/marshal,
-	)
-	if(role.type in other_town_jobs)
-		return TRUE
-	for(var/list/group as anything in hamlet_service_groups())
-		if(role.type in group)
-			return TRUE
-	return FALSE
-
-/// Only reorder the player's equally rated town backups. Preserve the shared
-/// shuffle, including every unselected job and the order within each group.
-/proc/hamlet_backup_order(list/jobs, list/choices, level)
-	if(!(level == JP_MEDIUM || level == JP_LOW) || SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
-		return jobs
-	var/list/tied = list()
-	for(var/title in choices)
-		if(choices[title] != level)
-			continue
-		var/datum/job/role = SSjob.GetJob(title)
-		if(!role || role.required || role.antag_job || (title in GLOB.villain_positions))
-			return jobs
-		if(!hamlet_town_backup(role))
-			return jobs
-		tied += role
-	if(length(tied) < 2)
-		return jobs
-
-	// Use actual allocations at this point, not the pregame first-choice hints.
-	var/list/vacant = hamlet_unclaimed_jobs(null)
-	var/list/first = list()
-	var/list/unfilled = list()
-	var/list/rest = list()
-	var/list/indices = list()
-	for(var/i in 1 to length(jobs))
-		var/datum/job/role = jobs[i]
-		if(!(role in tied))
-			continue
-		indices += i
-		if(vacant[role.type])
-			first += role
-		else if(!role.current_positions && role.spawn_positions && role.get_position_limit())
-			unfilled += role
-		else
-			rest += role
-	// Empty service, then a new profession, then another seat in an occupied job.
-	// Keep the initial shuffle when all options fall in the same bucket.
-	if(max(length(first), length(unfilled), length(rest)) == length(indices))
-		return jobs
-	var/list/ordered = jobs.Copy()
-	var/list/backups = first + unfilled + rest
-	for(var/i in 1 to length(indices))
-		ordered[indices[i]] = backups[i]
-	return ordered
-
-/proc/hamlet_service_suggestions(latejoin = FALSE, list/first_choices = list(), list/medium_choices = list())
-	if(SSmapping.current_map?.map_name != "Rogue Hamlet" || CONFIG_GET(flag/hamlet_static_slots))
-		return
-	if(latejoin)
-		return hamlet_unclaimed_jobs(null, TRUE)
-	if(SSticker.HasRoundStarted())
-		return
-	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
-		if(player.ready != PLAYER_READY_TO_PLAY)
-			continue
-		var/list/choices = player.hamlet_lobby_ballot()
-		if(!length(choices))
-			continue
-		for(var/title in choices)
-			if(choices[title] == JP_HIGH)
-				first_choices[title]++
-			else if(choices[title] == JP_MEDIUM)
-				medium_choices[title] = TRUE
-	return hamlet_unclaimed_jobs(first_choices)
-
-/mob/dead/new_player/proc/hamlet_lobby_ballot()
-	return client?.prefs?.job_preferences
-
-// A private heads-up for the viewer's own High pick. Preview the seat that
-// pressing Ready would unlock, without counting an already-ready player twice.
-/proc/hamlet_contested_pick(datum/job/role, ready_votes, viewer_ready)
-	if(!length(role?.slot_population_thresholds) || !ready_votes)
-		return FALSE
-	var/limit = role.admin_position_limit
-	if(isnull(limit))
-		limit = role.scaled_slot_limit(role.spawn_positions, role.get_slot_scaling_population() + !viewer_ready)
-	return limit > 0 && ready_votes + !viewer_ready > limit
-
-// Choose one service, then one role in it. A larger department should not
-// receive more recommendations simply because it has more job titles.
-// The caller supplies only selectable rows from this viewer's menu.
-/proc/hamlet_backup_offer(list/eligible, list/needs_backup, list/choices, offset)
-	if(!length(eligible))
-		return
-	var/best = -1
-	var/list/options = list()
-	for(var/list/group as anything in hamlet_service_groups())
-		var/list/candidates = list()
-		var/list/low = list()
-		for(var/path in group)
-			var/datum/job/role = SSjob.GetJobType(path)
-			if(!role)
-				continue
-			// Include the viewer's own picks even before they press Ready.
-			var/rating = choices[role.title]
-			if(rating == JP_HIGH || rating == JP_MEDIUM)
-				candidates.Cut()
-				break
-			if(!eligible[path] || role.required || role.antag_job)
-				continue
-			candidates += role
-			if(rating == JP_LOW)
-				low += role
-		if(!length(candidates))
-			continue
-		var/datum/job/first = candidates[1]
-		var/score = 2 * !!needs_backup[first.type] + !!length(low)
-		if(score > best)
-			best = score
-			options.Cut()
-		if(score == best)
-			options += list(length(low) ? low : candidates)
-	if(!length(options))
-		return
-	var/list/service = options[1 + (offset % length(options))]
-	return service[1 + (floor(offset / length(options)) % length(service))]
-
 /datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
 	if(!SSjob)
 		return
@@ -1169,29 +981,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB) // this is to catch those that used the previous definition and reset.
 			joblessrole = RETURNTOLOBBY
 		HTML += "<i>Click on an unlocked Class to get more information</i><br>"
-		var/list/first_choices = list()
-		var/list/medium_choices = list()
-		var/list/service_suggestions = hamlet_service_suggestions(FALSE, first_choices, medium_choices)
-		var/list/needs_backup
-		var/list/offer_rows
-		var/mob/dead/new_player/viewer = user
-		var/intro
-		if(!isnull(service_suggestions))
-			if(istype(viewer))
-				for(var/title in job_preferences)
-					if(job_preferences[title] != JP_HIGH)
-						continue
-					if(hamlet_contested_pick(SSjob.GetJob(title), first_choices[title], viewer.ready == PLAYER_READY_TO_PLAY))
-						HTML += "<font color='#eda678'>Your High pick would have more applicants than slots.</font>"
-						intro = HTML
-						HTML = ""
-						if(!SSticker.job_change_locked && !viewer.mind?.special_role)
-							offer_rows = list()
-					break
-			HTML += "<i>Equally ranked town backups favour services with no staff.</i><br>"
-		if(length(service_suggestions))
-			needs_backup = hamlet_unclaimed_jobs(medium_choices)
-			HTML += "Ready players' service picks &nbsp; <font color='#e5c078'>**</font> No High or Medium &nbsp; <font color='#e5c078'>*</font> Medium but no High<br>"
 		HTML += "<b>If Role Unavailable:</b><font color='purple'><a href='?_src_=prefs;preference=job;task=nojob'>[joblessrole]</a></font><BR>"
 		HTML += "<script type='text/javascript'>function setJobPrefRedirect(level, rank) { window.location.href='?_src_=prefs;preference=job;task=setJobLevel;level=' + level + ';text=' + encodeURIComponent(rank); return false; }</script>"
 		HTML += "<table width='100%' cellpadding='1' cellspacing='0'><tr><td width='20%'>" // Table within a table for alignment, also allows you to easily add more colomns.
@@ -1306,10 +1095,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				continue
 
 			var/job_display = used_name
-			if(service_suggestions?[job.type])
-				if(!isnull(offer_rows) && job_unavailable == JOB_AVAILABLE && !(job.title in viewer.mind?.restricted_roles))
-					offer_rows[job.type] = used_name
-				job_display = "<font color='#e5c078'>[needs_backup[job.type] ? "**" : "*"]</font> [job_display]"
 			//job_display += " <a href='?src=[REF(job)];explainjob=1'>{?}</a></span>"
 //			if((job_preferences[SSjob.overflow_role] == JP_LOW) && (rank != SSjob.overflow_role) && !is_banned_from(user.ckey, SSjob.overflow_role))
 //				HTML += "<font color=orange>[rank]</font></td><td></td></tr>"
@@ -1355,7 +1140,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 <div class="tutorialhover"> [job.class_setup_examine ? "<a href='?src=[REF(job)];explainjob=1'><font>[job_display]</font></a>" : "<font>[job_display]</font>"]</span>
 <span class="tutorial">[job.tutorial]<br>
-Slots: [job.roundstart_slot_description()] [job.round_contrib_points ? "RCP: +[job.round_contrib_points]" : ""]</span>
+Slots: [job.shared_slot_jobs ? job.get_position_limit() : job.spawn_positions][job.shared_slot_jobs && isnull(job.admin_position_limit) ? " (extra places shared within service)" : ""] [job.round_contrib_points ? "RCP: +[job.round_contrib_points]" : ""]</span>
 </div>
 
 			"}
@@ -1422,17 +1207,6 @@ Slots: [job.roundstart_slot_description()] [job.round_contrib_points ? "RCP: +[j
 		else
 			HTML += "<br>"
 		HTML += "<center><a href='?_src_=prefs;preference=job;task=reset'>Reset</a></center>"
-		if(intro)
-			// Spread tied suggestions across the lobby. Reuse the normal click
-			// handler so locks and the player's High choice still apply.
-			var/offset = max(0, GLOB.new_player_list.Find(viewer) - 1)
-			var/datum/job/offer = hamlet_backup_offer(offer_rows, needs_backup, job_preferences, offset)
-			if(offer)
-				var/current = job_preferences[offer.title] == JP_LOW ? "Low" : "Never"
-				intro += " <a href='?_src_=prefs;preference=job;task=setJobLevel;level=2;text=[url_encode(offer.title)]'>Set [offer_rows[offer.type]] to Medium</a> (currently [current])."
-			else
-				intro += " Consider a Medium backup."
-			HTML = "[intro]<br>[HTML]"
 
 	var/datum/browser/noclose/popup = new(user, "mob_occupation", "<div align='center'>Class Selection</div>", width, height)
 	popup.set_window_options("can_close=0")

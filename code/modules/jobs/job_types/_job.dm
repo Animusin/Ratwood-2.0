@@ -33,8 +33,8 @@
 
 	//How many players can spawn in as this job
 	var/spawn_positions = 0
-	/// Optional map-specific populations for the second and subsequent slots.
-	var/list/slot_population_thresholds
+	/// Exact jobs sharing extra seats on this map. The first seat is always independent.
+	var/list/shared_slot_jobs
 
 	//How many players have this job
 	var/current_positions = 0
@@ -346,32 +346,18 @@
 		return admin_position_limit
 	return get_default_position_limit(latejoin)
 
-/// Description for the roundstart job preferences menu.
-/datum/job/proc/roundstart_slot_description()
-	if(!length(slot_population_thresholds))
-		return spawn_positions
-	var/available = get_position_limit(FALSE)
-	if(!isnull(admin_position_limit))
-		return available == -1 ? "Unlimited" : available
-	if(available >= spawn_positions)
-		return available
-	return "[available] (next at [slot_population_thresholds[available]] ready, up to [spawn_positions])"
-
 /// Automatic/configured limit before any administrator override.
 /datum/job/proc/get_default_position_limit(latejoin = FALSE)
 	var/cap = latejoin ? total_positions : spawn_positions
-	if(cap <= 1 || !length(slot_population_thresholds))
+	if(!shared_slot_jobs || cap <= 1)
 		return cap
-	return scaled_slot_limit(cap, get_slot_scaling_population(latejoin))
 
-/// Keep occupied seats when population drops, without making another slot available.
-/datum/job/proc/scaled_slot_limit(cap, population)
-	var/available = 1
-	for(var/threshold in slot_population_thresholds)
-		if(population < threshold)
-			break
-		available++
-	return min(cap, max(current_positions, available))
+	// Each service gets one extra seat per 20 players. Derive usage from
+	// current assignments so a failed spawn releases its seat immediately.
+	var/remaining = floor(get_slot_scaling_population(latejoin) / 20)
+	for(var/datum/job/peer as anything in shared_slot_jobs)
+		remaining -= max(0, peer.current_positions - 1)
+	return min(cap, max(1, current_positions) + max(0, remaining))
 
 /// Exact job types only: Court Agent and other descendants do not inherit this perk.
 /datum/job/proc/supports_scientist_slot_bypass()

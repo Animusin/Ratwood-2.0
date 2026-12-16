@@ -83,21 +83,19 @@ def spawn_rules(data: bytes) -> str:
         if line.startswith("/"):
             skip = line.startswith((
                 "/datum/map_adjustment/template/rockhill/roguehamlet/proc/configure_town_slots(",
-                "/datum/job/proc/roundstart_slot_description(",
                 "/datum/job/proc/get_default_position_limit(",
-                "/datum/job/proc/scaled_slot_limit(",
             ))
         if skip or not line.strip() or line.lstrip().startswith("//"):
             continue
-        if line.strip() in {"var/list/slot_population_thresholds", "if(!CONFIG_GET(flag/hamlet_static_slots))",
+        if line.strip() in {"var/list/shared_slot_jobs", "if(!CONFIG_GET(flag/hamlet_static_slots))",
                             "configure_town_slots()"}:
             continue
         # AssignRole now rechecks the same availability guard for the town
         # roster. Keep the existing latejoin and subscriber conditions covered.
         if line.strip() == ("if((latejoin || job.supports_scientist_slot_bypass() || "
-                            "length(job.slot_population_thresholds)) && "
+                            "job.shared_slot_jobs) && "
                             "!has_available_position(job, player, latejoin, TRUE))"):
-            line = line.replace(" || length(job.slot_population_thresholds)", "")
+            line = line.replace(" || job.shared_slot_jobs", "")
         result.append(line.rstrip())
     return hashlib.sha256("\n".join(result).encode()).hexdigest()
 
@@ -159,11 +157,6 @@ def snapshot(ref: str | None, out: Path) -> list[dict]:
                  "_maps/map_files/roguetown/otherz/map_adjustment_roguehamlet.dm"]:
         if path in rules:
             rules[path] = "spawn-only/" + spawn_rules(read(path))
-    preferences = read("code/modules/client/preferences.dm").decode("utf-8-sig").replace("\r\n", "\n")
-    if "/proc/hamlet_backup_order(" in preferences:
-        start = preferences.index("/proc/hamlet_service_groups()")
-        end = preferences.index("/proc/hamlet_service_suggestions(", start)
-        rules["hamlet_backup_policy"] = hashlib.sha256(preferences[start:end].encode()).hexdigest()
     (out / "rules.json").write_text(json.dumps(rules, indent=2, sort_keys=True), encoding="utf-8")
     return rows
 
@@ -207,18 +200,6 @@ def compare(pre, post, out):
                     and new.get(path) == "f88b8bade42a66dab953b41c73fd2100dcf25e5e"):
                 print(f"  Reviewed delayed storage guard in {path}")
                 continue
-            # Keep both the controller and the actual backup policy under review.
-            # Only the standard roundstart loop now passes its shuffled list
-            # through the equal-priority helper. Check its definition separately.
-            if (filename == "rules.json" and path == "code/controllers/subsystem/job.dm"
-                    and old.get(path) == "spawn-only/bd97ed975829f4c51d16f1b9b55b9c9fa87f491717fc5d42a2dcc1ab88575a49"
-                    and new.get(path) == "spawn-only/ead5accdb43540689d27d19938eaa92e5c453a65f2d3801e245fd4c377f6a293"):
-                print(f"  Reviewed Hamlet backup ordering in {path}")
-                continue
-            if (filename == "rules.json" and path == "hamlet_backup_policy" and path not in old
-                    and new.get(path) == "a5ac365aefe3c67fd42222fcb23c8084a6ca7a32574cf59a85101d3d63d5f376"):
-                print("  Reviewed Hamlet groups and 52-job equal-priority ordering")
-                continue
             failures.append(f"Review rule change in {path}")
     fields = MAP_FIELDS[:7]
     before, after = (Counter(tuple(r[k] for k in fields) for r in rows) for rows in [pre, post])
@@ -233,13 +214,23 @@ def compare(pre, post, out):
         for action, point in (("missing", old), ("new", new)):
             moves[action]["smallforest.dmm", *point, 1, "npc",
                           "/mob/living/carbon/human/species/" + species, "{}"] += 1
-    # The camp has three distinct return links. Keep each one off the public road.
-    for i, (suffix, x) in enumerate((("", 12), ("2", 13), ("3", 15))):
-        variables = json.dumps({"aportalgoesto": f'"banditin{suffix}"',
-                                "aportalid": f'"banditexit{suffix}"'}, sort_keys=True)
-        for action, point in (("missing", (4, 135 + i)), ("new", (x, 125))):
-            moves[action]["roguehamlet.dmm", *point, 2, "portal",
-                          "/obj/structure/fluff/traveltile/bandit", variables] += 1
+    # Reuse the north forest landing for all three addresses. The first
+    # already had four forest pads, two of which now serve channels 2 and 3.
+    for kind, here, there, old, new in (
+        ("bandit", "banditexit", "banditin", (4, 135, 2), None),
+        ("bandit", "banditexit", "banditin", (110, 128, 2), None),
+        ("bandit", "banditexit", "banditin", (113, 128, 2), None),
+        ("bandit", "banditexit2", "banditin2", (4, 136, 2), (110, 128, 2)),
+        ("bandit", "banditexit3", "banditin3", (4, 137, 2), (113, 128, 2)),
+        ("wretch", "wretchout1", "wretchin1", (123, 57, 3), (76, 125, 2)),
+        ("wretch", "wretchout2", "wretchin2", (121, 58, 3), (86, 122, 2)),
+    ):
+        variables = json.dumps({"aportalgoesto": f'"{there}"', "aportalid": f'"{here}"'}, sort_keys=True)
+        portal = ("portal", "/obj/structure/fluff/traveltile/" + kind, variables)
+        source = "smallforest.dmm" if old[1] == 128 else "roguehamlet.dmm"
+        moves["missing"][source, *old, *portal] += 1
+        if new:
+            moves["new"]["smallforest.dmm", *new, *portal] += 1
     # Keep both reserve pairs off the escort route, one of each per locked cell.
     for role, old, new in (
         ("prisonerb", (54, 154), (52, 154)),

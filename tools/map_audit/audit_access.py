@@ -4,7 +4,7 @@
 import argparse
 from pathlib import Path
 
-from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED, RING, STEP, fits, offset
+from access_graph import BARS, CHEST, City, DOOR, KEY, LOCKED, RING, STEP, fits, offset, path
 from audit_fixtures import BANK_SITES
 from audit_smallforest import AuditFailure, require
 
@@ -276,11 +276,36 @@ def watch_yard(city):
 def west_road(city):
     walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
     # Visitors can walk to the forest without triggering a camp transition.
-    camp = {(x, 125, 2) for x in (12, 13, 15)}
     for reverse in (False, True):
-        road = city.search((6, 137, 2), reverse=reverse, exclude=camp, allowed_z={2}, **walk)
+        road = city.search((6, 137, 2), reverse=reverse, allowed_z={2}, **walk)
         require(all((1, y, 2) in road for y in range(135, 138)), "Blocked west forest road")
-        require(all(city.approach(p, road) for p in camp), "Camp path blocked by scenery")
+
+
+def forest_watch(city, forest):
+    """Check both sides of the old post with and without the town watch key."""
+    gate = (120, 46, 2)
+    lock = forest.doors.get(gate, {})
+    require(lock.get("lockid") == "warden" and lock.get("locked") and lock.get("keylock")
+            and lock.get("lockhash") and lock["lockhash"] == city.doors[89, 77, 2].get("lockhash"),
+            "The abandoned post must use the town watch key")
+    camps = {(x, 128, 2) for x in range(110, 114)} | {(64, 124, 2), (76, 125, 2), (86, 122, 2)}
+    walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False, allowed_z={2})
+    for reverse in (False, True):
+        # A player arriving at one pad must be able to leave without
+        # crossing a second pad and starting another travel action.
+        road = forest.search((127, 43, 2), reverse=reverse, exclude=camps, **walk)
+        require(gate not in road and (120, 43, 2) in road and (121, 47, 2) in road,
+                "Check the public footpath and access to the watch ledger")
+        edges = forest.adjacent if reverse else forest.reversed_edges()[0]
+        for p in camps:
+            require(p in forest.walk and any(q in road for q in edges.get(p, ())),
+                    f"Isolated forest camp link at {p}")
+        start, end = (119, 46, 2), (121, 46, 2)
+        direct = forest.search(start, {"warden"}, reverse=reverse, **walk)
+        public = forest.search(start, reverse=reverse, **walk)
+        require(path(direct, end) == [start, gate, end], "Watch gate is not passable with the key")
+        require(len(path(public, end)) > 3, "Missing public bypass or open watch gate")
+    print(f"  grove_camp_landings={len(camps)} watch_gate=2 bypass={len(path(public, end)) - 1}")
 
 
 def village_stores(city):
@@ -474,6 +499,9 @@ def audit_access(source=CITY):
         village_stores(city)
         watch_yard(city)
         west_road(city)
+        forest = source.with_name("forest.jsonl")
+        if forest.is_file():
+            forest_watch(city, City(forest))
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
 

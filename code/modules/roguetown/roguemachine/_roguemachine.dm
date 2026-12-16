@@ -3,6 +3,20 @@
 	break_sound = 'sound/foley/machinebreak.ogg'
 	anchored = TRUE
 	max_integrity = 0
+	/// Optional mapped counter side. Unconfigured machines still dispense on their own turf.
+	var/delivery_dir = 0
+
+/obj/structure/roguemachine/proc/delivery_turf()
+	var/turf/origin = get_turf(src)
+	if(!delivery_dir || !isturf(loc))
+		return origin
+	var/turf/target = get_step(origin, delivery_dir)
+	if(!istype(target, /turf/open/floor) || target.density || !target.Adjacent(src))
+		return origin
+	for(var/obj/O in target)
+		if(O.density)
+			return origin
+	return target
 
 /obj/structure/roguemachine/proc/matches_lock_key(obj/item/roguekey/key, lock_id)
 	return (lock_id && key.lockid == lock_id) || (lockhash && key.lockhash == lockhash)

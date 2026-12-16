@@ -111,7 +111,10 @@ in that disposable world. Require `PASSAGE complete errors=0`. This mode checks
 the actual walking step onto and off the operating tile of 87 wall devices,
 a reachable side of 35 other terminals and 38 production stations. Cameras,
 balloon pads and the multi-tile Heart Beast are outside that count. This checks
-access and adjacency, not transactions. Use the job tests for transactions.
+access and adjacency. All five mapped delivery tiles must also be reachable
+from a neighboring dry square. Both commission machines must reject a test
+order for a different customer and release a paper sample to the owner on
+the configured tile. Use the job tests for other transactions.
 
 The same run traverses 94 town and 16 forest stair pairs, 51 ladder links
 and counts 52 single steps. It then opens the 354 pedestrian doors, including

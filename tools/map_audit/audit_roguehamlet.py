@@ -435,6 +435,19 @@ def audit_city(city: Grid) -> None:
                 landmarks[atom.path.removeprefix("/obj/effect/landmark/")].append(pos)
     require(len(landmarks["observer_start"]) == 1, "Missing or duplicate observer start")
     require(len(landmarks["latejoin"]) >= 8, "Missing arrival points on the ship")
+    # Some consoles sit on walls. Check the service side, not just adjacency.
+    for (x, y, z), name, direction in (
+        ((52, 104, 2), "escrow/tailor", 1), ((54, 90, 2), "escrow", 1),
+        ((60, 102, 3), "goldface", 1), ((52, 140, 3), "steward", 2),
+        ((76, 159, 2), "ministry_bureau", 2),
+    ):
+        dx, dy = STEPS[direction]
+        lane = (x + dx, y + dy, z)
+        require(any(a.path == "/obj/structure/roguemachine/" + name
+                    and a.variables.get("delivery_dir") == str(direction) for a in city[x, y, z].atoms),
+                f"Check delivery direction for {name}")
+        require(lane in walkable and not any(a.path.startswith("/obj/structure/bed") for a in city[lane].atoms),
+                f"Check {name} delivery tile at {lane}")
     require(landmarks["deaths_door/exit"], "Missing cemetery exit")
     # A random tree here can seal one leaf even when the other one opens.
     for y in (144, 145):

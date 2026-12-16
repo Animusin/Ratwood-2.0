@@ -310,7 +310,7 @@
 			playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 			return
 		var/mob/living/carbon/human/H = usr
-		var/obj/item/citizenry_letter/letter = new(get_turf(src))
+		var/obj/item/citizenry_letter/letter = new(delivery_turf())
 		letter.issuer_name = H.real_name
 		letter.issuer_year = CALENDAR_EPOCH_YEAR
 		residency_print_cooldown = world.time + 1 MINUTES

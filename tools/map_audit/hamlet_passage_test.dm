@@ -186,14 +186,47 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			return TRUE
 	return FALSE
 
+/datum/controller/subsystem/hamlet_passage_test/proc/check_delivery(obj/structure/roguemachine/M)
+	var/turf/destination = M.delivery_turf()
+	if(destination == M.loc || !visit(destination,M))
+		fail("delivery side [M.type] [M.x],[M.y]")
+		return
+	if(!istype(M,/obj/structure/roguemachine/escrow))
+		return
+	var/obj/structure/roguemachine/escrow/E = M
+	actor.forceMove(destination)
+	var/datum/escrow_order/order = new
+	var/obj/item/paper/sample = new(E)
+	order.status = "complete"
+	order.delivered_items += sample
+	E.orders += order
+	order.commissioner_name = "Different customer"
+	E.collect_order(order,actor)
+	if(sample.loc != E || !(order in E.orders))
+		fail("wrong customer accepted [M.type]")
+	order.commissioner_name = E.escrow_key(actor)
+	E.collect_order(order,actor)
+	if(sample.loc != destination || (order in E.orders) || length(order.delivered_items))
+		fail("order collection [M.type]")
+	E.orders -= order
+	qdel(sample)
+	qdel(order)
+	log_world("PASSAGE order [M.type] output=[destination.x],[destination.y]")
+
 /datum/controller/subsystem/hamlet_passage_test/proc/counters()
 	var/mounts = 0
 	var/kiosks = 0
 	var/workstations = 0
+	var/deliveries = 0
 	begin(locate(66,110,base_z+1))
 	for(var/obj/structure/roguemachine/M in world)
 		if(!isturf(M.loc) || !footprint(M.loc) || istype(M,/obj/structure/roguemachine/camera) || istype(M,/obj/structure/roguemachine/balloon_pad) || istype(M,/obj/structure/roguemachine/chimeric_heart_beast))
 			continue
+		if(M.delivery_dir)
+			check_delivery(M)
+			deliveries++
+		else if(M.delivery_turf() != M.loc)
+			fail("unexpected delivery override [M.type]")
 		var/found = FALSE
 		if(abs(M.pixel_x)+abs(M.pixel_y) == 32)
 			var/turf/support = locate(M.x + M.pixel_x/32, M.y + M.pixel_y/32, M.z)
@@ -222,9 +255,9 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		workstations++
 		CHECK_TICK
 	QDEL_NULL(actor)
-	if(mounts != 87 || kiosks != 35 || workstations != 38)
+	if(mounts != 87 || kiosks != 35 || workstations != 38 || deliveries != 5)
 		fail("terminal count changed")
-	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations]")
+	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
 /datum/controller/subsystem/hamlet_passage_test/proc/doorways()
 	var/doors = 0

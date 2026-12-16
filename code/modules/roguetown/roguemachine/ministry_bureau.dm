@@ -185,7 +185,7 @@
 	SStreasury.noble_incomes[user] += ministry.income_bonus
 
 	if(!reforming)
-		var/turf/spawn_turf = get_turf(src)
+		var/turf/spawn_turf = delivery_turf()
 		for(var/key_type in ministry.ministry_keys)
 			new key_type(spawn_turf)
 		for(var/trait in ministry.archive_traits)

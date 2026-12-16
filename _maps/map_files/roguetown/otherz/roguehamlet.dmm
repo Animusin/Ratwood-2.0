@@ -3258,10 +3258,6 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/indoors)
-"bZQ" = (
-/obj/structure/roguemachine/goldface,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/town/shop)
 "bZV" = (
 /turf/open/water/bath/pool{
 	dir = 9
@@ -17486,11 +17482,6 @@
 /obj/structure/ladder,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
-"llF" = (
-/obj/machinery/light/rogue/candle,
-/obj/structure/roguemachine/ministry_bureau,
-/turf/open/floor/rogue/carpet,
-/area/rogue/indoors/town/manor/roguehamlet)
 "lmf" = (
 /obj/effect/decal/shadow_floor{
 	dir = 8
@@ -19543,6 +19534,12 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/exposed/dwarf)
+"mLn" = (
+/obj/structure/roguemachine/escrow/tailor{
+	delivery_dir = 1
+	},
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors)
 "mLp" = (
 /obj/structure/table/wood{
 	icon_state = "tablewood_alt"
@@ -19812,10 +19809,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/roguehamlet)
-"mTI" = (
-/obj/structure/roguemachine/escrow/tailor,
-/turf/closed/wall/mineral/rogue/stonebrick,
-/area/rogue/indoors)
 "mTQ" = (
 /obj/structure/mineral_door/wood/red{
 	lockid = "roomiv";
@@ -20693,8 +20686,10 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
-"nyG" = (
-/obj/structure/roguemachine/escrow,
+"nyq" = (
+/obj/structure/roguemachine/escrow{
+	delivery_dir = 1
+	},
 /turf/closed/wall/mineral/rogue/wooddark/horizontal,
 /area/rogue/indoors)
 "nyI" = (
@@ -30617,6 +30612,13 @@
 /obj/machinery/light/rogue/candle/weak/l,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/church)
+"ugP" = (
+/obj/structure/roguemachine/steward{
+	report_table_dir = 4;
+	delivery_dir = 2
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors)
 "ugW" = (
 /obj/structure/bars,
 /obj/structure/bars/pipe,
@@ -31013,6 +31015,13 @@
 /obj/machinery/light/rogue/candle/weak/r,
 /turf/open/floor/rogue/tile/checker,
 /area/rogue/indoors)
+"uwv" = (
+/obj/machinery/light/rogue/candle,
+/obj/structure/roguemachine/ministry_bureau{
+	delivery_dir = 2
+	},
+/turf/open/floor/rogue/carpet,
+/area/rogue/indoors/town/manor/roguehamlet)
 "uwB" = (
 /obj/structure/fluff/railing/border{
 	dir = 1
@@ -33899,6 +33908,12 @@
 "wsP" = (
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/shelter/rtfield)
+"wtH" = (
+/obj/structure/roguemachine/goldface{
+	delivery_dir = 1
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/town/shop)
 "wtK" = (
 /obj/structure/table/church{
 	dir = 1;
@@ -35425,12 +35440,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/town/garrison)
-"xAB" = (
-/obj/structure/roguemachine/steward{
-	report_table_dir = 4
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors)
 "xAF" = (
 /obj/structure/roguewindow,
 /obj/structure/bars,
@@ -71259,7 +71268,7 @@ dvI
 hym
 aVv
 fJb
-mTI
+mLn
 kqA
 kqA
 kqA
@@ -71661,7 +71670,7 @@ oAs
 ekR
 iWc
 vmk
-nyG
+nyq
 tvn
 mIS
 sIp
@@ -75860,7 +75869,7 @@ dZz
 aHB
 brs
 uBI
-llF
+uwv
 wBC
 wBC
 wBC
@@ -96056,7 +96065,7 @@ boT
 ino
 kqA
 boT
-xAB
+ugP
 wZk
 dXe
 dXe
@@ -97646,7 +97655,7 @@ dKu
 fgz
 siK
 wlU
-yka
+wtH
 fgz
 mMB
 nZY
@@ -97840,7 +97849,7 @@ dKu
 fgz
 hfp
 nZD
-bZQ
+yka
 fgz
 pjv
 utS

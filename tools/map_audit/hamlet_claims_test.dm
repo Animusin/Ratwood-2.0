@@ -117,7 +117,7 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 	var/list/living = list()
 	var/failures = check_distribution(player)
 	var/pairs = 0
-	for(var/population in list(40,45,50))
+	for(var/population in list(30,31,60,61))
 		while(length(lobby) < population)
 			var/mob/dead/new_player/ready = new
 			ready.ready = PLAYER_READY_TO_PLAY
@@ -126,7 +126,7 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 			GLOB.player_list |= playing
 			living += playing
 		for(var/datum/job/J as anything in SSjob.occupations)
-			if(!J.shared_slot_jobs)
+			if(!J.population_limits)
 				continue
 			if(J.get_slot_scaling_population() != population || J.get_slot_scaling_population(TRUE) != population)
 				CRASH("Unexpected test population")
@@ -138,6 +138,6 @@ SUBSYSTEM_DEF(hamlet_claims_test)
 	GLOB.player_list -= living
 	for(var/mob/M as anything in lobby + living)
 		qdel(M)
-	if(pairs != 114)
+	if(pairs != 120)
 		failures++
 	log_world("CLAIM complete pairs=[pairs] failures=[failures]")

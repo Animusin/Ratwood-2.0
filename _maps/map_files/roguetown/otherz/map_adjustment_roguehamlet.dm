@@ -32,54 +32,61 @@
 	)
 
 /datum/map_adjustment/template/rockhill/roguehamlet/job_change()
-	// The barony and its estate are exclusive to Rockhill.
+	// Keep the ruler's internal job ID for permissions, succession and events.
+	title_adjust[/datum/job/roguetown/lord] = list(display_title = "Baron", f_title = "Baroness")
+	// The separate Rockhill estate and retinue stay disabled.
 	blacklist |= list(
 		/datum/job/roguetown/baron,
 		/datum/job/roguetown/baron_retainer,
 		/datum/job/roguetown/slaver,
+		/datum/job/roguetown/adventurer/courtslave,
 		/datum/job/roguetown/rockhillslave,
 	)
 	. = ..()
 
 	// Keep roundstart populations within the number of distinct physical starts.
 	// Otherwise SSjob reuses an occupied landmark and stacks players on one tile.
-	change_job_position(/datum/job/roguetown/monk, 1)
+	change_job_position(/datum/job/roguetown/monk, 4)
 	change_job_position(/datum/job/roguetown/nightmaiden, 2)
 	change_job_position(/datum/job/roguetown/councillor, 2)
 	change_job_position(/datum/job/roguetown/druid, 2)
-	change_job_position(/datum/job/roguetown/wapprentice, 1)
+	change_job_position(/datum/job/roguetown/wapprentice, 2)
 	change_job_position(/datum/job/roguetown/orthodoxist, 2)
 	change_job_position(/datum/job/roguetown/prisonerr, 2)
 	change_job_position(/datum/job/roguetown/servant, 4)
 	change_job_position(/datum/job/roguetown/farmer, 4)
 	change_job_position(/datum/job/roguetown/squire, 2)
 	change_job_position(/datum/job/roguetown/knavewench, 2)
-	change_job_position(/datum/job/roguetown/templar, 1)
+	change_job_position(/datum/job/roguetown/templar, 2)
 	change_job_position(/datum/job/roguetown/villager, 5)
 	change_job_position(/datum/job/roguetown/orphan, 4)
 	if(!CONFIG_GET(flag/hamlet_static_slots))
 		configure_town_slots()
 	return .
 
-// Only multi-seat town jobs share extras. Heads keep their single seat.
-// Store the actual job datums after map adjustments, never their subtypes.
+// Each row is an independent cap through 30 and 60 players respectively.
+// Higher populations use the map maxima, including the added spawn points.
 /datum/map_adjustment/template/rockhill/roguehamlet/proc/configure_town_slots()
-	var/list/services = list(
-		list(/datum/job/roguetown/guardsman, /datum/job/roguetown/warden, /datum/job/roguetown/vanguard),
-		list(/datum/job/roguetown/manorguard, /datum/job/roguetown/knight, /datum/job/roguetown/squire),
-		list(/datum/job/roguetown/farmer, /datum/job/roguetown/guildsman, /datum/job/roguetown/gapprentice),
-		list(/datum/job/roguetown/knavewench, /datum/job/roguetown/nightmaiden),
-		list(/datum/job/roguetown/servant, /datum/job/roguetown/councillor, /datum/job/roguetown/apothecary),
-		list(/datum/job/roguetown/keeper, /datum/job/roguetown/orthodoxist, /datum/job/roguetown/druid),
-		list(/datum/job/roguetown/churchling, /datum/job/roguetown/orphan),
+	var/list/limits = list(
+		/datum/job/roguetown/vanguard = list(2, 3),
+		/datum/job/roguetown/warden = list(2, 3),
+		/datum/job/roguetown/guardsman = list(2, 3),
+		/datum/job/roguetown/manorguard = list(2, 3),
+		/datum/job/roguetown/knight = list(1, 2),
+		/datum/job/roguetown/squire = list(1, 2),
+		/datum/job/roguetown/wapprentice = list(1, 2),
+		/datum/job/roguetown/councillor = list(1, 1),
+		/datum/job/roguetown/apothecary = list(1, 1),
+		/datum/job/roguetown/orthodoxist = list(1, 2),
+		/datum/job/roguetown/druid = list(1, 2),
+		/datum/job/roguetown/keeper = list(1, 2),
+		/datum/job/roguetown/monk = list(2, 4),
+		/datum/job/roguetown/templar = list(1, 2),
+		/datum/job/roguetown/adventurer/courtagent = list(1, 2),
 	)
-	for(var/list/service as anything in services)
-		var/list/jobs = list()
-		for(var/job_type in service)
-			var/datum/job/job = SSjob.GetJobType(job_type)
-			if(job && job.spawn_positions > 1 && !job.antag_job && !job.bypass_latejoin_position_limit && job.title != CONFIG_GET(string/overflow_job))
-				jobs += job
-				job.shared_slot_jobs = jobs
+	for(var/job_type in limits)
+		var/datum/job/role = SSjob.GetJobType(job_type)
+		role.population_limits = limits[job_type]
 
 /datum/map_adjustment/template/rockhill/roguehamlet/quest_route_hint(turf/origin, turf/target)
 	var/first = SSmapping.station_start

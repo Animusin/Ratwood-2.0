@@ -87,15 +87,15 @@ def spawn_rules(data: bytes) -> str:
             ))
         if skip or not line.strip() or line.lstrip().startswith("//"):
             continue
-        if line.strip() in {"var/list/shared_slot_jobs", "if(!CONFIG_GET(flag/hamlet_static_slots))",
+        if line.strip() in {"var/list/population_limits", "if(!CONFIG_GET(flag/hamlet_static_slots))",
                             "configure_town_slots()"}:
             continue
         # AssignRole now rechecks the same availability guard for the town
         # roster. Keep the existing latejoin and subscriber conditions covered.
         if line.strip() == ("if((latejoin || job.supports_scientist_slot_bypass() || "
-                            "job.shared_slot_jobs) && "
+                            "job.population_limits) && "
                             "!has_available_position(job, player, latejoin, TRUE))"):
-            line = line.replace(" || job.shared_slot_jobs", "")
+            line = line.replace(" || job.population_limits", "")
         result.append(line.rstrip())
     return hashlib.sha256("\n".join(result).encode()).hexdigest()
 
@@ -180,12 +180,21 @@ def compare(pre, post, out):
                     and new.get(path) == "1c26638ce3091d0b56acee3852dd5bf1ff804d2a"):
                 print(f"  Reviewed LateChoices service labels in {path}")
                 continue
-            # The only change in this pair is a null rank fallback in two forest rooms.
-            # Continue checking the complete normalized map adjustment for further changes.
+            # Pin the complete job files. The only changes here are the global minima.
+            if filename == "rules.json" and (path, old.get(path), new.get(path)) in {
+                ("code/modules/jobs/job_types/roguetown/adventurer/adventurer.dm",
+                 "8c9fe0a7ae9e3ede7ecca99ef64f6b124f581f64", "c380d45d11651ad2b60a4e1094c5178153f70738"),
+                ("code/modules/jobs/job_types/roguetown/mercenaries/mercenary.dm",
+                 "04ffabf5a154f870721d841d8f400d564c7d202b", "9f91b589f683ab794fe5928fe5973d37dc5ba4b6"),
+            }:
+                print(f"  Reviewed global minimum in {path}")
+                continue
+            # Forest skill fallback, ruler display title, disabled court slave
+            # and increased caps for the three jobs with new start landmarks.
             if (filename == "rules.json" and path == "_maps/map_files/roguetown/otherz/map_adjustment_roguehamlet.dm"
                     and old.get(path) == "spawn-only/188f2c70f913fca0e9816f8962ed27badd4d2aaee5bd1e98529a70ddc5f2061c"
-                    and new.get(path) == "spawn-only/00aa3f3ab10aad16c424009d9ecf77662689ebfea43040ed67cb7c2e8b9b4786"):
-                print(f"  Reviewed forest skill lookup in {path}")
+                    and new.get(path) == "spawn-only/2806da9cc378525d97a1ea562eca8e296b1b42e4573c553b87541663834ceacd"):
+                print(f"  Reviewed Hamlet roster and forest skill lookup in {path}")
                 continue
             # Dispatch the unchanged chooser only if its human still exists.
             if (filename == "rules.json" and path == "code/modules/jobs/job_types/roguetown/roguetown.dm"
@@ -231,6 +240,16 @@ def compare(pre, post, out):
         moves["missing"][source, *old, *portal] += 1
         if new:
             moves["new"]["smallforest.dmm", *new, *portal] += 1
+    for x, direction in ((64, "4"), (68, "8")):
+        moves["missing"]["roguehamlet.dmm", x, 155, 2, "start", START + "dt/courtslave",
+                         json.dumps({"dir": direction})] += 1
+    for role, points in {
+        "monk": [(71, 125, 2), (72, 125, 2), (75, 125, 2)],
+        "templar": [(80, 125, 3)],
+        "wapprentice": [(81, 159, 2)],
+    }.items():
+        for point in points:
+            moves["new"]["roguehamlet.dmm", *point, "start", START + role, "{}"] += 1
     # Keep both reserve pairs off the escort route, one of each per locked cell.
     for role, old, new in (
         ("prisonerb", (54, 154), (52, 154)),

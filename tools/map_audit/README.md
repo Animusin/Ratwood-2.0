@@ -306,15 +306,15 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   Use `audit_access.py` on the same map to check outbound and return
   paths from the service starts with the corresponding keyrings.
 * `#include "tools\map_audit\hamlet_slots_test.dm"` checks ready and living
-  populations from 0 to 60, service budgets, independent first seats,
-  single-seat heads, falling population and admin overrides. Require
-  `SLOTS complete` with zero failures. Expect 19 pooled jobs in dynamic
-  Hamlet, zero on Rockhill or with `HAMLET_STATIC_SLOTS`.
+  populations from 0 to 61, independent job caps, single-seat heads,
+  ruler titles, falling population and admin overrides. Require `SLOTS complete`
+  with zero failures. Check 15 scaled jobs on Hamlet and none on Rockhill
+  or with `HAMLET_STATIC_SLOTS`. Adventurer and Mercenary scale on both maps.
 * `#include "tools\map_audit\hamlet_claims_test.dm"` exercises the standard
   preference order and final assignment. Run in an isolated dynamic Hamlet
   world with one local lobby client. Two requests observe the last free
   seat. Only one should succeed, and failed spawn cleanup should restore
-  it. Require `CLAIM complete pairs=114 failures=0`. For two independent
+  it. Require `CLAIM complete pairs=120 failures=0`. For two independent
   local clients, create `tmp/production/two-clients` in the test world.
 * `#include "tools\map_audit\hamlet_outfit_test.dm"` equips two books
   without a bag. It deletes one before the delayed callback runs. Require
@@ -561,18 +561,17 @@ The barrier audit checks the combined set of sprite layers for nonempty
 pixels. Client clipping, occlusion, animated frames, shaders and player
 vision still need visual inspection in Dream Seeker.
 
-## Hamlet service slots
+## Hamlet job limits
 
-Each service shares one extra seat per 20 ready players at roundstart
-or 20 living players at latejoin. Each job keeps a first seat. At 40,
-45 and 50 players, fill two City Guard and two Warden positions. A
-Vanguard can still join, but another Warden must wait for a vacancy.
-Releasing a second guard seat should let either role claim the extra.
-See `docs/roguehamlet.md` for the groups.
+Test both sides of the cutoffs at 30, 31, 60 and 61 players. Filling all
+Warden, City Guard or Knight positions must leave all Vanguard, Man at Arms
+and Squire places available. See `docs/roguehamlet.md` for the expected limits.
+At 61 players the map maxima apply. Enslaved Adventurer stays disabled in
+Hamlet. The separate Slaver wave remains available.
 
 The historical `simulate_hamlet_*.py` experiments use the old per-job
 thresholds and ballot policy. Use revision `2b49983da5` and matching
-captures to reproduce them. For the shared budget use the engine tests above.
+captures to reproduce them. For the current limits use the engine tests above.
 
 ## Hamlet dungeon and lighting checks
 

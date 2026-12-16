@@ -1140,7 +1140,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 <div class="tutorialhover"> [job.class_setup_examine ? "<a href='?src=[REF(job)];explainjob=1'><font>[job_display]</font></a>" : "<font>[job_display]</font>"]</span>
 <span class="tutorial">[job.tutorial]<br>
-Slots: [job.shared_slot_jobs ? job.get_position_limit() : job.spawn_positions][job.shared_slot_jobs && isnull(job.admin_position_limit) ? " (extra places shared within service)" : ""] [job.round_contrib_points ? "RCP: +[job.round_contrib_points]" : ""]</span>
+Slots: [job.get_position_limit()] [job.round_contrib_points ? "RCP: +[job.round_contrib_points]" : ""]</span>
 </div>
 
 			"}

@@ -146,7 +146,7 @@ SUBSYSTEM_DEF(job)
 			return FALSE
 		if(!can_assign_antag_job(job))
 			return FALSE
-		if((latejoin || job.supports_scientist_slot_bypass() || job.shared_slot_jobs) && !has_available_position(job, player, latejoin, TRUE))
+		if((latejoin || job.supports_scientist_slot_bypass() || job.population_limits) && !has_available_position(job, player, latejoin, TRUE))
 			return FALSE
 		var/position_limit = latejoin ? get_latejoin_position_limit(job) : job.get_position_limit(FALSE)
 		if(job.triumph_entry_cost && SStriumphs.get_triumphs(player.ckey) < job.triumph_entry_cost)

@@ -432,7 +432,10 @@ def audit_city(city: Grid) -> None:
                 queue.append(q)
         return seen
 
-    for role, minimum in {"sapprentice": 2, "dt/courtslave": 2, "lunatic": 1, "prisonerr": 2,
+    require(not starts.get("dt/courtslave"), "Enslaved Adventurer is disabled on Hamlet")
+    for role, minimum in {"sapprentice": 2, "courtagent": 2, "lunatic": 1, "prisonerr": 2,
+                          "monk": 4, "templar": 2, "wapprentice": 2, "vanguard": 4, "guardsman": 4,
+                          "manorguardsman": 4, "knight": 2, "squire": 2,
                           "mercenary": 7, "warden": 4, "villager": 5}.items():
         require(len(starts[role]) >= minimum, f"Missing {role} starts")
     landmarks = defaultdict(list)

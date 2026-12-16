@@ -203,9 +203,15 @@ def routes(city):
     ordinary = dict(climbing=False, water=0, windows=False)
     leave = city.search(MARKET, reverse=True, **ordinary)
     enter = city.search(MARKET, released={BOLT}, **ordinary)
-    for role in ("courtagent", "dt/courtslave"):
-        require(city.starts[role] and all(p in leave and p in enter for p in city.starts[role]),
-                f"No return path via audience door for {role}")
+    require(len(city.starts["courtagent"]) == 2 and all(p in leave and p in enter for p in city.starts["courtagent"]),
+            "No return path via audience door for Court Agent")
+    for role, ring in (("monk", "churchie"), ("templar", "churchie"), ("wapprentice", "mageapprentice")):
+        kind = RING + "/" + ring
+        keys = city.defaults.key_ids({"type": kind, **city.defaults.get(kind)})
+        for reverse in (False, True):
+            seen = city.search(MARKET, keys, reverse=reverse, furniture=False, **ordinary)
+            require(city.starts[role] and all(p in seen for p in city.starts[role]),
+                    f"Check {role} route with {ring} keys (reverse={reverse})")
     # Reaching the jailer is already an escape, even if the outer jail stays locked.
     cells = city.starts["prisonerr"]
     captives = {p for role in ("prisonerr", "prisonerb", "hostage") for p in city.starts[role]}
@@ -466,7 +472,7 @@ def doorway_lanes(city):
     # hatch open. Stay inside the hall and leave all furniture in place.
     starts = {p for points in city.starts.values() for p in points
               if 62 <= p[0] <= 70 and 154 <= p[1] <= 160 and p[2] == 2}
-    require(len(starts) == 25, "Review throne room starts")
+    require(len(starts) == 23, "Review throne room starts")
     inside = {p for p in lane if 62 <= p[0] <= 70 and 148 <= p[1] <= 160 and p[2] == 2}
     inside.discard((66, 156, 2))
     entry = (65, 148, 2)

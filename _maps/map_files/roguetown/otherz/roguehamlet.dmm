@@ -6721,17 +6721,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
-"egk" = (
-/obj/effect/landmark/start/dt/courtslave{
-	dir = 4
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 8
-	},
-/turf/open/floor/rogue/tile/masonic{
-	dir = 8
-	},
-/area/rogue/indoors/town/manor/roguehamlet)
 "egK" = (
 /obj/structure/table/wood{
 	icon_state = "t1stump";
@@ -10603,6 +10592,14 @@
 /obj/machinery/light/rogue/torchholder/l,
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors)
+"gEM" = (
+/obj/effect/decal/shadow_floor{
+	dir = 4
+	},
+/turf/open/floor/rogue/tile/masonic{
+	dir = 4
+	},
+/area/rogue/indoors/town/manor/roguehamlet)
 "gEO" = (
 /turf/closed/indestructible{
 	name = "hull";
@@ -15631,6 +15628,10 @@
 	color = "#d6d5a8"
 	},
 /area/rogue/outdoors)
+"jKa" = (
+/obj/effect/landmark/start/monk,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/chapel)
 "jKj" = (
 /obj/item/natural/rock/iron,
 /obj/effect/decal/cleanable/dirt/cobweb{
@@ -23268,6 +23269,10 @@
 	},
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/indoors/shelter/town)
+"oDo" = (
+/obj/effect/landmark/start/wapprentice,
+/turf/open/floor/carpet/royalblack,
+/area/rogue/indoors/town/magician)
 "oEc" = (
 /obj/structure/closet/dirthole/grave,
 /obj/effect/decal/cleanable/blood,
@@ -27849,17 +27854,6 @@
 "rGj" = (
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/mountains)
-"rGk" = (
-/obj/effect/landmark/start/dt/courtslave{
-	dir = 8
-	},
-/obj/effect/decal/shadow_floor{
-	dir = 4
-	},
-/turf/open/floor/rogue/tile/masonic{
-	dir = 4
-	},
-/area/rogue/indoors/town/manor/roguehamlet)
 "rGQ" = (
 /obj/structure/glowshroom,
 /turf/open/water/cleanshallow,
@@ -74951,7 +74945,7 @@ khG
 gjl
 ive
 qIz
-egk
+cSh
 kEx
 soa
 fAc
@@ -75727,7 +75721,7 @@ eWw
 wjX
 kLq
 sYL
-rGk
+gEM
 kCT
 fjp
 cpv
@@ -76339,7 +76333,7 @@ dZz
 bic
 rEu
 vor
-gtN
+jKa
 wQa
 fED
 wQa
@@ -76533,7 +76527,7 @@ dZz
 anF
 nvr
 ntb
-gtN
+jKa
 vYz
 pBZ
 wQa
@@ -77115,7 +77109,7 @@ dZz
 chk
 rEu
 jea
-gtN
+jKa
 wQa
 dWv
 qNO
@@ -78245,7 +78239,7 @@ agY
 uQd
 kdD
 wsj
-uqn
+oDo
 jLC
 uqn
 fWE
@@ -102918,7 +102912,7 @@ dKu
 rgm
 rgm
 grL
-sSj
+dUl
 sSj
 rgm
 bLf

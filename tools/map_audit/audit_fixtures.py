@@ -78,7 +78,7 @@ def audit(capture, output):
     # windows at the vault, both cells and the landing behind each gate.
     required = {
         (61,153,2), (71,153,2), (71,155,2), (53,137,2), (51,138,2),
-        (63,85,1), (68,84,1), (60,84,4), (72,84,4), (66,147,1),
+        (63,85,1), (66,83,1), (67,83,1), (68,84,1), (60,84,4), (72,84,4), (66,147,1),
         *((x,144,1) for x in range(65,68)), *((x,155,1) for x in range(56,60)),
         *((53,y,1) for y in range(151,155)), *((x,86,3) for x in range(64,69)),
         *((x,y,2) for x in range(65,68) for y in (85,134,146)),

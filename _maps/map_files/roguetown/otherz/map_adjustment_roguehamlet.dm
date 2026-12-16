@@ -183,3 +183,6 @@
 
 /area/rogue/under/town/basement/hamlet_ward
 	noteleport = TRUE
+
+/area/rogue/under/town/sewer/hamlet_ward
+	noteleport = TRUE

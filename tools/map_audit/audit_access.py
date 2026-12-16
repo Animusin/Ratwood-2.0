@@ -44,7 +44,7 @@ def locks(city):
             city.key_hashes[kind].add(value)
     for p, key in {
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
-        (63, 85, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
+        (63, 85, 1): "walls", (67, 83, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
         (57, 117, 2): "walls", (90, 114, 2): "walls", (68, 115, 1): "physician",
         (56, 108, 1): "garrison", ESCORT_GATE: "dungeon",
         (51, 94, 1): "crafterguild", (49, 94, 2): "crafterguild",
@@ -290,6 +290,19 @@ def jump_checks(city):
             lock = city.boxes.get(p, {})
             if ids - FREE_KEYS and not lock.get("locked"):
                 require(not city.approach(p, seen), f"Jump to spare keys at {p}")
+    # Approach the closed outer gate from the market bridge. The basic
+    # jump must not replace the wet detour. Keep a skilled roof crossing.
+    bridgehead, lane, yard = (66, 81, 2), (66, 89, 2), (66, 137, 2)
+    closed = dict(gates=False, jumps=2, skill=2, jump_from_hang=True)
+    require(lane not in city.search(bridgehead, water=0, **closed),
+            "Dry shortcut through the closed market gate below climb rank 3")
+    detour = city.search(bridgehead, water=1, **closed)
+    require(lane in detour and yard not in detour,
+            "Check the shallow route around the gate and the inner gate lock")
+    expert = city.search(bridgehead, gates=False, jumps=2, skill=3, water=0)
+    require(lane in expert, "Missing dry climb over the outer gate")
+    require(yard not in city.search(lane, **closed),
+            "Unskilled shortcut into the inner courtyard")
     # jump_action does not itself reject a mob hanging in open space.
     # This is deliberately the stricter, higher-risk bypass model.
     hall = city.search(ESCORT_HALL, gates=True, jumps=2, skill=2, jump_from_hang=True)

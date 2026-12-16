@@ -197,6 +197,14 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   the runtime log. A valid book must still move to the starting floor.
   The same test schedules two character callbacks. One character is
   deleted before the timers fire. Require `CHOICE callbacks=1`.
+* `#include "tools\map_audit\hamlet_gate_test.dm"` operates the two
+  winches from the watch platforms in an empty Hamlet world. Require
+  `GATE complete errors=0` and an empty runtime error log. Check all three
+  lanes on foot and test both directions using the Blink and Shadowstep
+  path checks and actual teleport calls. The culvert trials cover both
+  bars, diagonal crossings and longer casts. The road and the inner
+  service path must still allow both spells. Casting cost, line of sight
+  from the player's client and spell interruptions need live testing.
 * `#include "tools\map_audit\hamlet_walk_test.dm"` uses a local copy of
   `tmp/production/cases.json` in an isolated empty world. Generate the file
   from the two UTF-8 work report exports, with map-local coordinates.

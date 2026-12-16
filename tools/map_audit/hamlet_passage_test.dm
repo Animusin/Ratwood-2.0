@@ -259,6 +259,155 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("terminal count changed")
 	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
+// The southern flap opens directly onto a bed. Reach the other one
+// from the same road, going around the fire on the east.
+/datum/controller/subsystem/hamlet_passage_test/proc/east_camp()
+	var/z = base_z+1
+	begin(locate(105,91,z))
+	if(!pass_door(WEST) || !follow_steps(list(SOUTH,SOUTH,WEST)) || actor.loc != locate(102,89,z))
+		return FALSE
+	var/obj/structure/closet/crate/roguecloset/locker = locate() in locate(101,89,z)
+	if(!locker || !actor.Adjacent(locker) || !follow_steps(list(EAST,NORTH,NORTH)) || !pass_door(EAST))
+		return FALSE
+	begin(locate(93,99,z))
+	for(var/north in list(FALSE,TRUE))
+		var/turf/outside = north ? locate(95,104,z) : locate(93,99,z)
+		var/turf/bed = north ? locate(93,105,z) : locate(91,99,z)
+		var/obj/structure/roguetent/flap = locate() in get_step(outside,WEST)
+		if(actor.loc != outside || !flap?.density || !actor.Adjacent(flap) || !(locate(/obj/structure/bed/rogue) in bed))
+			return FALSE
+		flap.attack_hand(actor)
+		if(flap.density || !follow_steps(list(WEST,WEST)) || (north && !follow_steps(list(NORTH))) || actor.loc != bed)
+			return FALSE
+		if((north && !follow_steps(list(SOUTH))) || !follow_steps(list(EAST,EAST)) || actor.loc != outside)
+			return FALSE
+		flap.attack_hand(actor)
+		if(!flap.density)
+			return FALSE
+		if(!north && !follow_steps(list(EAST,EAST,EAST,NORTH,NORTH,NORTH,NORTH,NORTH,WEST)))
+			return FALSE
+	return follow_steps(list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST)) && actor.loc == locate(93,99,z)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/pass_door(direction)
+	var/obj/structure/mineral_door/door = locate() in get_step(actor,direction)
+	if(!door || door.locked || !actor.Adjacent(door))
+		return FALSE
+	if(!door.door_opened)
+		actor.myPath = list(door.loc)
+		door.attack_hand(actor)
+		sleep(5)
+	if(!door.door_opened || !follow_steps(list(direction,direction)))
+		return FALSE
+	if(door.door_opened)
+		door.Close(TRUE)
+		sleep(5)
+	return !door.door_opened && actor.Adjacent(door)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/village()
+	var/z = base_z+1
+	var/turf/north = locate(111,134,z)
+	var/turf/ledge = locate(111,131,z)
+	var/obj/item/roguekey/custom/key = locate() in ledge
+	var/obj/structure/mineral_door/door = locate() in locate(100,94,z)
+	if(!key || key.lockid != "spooky_village" || !(locate(/obj/structure/rack/rogue/shelf) in ledge) || !door?.locked)
+		return FALSE
+	begin(north)
+	if(!pass_door(SOUTH) || !actor.Adjacent(key))
+		return FALSE
+	key.attack_hand(actor)
+	if(key.loc != actor || !pass_door(NORTH))
+		return FALSE
+	var/list/road = list(WEST,WEST,WEST)
+	for(var/i in 1 to 24)
+		road += SOUTH
+	road += list(WEST,WEST)
+	for(var/i in 1 to 12)
+		road += SOUTH
+	road += list(WEST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,WEST)
+	if(!follow_steps(road) || actor.loc != locate(101,94,z) || !actor.Adjacent(door))
+		return FALSE
+	door.trykeylock(key,actor)
+	if(!pass_door(WEST) || !follow_steps(list(WEST,WEST)))
+		return FALSE
+	for(var/x in list(97,99))
+		var/obj/structure/bed/rogue/bed = locate() in locate(x,95,z)
+		if(!bed || !actor.Adjacent(bed))
+			return FALSE
+		if(x == 97 && !follow_steps(list(EAST,EAST)))
+			return FALSE
+	var/obj/item/pestle/tool = locate() in locate(99,93,z)
+	if(!tool || !actor.Adjacent(tool) || !pass_door(EAST))
+		return FALSE
+	door.trykeylock(key,actor)
+	if(!door.locked || !actor.Adjacent(door))
+		return FALSE
+	for(var/i = length(road), i > 0, i--)
+		if(!follow_steps(list(REVERSE_DIR(road[i]))))
+			return FALSE
+	return actor.loc == north && key.loc == actor
+
+// The upper start must work with a regular company key. Test the
+// cellar lever circuit and both grilles from inside the room.
+/datum/controller/subsystem/hamlet_passage_test/proc/company()
+	var/z = base_z+1
+	var/turf/start = locate(90,105,z+1)
+	var/obj/structure/mineral_door/door = locate() in locate(86,107,z)
+	if(!(locate(/obj/effect/landmark/start/mercenary) in start) || !door?.locked)
+		return FALSE
+	begin(start)
+	if(!follow_steps(list(WEST,SOUTH,WEST,WEST,WEST,SOUTH,SOUTH,SOUTH,EAST,EAST,NORTH,NORTH,NORTH,WEST,NORTH,NORTH,NORTH)))
+		return FALSE
+	if(!actor.Adjacent(door))
+		return FALSE
+	var/obj/item/roguekey/mercenary/key = new(actor)
+	door.trykeylock(key,actor)
+	if(!pass_door(WEST) || !pass_door(EAST))
+		return FALSE
+	door.trykeylock(key,actor)
+	if(!door.locked || !follow_steps(list(SOUTH,SOUTH,SOUTH,EAST,EAST,SOUTH,SOUTH,SOUTH,SOUTH)))
+		return FALSE
+	var/obj/structure/ladder/top = locate() in actor.loc
+	var/obj/structure/ladder/bottom = locate() in locate(89,100,z-1)
+	if(!top || !bottom || top.down != bottom)
+		return FALSE
+	top.travel(FALSE,actor,FALSE,bottom)
+	if(actor.loc != bottom.loc || !follow_steps(list(NORTH,NORTH,NORTH,NORTH)))
+		return FALSE
+	var/obj/structure/lever/wall/L = locate() in locate(88,104,z-1)
+	var/obj/structure/bars/passage/A = locate() in locate(91,104,z-1)
+	var/obj/structure/bars/passage/B = locate() in locate(91,100,z-1)
+	if(!L || !A?.density || !B?.density || !actor.Adjacent(L) || !(A in L.redstone_attached) || !(B in L.redstone_attached))
+		return FALSE
+	L.attack_hand(actor)
+	sleep(6)
+	if(A.density || B.density || !follow_steps(list(EAST,EAST,EAST,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST,NORTH,NORTH,NORTH,NORTH)))
+		return FALSE
+	if(!actor.Adjacent(L))
+		return FALSE
+	L.attack_hand(actor)
+	sleep(6)
+	if(!A.density || !B.density || !follow_steps(list(SOUTH,SOUTH,SOUTH,SOUTH)))
+		return FALSE
+	bottom.travel(TRUE,actor,FALSE,top)
+	if(actor.loc != top.loc || !follow_steps(list(NORTH,WEST,WEST,WEST,NORTH,NORTH,NORTH,EAST,EAST,EAST,NORTH,EAST)))
+		return FALSE
+	return actor.loc == start
+
+// Reach the candle niches behind the cloister altar without moving
+// cups, crossing the statue or climbing on the offering table.
+/datum/controller/subsystem/hamlet_passage_test/proc/cloister_aisle()
+	var/z = base_z+7
+	var/turf/west = locate(111,64,z)
+	var/turf/east = locate(115,64,z)
+	var/list/aisle = list(NORTH,NORTH,EAST,EAST,EAST,EAST,SOUTH,SOUTH)
+	begin(west)
+	if(!follow_steps(aisle) || actor.loc != east)
+		return FALSE
+	for(var/i = length(aisle), i > 0, i--)
+		if(!follow_steps(list(REVERSE_DIR(aisle[i]))))
+			return FALSE
+	return actor.loc == west
+
 // Walk in from the campfire side through the actual tent flap. Check the
 // aisle beside each bed without stepping on either other bed.
 /datum/controller/subsystem/hamlet_passage_test/proc/bunkhouse()
@@ -335,6 +484,17 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!east_camp())
+			fail("east camp [actor?.x],[actor?.y],[actor?.z]")
+		if(!village())
+			fail("village key and dispensary [actor?.x],[actor?.y],[actor?.z]")
+		if(!company())
+			fail("company quarters [actor?.x],[actor?.y],[actor?.z]")
+		log_world("PASSAGE east errors=[errors]")
+		if(!cloister_aisle())
+			fail("cloister aisle [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE cloister aisle steps=16")
 		if(!bunkhouse())
 			fail("bunkhouse")
 		else

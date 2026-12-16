@@ -2165,6 +2165,11 @@
 /obj/machinery/light/rogue/candle/red/l,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"uh" = (
+/obj/machinery/light/rogue/candle/green,
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/tricksntraps)
 "ui" = (
 /obj/machinery/light/rogue/candle/blue/r,
 /mob/living/carbon/human/species/elf/dark/drowraider,
@@ -3443,6 +3448,11 @@
 /obj/structure/bars/cemetery,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/woods)
+"Fu" = (
+/obj/structure/fluff/walldeco/vinez/offset,
+/obj/structure/fluff/statue/gargoyle/moss/candles,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/tricksntraps)
 "Fv" = (
 /obj/machinery/light/rogue/candle/blue,
 /turf/open/floor/rogue/naturalstone,
@@ -3488,10 +3498,6 @@
 /obj/item/natural/feather,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/oldgoblincamp)
-"FR" = (
-/obj/structure/fluff/walldeco/vinez/offset,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/tricksntraps)
 "FS" = (
 /obj/structure/chair/wood/rogue{
 	dir = 4
@@ -20257,7 +20263,7 @@ bX
 Kq
 Kq
 ns
-Kq
+ns
 ns
 uP
 ns
@@ -20385,8 +20391,8 @@ bX
 bX
 bX
 uP
-qq
-Dg
+uh
+zr
 gB
 zr
 zr
@@ -20515,8 +20521,8 @@ bX
 bX
 bX
 Kq
-FR
-Nr
+Fu
+zr
 kV
 zr
 XE
@@ -20645,8 +20651,8 @@ bX
 bX
 bX
 Kq
-qq
-Dg
+uh
+zr
 gB
 zr
 zr
@@ -20777,7 +20783,7 @@ bX
 uP
 Kq
 ns
-uP
+ns
 ns
 Kq
 ns

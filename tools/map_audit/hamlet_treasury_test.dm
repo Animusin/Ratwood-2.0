@@ -198,6 +198,81 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 	qdel(H)
 	return TRUE
 
+// Start with an agreed guild charter. The normal desk handler still checks
+// the role, partner, waiting period, signet, writ and key delivery.
+/datum/controller/subsystem/hamlet_treasury_test/proc/visit_council()
+	var/turf/start = tile(66,155,2)
+	var/turf/desk = tile(76,158,2)
+	var/obj/structure/roguemachine/ministry_bureau/bureau = SSroguemachine.ministry_bureau
+	stage = "councillor start"
+	if(!(locate(/obj/effect/landmark/start/councillor) in start) || !bureau || bureau.delivery_turf() != desk)
+		return FALSE
+	QDEL_NULL(actor)
+	actor = new(start)
+	actor.job = /datum/job/roguetown/councillor::title
+	actor.mind_initialize()
+	actor.mind.assigned_role = actor.job
+	actor.cmode = FALSE
+	actor.equipOutfit(/datum/outfit/job/roguetown/councillor/basic)
+	keys = locate() in actor
+	stage = "council threshold"
+	if(!keys || !walk_route("S1 E4 S1 E3 N2 E3 N3",desk) || !actor.Adjacent(bureau))
+		return FALSE
+	stage = "charter"
+	var/mob/living/carbon/human/consistent/sponsor = new(tile(72,156,2))
+	sponsor.job = "Guildmaster"
+	sponsor.real_name = "Master Weaver"
+	sponsor.mind_initialize()
+	sponsor.mind.assigned_role = sponsor.job
+	var/datum/ministry/guild/office = new
+	if(GLOB.ministry_charters[sponsor.job] != office.type || (locate(/obj/item/roguekey/crafterguild) in desk))
+		return FALSE
+	office.councillor = actor
+	office.partner = sponsor
+	actor.ministry_pending = office
+	sponsor.ministry_partner = office
+	bureau.attack_hand(actor)
+	var/obj/item/roguekey/crafterguild/key = locate() in desk
+	if(!office.active || actor.ministry_active != office || !key || !office.ring || office.ring.loc != actor)
+		return FALSE
+	if(!office.writ || office.ring.paired_writ != office.writ || office.writ.mailedto != sponsor.real_name)
+		return FALSE
+	actor.put_in_hands(key)
+	stage = "council return"
+	if(key.loc != actor || !walk_route("S3 W3 S2 W3 N1 W4 N1",start))
+		return FALSE
+	log_world("CASH ministry active=[office.active] writ=[office.writ.mailedto] key=[key.loc == actor] returned=1")
+	return TRUE
+
+/datum/controller/subsystem/hamlet_treasury_test/proc/audience()
+	var/turf/seat = tile(66,160,2)
+	var/obj/structure/lever/lever = locate() in tile(65,160,2)
+	var/obj/structure/floordoor/panel = locate() in tile(66,156,2)
+	if(!lever || !panel || panel.togg || !(panel in lever.redstone_attached) || !(locate(/obj/effect/landmark/start/lord) in seat))
+		return FALSE
+	var/mob/living/carbon/human/consistent/lord = new(seat)
+	if(!lord.Adjacent(lever))
+		return FALSE
+	for(var/open in list(TRUE,FALSE))
+		lever.attack_hand(lord)
+		sleep(10)
+		if(panel.togg != open || !!(panel.obj_flags & BLOCK_Z_OUT_DOWN) == open)
+			return FALSE
+	qdel(lord)
+	var/obj/structure/winch/winch = locate() in tile(66,149,3)
+	var/obj/structure/gate/gate = locate() in tile(65,146,2)
+	var/mob/living/carbon/human/consistent/attendant = new(tile(66,150,3))
+	if(!winch || !gate || gate.attached_to != winch || winch.attached_gate != gate || gate.density || !attendant.Adjacent(winch))
+		return FALSE
+	for(var/closed in list(TRUE,FALSE))
+		winch.attack_hand(attendant)
+		sleep(20)
+		if(gate.density != closed || gate.isSwitchingStates)
+			return FALSE
+	qdel(attendant)
+	log_world("CASH audience hatch=restored entrance=restored")
+	return TRUE
+
 /datum/controller/subsystem/hamlet_treasury_test/proc/run_checks()
 	var/errors = 0
 	if(!visit_crown())
@@ -212,5 +287,11 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 	if(!visit_fund("bathhouse","Bathmaster",tile(78,98,1)))
 		errors++
 	if(!visit_fund("innkeeper","Innkeeper",tile(79,103,1)))
+		errors++
+	if(!visit_council())
+		log_world("CASH failed [stage] at [actor?.x],[actor?.y],[actor?.z] steps=[steps] locks=[locks]")
+		errors++
+	if(!audience())
+		log_world("CASH failed audience")
 		errors++
 	log_world("CASH complete errors=[errors]")

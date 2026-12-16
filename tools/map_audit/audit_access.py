@@ -334,6 +334,30 @@ def doorway_lanes(city):
         clear = turns[p] <= sides if p in turns else ({1, 2} <= sides or {4, 8} <= sides)
         require(clear, f"No clear route across door at {p}, open sides {sorted(sides)}")
 
+    # Both audience doors must serve every court start even with the floor
+    # hatch open. Stay inside the hall and leave all furniture in place.
+    starts = {p for points in city.starts.values() for p in points
+              if 62 <= p[0] <= 70 and 154 <= p[1] <= 160 and p[2] == 2}
+    require(len(starts) == 25, "Review throne room starts")
+    inside = {p for p in lane if 62 <= p[0] <= 70 and 148 <= p[1] <= 160 and p[2] == 2}
+    inside.discard((66, 156, 2))
+    entry = (65, 148, 2)
+    require(entry in inside, "West audience entrance blocked")
+    queue = [entry]
+    seen = {entry}
+    for p in queue:
+        for direction in STEP:
+            q = offset(p, direction)
+            if q not in inside or q in seen:
+                continue
+            if any(q in edges.get(p, ()) or p in edges.get(q, ()) for edges in (city.denied, city.crawl_edges)):
+                continue
+            seen.add(q)
+            queue.append(q)
+    missing = (starts | {(67, 148, 2)}) - seen
+    require(not missing, f"Blocked court starts or entrance: {sorted(missing)}")
+    print(f"  court_starts={len(starts)} connected_entries=2 hatch_excluded=1")
+
 
 def audit_access(source=CITY):
     city = City(source, source.with_name("climbs.csv") if source.suffix == ".jsonl" else None)

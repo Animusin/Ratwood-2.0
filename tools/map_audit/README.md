@@ -183,7 +183,13 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   returns the key and deposits the withdrawal. The four service tests
   start on the south operator tile and use server handlers directly,
   including an unrelated role denied withdrawal. Require `CASH returned
-  steps=184 locks=10`, four lines with `front=1` and `CASH complete errors=0`.
+  steps=196 locks=10` and four lines with `front=1`. The councillor then
+  takes the manor keyring from their normal outfit through the east door
+  to the bureau. Start with a test guild charter already agreed, check
+  the resulting appointment, signet, addressed writ and guild key, then
+  walk back. The final checks operate the audience hatch and entrance
+  winch twice. Require `CASH ministry active=1`, `CASH audience hatch=restored
+  entrance=restored` and `CASH complete errors=0`.
   Use `audit_access.py` on the same map to check outbound and return
   paths from the service starts with the corresponding keyrings.
 * `#include "tools\map_audit\hamlet_slots_test.dm"` tests both ready and

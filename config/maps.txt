@@ -30,6 +30,7 @@ map rockhill
 endmap
 
 map roguehamlet
+	votable
 endmap
 
 map byos

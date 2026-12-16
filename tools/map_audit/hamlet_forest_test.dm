@@ -6,6 +6,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	ss_flags = SS_NO_FIRE
 	var/list/pursuit
 	var/list/awake
+	var/expedition = FALSE
 
 /datum/controller/subsystem/hamlet_forest_test/Initialize()
 	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
@@ -13,7 +14,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(fexists("tmp/production/photos.json"))
 		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
-	if(fexists("tmp/production/river-bank"))
+	expedition = fexists("tmp/production/forest-rewards")
+	if(expedition || fexists("tmp/production/river-bank"))
 		pursuit = list()
 		awake = list()
 		SSmobs.runlevels |= RUNLEVEL_LOBBY
@@ -23,7 +25,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		SSai_behaviors.runlevels |= RUNLEVEL_LOBBY
 		SSmovement.runlevels |= RUNLEVEL_LOBBY
 		SSiconupdates.runlevels |= RUNLEVEL_LOBBY
-		addtimer(CALLBACK(src, PROC_REF(bank)), 7 SECONDS)
+		if(expedition)
+			addtimer(CALLBACK(src, PROC_REF(try_rewards)), 7 SECONDS)
+		else
+			addtimer(CALLBACK(src, PROC_REF(bank)), 7 SECONDS)
 		return SS_INIT_SUCCESS
 	addtimer(CALLBACK(src, PROC_REF(run_checks)), 4 SECONDS)
 	return SS_INIT_SUCCESS
@@ -39,11 +44,14 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			log_world("GROVE missing floor from [H.x],[H.y],[H.z] dir=[direction]")
 			return FALSE
 		H.Move(get_step(H,direction),direction)
-		// Allow a second to look around on each step in the occupied den.
+		// Allow a second per step below ground when the local AI is active.
 		var/samples = pursuit && H.z == SSmapping.station_start+7 ? 5 : 1
 		for(var/i in 1 to samples)
 			sleep(2)
 			if(!pursuit)
+				continue
+			if(expedition)
+				observe(H)
 				continue
 			for(var/mob/living/carbon/human/species/goblin/npc/G in range(10,H))
 				if(G.mode != NPC_AI_SLEEP && G.mode != NPC_AI_OFF && (G in SShumannpc.processing))
@@ -155,6 +163,9 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/list/stock = list(EAST,NORTH,NORTH,EAST,EAST,EAST,EAST,EAST)
 	if(!walk_path(H,steps) || !at_scroll(H,107,93) || !walk_path(H,stairs) || H.z != start.z-1)
 		return FALSE
+	var/list/notice = list(NORTH,NORTH)
+	if(!walk_path(H,notice) || !at_scroll(H,102,95) || !walk_path(H,notice,TRUE))
+		return FALSE
 	var/obj/structure/bars/passage/silk = locate() in locate(105,94,H.z)
 	var/obj/structure/bars/passage/south = locate() in locate(102,90,H.z)
 	var/obj/structure/lever/shuttle = locate() in locate(101,92,H.z)
@@ -176,6 +187,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	var/mob/living/carbon/human/consistent/partner = new(cave)
 	partner.mind_initialize()
 	partner.cmode = FALSE
+	if(expedition)
+		partner.enable_client_mobs_in_contents()
 	var/success = partner.Adjacent(outer)
 	if(success)
 		outer.attack_hand(partner)
@@ -189,6 +202,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		shuttle.attack_hand(partner)
 		sleep(16)
 		success = silk.density && !south.density && walk_path(partner,list(SOUTH,SOUTH,SOUTH)) && get_turf(partner) == cave
+	if(expedition)
+		success = success && partner.stat == CONSCIOUS
+		log_world("GROVE store partner returned=[partner.loc == cave] hp=[partner.health]")
+		partner.clear_important_client_contents()
 	qdel(partner)
 	return success && walk_path(H,list(WEST)) && walk_path(H,stairs,TRUE) && walk_path(H,steps,TRUE) && get_turf(H) == start && thread.loc == H
 
@@ -229,7 +246,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	door.trykeylock(key,H)
 	return door.locked && !door.door_opened && walk_path(H,list(WEST)) && get_turf(H) == start && sample.loc == H
 
-/datum/controller/subsystem/hamlet_forest_test/proc/shortcut(mob/living/carbon/human/H, x, y, direction, first_x, first_y, last_x, last_y)
+/datum/controller/subsystem/hamlet_forest_test/proc/shortcut(mob/living/carbon/human/H, x, y, direction, first_x, first_y, last_x, last_y, bequest = FALSE)
 	var/turf/start = get_turf(H)
 	var/obj/structure/secret_wall_controller/wall = locate() in locate(x,y,H.z)
 	var/obj/structure/lever/first = locate() in locate(first_x,first_y,H.z)
@@ -245,6 +262,13 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(wall.is_open != (n%2) || isopenturf(get_turf(wall)) != wall.is_open)
 			log_world("GROVE [wall.redstone_id] toggle [n] failed")
 			return FALSE
+		if(bequest && n == 2)
+			var/list/alcove = bank_steps("SWWN")
+			if(!walk_path(H,alcove) || !at_scroll(H,111,59))
+				return FALSE
+			var/obj/item/silver = open_and_take(H,109,59,/obj/item/roguecoin/silver)
+			if(!silver || !walk_path(H,alcove,TRUE) || silver.loc != H)
+				return FALSE
 		if(n%2 && !walk_path(H,list(direction,direction),n == 3))
 			return FALSE
 	return get_turf(H) == start
@@ -332,6 +356,75 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	qdel(H)
 	log_world("GROVE complete bank errors=[!safe]")
 
+/datum/controller/subsystem/hamlet_forest_test/proc/bequest(mob/living/carbon/human/H)
+	var/turf/start = get_turf(H)
+	var/list/entry = bank_steps("WWWWS")
+	var/list/tombs = bank_steps("WWNWWNNNEENENEEEEEEEE")
+	var/list/chain = bank_steps("EESSSSS")
+	if(!walk_path(H,entry) || H.z != start.z-1 || !at_scroll(H,104,57))
+		return FALSE
+	if(!walk_path(H,tombs) || !at_scroll(H,113,65) || !walk_path(H,chain))
+		return FALSE
+	if(!shortcut(H,113,59,WEST,114,60,112,58,TRUE))
+		return FALSE
+	return walk_path(H,chain,TRUE) && walk_path(H,tombs,TRUE) && walk_path(H,entry,TRUE) && H.loc == start
+
+// Separate field observations from the deterministic idle-world checks.
+// A journey can end early if a local inhabitant occupies or chases the visitor.
+/datum/controller/subsystem/hamlet_forest_test/proc/observe(mob/living/carbon/human/H)
+	for(var/mob/living/M in range(10,H))
+		if(M == H || M.stat == DEAD)
+			continue
+		if(ishuman(M))
+			var/mob/living/carbon/human/N = M
+			if(N.mode != NPC_AI_SLEEP && N.mode != NPC_AI_OFF && (N in SShumannpc.processing))
+				awake |= N
+			if(N.target == H || (H in N.enemies))
+				pursuit |= N
+		else if(M.ai_controller)
+			if(M.ai_controller.ai_status == AI_STATUS_ON)
+				awake |= M
+			if(M.ai_controller.blackboard[BB_BASIC_MOB_CURRENT_TARGET] == H)
+				pursuit |= M
+
+/datum/controller/subsystem/hamlet_forest_test/proc/try_rewards()
+	var/z = SSmapping.station_start+8
+	for(var/list/site as anything in list(\
+		list("church",12,106,/obj/item/clothing/neck/roguetown/psicross/abyssor,16,107),\
+		list("dyehouse",101,89,/obj/item/natural/silk,109,94),\
+		list("observatory",54,12,/obj/item/clothing/neck/roguetown/psicross/noc/bronze,78,15),\
+		list("cloister",109,59,/obj/item/roguecoin/silver,109,59)))
+		awake.Cut()
+		pursuit.Cut()
+		var/turf/start = locate(site[2],site[3],z)
+		var/obj/structure/closet/crate/C = locate() in locate(site[5],site[6],z-1)
+		var/kind = site[4]
+		var/obj/item/reward = locate(kind) in C
+		if(!reward || reward.loc != C)
+			CRASH("Missing [site[1]] reward")
+		var/mob/living/carbon/human/consistent/H = new(start)
+		H.mind_initialize()
+		H.used_hand = 1
+		H.cmode = FALSE
+		H.enable_client_mobs_in_contents()
+		var/finished
+		switch(site[1])
+			if("church")
+				finished = knell(H)
+			if("dyehouse")
+				finished = dyehouse(H)
+			if("observatory")
+				finished = observatory(H)
+			if("cloister")
+				finished = bequest(H)
+		var/returned = H.loc == start && H.stat == CONSCIOUS
+		var/carried = reward.loc == H
+		var/success = finished && returned && carried && !C.opened
+		log_world("GROVE trip [site[1]] awake=[length(awake)] contacts=[length(pursuit)] carried=[carried] returned=[returned] hp=[H.health] at=[H.x],[H.y],[H.z] success=[!!success]")
+		H.clear_important_client_contents()
+		qdel(H)
+	log_world("GROVE complete rewards")
+
 /datum/controller/subsystem/hamlet_forest_test/proc/bank_steps(path)
 	var/list/dirs = list("W"=WEST,"E"=EAST,"N"=NORTH,"S"=SOUTH)
 	var/list/steps = list()
@@ -347,6 +440,8 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		return FALSE
 	var/list/entry = list(NORTH,WEST,WEST,WEST,NORTH)
 	if(!at_scroll(H,13,107) || !walk_path(H,entry) || H.z != start.z-1)
+		return FALSE
+	if(!walk_path(H,list(WEST)) || !at_scroll(H,7,109) || !walk_path(H,list(EAST)))
 		return FALSE
 	var/obj/structure/bell_common/hamlet/ferry/ferry = locate() in locate(8,109,H.z)
 	var/obj/structure/bell_common/hamlet/mason/mason = locate() in locate(9,109,H.z)
@@ -543,7 +638,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 /datum/controller/subsystem/hamlet_forest_test/proc/run_checks()
 	var/errors = 0
 	var/cave = SSmapping.station_start+7
-	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("ford",29,46,cave+1),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("knell",12,106,cave+1),list("crypt",15,96,cave),list("steward",25,110,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",114,59,cave),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
+	for(var/list/test as anything in list(list("house",62,115,cave+1),list("wizard",66,12,cave),list("ford",29,46,cave+1),list("observatory",54,12,cave+1),list("outpost",107,81,cave),list("knell",12,106,cave+1),list("crypt",15,96,cave),list("steward",25,110,cave),list("dyehouse",101,89,cave+1),list("quarters",121,82,cave),list("ossuary",7,95,cave),list("archive",122,85,cave),list("toll",24,74,cave),list("vespers",109,59,cave+1),list("choir",117,64,cave),list("tollhouse",24,80,cave+1)))
 		var/mob/living/carbon/human/consistent/H = new(locate(test[2],test[3],test[4]))
 		H.mind_initialize()
 		H.cmode = FALSE
@@ -581,7 +676,7 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			if("choir")
 				success = choir(H)
 			if("vespers")
-				success = shortcut(H,113,59,WEST,114,60,112,58)
+				success = bequest(H)
 		log_world("GROVE [test[1]] success=[!!success] at [H.x],[H.y],[H.z]")
 		if(!success)
 			errors++

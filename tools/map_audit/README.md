@@ -637,6 +637,24 @@ toll token (`coin`), passage through the gate (`through`) and arrival at the
 ford (`returned`) separately. A guard may interrupt the scout. The regular
 forest test still checks the entire route with the NPCs idle.
 
+The `vespers` trip starts on the road at (109,59,2). Walk to the prayer,
+the sexton's account and the green passage. Close the hidden wall from the
+inside before approaching the register and taking the silver from the basket.
+Open the wall again, leave the alcove, close it and return to the road.
+
+In a separate empty test world, use the same test DME with an empty
+`tmp/production/forest-rewards` file and no `river-bank` file. Wait for
+four `GROVE trip` lines and `GROVE complete rewards`. This is an observation
+run with AI ticks enabled. Check the runtime log and each trip separately.
+The completion marker only says all attempts ended. A conscious return
+to the starting tile, carrying the original reward, with the basket closed
+and the interaction sequence finished is a success. The dyehouse has an
+additional visitor on the cave side of the grilles, with a separate return
+line. Contacts are sampled during movement and include targeting either
+visitor. They do not measure damage. The travellers follow fixed routes,
+pause for one second per underground step and do not fight. Check whether
+an interruption also occurs with idle AI before diagnosing a blocked path.
+
 For matching bridge and cloister shots use the following station-relative
 `photos.json` in a fresh camera world. The entrances are on local forest
 level 2. Both interiors and both tunnel mouths are on level 1.

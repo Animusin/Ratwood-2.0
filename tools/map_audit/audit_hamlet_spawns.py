@@ -288,6 +288,46 @@ def compare(pre, post, out):
     # Reinforcements and replenishing ghost sources. Keep boss overrides explicit.
     human = "/mob/living/carbon/human/species/"
     animal = "/mob/living/simple_animal/hostile/"
+    boss_overrides = {
+        ('roguehamlet.dmm', 18, 126, 1): {
+            "name": '"Tithebreaker"',
+            "desc": '"Scraps of the gate chain still hang from its wrists. The ledges above are littered with broken stone."',
+            "environment_smash": '0',
+            "wander": '0',
+        },
+        ('roguehamlet.dmm', 83, 39, 1): {
+            "name": '"The Salt Cantor"',
+            "desc": '"Brine pours from the gills of this drowned cantor. A cold light builds in its mouth."',
+            "environment_smash": '0',
+            "wander": '0',
+            "maxHealth": '420',
+            "health": '420',
+        },
+        ('roguehamlet.dmm', 117, 181, 5): {
+            "name": '"The Kiln Keeper"',
+            "desc": '"A towering kiln of living stone. Its feet have cracked the tiles around the altar."',
+            "environment_smash": '0',
+            "wander": '0',
+        },
+        ('smallforest.dmm', 25, 56, 1): {
+            "name": '"Siltback"',
+            "desc": '"An old punt lies split across its back. Fresh skin grows around each splinter."',
+            "environment_smash": '0',
+            "wander": '0',
+        },
+        ('smallforest.dmm', 50, 57, 2): {
+            "name": '"Old Honeyjaw"',
+            "desc": '"A black muzzle crusted in amber and the brass tags of long missing hounds."',
+            "environment_smash": '0',
+            "wander": '0',
+        },
+        ('smallforest.dmm', 93, 77, 1): {
+            "name": '"The Husher"',
+            "desc": '"The bells have fallen silent. In their place, a hundred mouths whisper under the stone."',
+            "environment_smash": '0',
+            "wander": '0',
+        },
+    }
     for source, z, roster in (
         ("roguehamlet.dmm", 2, (
             # Village
@@ -316,12 +356,12 @@ def compare(pre, post, out):
         ("smallforest.dmm", 1, (
             # Bridge
             (human + "goblin/npc/ambush/cave", [(19, 85), (29, 85), (27, 72)]),
-            (human + "orc/npc/footsoldier", [(31, 74)]),
+            (human + "orc/npc/footsoldier", [(31, 75)]),
             # Green
             (human + "skeleton/npc/bogguard", [(110, 65), (120, 60)]),
-            (human + "skeleton/npc/bogguard/master", [(119, 55)]),
+            (human + "skeleton/npc/bogguard/master", [(117, 54)]),
             (animal + "rogue/skeleton/bow", [(111, 54)]),
-            (animal + "rogue/haunt", [(102, 62)]),
+            (animal + "rogue/haunt", [(100, 62)]),
             # Church
             (human + "skeleton/npc/rockhill", [(24, 116), (36, 117)]),
             (animal + "rogue/skeleton/bow", [(36, 102), (22, 98)]),
@@ -329,7 +369,7 @@ def compare(pre, post, out):
             ("/obj/structure/bonepile", [(37, 112)]),
             # Drow
             (human + "elf/dark/drowraider/scourge", [(118, 90)]),
-            (human + "elf/dark/drowraider/ambush", [(119, 77), (114, 86), (122, 77)]),
+            (human + "elf/dark/drowraider/ambush", [(119, 76), (114, 86), (122, 77)]),
             # Tower
             (animal + "rogue/haunt/omen", [(75, 10)]),
             (animal + "rogue/skeleton/bow", [(76, 14)]),
@@ -347,10 +387,86 @@ def compare(pre, post, out):
             (animal + "rogue/haunt", [(11, 57)]),
             (human + "skeleton/npc/pirate", [(16, 58), (12, 62)]),
         )),
+        # Guardians of the outlying caches. Coordinates are local to each DMM.
+        ("roguehamlet.dmm", 1, (
+            (animal + "retaliate/bat", [(17, 42), (19, 102), (21, 81), (24, 83), (24, 109)]),
+            (animal + "retaliate/rogue/bigrat", [(44, 116), (56, 105), (58, 105), (62, 103), (70, 125), (73, 126), (76, 107), (85, 107)]),
+            (animal + "retaliate/rogue/mirespider", [(108, 161)]),
+            (animal + "retaliate/rogue/spider/rock", [(11, 51), (14, 43), (26, 86), (101, 169), (109, 167)]),
+            (animal + "retaliate/rogue/troll/cave", [(18, 126)]),
+            (animal + "rogue/deepone", [(90, 43), (97, 42)]),
+            (animal + "rogue/deepone/arm", [(88, 34)]),
+            (animal + "rogue/deepone/spit", [(91, 47)]),
+            (animal + "rogue/deepone/wiz/boss", [(83, 39)]),
+            (animal + "rogue/haunt", [(116, 124)]),
+            (animal + "rogue/mirespider_lurker", [(113, 159)]),
+            (animal + "rogue/skeleton/bow", [(111, 114)]),
+            (animal + "rogue/skeleton/spear", [(107, 103)]),
+            (human + "goblin/npc/ambush/cave", [(13, 117), (15, 97), (18, 56)]),
+            (human + "goblin/npc/cave", [(13, 54), (13, 99), (13, 114), (14, 119), (15, 57), (16, 99)]),
+            (human + "goblin/npc/large/cave", [(15, 122)]),
+            (human + "goblin/npc/sea", [(94, 35), (98, 39)]),
+            (human + "skeleton/npc/bogguard", [(113, 113)]),
+            (human + "skeleton/npc/cultist", [(107, 117), (109, 122)]),
+            (human + "skeleton/npc/easy", [(113, 123)]),
+            (human + "skeleton/npc/hard", [(113, 100)]),
+            (human + "skeleton/npc/medium", [(112, 107)]),
+            (human + "skeleton/npc/pirate", [(88, 32), (94, 26), (99, 23)]),
+        )),
+        ("roguehamlet.dmm", 2, (
+            (animal + "retaliate/rogue/wolf", [(117, 98), (118, 100)]),
+            (human + "goblin/npc/ambush/cave", [(101, 128), (108, 122)]),
+            (human + "goblin/npc/cave", [(100, 131), (102, 101), (103, 104), (108, 127)]),
+            (human + "orc/npc/berserker", [(115, 107)]),
+            (human + "orc/npc/footsoldier", [(108, 130), (109, 119), (117, 108)]),
+        )),
+        ("roguehamlet.dmm", 4, (
+            (animal + "retaliate/rogue/headless", [(118, 182)]),
+            (animal + "retaliate/rogue/wolf", [(12, 36), (13, 32), (31, 28), (34, 29)]),
+            (animal + "rogue/haunt", [(116, 183)]),
+            (animal + "rogue/skeleton/spear", [(113, 180)]),
+        )),
+        ("roguehamlet.dmm", 5, (
+            (animal + "retaliate/rogue/elemental/colossus", [(117, 181)]),
+            (animal + "retaliate/rogue/headless", [(113, 181), (115, 178)]),
+        )),
+        ("smallforest.dmm", 1, (
+            (animal + "retaliate/bat", [(50, 86), (52, 92), (54, 95)]),
+            (animal + "retaliate/rogue/mirespider", [(23, 54), (23, 56)]),
+            (animal + "retaliate/rogue/spider", [(32, 22), (38, 23)]),
+            (animal + "retaliate/rogue/spider/rock", [(50, 89)]),
+            (animal + "retaliate/rogue/troll/bog", [(25, 56)]),
+            (animal + "retaliate/rogue/wolf_undead", [(20, 108), (20, 116)]),
+            (animal + "rogue/dreamfiend/ancient/unbound", [(93, 77)]),
+            (animal + "rogue/dreamfiend/unbound", [(70, 16), (76, 12), (90, 76), (94, 79), (94, 81)]),
+            (animal + "rogue/haunt", [(15, 59), (25, 96)]),
+            (animal + "rogue/skeleton/bow", [(40, 102)]),
+            (animal + "rogue/skeleton/spear", [(40, 99), (120, 63)]),
+            (human + "elf/dark/drowraider", [(113, 92), (119, 82), (121, 89)]),
+            (human + "elf/dark/drowraider/ambush", [(107, 78), (122, 82)]),
+            (human + "goblin/npc/ambush/cave", [(14, 84), (45, 32)]),
+            (human + "goblin/npc/cave", [(12, 74), (12, 78), (26, 79), (40, 32), (44, 32)]),
+            (human + "goblin/npc/large/cave", [(30, 79), (41, 34)]),
+            (human + "skeleton/npc/bogguard", [(104, 54)]),
+            (human + "skeleton/npc/cultist", [(34, 124), (41, 105), (65, 12), (101, 55)]),
+            (human + "skeleton/npc/easy", [(30, 98), (113, 66), (115, 62)]),
+            (human + "skeleton/npc/hard", [(33, 120)]),
+            (human + "skeleton/npc/medium", [(25, 104), (32, 107), (122, 59)]),
+            (human + "skeleton/npc/miner", [(28, 40), (32, 35)]),
+            (human + "skeleton/npc/pirate", [(13, 59), (14, 59)]),
+        )),
+        ("smallforest.dmm", 2, (
+            (animal + "retaliate/rogue/direbear", [(50, 57)]),
+            (animal + "retaliate/rogue/spider", [(6, 18), (93, 5), (94, 8)]),
+            (animal + "retaliate/rogue/spider/rock", [(24, 99), (25, 93), (96, 8)]),
+            (animal + "retaliate/rogue/wolf", [(20, 106), (22, 112)]),
+            (human + "goblin/npc/ambush/cave", [(54, 44)]),
+            (human + "goblin/npc/cave", [(56, 44), (74, 5)]),
+        )),
     ):
         for kind, positions in roster:
             for x, y in positions:
-                variables = {}
+                variables = boss_overrides.get((source, x, y, z), {})
                 if source == "smallforest.dmm" and (x, y) == (35, 23):
                     variables = {
                         "name": '"The Silk Widow"',

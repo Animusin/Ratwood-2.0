@@ -500,6 +500,61 @@ def audit_city(city: Grid) -> None:
     print(f"  city_starts={len(all_starts)} city_ladders={len(ladders)}")
 
 
+def audit_guarded_loot(city: Grid, forest: Grid):
+    """Check treasure distribution in the authored levels only."""
+    loot = "/obj/effect/spawner/lootdrop/"
+    chest = "/obj/structure/closet/"
+    # Keep a fixed gem in a container beside each of the six new named guardians.
+    for grid, guards in (
+        (city, (
+            ((18, 126, 1), (18, 125, 1), "yellow"),
+            ((83, 39, 1), (88, 41, 1), "blue"),
+            ((117, 181, 5), (117, 182, 5), "yellow"),
+        )),
+        (forest, (
+            ((25, 56, 1), (26, 55, 1), "blue"),
+            ((93, 77, 1), (94, 76, 1), "violet"),
+            ((50, 57, 2), (50, 55, 2), "yellow"),
+        )),
+    ):
+        for guard, cache, color in guards:
+            tile = grid[guard]
+            require(len(tile.atoms) == 3 and tile.atoms[0].path.startswith("/mob/living/")
+                    and tile.atoms[-2].path.startswith(FLOOR), f"Invalid boss placement at {guard}")
+            contents = atom_paths(grid[cache])
+            require(any(k.startswith(chest) for k in contents) and "/obj/item/roguegem/" + color in contents,
+                    f"Missing guarded prize at {cache}")
+
+    for name, grid, expected in (("city", city, (176, 114)), ("forest", forest, (159, 100))):
+        spawners = Counter()
+        for pos, tile in grid.items():
+            drops = [a for a in tile.atoms if a.path.startswith(loot)]
+            if not drops:
+                continue
+            spawners[pos] = len(drops)
+            things = atom_paths(tile)
+            floor, area = tile.atoms[-2:]
+            require(floor.path.startswith(FLOOR), f"{name} loot without floor at {pos}")
+            require(not any(k.startswith(("/mob/", "/obj/structure/stairs", "/obj/structure/ladder",
+                                          "/obj/structure/mineral_door", TRAVEL)) for k in things),
+                    f"{name} loot on occupied tile at {pos}")
+            if any(k.startswith(chest) for k in things):
+                require(len(drops) <= 5, f"{name} overloaded cache at {pos}")
+                continue
+            require(len(drops) == 1, f"{name} overlapping displays at {pos}")
+            if any(k.startswith(("/obj/structure/table", "/obj/structure/rack")) for k in things):
+                continue
+            # A few cave salvage sites and wild herbs have no furniture.
+            wild = area.path.startswith("/area/rogue/under/cave") or (
+                drops[0].path == loot + "potion_ingredient/herb"
+                and area.path in ("/area/rogue/outdoors/mountains", "/area/rogue/outdoors/woods")
+            )
+            require(wild, f"{name} unsupported loot at {pos}")
+        counts = sum(spawners.values()), len(spawners)
+        require(counts == expected, f"{name} loot spawners and locations {counts}, expected {expected}")
+        print(f"  {name} loot_spawners={counts[0]} loot_tiles={counts[1]}")
+
+
 def main():
     config, city = load("_maps/roguehamlet.json")
     maps = {config["map_file"]: city}
@@ -544,6 +599,7 @@ def main():
     audit_supper()
     audit_gallery()
     audit_economy(city, forest)
+    audit_guarded_loot(city, forest)
     audit_forest(Path("_maps/map_files/otherz/smallforest.dmm"))
     print("OK Rogue Hamlet")
 

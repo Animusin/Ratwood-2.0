@@ -33,11 +33,11 @@ ROUTE_LINES = [
     [(62, 15), (55, 18), (48, 24), (42, 28), (36, 32)],
 ]
 MODULES = {
-    "Bridge Den": ((9, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 9, 5, 0),
-    "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 9, 5, 0),
-    "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 18, 11, 1),
-    "Drow Outpost": ((100, 73, 123, 96), "/area/rogue/under/dungeon/drowfort", 12, 9, 1),
-    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 6, 5, 0),
+    "Bridge Den": ((9, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 14, 17, 0),
+    "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 15, 17, 0),
+    "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 29, 34, 1),
+    "Drow Outpost": ((100, 73, 123, 96), "/area/rogue/under/dungeon/drowfort", 17, 25, 1),
+    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 9, 14, 0),
 }
 
 

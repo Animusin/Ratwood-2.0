@@ -1539,10 +1539,6 @@
 /obj/structure/flora/roguetree/stump,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods)
-"nh" = (
-/obj/effect/decal/cleanable/dirt/cobweb,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/dungeon/wizarddungeon)
 "nm" = (
 /obj/structure/closet/crate/chest/old_crate,
 /turf/open/floor/rogue/naturalstone,
@@ -1810,10 +1806,6 @@
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
-"pI" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/dungeon/wizarddungeon)
 "pJ" = (
 /obj/structure/flora/ausbushes/brflowers,
 /obj/effect/wisp/bluegreen,
@@ -4065,6 +4057,10 @@
 /obj/structure/flora/rogueshroom/unhappy/angel,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/cave)
+"Js" = (
+/obj/structure/bookcase/random,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/under/dungeon/wizarddungeon)
 "Ju" = (
 /obj/structure/fluff/railing/fence{
 	dir = 4
@@ -5681,6 +5677,11 @@
 	},
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/drowfort)
+"Wu" = (
+/obj/machinery/light/rogue/candle/l,
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/wizarddungeon)
 "Wy" = (
 /obj/structure/fluff/walldeco/church/line,
 /turf/open/floor/rogue/cobble,
@@ -14272,7 +14273,7 @@ zm
 iH
 RH
 Pj
-jb
+Sn
 uB
 uB
 uB
@@ -14401,13 +14402,13 @@ bX
 zm
 Pj
 Sn
+Sw
 Sn
-jb
 ZG
 NY
 ZG
 Sn
-Sn
+Sw
 Sn
 RH
 nS
@@ -14541,8 +14542,8 @@ jb
 Sn
 RH
 PM
-pI
-nh
+Wu
+Js
 nS
 bX
 bX
@@ -14672,7 +14673,7 @@ YX
 OJ
 Wq
 KV
-oT
+Js
 nS
 bX
 bX
@@ -14932,7 +14933,7 @@ jb
 Sn
 CH
 KV
-Wq
+oT
 nS
 bX
 bX
@@ -15318,7 +15319,7 @@ Yy
 XW
 po
 jb
-Sn
+Sw
 RH
 RH
 bX
@@ -15441,8 +15442,8 @@ bX
 zm
 Pj
 Sn
+Sw
 Sn
-jb
 hK
 zj
 ZG
@@ -15575,7 +15576,7 @@ Pj
 yT
 jb
 IC
-Sn
+Sw
 Sn
 RH
 RH

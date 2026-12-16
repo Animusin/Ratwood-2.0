@@ -174,7 +174,18 @@ def audit_rewards(tiles):
     require(behind_bars not in reach((101, 85)), "Free entrance to the drow cell")
     require(not beside((107, 76), reach((101, 85))), "Drow potion reachable around the cell bars")
     require(behind_bars in flood(walkable | {(108, 80)}, {(101, 85)}), "No way out of the drow cell")
-    require((69, 8) in reach((62, 15)), "No way into the tower workshop")
+    library = reach((62, 15))
+    require((69, 8) in library, "No way into the tower workshop")
+    # Dense bookcases block diagonal interaction through a pair of shelves.
+    # A reader can reach over the low desk under the last northern bookcase.
+    for x in range(62, 74):
+        for y in range(7, 21):
+            if not atom(tiles[x, y, 1], "/obj/structure/bookcase"):
+                continue
+            sides = {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)}
+            over_desk = ((x, y) == (70, 20) and (69, 19) in library
+                         and atom(tiles[70, 19, 1], "/obj/structure/table") is not None)
+            require(not sides.isdisjoint(library) or over_desk, f"Unreachable tower bookcase at {(x, y)}")
     require(not beside((69, 9), flood(walkable - {(66, 10)}, {(62, 15)})), "Tower bookcase bypass")
     for p in ((107, 76), (69, 9)):
         at(p, "/obj/effect/spawner/lootdrop/potion_stats")

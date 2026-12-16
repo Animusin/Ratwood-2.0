@@ -247,6 +247,26 @@ def routes(city):
             require(not missing, f"No {'return' if reverse else 'entry'} path for {sorted(keys)} at {missing}")
 
 
+def village_stores(city):
+    """Check normal walking access in the eastern ruins, with and without the local key."""
+    road = (111, 134, 2)
+    open_stores = {(112, 132, 2), (117, 119, 2), (99, 112, 2)}
+    locked_stores = {(111, 110, 2), (112, 104, 2), (101, 102, 2)}
+    walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False, allowed_z={2})
+    require("spooky_village" in city.keys.get((111, 131, 2), ()), "Missing village key")
+    for keys in (set(), {"spooky_village"}):
+        outward = city.search(road, keys, **walk)
+        back = city.search(road, keys, reverse=True, **walk)
+        both = outward.keys() & back.keys()
+        require(city.approach((111, 131, 2), both), "Village key shelf inaccessible")
+        for p in open_stores | locked_stores:
+            require(p in city.boxes, f"Missing village store at {p}")
+            if not keys and p in locked_stores:
+                require(not city.approach(p, outward), f"Unlocked village route to {p}")
+            else:
+                require(city.approach(p, both), f"Blocked village store at {p}")
+
+
 def garrison_routes(city):
     """Both stores must be reachable on foot with the starting ring, even from the court."""
     stock = {(43, y, 2) for y in range(114, 118)} | {(44, 117, 2)}
@@ -415,6 +435,7 @@ def audit_access(source=CITY):
     if city.dynamic:
         doorway_lanes(city)
         garrison_routes(city)
+        village_stores(city)
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
 

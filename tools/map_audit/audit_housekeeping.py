@@ -38,6 +38,13 @@ SUPPLIES = {
     (60, 95, 2): {"clothing/cloak/half/brown": 1, "clothing/shoes/roguetown/sandals": 1},
     (86, 98, 2): {"grown/log/tree/small": 2, "natural/bundle/stick": 2, "reagent_containers/glass/bucket": 1},
     (90, 122, 2): {"reagent_containers/glass/bowl": 5, "kitchen/spoon": 2},
+    # Eastern ruins. The first three stores are public, the rest need the village key.
+    (112, 132, 2): {"flint": 1, "reagent_containers/food/snacks/rogue/crackerscooked": 1},
+    (117, 119, 2): {"storage/roguebag": 1, "natural/cloth": 1},
+    (99, 112, 2): {"needle": 1, "natural/cloth": 1},
+    (111, 110, 2): {"rogueore/silver": 1},
+    (112, 104, 2): {"roguegem/yellow": 1},
+    (101, 102, 2): {"herbseed/manabloom": 1, "alch/symphitum": 1},
     (97, 93, 2): {"ash": 1, "rogueore/silver": 1},
     (51, 149, 1): {FOOD + "rogue/crackerscooked": 1, "bedsheet/rogue/cloth": 2},
     (60, 145, 1): {FOOD + "rogue/meat/steak": 5, FOOD + "rogue/meat/bacon": 3},

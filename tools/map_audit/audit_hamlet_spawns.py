@@ -259,6 +259,11 @@ def compare(pre, post, out):
             ("skeleton/npc/medium", [(103, 120), (114, 116), (117, 118)]),
         ) for x, y in positions
     )
+    # Keep one looter inside a locked house, away from the adventurer arrival.
+    encounters.update(
+        ("roguehamlet.dmm", x, y, 2, "npc", "/mob/living/carbon/human/species/orc/npc/footsoldier", "{}")
+        for x, y in ((105, 136), (111, 116), (113, 103))
+    )
     if encounters - after:
         failures.append(f"Missing encounters: {encounters - after}")
     deltas = []

@@ -233,6 +233,13 @@ def compare(pre, post, out):
         for action, point in (("missing", old), ("new", new)):
             moves[action]["smallforest.dmm", *point, 1, "npc",
                           "/mob/living/carbon/human/species/" + species, "{}"] += 1
+    # The camp has three distinct return links. Keep each one off the public road.
+    for i, (suffix, x) in enumerate((("", 12), ("2", 13), ("3", 15))):
+        variables = json.dumps({"aportalgoesto": f'"banditin{suffix}"',
+                                "aportalid": f'"banditexit{suffix}"'}, sort_keys=True)
+        for action, point in (("missing", (4, 135 + i)), ("new", (x, 125))):
+            moves[action]["roguehamlet.dmm", *point, 2, "portal",
+                          "/obj/structure/fluff/traveltile/bandit", variables] += 1
     # Keep both reserve pairs off the escort route, one of each per locked cell.
     for role, old, new in (
         ("prisonerb", (54, 154), (52, 154)),

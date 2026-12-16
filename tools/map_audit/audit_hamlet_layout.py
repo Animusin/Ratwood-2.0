@@ -105,7 +105,7 @@ def read(path):
 MINIMUM = {
     "closed": (17446, 8849, 7096, 5976, 4907),
     "roguewindow": (7, 55, 83, 17, 2),
-    "mineral_door": (111, 145, 59, 20, 6),
+    "mineral_door": (111, 147, 59, 20, 6),
     "roguetent": (24, 19, 7, 3, 3),
     "bars": (74, 99, 11, 2, 0),
     "passage": (4, 14, 3, 3, 0),

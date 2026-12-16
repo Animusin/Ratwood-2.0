@@ -160,6 +160,7 @@ SUBSYSTEM_DEF(hamlet_survey)
 	hm_dump_grid("city",hamlet ? 128 : 255,hamlet ? 192 : 430,town,5,TRUE)
 	hm_dump_grid("dungeon",200,200,town+5,2,TRUE)
 	if(hamlet)
+		hm_check_blockades()
 		hm_dump_grid("forest",128,128,town+7,3,TRUE)
 		hm_dump_grid("dream",29,27,town+10,1,TRUE)
 		// Optional bounds for packed maps. Offsets come from the loader log,
@@ -174,3 +175,25 @@ SUBSYSTEM_DEF(hamlet_survey)
 					CRASH("Invalid bounds for [id]")
 				hm_dump_grid(id,box[4],box[5],box[3],box[6],TRUE,box[1],box[2])
 	log_world("SURVEY complete")
+
+// Exercise the same registry and selection path used by trade blockades.
+// Do not claim a landmark or create a real contract in the inspection world.
+/proc/hm_check_blockades()
+	for(var/region in list(THREAT_REGION_AZURE_GROVE, THREAT_REGION_MOUNT_DECAP))
+		if(!SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, region))
+			CRASH("Missing blockade region [region]")
+		var/dedicated = 0
+		var/candidates = 0
+		for(var/obj/effect/landmark/quest_spawner/site as anything in SSquestpool.landmarks_by_type[QUEST_BLOCKADE_DEFENSE])
+			if(site.region != region)
+				continue
+			candidates++
+			if(istype(site, /obj/effect/landmark/quest_spawner/defense))
+				dedicated++
+				var/turf/landing = site.get_safe_spawn_turf()
+				if(!istype(landing, /turf/open/floor) || landing.density || get_area(landing) != get_area(site))
+					CRASH("Blocked defense landmark in [region]")
+		var/obj/effect/landmark/quest_spawner/chosen = find_quest_landmark(QUEST_BLOCKADE_DEFENSE, region)
+		if(!dedicated || !chosen || chosen.region != region)
+			CRASH("No available defense landmark in [region]")
+		log_world("BLOCKADE [region] candidates=[candidates] dedicated=[dedicated] selected=[chosen.x],[chosen.y],[chosen.z]")

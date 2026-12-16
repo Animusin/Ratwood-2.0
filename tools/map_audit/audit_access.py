@@ -43,6 +43,7 @@ def locks(city):
             require(value and value in city.key_hashes.get(kind, {value}), f"Key mismatch at {p}")
             city.key_hashes[kind].add(value)
     for p, key in {
+        (89, 77, 2): "warden", (90, 77, 2): "warden", (86, 73, 3): "warden",
         (50, 67, 2): "farm", (57, 62, 2): "farm", (75, 92, 1): "nightmaiden",
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
         (63, 85, 1): "walls", (67, 83, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
@@ -247,6 +248,41 @@ def routes(city):
             require(not missing, f"No {'return' if reverse else 'entry'} path for {sorted(keys)} at {missing}")
 
 
+def watch_yard(city):
+    """Wardens can use either gate leaf and the stores with their actual starting rings."""
+    yard = (89, 78, 2)
+    stores = ((85, 82, 2), (88, 70, 3), (89, 82, 3))
+    walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
+    for role, ring in (("warden", "guard"), ("bogmaster", "wardenmaster")):
+        kind = RING + "/" + ring
+        keys = city.defaults.key_ids({"type": kind, **city.defaults.get(kind)})
+        require("warden" in keys and city.starts[role], f"Missing watch key or start for {role}")
+        for reverse in (False, True):
+            seen = city.search(yard, keys, reverse=reverse, **walk)
+            require(all(p in seen for p in city.starts[role]), f"Watch cut off from yard: {role}")
+            require((90, 75, 2) in seen and MARKET in seen, f"No patrol route for {role}")
+            for p in stores:
+                lock = city.boxes.get(p, {})
+                require(lock.get("locked") and lock.get("lockid") == "warden"
+                        and fits(lock, keys) and city.approach(p, seen), f"Check watch stores at {p}")
+    for x in (89, 90):
+        p = x, 77, 2
+        for y in (76, 78):
+            q = x, y, 2
+            require(q in city.adjacent[p] and p in city.adjacent[q], f"Blocked watch gate at {p}")
+    require(yard not in city.search(MARKET, **walk), "Public entrance to watch yard")
+
+
+def west_road(city):
+    walk = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
+    # Visitors can walk to the forest without triggering a camp transition.
+    camp = {(x, 125, 2) for x in (12, 13, 15)}
+    for reverse in (False, True):
+        road = city.search((6, 137, 2), reverse=reverse, exclude=camp, allowed_z={2}, **walk)
+        require(all((1, y, 2) in road for y in range(135, 138)), "Blocked west forest road")
+        require(all(city.approach(p, road) for p in camp), "Camp path blocked by scenery")
+
+
 def village_stores(city):
     """Check normal walking access in the eastern ruins, with and without the local key."""
     road = (111, 134, 2)
@@ -436,6 +472,8 @@ def audit_access(source=CITY):
         doorway_lanes(city)
         garrison_routes(city)
         village_stores(city)
+        watch_yard(city)
+        west_road(city)
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
 

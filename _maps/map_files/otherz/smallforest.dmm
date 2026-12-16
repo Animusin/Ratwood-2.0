@@ -5876,6 +5876,13 @@
 "WV" = (
 /turf/open/floor/rogue/blocks/paving/vert,
 /area/rogue/under/cave/dungeon1)
+"WW" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Tomb of Alotheos";
+	wrotesign = "Take the steps down. Follow the stone path southeast to the tomb."
+	},
+/turf/open/floor/rogue/grassred,
+/area/rogue/outdoors/woods)
 "Xd" = (
 /obj/structure/flora/rogueshroom/unhappy/metal,
 /turf/open/floor/rogue/grasscold,
@@ -35074,7 +35081,7 @@ gX
 gX
 vR
 om
-gX
+WW
 gX
 gX
 gX

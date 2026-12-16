@@ -1008,8 +1008,153 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		return FALSE
 	return actor.loc == start && actor.is_holding(count)
 
+// The servant issues one of each pair. A guest key must not also
+// grant access to the hall, the reserve keys or the other bedroom.
+/datum/controller/subsystem/hamlet_passage_test/proc/guest_room(obj/item/roguekey/key, obj/item/roguekey/other, side, obj/item/storage/keyring/staff)
+	var/obj/structure/mineral_door/door = locate() in get_step(actor,EAST)
+	if(!door?.locked || !actor.Adjacent(door))
+		return FALSE
+	door.trykeylock(staff,actor)
+	if(!door.locked)
+		return FALSE
+	door.trykeylock(other,actor)
+	if(!door.locked)
+		return FALSE
+	door.trykeylock(key,actor)
+	if(!pass_door(EAST))
+		return FALSE
+	var/obj/structure/closet/crate/chest/box = locate() in get_step(actor,side)
+	if(!box?.locked || !actor.Adjacent(box))
+		return FALSE
+	box.trykeylock(staff,actor)
+	if(!box.locked)
+		return FALSE
+	box.trykeylock(other,actor)
+	if(!box.locked)
+		return FALSE
+	box.trykeylock(key,actor)
+	if(box.locked || !box.open(actor) || !(locate(/obj/item/reagent_containers/glass/cup/steel) in box.loc) || !box.close(actor))
+		return FALSE
+	box.trykeylock(key,actor)
+	if(!box.locked || !follow_steps(list(EAST,EAST)))
+		return FALSE
+	var/obj/structure/bed/bunk = locate() in get_step(actor,REVERSE_DIR(side))
+	var/obj/structure/table/desk = locate() in get_step(actor,side)
+	if(!bunk || !desk || !actor.Adjacent(bunk) || !actor.Adjacent(desk))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST)) || !pass_door(WEST))
+		return FALSE
+	door.trykeylock(key,actor)
+	return door.locked
+
+/datum/controller/subsystem/hamlet_passage_test/proc/guest_wing()
+	var/z = base_z+2
+	var/turf/start = locate(74,145,z)
+	var/obj/structure/mineral_door/hall = locate() in locate(75,145,z)
+	var/obj/structure/closet/crate/chest/box = locate() in locate(77,142,z)
+	begin(start)
+	var/obj/item/storage/keyring/servant/ring = new(actor)
+	if(!hall?.locked || !box?.locked || !study_door(ring,EAST,EAST) || !follow_steps(list(EAST,SOUTH,SOUTH)))
+		return FALSE
+	if(!actor.Adjacent(box) || length(box.contents) != 4)
+		return FALSE
+	box.trykeylock(ring,actor)
+	if(box.locked || !box.open(actor))
+		return FALSE
+	var/obj/item/roguekey/manor/guestroom/i/first = locate() in box.loc
+	var/obj/item/roguekey/manor/guestroom/ii/second = locate() in box.loc
+	if(!first || !second)
+		return FALSE
+	first.attack_hand(actor)
+	actor.swap_hand()
+	second.attack_hand(actor)
+	if(!actor.is_holding(first) || !actor.is_holding(second) || !box.close(actor))
+		return FALSE
+	box.trykeylock(ring,actor)
+	if(!box.locked || !(locate(first.type) in box) || !(locate(second.type) in box))
+		return FALSE
+	box.trykeylock(first,actor)
+	if(!box.locked)
+		return FALSE
+	box.trykeylock(second,actor)
+	if(!box.locked || !guest_room(second,first,NORTH,ring) || !follow_steps(list(NORTH,NORTH,NORTH,NORTH)))
+		return FALSE
+	if(!guest_room(first,second,SOUTH,ring) || !follow_steps(list(SOUTH,SOUTH,WEST)))
+		return FALSE
+	hall.trykeylock(first,actor)
+	if(!hall.locked)
+		return FALSE
+	hall.trykeylock(second,actor)
+	if(!hall.locked || !follow_steps(list(EAST,SOUTH,SOUTH)))
+		return FALSE
+	box.trykeylock(ring,actor)
+	if(!box.open(actor) || !actor.transferItemToLoc(first,box.loc) || !actor.transferItemToLoc(second,box.loc) || !box.close(actor))
+		return FALSE
+	box.trykeylock(ring,actor)
+	if(!box.locked || length(box.contents) != 4 || first.loc != box || second.loc != box)
+		return FALSE
+	return follow_steps(list(NORTH,NORTH,WEST)) && study_door(ring,WEST,WEST) && actor.loc == start
+
+/datum/controller/subsystem/hamlet_passage_test/proc/fools_balcony()
+	var/z = base_z+2
+	var/turf/start = locate(77,139,z)
+	var/obj/item/paper/laws = locate() in locate(76,139,z)
+	var/obj/structure/ladder/top = locate() in locate(80,140,z)
+	var/obj/structure/ladder/bottom = locate() in locate(80,140,z-1)
+	if(!(locate(/obj/effect/landmark/start/jester) in start) || !laws || laws.pixel_x != -32 || !top || top.down != bottom)
+		return FALSE
+	begin(start)
+	var/obj/item/storage/keyring/servant/ring = new(actor)
+	if(!follow_steps(list(WEST)) || !actor.Adjacent(laws))
+		return FALSE
+	laws.attack_hand(actor)
+	if(!actor.is_holding(laws) || !follow_steps(list(EAST)) || !study_door(ring,EAST,EAST))
+		return FALSE
+	if(!follow_steps(list(EAST,NORTH)) || actor.loc != top.loc)
+		return FALSE
+	top.travel(FALSE,actor,FALSE,bottom)
+	if(actor.loc != bottom.loc || !follow_steps(list(WEST)) || !study_door(ring,SOUTH,SOUTH))
+		return FALSE
+	if(!study_door(ring,NORTH,NORTH) || !follow_steps(list(EAST)) || actor.loc != bottom.loc)
+		return FALSE
+	bottom.travel(TRUE,actor,FALSE,top)
+	if(actor.loc != top.loc || !follow_steps(list(SOUTH,WEST)) || !study_door(ring,WEST,WEST))
+		return FALSE
+	return actor.loc == start && actor.is_holding(laws)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/watch_terrace()
+	var/z = base_z+3
+	var/turf/start = locate(80,140,z)
+	begin(start)
+	var/obj/item/storage/keyring/guardcastle/ring = new(actor)
+	if(!study_door(ring,NORTH,NORTH) || !follow_steps(list(NORTH,EAST,EAST)))
+		return FALSE
+	for(var/side in list(SOUTH,NORTH))
+		var/obj/structure/bed/bunk = locate() in get_step(actor,side)
+		if(!bunk || !actor.Adjacent(bunk) || !follow_steps(list(WEST,WEST)))
+			return FALSE
+		if(side == SOUTH && !follow_steps(list(NORTH,NORTH,NORTH,NORTH,EAST,EAST)))
+			return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH)) || !study_door(ring,WEST,WEST))
+		return FALSE
+	if(!follow_steps(list(NORTH,WEST,WEST,SOUTH,SOUTH,EAST,EAST,NORTH)) || !study_door(ring,EAST,EAST))
+		return FALSE
+	return follow_steps(list(SOUTH,SOUTH,SOUTH)) && study_door(ring,SOUTH,SOUTH) && actor.loc == start
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!guest_wing())
+			fail("guest wing [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE guest wing doors=2 chests=2 keys=4 returned=1")
+		if(!fools_balcony())
+			fail("fools balcony [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE jester laws=1 stable=1 returned=1")
+		if(!watch_terrace())
+			fail("watch terrace [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE watch terrace bunks=2 circuit=1 returned=1")
 		if(!sluices())
 			fail("sluices [actor?.x],[actor?.y],[actor?.z]")
 		else

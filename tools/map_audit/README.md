@@ -149,6 +149,17 @@ the actor walks down from the street, approaches each crate from the east
 and each shelf from the south, picks up the cup, visits the keg and goes
 back upstairs with the cup.
 
+Expect `PASSAGE guest wing doors=2 chests=2 keys=4 returned=1`. The servant
+ring opens the hall and the key chest. Check both bedrooms, including
+the private chests. Reject the staff ring and the other room's key.
+Return both keys to the spares and relock the outer door.
+
+For `PASSAGE jester laws=1 stable=1 returned=1` the actor starts at the
+Jester landmark, takes the paper from the west shelf and returns with
+it via the stable ladder and grille. For `PASSAGE watch terrace bunks=2 circuit=1 returned=1`
+the watch visits both bunks and walks around the deck, locking the
+doors behind them.
+
 Expect `PASSAGE shelf aisles=4`. For the wine cellar, bathhouse,
 warden's kitchen and washroom, check the shelf and item offsets against
 the supporting wall. Walk in, take an item and walk out. The village key

@@ -53,6 +53,7 @@ def locks(city):
         (59, 93, 2): "shop", (56, 97, 2): "shop", (61, 98, 2): "shop", (86, 115, 3): "keeper2",
         (77, 120, 1): "physician", (89, 126, 2): "church", (84, 124, 2): "church", (81, 124, 2): "church",
         (77, 124, 2): "church", (82, 122, 2): "inquisition",
+        (75, 145, 3): "manor", (78, 147, 3): "guestroom1", (78, 143, 3): "guestroom2",
     }.items():
         door = city.doors.get(p, {})
         require(door.get("lockid") == key and door.get("locked"), f"Expected locked {key} door at {p}")
@@ -65,11 +66,16 @@ def locks(city):
         require(door.get("grant_resident_key") and door.get("lockid") == key, f"Lost resident claim at {p}")
     for p, key in {
         (87, 114, 3): "keeper2",
-        (79, 146, 3): "manor", (79, 144, 3): "manor",
         (74, 42, 3): "house2", (47, 53, 2): "house4", (90, 58, 3): "walls", (61, 117, 2): "walls",
     }.items():
         require(city.boxes.get(p, {}).get("lockid") == key, f"Wrong chest lock at {p}")
+    for y, room in ((146, "guestroom1"), (144, "guestroom2")):
+        box = city.boxes.get((79, y, 3), {})
+        require(box.get("locked") and box.get("lockid") == room, f"Check private chest for {room}")
+        require([p for p, ids in city.keys.items() if room in ids] == [(77, 142, 3)],
+                f"Expected both copies of {room} in the guest key chest")
     for p, (lock_id, contents) in {
+        (77, 142, 3): ("servant", {"guestroom1", "guestroom2"}),
         (60, 77, 2): ("shop", {"stall1"}), (72, 73, 2): ("shop", {"stall2"}),
         (61, 67, 2): ("shop", {"stall3"}), (72, 71, 2): ("shop", {"stall4"}),
         (51, 147, 1): ("garrison", {"dungeon", "walls", "armory"}),

@@ -111,7 +111,7 @@ MINIMUM = {
     "passage": (4, 14, 3, 3, 0),
     "grille": (0, 19, 21, 22, 9),
     "stairs": (58, 89, 59, 22, 10),
-    "ladder": (17, 26, 22, 16, 4),
+    "ladder": (15, 24, 23, 17, 4),
     "bed": (54, 47, 41, 8, 4),
     "table": (154, 140, 80, 18, 13),
     "chair": (91, 116, 61, 21, 4),
@@ -123,6 +123,9 @@ def audit_layout(actual):
         for z, minimum in enumerate(counts, 1):
             count = sum(p[2] == z for p in actual[kind])
             require(count >= minimum, f"Z{z} {kind}: {count} cells, expected at least {minimum}")
+    for x, y in ((83, 123), (72, 92)):
+        for z in (1, 2):
+            require((x, y, z) not in actual["ladder"], f"Duplicate shortcut ladder at {(x, y, z)}")
     require(len(actual["bars"] & actual["roguewindow"]) >= 12, "Lost bars on glazed windows")
     require(actual["roguethrone"], "Lost the throne")
     # Items with both offsets zero are scattered by /obj/item/Initialize.
@@ -163,6 +166,7 @@ def check_reference(actual, source):
     require(sha256(source.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == SOURCE_SHA256,
             "Expected the original OpenKeep 92e58e24d1 Hamlet, not a converted map")
     expected = read(source)
+    expected["ladder"].update({(110, 158, 3), (110, 158, 4)})  # Mountain pass
     # Original sheet types and item offsets differ. Compare the beds themselves
     # to OpenKeep and check exact sheet placement against the loaded Hamlet map.
     expected.pop("bedding", None)
@@ -242,6 +246,12 @@ def check_world(actual, capture):
     with capture.open("rb") as lines:
         for line in lines:
             x, y, z, _, atoms = json.loads(line)
+            turf = atoms[0]
+            if turf["type"].startswith(("/turf/open/floor/", "/turf/open/water")):
+                # Smoothed planks can be entirely overlays. A missing pool centre has neither.
+                view = turf.get("view")
+                require(view and any(pixels(k) for _, _, _, k in parts(view, 0, 0)),
+                        f"Invisible floor or water at {(x, y, z)}: {turf['type']}")
             for atom in atoms:
                 if atom["type"].startswith(WALL):
                     seen["masonry"].add((x, y, z, atom["type"]))

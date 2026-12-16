@@ -43,6 +43,7 @@ def locks(city):
             require(value and value in city.key_hashes.get(kind, {value}), f"Key mismatch at {p}")
             city.key_hashes[kind].add(value)
     for p, key in {
+        (50, 67, 2): "farm", (57, 62, 2): "farm", (75, 92, 1): "nightmaiden",
         (84, 61, 2): "garrison", (51, 138, 2): "steward", (58, 99, 2): "shop",
         (63, 85, 1): "walls", (67, 83, 1): "walls", (68, 84, 1): "walls", (94, 107, 1): "walls",
         (57, 117, 2): "walls", (90, 114, 2): "walls", (68, 115, 1): "physician",
@@ -222,6 +223,8 @@ def routes(city):
         require(city.controls.get(p) == gate and p in city.solid and p not in city.denied[offset(p, 2)],
                 f"Check winch and operator access at {p}")
     for keys, goals in (
+        ({"nightmaiden"}, [(73, 92, 1), *city.starts["nightmaiden"]]),
+        ({"church"}, [(83, 123, 2), (83, 123, 1)]),
         (GUARD, [*SALT_PASSAGES, (55, 109, 1), *city.starts["dungeoneer"], *city.starts["prisonerr"]]),
         ({"walls"}, [(60, 84, 1), (72, 84, 1), (66, 85, 3), (66, 133, 3)]),
         ({"physician"}, [(79, 120, 1), (67, 115, 1), *city.starts["apothecary"]]),
@@ -234,6 +237,28 @@ def routes(city):
             seen = city.search(MARKET, keys, reverse=reverse, **ordinary)
             missing = set(goals) - seen.keys()
             require(not missing, f"No {'return' if reverse else 'entry'} path for {sorted(keys)} at {missing}")
+
+
+def garrison_routes(city):
+    """Both stores must be reachable on foot with the starting ring, even from the court."""
+    stock = {(43, y, 2) for y in range(114, 118)} | {(44, 117, 2)}
+    stock.update((x, 135, 1) for x in (54, 55, 56, 58, 59, 60))
+    stock.update((x, y, 1) for x in (58, 60) for y in (137, 138))
+    outside = city.search(MARKET, FREE_KEYS, jumps=2, skill=2, jump_from_hang=True)
+    for p in stock:
+        require(not city.approach(p, outside), f"Public access to garrison stores at {p}")
+    walking = dict(water=0, climbing=False, windows=False, crawling=False, furniture=False)
+    for role, ring, count in (("guardsman", "guardcastle", 4), ("manorguardsman", "guardcastle", 4),
+                              ("knight", "guardknight", 2), ("squire", "squire", 2)):
+        kind = RING + "/" + ring
+        keys = city.defaults.key_ids({"type": kind, **city.defaults.get(kind)})
+        require(keys and len(city.starts[role]) == count, f"Check starts and ring for {role}")
+        for start in city.starts[role]:
+            forward = city.search(start, keys, **walking)
+            back = city.search(start, keys, reverse=True, **walking)
+            both = forward.keys() & back.keys()
+            for p in stock:
+                require(city.approach(p, both), f"No round trip from {role} at {start} to {p}")
 
 
 def farm_routes(city):
@@ -299,6 +324,10 @@ def jump_checks(city):
             lock = city.boxes.get(p, {})
             if ids - FREE_KEYS and not lock.get("locked"):
                 require(not city.approach(p, seen), f"Jump to spare keys at {p}")
+    # Two service rooms used to have a second, keyless way in.
+    public = city.search(MARKET, water=0, jumps=2)
+    for room in ((50, 66, 2), (73, 92, 1)):
+        require(room not in public, f"Keyless service entrance at {room}")
     # Approach the closed outer gate from the market bridge. The basic
     # jump must not replace the wet detour. Keep a skilled roof crossing.
     bridgehead, lane, yard = (66, 81, 2), (66, 89, 2), (66, 137, 2)
@@ -376,6 +405,7 @@ def audit_access(source=CITY):
     farm_routes(city)
     if city.dynamic:
         doorway_lanes(city)
+        garrison_routes(city)
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
 

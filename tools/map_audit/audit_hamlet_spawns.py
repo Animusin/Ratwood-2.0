@@ -233,16 +233,25 @@ def compare(pre, post, out):
         for action, point in (("missing", old), ("new", new)):
             moves[action]["smallforest.dmm", *point, 1, "npc",
                           "/mob/living/carbon/human/species/" + species, "{}"] += 1
-    # The other nine new encounters are additions, not relocations.
-    forest_encounters = Counter(
+    # Permanent encounters are pinned to individual tiles in each source map.
+    encounters = Counter(
         ("smallforest.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
         for species, positions in (
             ("goblin/npc/cave", [(22, 85), (29, 82), (32, 82), (21, 74), (28, 75)]),
             ("skeleton/npc/miner", [(104, 65), (113, 63), (116, 64), (114, 55)]),
         ) for x, y in positions
     )
-    if forest_encounters - after:
-        failures.append(f"Missing forest encounters: {forest_encounters - after}")
+    encounters.update(
+        ("roguehamlet.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
+        for species, positions in (
+            ("goblin/npc/cave", [(18, 105), (15, 110), (21, 113), (21, 117), (18, 122), (13, 125)]),
+            ("goblin/npc/sea", [(88, 43), (91, 34), (96, 36)]),
+            ("skeleton/npc/easy", [(110, 104)]),
+            ("skeleton/npc/medium", [(103, 120), (114, 116), (117, 118)]),
+        ) for x, y in positions
+    )
+    if encounters - after:
+        failures.append(f"Missing encounters: {encounters - after}")
     deltas = []
     for action, changes in [("missing", before - after), ("new", after - before)]:
         for row in sorted(changes.elements()):
@@ -250,8 +259,8 @@ def compare(pre, post, out):
             if moves[action][row]:
                 moves[action][row] -= 1
                 continue
-            if action == "new" and forest_encounters[row]:
-                forest_encounters[row] -= 1
+            if action == "new" and encounters[row]:
+                encounters[row] -= 1
                 continue
             if row[4] in ("start", "landmark", "portal", "npc"):
                 failures.append(f"Review {action} spawn or route {row}")

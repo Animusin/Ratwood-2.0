@@ -303,7 +303,8 @@ def audit_forest_rooms(tiles):
         ((7, 109, 1), "paper/scroll", 1),
         ((15, 109, 1), "paper/scroll", 1),
         ((17, 94, 1), "paper/scroll", 1),
-        ((26, 121, 1), "paper/scroll", 1),
+        ((24, 121, 1), "paper/scroll", 1),
+        ((26, 113, 1), "paper", 1),
         ((30, 121, 1), "paper/scroll", 1),
         ((42, 118, 1), "paper/scroll", 1),
     ):

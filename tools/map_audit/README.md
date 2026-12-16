@@ -700,6 +700,14 @@ caravan returns up the same forest stairs. The church caravan turns around
 at the first grille (15, 96) while the other groups reach the public caves.
 Combat difficulty still needs a playtest.
 
+For one continuous church trip, create `tmp/production/church-run` in a
+fresh test world. Leave `forest-rewards` absent for the idle walk. Require
+`GROVE church ai=0` with `carried=1 returned=1` and `success=1`. The visitor
+must take the ferryman's letter, relock the chest and walk back to the
+forest entrance with the same scroll. Repeat in a second world with both
+files present to observe pursuit. Check the last position and contacts
+in `GROVE church ai=1` even if the visitor fails to return.
+
 To check first contact separately, include only
 `#include "tools\map_audit\hamlet_scout_test.dm"` in a disposable Hamlet
 DME. Use two empty offline worlds. Leave `tmp/production/cave-approach`

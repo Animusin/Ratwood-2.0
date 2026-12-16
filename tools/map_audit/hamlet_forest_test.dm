@@ -14,6 +14,10 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(fexists("tmp/production/photos.json"))
 		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
+	var/church = fexists("tmp/production/church-run")
+	if(church && !fexists("tmp/production/forest-rewards"))
+		addtimer(CALLBACK(src, PROC_REF(church_run)), 7 SECONDS)
+		return SS_INIT_SUCCESS
 	expedition = fexists("tmp/production/forest-rewards")
 	if(expedition || fexists("tmp/production/river-bank"))
 		pursuit = list()
@@ -25,7 +29,9 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		SSai_behaviors.runlevels |= RUNLEVEL_LOBBY
 		SSmovement.runlevels |= RUNLEVEL_LOBBY
 		SSiconupdates.runlevels |= RUNLEVEL_LOBBY
-		if(expedition)
+		if(church)
+			addtimer(CALLBACK(src, PROC_REF(church_run)), 7 SECONDS)
+		else if(expedition)
 			addtimer(CALLBACK(src, PROC_REF(try_rewards)), 7 SECONDS)
 		else
 			addtimer(CALLBACK(src, PROC_REF(bank)), 7 SECONDS)
@@ -482,9 +488,59 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			return FALSE
 	return walk_path(H,crossing,TRUE) && walk_path(H,entry,TRUE) && get_turf(H) == start && shell.loc == H
 
-/datum/controller/subsystem/hamlet_forest_test/proc/crypt(mob/living/carbon/human/H)
+// The surface entrance, grilles, steward and nave must work in one life.
+// Keep the field observation separate from the reproducible idle walk.
+/datum/controller/subsystem/hamlet_forest_test/proc/church_run()
+	var/turf/start = locate(12,106,SSmapping.station_start+8)
+	var/obj/structure/closet/crate/chest/C = locate() in locate(33,94,start.z-1)
+	var/obj/item/paper/scroll/letter = locate() in C
+	if(!C?.locked || !letter || !findtext(letter.info,"To the bellringer in town"))
+		CRASH("Expected the ferryman's letter inside the locked chest")
+	var/mob/living/carbon/human/consistent/H = new(start)
+	H.mind_initialize()
+	H.used_hand = 1
+	H.cmode = FALSE
+	if(expedition)
+		H.enable_client_mobs_in_contents()
+	var/finished = cross_church(H,letter)
+	var/returned = H.loc == start && H.stat == CONSCIOUS
+	var/carried = letter.loc == H
+	var/success = finished && returned && carried && C.locked && !C.opened
+	log_world("GROVE church ai=[expedition] awake=[length(awake)] contacts=[length(pursuit)] carried=[carried] returned=[returned] hp=[H.health] at=[H.x],[H.y],[H.z] success=[!!success]")
+	if(expedition)
+		H.clear_important_client_contents()
+	qdel(H)
+	log_world("GROVE complete church ai=[expedition]")
+
+/datum/controller/subsystem/hamlet_forest_test/proc/cross_church(mob/living/carbon/human/H, obj/item/paper/scroll/letter)
+	var/list/west = bank_steps("NWWWWWSSSSSSSSSSSEEEEEEEE")
+	if(!walk_path(H,west) || !crypt(H,EAST))
+		return FALSE
+	log_world("GROVE church crossed west grilles")
+	var/list/cells = bank_steps("EEEEENNNNNNNNWNNNN")
+	if(!walk_path(H,cells))
+		return FALSE
+	var/obj/structure/mineral_door/door = locate() in locate(25,109,H.z)
+	if(!door || door.locked || !H.Adjacent(door))
+		return FALSE
+	H.myPath = list(door.loc)
+	door.attack_hand(H)
+	sleep(5)
+	if(!door.door_opened || !walk_path(H,list(NORTH,NORTH)))
+		return FALSE
+	log_world("GROVE church reached steward")
+	if(!steward(H,letter))
+		return FALSE
+	log_world("GROVE church recovered letter")
+	if(!door.door_opened || !walk_path(H,list(SOUTH,SOUTH)))
+		return FALSE
+	door.Close(TRUE)
+	sleep(5)
+	return !door.door_opened && walk_path(H,cells,TRUE) && crypt(H,WEST) && walk_path(H,west,TRUE)
+
+/datum/controller/subsystem/hamlet_forest_test/proc/crypt(mob/living/carbon/human/H, one_way = 0)
 	var/turf/start = get_turf(H)
-	for(var/dir in list(EAST,WEST))
+	for(var/dir in (one_way ? list(one_way) : list(EAST,WEST)))
 		for(var/x in (dir == EAST ? list(16,20) : list(20,16)))
 			var/obj/structure/bars/passage/A = locate() in locate(x,96,H.z)
 			var/obj/structure/bars/passage/B = locate() in locate(x,97,H.z)
@@ -505,17 +561,20 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 			if(x == (dir == EAST ? 16 : 20))
 				if(!walk_path(H,list(dir,dir)))
 					return FALSE
+	if(one_way)
+		return H.loc == locate(one_way == EAST ? 21 : 15,96,start.z)
 	return get_turf(H) == start
 
-/datum/controller/subsystem/hamlet_forest_test/proc/steward(mob/living/carbon/human/H)
+/datum/controller/subsystem/hamlet_forest_test/proc/steward(mob/living/carbon/human/H, obj/item/paper/scroll/letter = null)
 	var/turf/start = get_turf(H)
 	var/obj/item/roguekey/key = open_and_take(H,25,111,/obj/item/roguekey)
 	var/obj/structure/mineral_door/door = locate() in locate(25,109,H.z)
 	if(!key || !door || !H.Adjacent(door))
 		return FALSE
-	H.myPath = list(get_turf(door))
-	door.attack_hand(H)
-	sleep(5)
+	if(!door.door_opened)
+		H.myPath = list(get_turf(door))
+		door.attack_hand(H)
+		sleep(5)
 	var/list/route = list(SOUTH,SOUTH,SOUTH,SOUTH,EAST)
 	for(var/n in 1 to 9)
 		route += SOUTH
@@ -526,7 +585,15 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(!C?.locked || !H.Adjacent(C) || !length(C.contents))
 		return FALSE
 	C.trykeylock(key,H)
-	if(C.locked || !C.open(H) || !C.close(H))
+	if(C.locked)
+		return FALSE
+	if(letter)
+		H.swap_hand()
+		var/obj/item/taken = open_and_take(H,33,94,/obj/item/paper/scroll)
+		H.swap_hand()
+		if(taken != letter)
+			return FALSE
+	else if(!C.open(H) || !C.close(H))
 		return FALSE
 	C.trykeylock(key,H)
 	return C.locked && walk_path(H,route,TRUE) && get_turf(H) == start && key.loc == H

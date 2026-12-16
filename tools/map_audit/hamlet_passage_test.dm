@@ -208,6 +208,12 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	E.collect_order(order,actor)
 	if(sample.loc != destination || (order in E.orders) || length(order.delivered_items))
 		fail("order collection [M.type]")
+	else
+		sample.attack_hand(actor)
+		if(!actor.is_holding(sample))
+			fail("order pickup [M.type]")
+		else
+			log_world("PASSAGE pickup [M.type] held=1")
 	E.orders -= order
 	qdel(sample)
 	qdel(order)
@@ -985,6 +991,23 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		return FALSE
 	return actor.loc == start && actor.is_holding(cup)
 
+// Enter each alcove by the stairs, then walk to the east door and back.
+/datum/controller/subsystem/hamlet_passage_test/proc/gate_cellar()
+	var/turf/start = locate(66,138,base_z)
+	var/obj/item/paper/scroll/count = locate() in locate(64,139,base_z)
+	var/obj/item/reagent_containers/glass/bottle/rogue/wine/wine = locate() in locate(68,139,base_z)
+	if(!count || !wine)
+		return FALSE
+	begin(start)
+	if(!follow_steps(list(WEST,WEST)) || !actor.Adjacent(count))
+		return FALSE
+	count.attack_hand(actor)
+	if(!actor.is_holding(count) || !follow_steps(list(EAST,EAST,EAST,EAST)) || !actor.Adjacent(wine))
+		return FALSE
+	if(!follow_steps(list(WEST,SOUTH,SOUTH,SOUTH,EAST,WEST,WEST,NORTH,NORTH,NORTH)))
+		return FALSE
+	return actor.loc == start && actor.is_holding(count)
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
 		if(!sluices())
@@ -1044,6 +1067,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			fail("square platform")
 		else
 			log_world("PASSAGE square steps=24")
+		if(!gate_cellar())
+			fail("gate cellar [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE gate cellar tally=1 east=1 returned=1")
 		if(!shelf_aisles())
 			fail("shelf aisles [actor?.x],[actor?.y],[actor?.z]")
 		else

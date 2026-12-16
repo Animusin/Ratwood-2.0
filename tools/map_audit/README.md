@@ -183,7 +183,13 @@ balloon pads and the multi-tile Heart Beast are outside that count. This checks
 access and adjacency. All five mapped delivery tiles must also be reachable
 from a neighboring dry square. Both commission machines must reject a test
 order for a different customer and release a paper sample to the owner on
-the configured tile. Use the job tests for other transactions.
+the configured tile. The customer must then pick it up. Look for two
+`PASSAGE pickup` entries with `held=1`. Use the job tests for other transactions.
+
+In the gate cellar, require `PASSAGE gate cellar tally=1 east=1 returned=1`.
+Walk from the foot of the stairs to the west alcove to take the inventory.
+Reach the east bottles, approach the door and return with the scroll.
+Reaching over the railing from the other corridor misses the blocked aisle.
 
 The same run traverses 94 town and 16 forest stair pairs, 51 ladder links
 and counts 52 single steps. It then opens the 354 pedestrian doors, including

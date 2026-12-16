@@ -4218,6 +4218,12 @@
 /obj/structure/fluff/statue/gargoyle,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/roguehamlet)
+"cCI" = (
+/obj/machinery/light/rogue/candle/l,
+/turf/open/floor/rogue/cobble/mossy{
+	smooth = 0
+	},
+/area/rogue/under/town/basement)
 "cCJ" = (
 /turf/closed/wall/mineral/rogue/stone/window/moss,
 /area/rogue/outdoors/exposed/manorgarri)
@@ -9221,25 +9227,6 @@
 	},
 /turf/open/water/sewer,
 /area/rogue/outdoors/exposed/under/sewer)
-"fJN" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -6;
-	pixel_y = 3
-	},
-/obj/item/paper/scroll{
-	name = "Count at third bell";
-	info = "Five casks sealed. Seven bottles to the east. No thief, only the wet footprints of a kitchen boy filling the well bucket.";
-	keep_mapped_offset = 1;
-	pixel_x = 7;
-	pixel_y = -3
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/town/basement)
 "fKi" = (
 /obj/item/reagent_containers/food/snacks/rogue/meat/steak{
 	pixel_y = -5;
@@ -9528,13 +9515,6 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/spider,
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
-"fVR" = (
-/obj/structure/fermentation_keg/random/beer,
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/cobble/mossy{
-	smooth = 0
-	},
-/area/rogue/under/town/basement)
 "fWa" = (
 /obj/structure/flora/roguegrass/water,
 /turf/open/water/swamp/deep,
@@ -9987,6 +9967,26 @@
 "gjs" = (
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/blocks/newstone,
+/area/rogue/under/town/basement)
+"gjB" = (
+/obj/effect/decal/cobbleedge{
+	dir = 1;
+	icon_state = "borderfall"
+	},
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -6;
+	pixel_y = 3
+	},
+/obj/item/paper/scroll{
+	open = 1;
+	name = "Count at third bell";
+	info = "Five casks sealed. Seven bottles to the east. No thief, only the wet footprints of a kitchen boy filling the well bucket.";
+	keep_mapped_offset = 1;
+	pixel_x = 7;
+	pixel_y = -3
+	},
+/turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "gkd" = (
 /turf/closed/mineral/rogue,
@@ -12720,6 +12720,15 @@
 /obj/structure/bed/rogue/bedroll,
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/cell)
+"hVE" = (
+/obj/effect/decal/cobbleedge{
+	dir = 8;
+	icon_state = "mossystone_edges"
+	},
+/obj/machinery/light/rogue/candle/r,
+/obj/structure/fermentation_keg/random/beer,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/under/town/basement)
 "hVM" = (
 /obj/effect/decal/carpet/kover_darkred{
 	pixel_x = 16;
@@ -29282,14 +29291,6 @@
 /obj/structure/chair/wood/rogue/chair3,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors)
-"sJT" = (
-/obj/effect/decal/cobbleedge{
-	dir = 8;
-	icon_state = "mossystone_edges"
-	},
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/under/town/basement)
 "sJU" = (
 /obj/structure/roguemachine/noticeboard,
 /turf/open/floor/rogue/grass,
@@ -49786,8 +49787,8 @@ yai
 cZM
 qJx
 gGf
-fJN
-fVR
+gjB
+cCI
 dRJ
 fCn
 dRJ
@@ -50564,7 +50565,7 @@ sgV
 oQs
 oVS
 aYm
-sJT
+hVE
 xYV
 vgd
 kYe

@@ -200,6 +200,9 @@ copy, select Hamlet for that temporary world, and wait for initialization.
 * `#include "tools\map_audit\hamlet_gate_test.dm"` operates the two
   winches from the watch platforms in an empty Hamlet world. Require
   `GATE complete errors=0` and an empty runtime error log. Check all three
+  lanes of the inner bridge after retracting and restoring its nine panels
+  from the east post. Walk both ways across the upper watch platform.
+  At the market gate, check all three
   lanes on foot and test both directions using the Blink and Shadowstep
   path checks and actual teleport calls. The culvert trials cover both
   bars, diagonal crossings and longer casts. The road and the inner

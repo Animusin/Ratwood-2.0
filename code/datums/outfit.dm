@@ -301,9 +301,6 @@
 			belt = /obj/item/storage/belt/rogue/leather/black
 
 /datum/outfit/proc/move_storage(obj/item/new_item, turf/T)
-	// The owner or the overflow item can disappear during the three-second delay.
-	if(QDELETED(new_item) || QDELETED(T))
-		return FALSE
 	if(new_item.forceMove(T))
 		return TRUE
 	return FALSE

@@ -23210,10 +23210,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roguehamlet)
 "ooa" = (
-/obj/structure/dungeon_entry/hamlet{
-	claim_free_exit = 0;
-	target_exit_id = null
-	},
+/obj/structure/dungeon_entry/center,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "oop" = (

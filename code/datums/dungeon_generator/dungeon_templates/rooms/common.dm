@@ -37,15 +37,6 @@
 	east_offset = 8
 	west_offset = 8
 
-// Keep the original weight and placement history. Only Hamlet uses the
-// traversable gallery. Its side sockets are on row 8 (zero-based offset 7).
-/datum/map_template/dungeon/room/skeletonroom/New()
-	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
-		mappath = "_maps/dungeon_generator/room/hamlet_vigil.dmm"
-		east_offset = 7
-		west_offset = 7
-	return ..()
-
 /datum/map_template/dungeon/room/graveend
 	mappath = "_maps/dungeon_generator/room/graveend.dmm"
 	id = "graveend"
@@ -434,35 +425,3 @@
 	west_offset = 18
 	east_offset = 18
 	south_offset = 26
-
-// Small through-rooms for the two Hamlet branches. The abstract group
-// has no pick weight of its own. Its children compete as normal rooms.
-/datum/map_template/dungeon/room/hamlet
-	abstract_type = /datum/map_template/dungeon/room/hamlet
-	type_weight = 0
-	width = 10
-	height = 10
-	west_offset = 5
-	east_offset = 5
-	north_offset = 5
-	south_offset = 5
-
-/datum/map_template/dungeon/room/hamlet/ossuary
-	mappath = "_maps/dungeon_generator/room/hamlet_ossuary.dmm"
-	id = "hamlet_ossuary"
-
-/datum/map_template/dungeon/room/hamlet/spinners
-	mappath = "_maps/dungeon_generator/room/hamlet_spinners.dmm"
-	id = "hamlet_spinners"
-
-/datum/map_template/dungeon/room/hamlet/cistern
-	mappath = "_maps/dungeon_generator/room/hamlet_cistern.dmm"
-	id = "hamlet_cistern"
-
-/datum/map_template/dungeon/room/hamlet/archive
-	mappath = "_maps/dungeon_generator/room/hamlet_archive.dmm"
-	id = "hamlet_archive"
-
-/datum/map_template/dungeon/room/hamlet/spring
-	mappath = "_maps/dungeon_generator/room/hamlet_spring.dmm"
-	id = "hamlet_spring"

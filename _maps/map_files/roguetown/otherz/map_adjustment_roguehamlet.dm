@@ -5,7 +5,6 @@
 /datum/map_adjustment/template/rockhill/roguehamlet
 	map_file_name = "roguehamlet.dmm"
 	realm_name = "Rogue Hamlet"
-	dungeon_config = "_maps/map_files/otherz/hamlet_dungeon.json"
 	threat_regions = list(
 		THREAT_REGION_AZURE_GROVE,
 		THREAT_REGION_MOUNT_DECAP,
@@ -60,8 +59,7 @@
 	change_job_position(/datum/job/roguetown/templar, 2)
 	change_job_position(/datum/job/roguetown/villager, 5)
 	change_job_position(/datum/job/roguetown/orphan, 4)
-	if(!CONFIG_GET(flag/hamlet_static_slots))
-		configure_town_slots()
+	configure_town_slots()
 	return .
 
 // Each row is an independent cap through 30 and 60 players respectively.

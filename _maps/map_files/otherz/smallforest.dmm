@@ -2383,7 +2383,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/tricksntraps)
 "ti" = (
-/obj/structure/dungeon_entry/forest,
+/obj/structure/dungeon_entry/hamlet,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/dungeon1)
 "tm" = (

@@ -46,24 +46,6 @@
 	south_offset = 7
 	west_offset = 7
 
-// A generated hallway can occur in either Hamlet branch, more than once.
-// Its unlabelled ladders must only link within this particular instance.
-/datum/map_template/dungeon/rest/largehallway/load(turf/T, centered = FALSE)
-	. = ..()
-	if(!. || !istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
-		return .
-	for(var/turf/tile as anything in get_affected_turfs(T, centered))
-		var/obj/structure/ladder/unbreakable/lower = locate() in tile
-		if(!lower || lower.id || lower.up)
-			continue
-		var/obj/structure/ladder/unbreakable/upper = locate() in GET_TURF_ABOVE(tile)
-		if(!upper || upper.id || upper.down)
-			continue
-		lower.up = upper
-		upper.down = lower
-		lower.update_icon()
-		upper.update_icon()
-
 /datum/map_template/dungeon/rest/farm
 	mappath = "_maps/dungeon_generator/rest/farm.dmm"
 	id = "farm"

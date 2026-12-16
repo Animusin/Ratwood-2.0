@@ -11,8 +11,6 @@
 /datum/map_adjustment
 	/// key of map_adjustment. It is used to check if '/datum/map_config/var/map_file' is matched
 	var/map_file_name
-	/// Optional replacement for the shared procedural dungeon layout.
-	var/dungeon_config = "_maps/map_files/otherz/dungeon.json"
 	/// Name of the realm/location for announcements (e.g., "Azure Peak", "Azure Bleak", etc.)
 	var/realm_name = "Rotwood Vale"
 	/// Jobs that this map won't use

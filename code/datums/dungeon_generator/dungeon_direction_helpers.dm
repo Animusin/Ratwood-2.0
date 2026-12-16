@@ -9,8 +9,6 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 	var/top = FALSE
-	/// Optional template group reserved for this initial connection before random growth.
-	var/opening_group
 
 /obj/effect/dungeon_directional_helper/New()
 	. = ..()

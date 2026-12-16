@@ -59,13 +59,6 @@
 	east_offset = 1
 	west_offset = 2
 
-// Hamlet keeps the original connections and contents. The upper dining
-// table has separate settings and a clear aisle along its south side.
-/datum/map_template/dungeon/hallway/Malphpiece5/New()
-	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
-		mappath = "_maps/dungeon_generator/hallway/hamlet_supper.dmm"
-	return ..()
-
 /datum/map_template/dungeon/hallway/Malphpiece9
 	mappath = "_maps/dungeon_generator/hallway/Malphpiece9.dmm"
 	id = "Malphpiece9"
@@ -191,19 +184,6 @@
 
 	east_offset = 2
 	west_offset = 2
-
-// In Hamlet's two-floor dungeon both halves must point up the same flight.
-/datum/map_template/dungeon/hallway/right_left_floor_transition/load(turf/T, centered = FALSE)
-	. = ..()
-	if(!. || !istype(SSmapping.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
-		return .
-	for(var/turf/tile as anything in get_affected_turfs(T, centered))
-		var/obj/structure/stairs/stone/lower = locate() in tile
-		if(!lower || lower.dir != EAST)
-			continue
-		var/obj/structure/stairs/stone/upper = locate() in get_step(GET_TURF_ABOVE(tile), EAST)
-		if(upper && upper.dir == WEST)
-			upper.setDir(EAST)
 
 /datum/map_template/dungeon/hallway/Crossjunction
 	mappath = "_maps/dungeon_generator/hallway/Crossjunction.dmm"

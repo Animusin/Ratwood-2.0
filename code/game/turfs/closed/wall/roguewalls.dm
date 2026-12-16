@@ -625,9 +625,6 @@
 	icon_state = "shroud1"
 	baseturfs = /turf/closed/dungeon_void
 
-// The generator only builds on the exact dungeon_void type. Keep separate branches apart.
-/turf/closed/dungeon_void/separator
-
 /turf/closed/dungeon_void/Initialize(mapload)
 	SHOULD_CALL_PARENT(FALSE)
 	flags_1 |= INITIALIZED_1

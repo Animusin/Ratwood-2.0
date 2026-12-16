@@ -12809,6 +12809,7 @@
 	icon_state = "tablewood_alt"
 	},
 /obj/item/paper/bsmith{
+	keep_mapped_offset = 1;
 	pixel_x = -8;
 	pixel_y = 5
 	},
@@ -70267,7 +70268,7 @@ agY
 kVX
 agY
 chk
-chk
+fcf
 bUJ
 kLy
 cCk
@@ -70460,8 +70461,8 @@ agY
 agY
 agY
 agY
-agY
-fcf
+sEp
+chk
 xQH
 buu
 agY
@@ -70654,7 +70655,7 @@ iqe
 sjf
 sjf
 agY
-sxY
+dNN
 jBK
 aHB
 tzO
@@ -70850,7 +70851,7 @@ hOH
 dpS
 qSZ
 aHB
-dNN
+aHB
 oTO
 lCN
 lCN

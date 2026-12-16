@@ -612,6 +612,42 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		return FALSE
 	return actor.loc == start
 
+/datum/controller/subsystem/hamlet_passage_test/proc/well_lane()
+	var/z = base_z+1
+	var/turf/start = locate(46,62,z)
+	var/obj/structure/well/well = locate() in locate(45,64,z)
+	var/obj/item/reagent_containers/glass/bucket/pail = locate() in locate(45,65,z)
+	if(!well || !pail || !(locate(/obj/structure/table) in pail.loc))
+		return FALSE
+	begin(start)
+	if(!follow_steps(list(NORTH,NORTH,NORTH)) || !actor.Adjacent(pail))
+		return FALSE
+	pail.attack_hand(actor)
+	return actor.is_holding(pail) && follow_steps(list(SOUTH)) && actor.Adjacent(well) && follow_steps(list(SOUTH,SOUTH)) && actor.loc == start
+
+// Approach the chain from behind the toll table and take the west burrow.
+// Leave the hidden wall closed for the rest of the checks.
+/datum/controller/subsystem/hamlet_passage_test/proc/toll_aisle()
+	var/z = base_z+7
+	var/turf/start = locate(28,72,z)
+	var/obj/structure/lever/chain = locate() in locate(26,73,z)
+	var/obj/structure/secret_wall_controller/wall = locate() in locate(25,74,z)
+	var/obj/structure/closet/crate/chest/wicker/basket = locate() in locate(28,73,z)
+	if(!chain || !wall || wall.is_open || !basket || !(chain in wall.redstone_attached))
+		return FALSE
+	begin(start)
+	if(!follow_steps(list(WEST,NORTH)) || !actor.Adjacent(chain) || !actor.Adjacent(basket))
+		return FALSE
+	chain.attack_hand(actor)
+	sleep(16)
+	if(!wall.is_open || !follow_steps(list(NORTH,WEST,WEST,WEST)) || actor.loc != locate(24,74,z))
+		return FALSE
+	if(!follow_steps(list(EAST,EAST)) || !actor.Adjacent(chain))
+		return FALSE
+	chain.attack_hand(actor)
+	sleep(16)
+	return !wall.is_open && follow_steps(list(EAST,SOUTH,SOUTH,EAST)) && actor.loc == start
+
 // Reach the candle niches behind the cloister altar without moving
 // cups, crossing the statue or climbing on the offering table.
 /datum/controller/subsystem/hamlet_passage_test/proc/cloister_aisle()
@@ -712,6 +748,11 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			fail("sanctum [actor?.x],[actor?.y],[actor?.z]")
 		else
 			log_world("PASSAGE sanctum shutters=3 rack=1 returned=1")
+		if(!well_lane())
+			fail("well lane [actor?.x],[actor?.y],[actor?.z]")
+		if(!toll_aisle())
+			fail("toll aisle [actor?.x],[actor?.y],[actor?.z]")
+		log_world("PASSAGE well and toll errors=[errors]")
 		if(!east_camp())
 			fail("east camp [actor?.x],[actor?.y],[actor?.z]")
 		if(!village())

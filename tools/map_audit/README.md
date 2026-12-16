@@ -133,6 +133,11 @@ three shutters, walks across the entire front row and returns to relock
 the room. The six solid tiles must contain no storage racks or items.
 This tests the link and access without feeding the beast.
 
+Expect `PASSAGE well and toll errors=0`. One actor takes the bucket
+from the table north of the farm well and returns along the wall. A second
+approaches the chain from behind the toll table, crosses the west passage
+in both directions and closes it from inside the den.
+
 The mountain shelter check opens the flap, walks to each of three beds from the aisle,
 returns and closes the flap. It checks access to the full barrel outside.
 Expect `PASSAGE bunkhouse beds=3 water=900 returned=1` and

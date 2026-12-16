@@ -222,8 +222,18 @@ def compare(pre, post, out):
             failures.append(f"Review rule change in {path}")
     fields = MAP_FIELDS[:7]
     before, after = (Counter(tuple(r[k] for k in fields) for r in rows) for rows in [pre, post])
-    # Only the nine new forest encounters are allowed. Existing NPCs, jobs,
-    # wave markers and arrival locations remain subject to exact comparison.
+    # Three guards stay in the same rooms but start clear of the door swing.
+    # Require both endpoints of each move, including exact type and variables.
+    moves = {"missing": Counter(), "new": Counter()}
+    for species, old, new in (
+        ("skeleton/npc/cultist", (29, 110), (28, 110)),
+        ("elf/dark/drowraider", (113, 88), (112, 89)),
+        ("elf/dark/drowraider", (115, 83), (114, 83)),
+    ):
+        for action, point in (("missing", old), ("new", new)):
+            moves[action]["smallforest.dmm", *point, 1, "npc",
+                          "/mob/living/carbon/human/species/" + species, "{}"] += 1
+    # The other nine new encounters are additions, not relocations.
     forest_encounters = Counter(
         ("smallforest.dmm", x, y, 1, "npc", "/mob/living/carbon/human/species/" + species, "{}")
         for species, positions in (
@@ -237,11 +247,17 @@ def compare(pre, post, out):
     for action, changes in [("missing", before - after), ("new", after - before)]:
         for row in sorted(changes.elements()):
             deltas.append({"change": action, **dict(zip(fields, row))})
+            if moves[action][row]:
+                moves[action][row] -= 1
+                continue
             if action == "new" and forest_encounters[row]:
                 forest_encounters[row] -= 1
                 continue
             if row[4] in ("start", "landmark", "portal", "npc"):
                 failures.append(f"Review {action} spawn or route {row}")
+    for action, remaining in moves.items():
+        if +remaining:
+            failures.append(f"Expected forest threshold changes ({action}): {+remaining}")
     output(out / "changes.csv", ["change", *fields], deltas)
     return failures
 

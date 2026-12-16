@@ -156,7 +156,121 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		return FALSE
 	return actor.loc == start
 
+// In a disposable world only. Open the leaf to isolate geometry from key checks.
+// A shutter above a counter is a service window, not a pedestrian door.
+/datum/controller/subsystem/hamlet_passage_test/proc/dry(turf/T)
+	if(!T || T.density || !(istype(T,/turf/open/floor) || (istype(T,/turf/open/transparent/openspace) && T.platform_atom_count)))
+		return FALSE
+	for(var/obj/O in T)
+		if(O.density)
+			return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_passage_test/proc/footprint(turf/T)
+	var/local_z = T.z - base_z
+	return T.x <= 128 && ((local_z >= 0 && local_z <= 4) || (local_z >= 7 && local_z <= 9 && T.y <= 128))
+
+/datum/controller/subsystem/hamlet_passage_test/proc/visit(turf/T, atom/target)
+	if(!dry(T))
+		return FALSE
+	for(var/d in GLOB.cardinals)
+		var/turf/from = get_step(T,d)
+		if(!dry(from) || (locate(/obj/structure/stairs) in from))
+			continue
+		actor.forceMove(from)
+		actor.Move(T,REVERSE_DIR(d))
+		if(actor.loc != T || !actor.Adjacent(target))
+			continue
+		actor.Move(from,d)
+		if(actor.loc == from)
+			return TRUE
+	return FALSE
+
+/datum/controller/subsystem/hamlet_passage_test/proc/counters()
+	var/mounts = 0
+	var/kiosks = 0
+	var/workstations = 0
+	begin(locate(66,110,base_z+1))
+	for(var/obj/structure/roguemachine/M in world)
+		if(!isturf(M.loc) || !footprint(M.loc) || istype(M,/obj/structure/roguemachine/camera) || istype(M,/obj/structure/roguemachine/balloon_pad) || istype(M,/obj/structure/roguemachine/chimeric_heart_beast))
+			continue
+		var/found = FALSE
+		if(abs(M.pixel_x)+abs(M.pixel_y) == 32)
+			var/turf/support = locate(M.x + M.pixel_x/32, M.y + M.pixel_y/32, M.z)
+			found = istype(support,/turf/closed) && visit(M.loc,M)
+			mounts++
+		else
+			for(var/d in GLOB.cardinals)
+				if(visit(get_step(M,d),M))
+					found = TRUE
+					break
+			kiosks++
+		if(!found)
+			fail("terminal [M.type] [M.x],[M.y],[M.z-base_z+1]")
+		CHECK_TICK
+	// Production stations are separate from roguemachine terminals.
+	for(var/obj/machinery/station in world)
+		if(!isturf(station.loc) || !footprint(station.loc) || istype(station,/obj/machinery/light))
+			continue
+		var/reached = FALSE
+		for(var/side in GLOB.cardinals)
+			if(visit(get_step(station,side),station))
+				reached = TRUE
+				break
+		if(!reached)
+			fail("workstation [station.type] [station.x],[station.y],[station.z-base_z+1]")
+		workstations++
+		CHECK_TICK
+	QDEL_NULL(actor)
+	if(mounts != 87 || kiosks != 35 || workstations != 38)
+		fail("terminal count changed")
+	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations]")
+
+/datum/controller/subsystem/hamlet_passage_test/proc/doorways()
+	var/doors = 0
+	var/shutters = 0
+	begin(locate(66,110,base_z+1))
+	for(var/obj/structure/mineral_door/D in world)
+		if(!isturf(D.loc) || !footprint(D.loc))
+			continue
+		if(istype(D,/obj/structure/mineral_door/wood/deadbolt/shutter))
+			shutters++
+			continue
+		// The shop entrance has both a lockable wooden door and a powered shutter.
+		var/obj/structure/bars/passage/shutter/cover = locate() in D.loc
+		if(cover?.density)
+			cover.redstone_triggered()
+		if(!D.door_opened)
+			D.Open(TRUE)
+		var/sides = 0
+		for(var/d in GLOB.cardinals)
+			var/turf/T = get_step(D,d)
+			if(!dry(T))
+				continue
+			actor.forceMove(T)
+			actor.Move(D.loc,REVERSE_DIR(d))
+			if(actor.loc != D.loc)
+				continue
+			actor.Move(T,d)
+			if(actor.loc == T)
+				sides++
+		if(sides < 2)
+			fail("door [D.x],[D.y],[D.z-base_z+1] sides=[sides]")
+		doors++
+		CHECK_TICK
+	QDEL_NULL(actor)
+	if(doors != 354 || shutters != 9)
+		fail("door count changed")
+	log_world("PASSAGE doors=[doors] shutters=[shutters]")
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
+	if(fexists("tmp/production/town-forest"))
+		counters()
+		check_levels("town",base_z,base_z+4,1,128,94,52,51)
+		check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)
+		doorways()
+		log_world("PASSAGE complete errors=[errors]")
+		return
 	var/arrivals = 0
 	for(var/turf/T in SSjob.latejoin_trackers)
 		if(T.z != base_z || T.x < 119 || T.x > 125 || T.y < 60 || T.y > 67)
@@ -180,7 +294,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	log_world("PASSAGE arrivals=[arrivals] cabin=[doors] hatch=[grille]")
 	// The loader packs the manor onto the forest levels and the lair beside the dream.
 	check_levels("town",base_z,base_z+4,1,128,94,52,51)
-	check_levels("forest",base_z+7,base_z+9,1,128,9,0,0)
+	check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)
 	check_levels("manor",base_z+7,base_z+9,149,188,7,6,0)
 	check_levels("dream",base_z+10,base_z+10,1,29,0,5,0)
 	check_levels("lair",base_z+10,base_z+10,50,79,0,23,0)

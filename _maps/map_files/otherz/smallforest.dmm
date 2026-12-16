@@ -586,6 +586,10 @@
 /obj/machinery/light/rogue/candle/red/l,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/oldgoblincamp)
+"fg" = (
+/mob/living/carbon/human/species/elf/dark/drowraider,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/drowfort)
 "fi" = (
 /obj/structure/closet/dirthole/closed,
 /obj/structure/gravemarker{
@@ -695,14 +699,6 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods)
-"gg" = (
-/obj/structure/bookcase/random{
-	density = 0;
-	pixel_x = -9;
-	pixel_y = 7
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/wizarddungeon)
 "gi" = (
 /obj/machinery/light/rogue/candle/green,
 /turf/open/floor/rogue/hexstone,
@@ -2459,6 +2455,10 @@
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/oldgoblincamp)
+"wE" = (
+/mob/living/carbon/human/species/elf/dark/drowraider,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/under/dungeon/drowfort)
 "wK" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods/hamlet_camp)
@@ -3538,13 +3538,6 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/under/dungeon/tricksntraps)
-"Gl" = (
-/obj/structure/roguemachine/mail/r{
-	mailtag = "Bog - Fallen Church"
-	},
-/obj/structure/table/wood/poor,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/sunkenchurch)
 "Gm" = (
 /obj/structure/fluff/railing/fence{
 	dir = 8
@@ -3848,6 +3841,12 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"Iv" = (
+/obj/structure/roguemachine/mail/r{
+	mailtag = "Bog - Fallen Church"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/sunkenchurch)
 "Iw" = (
 /obj/machinery/light/rogue/candle/blue,
 /turf/open/floor/rogue/concrete,
@@ -3888,6 +3887,11 @@
 /mob/living/carbon/human/species/skeleton/npc/miner,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/tricksntraps)
+"IR" = (
+/obj/machinery/light/rogue/candle/red/l,
+/mob/living/carbon/human/species/skeleton/npc/cultist,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/sunkenchurch)
 "IS" = (
 /obj/structure/fluff/walldeco/church/line,
 /obj/machinery/light/rogue/candle/blue{
@@ -4598,6 +4602,14 @@
 "OH" = (
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/dungeon/drowfort)
+"OJ" = (
+/obj/structure/bookcase/random{
+	density = 0;
+	pixel_x = -25;
+	pixel_y = 3
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/wizarddungeon)
 "OK" = (
 /obj/structure/fluff/statue/gargoyle/moss/candles,
 /obj/machinery/light/rogue/candle/blue,
@@ -9410,7 +9422,7 @@ Bz
 pT
 Iz
 Eg
-Bz
+IR
 SF
 zO
 zO
@@ -9540,7 +9552,7 @@ IL
 yJ
 Iz
 oO
-pp
+cb
 gj
 zO
 pp
@@ -11221,7 +11233,7 @@ zm
 SF
 SF
 SF
-Gl
+Iv
 GD
 SF
 SF
@@ -14450,7 +14462,7 @@ jb
 RH
 Yt
 YX
-gg
+OJ
 Wq
 KV
 oT
@@ -20351,7 +20363,7 @@ OH
 Ic
 Ka
 fV
-OH
+wE
 gR
 wg
 Iq
@@ -20482,7 +20494,7 @@ OH
 Eq
 kM
 wf
-Iq
+qL
 vg
 Wk
 IN
@@ -20617,7 +20629,7 @@ wg
 IN
 IN
 bq
-IN
+fg
 IN
 cn
 bq
@@ -20747,7 +20759,7 @@ bq
 wr
 IN
 bq
-Iq
+qL
 IN
 ui
 bq

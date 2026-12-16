@@ -7,12 +7,11 @@ from pathlib import Path
 
 LADDER = "/obj/structure/ladder"
 STAIR = "/obj/structure/stairs"
-# Both exceptions exist in OpenKeep. The bin is movable (see hamlet_camp_test).
-# The middle step under the lamp faces a window. Both door lanes must stay free.
+# Even movable furniture must leave the camp ladder and all three steps clear.
 CITY = {
-    (15, 174, 2): (LADDER + "/earth", ["/obj/item/roguebin/water/gross"]),
+    (15, 174, 2): (LADDER + "/earth", []),
     (65, 146, 2): (STAIR + "/stone", []),
-    (66, 146, 2): (STAIR + "/stone", ["/obj/machinery/light/roguestreet/midlamp"]),
+    (66, 146, 2): (STAIR + "/stone", []),
     (67, 146, 2): (STAIR + "/stone", []),
 }
 

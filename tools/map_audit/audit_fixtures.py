@@ -67,6 +67,24 @@ def audit(capture, output):
     for x,y,z in machines.values():
         if (x,y-1,z) in blocked:
             errors.append(((x,y,z),'operator','blocked access from south'))
+    # Both sides of a service counter must stay clear. The two slits over
+    # the bridge have a drop outside, so check only the tower side there.
+    shutters = {
+        (46,96,1): (1,2), (49,99,1): (1,2), (55,149,2): (1,2),
+        (63,84,2): (4,8), (76,98,2): (4,8), (76,110,2): (4,8),
+        (54,139,2): (4,8), (65,84,3): (2,), (67,84,3): (2,),
+    }
+    for p,sides in shutters.items():
+        if not has(p, S+'mineral_door/wood/deadbolt/shutter') or not has(p, TABLE):
+            errors.append((p,'shutter','missing window or counter'))
+        for direction in sides:
+            point = targets(*p, MOUNT[direction])
+            if point in blocked:
+                errors.append((point,'shutter','blocked service side'))
+    for y in (144,145):
+        for x in (98,100,101,102):
+            if (x,y,2) in blocked:
+                errors.append(((x,y,2),'cemetery','blocked gate approach'))
     for point in ((71,41,2), (73,41,2), (44,51,2), (44,53,2)):
         if point in blocked:
             errors.append((point,'residence','blocked entry'))

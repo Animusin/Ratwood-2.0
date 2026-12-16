@@ -436,6 +436,13 @@ def audit_city(city: Grid) -> None:
     require(len(landmarks["observer_start"]) == 1, "Missing or duplicate observer start")
     require(len(landmarks["latejoin"]) >= 8, "Missing arrival points on the ship")
     require(landmarks["deaths_door/exit"], "Missing cemetery exit")
+    # A random tree here can seal one leaf even when the other one opens.
+    for y in (144, 145):
+        for x in range(98, 103):
+            lane = city[x, y, 2].atoms
+            require(lane[-2].path == "/turf/open/floor/rogue/cobblerock"
+                    and not any(a.path.startswith("/obj/effect/spawner/roguemap/tree") for a in lane),
+                    f"Check cemetery gate approach at {(x, y, 2)}")
     all_starts = [p for group in starts.values() for p in group]
     require(len(set(all_starts)) == len(all_starts), "Overlapping city starts")
     arrivals = landmarks["latejoin"] + landmarks["deaths_door/exit"] + landmarks["observer_start"]

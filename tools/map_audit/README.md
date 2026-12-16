@@ -106,6 +106,25 @@ hatch. The actors start on the registered latejoin turfs and walk ashore.
 Both cabin doors must reject a visitor without a key, admit the keyholder,
 then relock. Opening the foredeck hatch must leave the other grille shut.
 
+For a city and forest run only, create an empty `tmp/production/town-forest`
+in that disposable world. Require `PASSAGE complete errors=0`. This mode checks
+the actual walking step onto and off the operating tile of 87 wall devices,
+a reachable side of 35 other terminals and 38 production stations. Cameras,
+balloon pads and the multi-tile Heart Beast are outside that count. This checks
+access and adjacency, not transactions. Use the job tests for transactions.
+
+The same run traverses 94 town and 16 forest stair pairs, 51 ladder links
+and counts 52 single steps. It then opens the 354 pedestrian doors, including
+the extra powered shutter at the merchant's entrance, and walks into each
+threshold and back from at least two sides. The nine counter shutters are
+counted separately. Check the service sides of the seven counters and the
+inside of both tower slits with `audit_fixtures.py`. Door opening here ignores locks. Use `audit_access.py`
+and the job tests to verify keys and permissions. On a city survey,
+`audit_access.py` also requires a clear lane across each door. Only the two
+turns on the mage tower stairs allow a right angle. Two adjacent leaves
+of a double door cannot substitute for a missing approach. The town and
+forest run does not visit the other maps or test arrivals.
+
 The check walks paired stairs both ways and calls the ladder travel handler
 in both directions with accelerated action time. It starts at the step,
 so the separate route checks still matter. Middle ladder landings bypass
@@ -338,9 +357,9 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   client. Require `GRAIN complete` with `success=1`, stage `serve` on Hamlet
   and `replant` on Rockhill, and no runtime errors.
 * `#include "tools\map_audit\hamlet_camp_test.dm"` checks reciprocal
-  ladder links from the city through the arrival hall. It also pulls
-  the washbin aside and walks a character through the concealed camp
-  passage both ways. Run it in an empty disposable Hamlet world.
+  ladder links from the city through the arrival hall. It also walks a
+  character onto the camp ladder and through the passage both ways without
+  moving the washbin. Run it in an empty disposable Hamlet world.
 * `#include "tools\map_audit\hamlet_transition_test.dm"` loads two copies of
   each affected procedural room and moves test characters between floors.
   To reserve space in this test world only, omit directional helpers in

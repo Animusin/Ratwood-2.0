@@ -1,4 +1,4 @@
-// Include only in a fresh, empty Hamlet test world. This moves scenery.
+// Include only in a fresh, empty Hamlet test world. Exercise the camp exit without moving scenery.
 SUBSYSTEM_DEF(hamlet_camp_test)
 	name = "Hamlet camp passage"
 	init_stage = INITSTAGE_LAST
@@ -45,23 +45,18 @@ SUBSYSTEM_DEF(hamlet_camp_test)
 	var/turf/lower = locate(15,174,z)
 	var/obj/structure/ladder/earth/A = locate() in upper
 	var/obj/structure/ladder/earth/B = locate() in lower
-	var/obj/item/roguebin/water/gross/bin = locate() in upper
+	var/turf/start = get_step(upper,EAST)
+	var/obj/item/roguebin/water/gross/bin = locate() in get_step(upper,SOUTH)
 	if(!A || !B || A.down != B || B.up != A || !bin || bin.anchored)
-		CRASH("Missing camp passage or immovable cover")
-	var/turf/start = get_step(upper,SOUTH)
+		CRASH("Missing camp passage or displaced washbin")
 	var/mob/living/carbon/human/consistent/H = new(start)
 	H.mind_initialize()
 	H.cmode = FALSE
-	H.start_pulling(bin)
-	if(H.pulling != bin)
-		CRASH("Could not pull the washbin")
-	H.Move(get_step(start,EAST),EAST)
+	H.Move(upper,WEST)
 	sleep(4)
-	H.stop_pulling()
-	log_world("CAMP bin=[bin.x],[bin.y] actor=[H.x],[H.y]")
-	if(bin.loc != start || H.loc != get_step(start,EAST))
-		CRASH("Moving the washbin did not uncover the ladder")
-	H.Move(get_step(H,NORTH),NORTH)
+	if(H.loc != upper)
+		CRASH("Cannot walk onto the camp ladder")
+	H.Move(start,EAST)
 	sleep(4)
 	if(H.loc != get_step(upper,EAST) || !H.Adjacent(A))
 		CRASH("Could not approach from the hearth")

@@ -52,7 +52,8 @@ def audit_starter_stock(city):
     # Check the free approach to the mill and the water next to the ovens.
     for pos, tools in {
         (89, 122, 2): {"/obj/structure/table/wood/poor", "/obj/item/millstone"},
-        (90, 125, 2): {"/obj/structure/fermentation_keg/water", "/obj/structure/roguemachine/scomm/r"},
+        (90, 125, 2): {"/obj/structure/fermentation_keg/water", "/obj/machinery/light/rogue/candle/r"},
+        (90, 123, 2): {"/obj/structure/roguemachine/scomm/r"},
     }.items():
         paths = Counter(a.path for a in city[pos].atoms)
         require(all(paths[t] == 1 for t in tools), f"Check abbey kitchen at {pos}")

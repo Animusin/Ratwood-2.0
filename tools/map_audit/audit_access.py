@@ -167,14 +167,14 @@ def routes(city):
     for p in ((67, 84, 1), (45, 120, 1), (93, 107, 1), (70, 126, 1)):
         require(p in sewer, f"Disconnected sewer at {p}")
     for p in ((60, 84, 1), (72, 84, 1), (55, 109, 1), (46, 94, 1), (67, 115, 1),
-              (48, 92, 1), (67, 116, 1)):
+              (48, 92, 1), (67, 116, 1), (67, 117, 1)):
         require(not city.approach(p, sewer), f"Free access from sewer to {p}")
 
     # A character standing at the old loose key location must still be
     # able to retrieve it and return, without already owning a key.
     for start, target, key in (
         ((46, 94, 1), (48, 92, 1), "craftermaster"),
-        ((67, 115, 1), (67, 116, 1), "physician"),
+        ((67, 115, 1), (67, 117, 1), "physician"),
         ((47, 94, 2), (45, 93, 2), "crafterguild"),
         ((50, 102, 2), (49, 102, 2), "tailor"),
         ((72, 48, 2), (70, 47, 2), "house1"),
@@ -316,6 +316,25 @@ def jump_checks(city):
     print(f"  jump_routes={sum(map(len, city.jump_edges().values()))}")
 
 
+def doorway_lanes(city):
+    # Two accessible sides may be two leaves of the same double door.
+    # Require a straight route across the threshold except on tower turns.
+    lane = city.walk - set(city.windows) - set(city.water)
+    lane -= {p for p, actions in city.actions.items() if "crawl" in actions or "furniture" in actions}
+    turns = {(78, 160, 2): {2, 4}, (83, 160, 3): {2, 8}}
+    for p, door in city.doors.items():
+        if door["type"].endswith("/shutter"):
+            continue
+        sides = set()
+        for direction in STEP:
+            q = offset(p, direction)
+            if q in lane and all(q not in edges.get(p, ()) and p not in edges.get(q, ())
+                                 for edges in (city.denied, city.crawl_edges)):
+                sides.add(direction)
+        clear = turns[p] <= sides if p in turns else ({1, 2} <= sides or {4, 8} <= sides)
+        require(clear, f"No clear route across door at {p}, open sides {sorted(sides)}")
+
+
 def audit_access(source=CITY):
     city = City(source, source.with_name("climbs.csv") if source.suffix == ".jsonl" else None)
     require(city.tile_count == 128 * 192 * 5, "Incomplete Hamlet city data")
@@ -323,6 +342,7 @@ def audit_access(source=CITY):
     routes(city)
     farm_routes(city)
     if city.dynamic:
+        doorway_lanes(city)
         jump_checks(city)
     print(f"  doors={len(city.doors)} containers={len(city.boxes)} key_sites={len(city.keys)}")
 

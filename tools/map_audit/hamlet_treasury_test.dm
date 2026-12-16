@@ -93,10 +93,15 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 		return FALSE
 	if(!actor.Adjacent(desk) || get_step(desk,desk.dir) != actor.loc)
 		return FALSE
-	var/obj/structure/roguemachine/atm/atm = locate() in desk.loc
+	stage = "office bank"
+	if(!walk_route("S1 E2 N2 E1",tile(55,140,3)))
+		return FALSE
+	var/obj/structure/roguemachine/atm/atm = locate() in actor.loc
 	if(!atm || !actor.Adjacent(atm) || atm.pixel_y != 32 || !get_step(atm,NORTH).density)
 		return FALSE
 	log_world("CASH office steps=[steps] locks=[locks] desk=[desk.x],[desk.y] atm=[atm.pixel_y]")
+	if(!walk_route("W1 S2 W2 N1",tile(52,139,3)) || !actor.Adjacent(desk))
+		return FALSE
 	var/was_locked = desk.locked
 	desk.attackby(keys,actor)
 	if(desk.locked == was_locked)

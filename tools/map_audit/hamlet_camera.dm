@@ -64,10 +64,22 @@ SUBSYSTEM_DEF(hamlet_camera)
 	if(!game_light)
 		observer.mob.lighting_alpha = LIGHTING_PLANE_ALPHA_INVISIBLE
 		observer.mob.sync_lighting_plane_alpha()
-		// Optional inspection pass for very dark source art. Preserve zero
-		// pixels so the PNG checker still detects missing terrain.
+		// Dark mountain and woodland art stays dim even with alpha zero.
+		// Keep true black for the PNG verifier. Leave mixed tours unchanged.
+		var/gain = 1
 		if(fexists("tmp/production/inspect-shadows"))
-			observer.color = list(2,0,0, 0,2,0, 0,0,2)
+			gain = 2
+		else if(SSmapping.current_map.map_name == "Rogue Hamlet" && !fexists("tmp/production/native-colors"))
+			gain = 1.6
+			for(var/list/shot as anything in frames)
+				var/town = shot[3] >= 1 && shot[3] <= 5 && shot[2] <= 192
+				var/forest = shot[3] >= 8 && shot[3] <= 10 && shot[2] <= 128
+				if(shot[1] > 128 || (!town && !forest))
+					gain = 1
+					break
+		if(gain > 1)
+			observer.color = list(gain,0,0, 0,gain,0, 0,0,gain)
+			log_world("INSPECTION shadows=1 gain=[gain]")
 	log_world("CAMERA game_light=[game_light] alpha=[observer.mob.lighting_alpha] see_in_dark=[observer.mob.see_in_dark]")
 	observer.perspective = EYE_PERSPECTIVE
 	var/verify_png = fexists("tmp/production/photo-check/ready")

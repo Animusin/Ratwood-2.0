@@ -69,6 +69,9 @@ def locks(city):
         (74, 42, 3): "house2", (47, 53, 2): "house4", (90, 58, 3): "walls", (61, 117, 2): "walls",
     }.items():
         require(city.boxes.get(p, {}).get("lockid") == key, f"Wrong chest lock at {p}")
+    tithe = city.boxes.get((119, 179, 4), {})
+    require(tithe.get("locked") and tithe.get("lockid") == "monastery"
+            and "monastery" in city.keys.get((115, 180, 4), ()), "Check monastery key and iron chest")
     for y, room in ((146, "guestroom1"), (144, "guestroom2")):
         box = city.boxes.get((79, y, 3), {})
         require(box.get("locked") and box.get("lockid") == room, f"Check private chest for {room}")

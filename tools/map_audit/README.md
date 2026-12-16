@@ -211,7 +211,18 @@ Walk from the foot of the stairs to the west alcove to take the inventory.
 Reach the east bottles, approach the door and return with the scroll.
 Reaching over the railing from the other corridor misses the blocked aisle.
 
-The same run traverses 94 town and 16 forest stair pairs, 51 ladder links
+Expect `PASSAGE monastery jumps=4 doors=6 rune=1 iron=1 returned=1`.
+Walk from the northern sign, jump twice on the way up and twice on
+the return, and use the ore ladder and both stairs in the monastery.
+Use the key from the table, take one ingot and lock the other two
+back inside. Return to the sign with the ingot and key. The test
+advances the actor's jumps and processes expired balance effects in
+the lobby. Call normal stamina recovery before each jump.
+Keep the pass clear of mountain generator road tiles, which
+can roll a solid boulder even on a single-file section. Test pursuit
+separately.
+
+The same run traverses 94 town and 16 forest stair pairs, 52 ladder links
 and counts 52 single steps. It then opens the 354 pedestrian doors, including
 the extra powered shutter at the merchant's entrance, and walks into each
 threshold and back from at least two sides. The nine counter shutters are
@@ -943,11 +954,14 @@ and the actual PNGs. The camera enables the usual icon-update subsystem
 in the test lobby. NPC outfit timers run there, but the game normally
 draws queued clothing layers only from round setup onward. Retake old
 frames showing undressed NPCs before judging their equipment.
-If dark source sprites are hard to read, create
-`tmp/production/inspect-shadows` to double RGB on the inspection client
-only. Fully black pixels stay black. Keep `--check-center` enabled for
-targeted views. For normal lighting, create an empty file named
-`tmp/production/game-lighting` before connecting. Only this second pass
+For tours entirely within Hamlet city and smallforest, the camera also
+uses an RGB multiplier of 1.6 in Dream Seeker. Check for `INSPECTION shadows=1`.
+Black pixels stay black. Keep `--check-center` enabled and recapture
+missing tiles. Use `tmp/production/native-colors` for the original
+sprite palette. The explicit `tmp/production/inspect-shadows` flag still
+uses 2.0 for particularly dark sprites, including on mixed tours. For normal lighting, create an empty
+`tmp/production/game-lighting` file before connecting. It overrides both
+inspection flags. Keep these images in a separate set. Only this pass
 can be used to judge placement and light levels of candles and torches.
 
 ### Find gaps in the city, forest or shared maps

@@ -5,6 +5,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	ss_flags = SS_NO_FIRE
 	var/errors = 0
 	var/base_z
+	var/check_mountain = FALSE
 	var/mob/living/carbon/human/consistent/actor
 
 /datum/controller/subsystem/hamlet_passage_test/Initialize()
@@ -26,6 +27,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	actor.physiology.do_after_speed = 0.1
 
 /datum/controller/subsystem/hamlet_passage_test/proc/try_passage(turf/target, direction)
+	// Even a clear pass can roll a blocking boulder on the next load.
+	if(check_mountain && istype(target,/turf/open/floor/rogue/dirt/road) && istype(get_area(target),/area/rogue/outdoors/mountains))
+		fail("mountain generation on footpath [target.x],[target.y],[target.z]")
+		return FALSE
 	actor.Move(get_step(actor, direction), direction)
 	sleep(1)
 	if(actor.loc != target)
@@ -1191,8 +1196,114 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	top.travel(FALSE,actor,FALSE,bottom)
 	return actor.loc == bottom.loc && actor.is_holding(tally)
 
+// Only advance this actor's throw in the offline lobby. Use the actual
+// walking jump, including stamina cost, collision and the landing.
+/datum/controller/subsystem/hamlet_passage_test/proc/pass_jump(direction)
+	// The lobby also leaves timed statuses dormant. Process only a
+	// previous jump's expired cooldown, without shortening its duration.
+	var/datum/status_effect/incapacitating/off_balanced/balance = actor.IsOffBalanced()
+	if(balance && actor.AmountOffBalanced() < 0)
+		balance.process(world.tick_lag)
+	// The offline actor has no Life ticks. Use the normal recovery delay.
+	actor.update_stamina()
+	var/turf/dest = get_step(get_step(actor,direction),direction)
+	actor.m_intent = MOVE_INTENT_WALK
+	var/mob/old_usr = usr
+	usr = actor
+	spawn(1)
+		for(var/i in 1 to 50)
+			var/datum/thrownthing/flight = SSthrowing.processing[actor]
+			if(QDELETED(flight))
+				break
+			flight.tick()
+			sleep(world.tick_lag)
+	var/jumped = actor.jump_action(dest)
+	usr = old_usr
+	sleep(5)
+	if(!jumped || actor.loc != dest)
+		log_world("PASSAGE jump to [dest.x],[dest.y] started=[jumped] balance=[actor.AmountOffBalanced()] stamina=[actor.stamina]")
+		return FALSE
+	return TRUE
+
+/datum/controller/subsystem/hamlet_passage_test/proc/retrace(list/steps)
+	var/list/back = list()
+	for(var/i = length(steps), i >= 1, i--)
+		back += REVERSE_DIR(steps[i])
+	return follow_steps(back)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/monastery()
+	var/z = base_z+2
+	var/turf/start = locate(91,177,z)
+	var/obj/structure/ladder/bottom = locate() in locate(110,158,z)
+	var/obj/structure/ladder/top = locate() in locate(110,158,z+1)
+	if(!bottom || !top || bottom.up != top || top.down != bottom)
+		return FALSE
+	begin(start)
+	var/list/pass_road = list(EAST,SOUTH,EAST,EAST,EAST,SOUTH,EAST,EAST,EAST,EAST,EAST, \
+		SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,EAST,SOUTH,SOUTH,SOUTH,EAST,SOUTH,SOUTH,SOUTH)
+	var/list/bend = list(EAST,SOUTH,EAST,SOUTH,EAST,SOUTH)
+	if(!follow_steps(list(EAST,EAST,EAST)) || !pass_jump(EAST) || !follow_steps(pass_road))
+		return FALSE
+	if(!pass_jump(SOUTH) || !follow_steps(bend) || actor.loc != bottom.loc)
+		return FALSE
+	bottom.travel(TRUE,actor,FALSE,top)
+	var/list/ridge = list(SOUTH,SOUTH,WEST,WEST,NORTH,NORTH,NORTH,NORTH, \
+		EAST,NORTH,EAST,EAST,EAST,EAST,SOUTH,EAST,EAST,EAST,EAST,EAST,EAST, \
+		NORTH,EAST,NORTH,EAST,NORTH,NORTH,NORTH,WEST,NORTH,WEST,WEST,NORTH,WEST,NORTH, \
+		NORTH,WEST,NORTH,WEST,NORTH)
+	if(actor.loc != top.loc || !follow_steps(ridge) || !follow_steps(list(WEST,NORTH,NORTH,NORTH)) || !pass_door(NORTH))
+		return FALSE
+	// Down the west flight. Approach from the foot of the table to avoid tipping the chairs.
+	if(!follow_steps(list(NORTH,NORTH,NORTH,WEST,WEST)) || !pass_door(WEST))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST,NORTH,EAST)) || !pass_door(EAST) || !follow_steps(list(EAST,EAST,SOUTH,SOUTH,EAST,NORTH,NORTH)))
+		return FALSE
+	var/obj/item/roguekey/custom/key = locate() in locate(115,180,z+1)
+	if(!key || !actor.Adjacent(key))
+		return FALSE
+	key.attack_hand(actor)
+	if(!actor.is_holding(key) || !follow_steps(list(SOUTH,SOUTH,EAST,EAST,EAST,NORTH,NORTH,NORTH,EAST,EAST,SOUTH)))
+		return FALSE
+	var/obj/structure/closet/crate/chest/box = locate() in locate(119,179,z+1)
+	if(!box?.locked || !actor.Adjacent(box) || length(box.contents) != 3)
+		return FALSE
+	box.trykeylock(key,actor)
+	if(box.locked || !box.open(actor))
+		return FALSE
+	var/obj/item/ingot/iron/bar = locate() in box.loc
+	if(!bar)
+		return FALSE
+	actor.swap_hand()
+	bar.attack_hand(actor)
+	if(!actor.is_holding(bar) || !box.close(actor) || length(box.contents) != 2)
+		return FALSE
+	box.trykeylock(key,actor)
+	if(!box.locked || !pass_door(EAST) || !follow_steps(list(EAST,NORTH,WEST,WEST)) || !pass_door(WEST))
+		return FALSE
+	// Visit the rune, leave by the second gate, and join the same trail.
+	if(!follow_steps(list(WEST,WEST,WEST,WEST,NORTH)) || !(locate(/obj/structure/ritualcircle/malum) in actor.loc))
+		return FALSE
+	if(!follow_steps(list(SOUTH,EAST,EAST,EAST,SOUTH,SOUTH,WEST,SOUTH,SOUTH,SOUTH)) || !pass_door(SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH,SOUTH,WEST)) || !retrace(ridge))
+		return FALSE
+	if(actor.loc != top.loc)
+		return FALSE
+	top.travel(FALSE,actor,FALSE,bottom)
+	if(actor.loc != bottom.loc || !retrace(bend) || !pass_jump(NORTH) || !retrace(pass_road))
+		return FALSE
+	if(!pass_jump(WEST) || !follow_steps(list(WEST,WEST,WEST)))
+		return FALSE
+	return actor.loc == start && actor.is_holding(key) && actor.is_holding(bar)
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		check_mountain = TRUE
+		if(!monastery())
+			fail("monastery [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE monastery jumps=4 doors=6 rune=1 iron=1 returned=1")
+		check_mountain = FALSE
 		if(!shop_stock())
 			fail("shop stock [actor?.x],[actor?.y],[actor?.z]")
 		else
@@ -1279,7 +1390,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		else
 			log_world("PASSAGE shelf aisles=4")
 		counters()
-		check_levels("town",base_z,base_z+4,1,128,94,52,51)
+		check_levels("town",base_z,base_z+4,1,128,94,52,52)
 		check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)
 		doorways()
 		log_world("PASSAGE complete errors=[errors]")
@@ -1306,7 +1417,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	QDEL_NULL(actor)
 	log_world("PASSAGE arrivals=[arrivals] cabin=[doors] hatch=[grille]")
 	// The loader packs the manor onto the forest levels and the lair beside the dream.
-	check_levels("town",base_z,base_z+4,1,128,94,52,51)
+	check_levels("town",base_z,base_z+4,1,128,94,52,52)
 	check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)
 	check_levels("manor",base_z+7,base_z+9,149,188,7,6,0)
 	check_levels("dream",base_z+10,base_z+10,1,29,0,5,0)

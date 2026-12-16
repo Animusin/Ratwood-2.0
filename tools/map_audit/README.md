@@ -703,6 +703,13 @@ caravan returns up the same forest stairs. The church caravan turns around
 at the first grille (15, 96) while the other groups reach the public caves.
 Combat difficulty still needs a playtest.
 
+To test the two approaches between the cloister and dyehouse, create
+`tmp/production/wash-road` in a fresh test world with no other route flags.
+The two visitors walk from opposite ends. While one stops at the open
+scroll beside the stream, the other passes the green lamp and sign. They
+swap routes and return. Require `GROVE wash crossed=1 returned=1` and
+`GROVE complete wash errors=0`. These walks run without combat.
+
 For one continuous church trip, create `tmp/production/church-run` in a
 fresh test world. Leave `forest-rewards` absent for the idle walk. Require
 `GROVE church ai=0` with `carried=1 returned=1` and `success=1`. The visitor

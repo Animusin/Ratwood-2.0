@@ -14,6 +14,9 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 	if(fexists("tmp/production/photos.json"))
 		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
+	if(fexists("tmp/production/wash-road"))
+		addtimer(CALLBACK(src, PROC_REF(wash_road)), 4 SECONDS)
+		return SS_INIT_SUCCESS
 	var/church = fexists("tmp/production/church-run")
 	if(church && !fexists("tmp/production/forest-rewards"))
 		addtimer(CALLBACK(src, PROC_REF(church_run)), 7 SECONDS)
@@ -487,6 +490,46 @@ SUBSYSTEM_DEF(hamlet_forest_test)
 		if(panel.is_open != (n == 2))
 			return FALSE
 	return walk_path(H,crossing,TRUE) && walk_path(H,entry,TRUE) && get_turf(H) == start && shell.loc == H
+
+// The visitors start at the footpaths used by bequest() and dyehouse().
+// Let one stop to read at the stream while the other passes on the old road.
+/datum/controller/subsystem/hamlet_forest_test/proc/wash_road()
+	var/z = SSmapping.station_start+8
+	var/turf/chapel = locate(109,59,z)
+	var/turf/vats = locate(101,89,z)
+	var/mob/living/carbon/human/consistent/A = new(chapel)
+	var/mob/living/carbon/human/consistent/B = new(vats)
+	for(var/mob/living/carbon/human/H in list(A,B))
+		H.mind_initialize()
+		H.cmode = FALSE
+	var/crossed = pass_wash(A,B) && A.loc == vats && B.loc == chapel
+	var/returned = crossed && pass_wash(B,A) && A.loc == chapel && B.loc == vats
+	log_world("GROVE wash crossed=[crossed] returned=[returned] first=[A.x],[A.y] second=[B.x],[B.y]")
+	qdel(A)
+	qdel(B)
+	log_world("GROVE complete wash errors=[!returned]")
+
+/datum/controller/subsystem/hamlet_forest_test/proc/pass_wash(mob/living/carbon/human/reader, mob/living/carbon/human/traveller)
+	var/list/south = bank_steps("SWWWNWWWWWNNWWNNNNNNNNNN")
+	var/list/north = bank_steps("NNNNENNNNNWNNN")
+	if(!walk_path(reader,south) || !walk_path(traveller,north,TRUE))
+		return FALSE
+	if(!walk_path(reader,bank_steps("EEEEN")) || !at_scroll(reader,103,73))
+		return FALSE
+	var/obj/item/paper/scroll/tally = locate() in locate(103,73,reader.z)
+	if(!tally?.open || !findtext(tally.info,"Mira"))
+		return FALSE
+	var/turf/open/water/cleanshallow/pool = locate(104,72,reader.z)
+	if(!istype(pool) || !reader.Adjacent(pool))
+		return FALSE
+	if(!walk_path(traveller,bank_steps("WWSSSS")))
+		return FALSE
+	var/obj/structure/fluff/customsign/wrote/marker = locate() in locate(98,73,reader.z)
+	if(!marker?.wrotesign || !traveller.Adjacent(marker))
+		return FALSE
+	if(!walk_path(traveller,list(SOUTH,SOUTH)) || !walk_path(traveller,south,TRUE))
+		return FALSE
+	return walk_path(reader,bank_steps("WNNNNWN")) && walk_path(reader,north)
 
 // The surface entrance, grilles, steward and nave must work in one life.
 // Keep the field observation separate from the reproducible idle walk.

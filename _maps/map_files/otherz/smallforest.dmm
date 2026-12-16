@@ -551,6 +551,12 @@
 "ek" = (
 /turf/open/floor/rogue/grassyel,
 /area/rogue/outdoors/woods)
+"eq" = (
+/obj/structure/fluff/customsign/wrote{
+	wrotesign = "Violet vats to the north. Green chapel to the south. The boards east of here belong to the washers."
+	},
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "es" = (
 /obj/machinery/light/rogue/candle/blue{
 	pixel_y = -32
@@ -1554,6 +1560,22 @@
 /obj/machinery/light/rogue/candle/blue/r,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
+"nv" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/reagent_containers/glass/bowl{
+	pixel_x = -7;
+	pixel_y = -3
+	},
+/obj/item/paper/scroll{
+	open = 1;
+	name = "a wet scrap of the dyer's tally";
+	info = "Eight lengths washed, eight hung to dry. I counted twice for Mira. The last one left in the captain's own cart. If they ask again, send them north to the violet vats. I will swear it before the singers down south.";
+	keep_mapped_offset = 1;
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "nA" = (
 /obj/effect/landmark/quest_spawner/easy,
 /turf/open/floor/rogue/dirt/road,
@@ -1614,6 +1636,14 @@
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/cave)
+"oa" = (
+/obj/structure/flora/hotspring_rocks/small/three,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"og" = (
+/obj/structure/flora/hotspring_rocks/small/two,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/woods)
 "oh" = (
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/cave)
@@ -1684,6 +1714,10 @@
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/oldgoblincamp)
+"oI" = (
+/obj/machinery/light/rogue/firebowl/standing/green,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/woods)
 "oM" = (
 /obj/structure/flora/ausbushes/ywflowers,
 /turf/open/floor/rogue/naturalstone,
@@ -2199,6 +2233,10 @@
 /obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
+"uq" = (
+/obj/structure/flora/hotspring_rocks/small/two,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "uu" = (
 /obj/structure/chair/stool/rogue{
 	dir = 4
@@ -2253,6 +2291,10 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/oldgoblincamp)
+"uM" = (
+/obj/structure/flora/hotspring_rocks/small/three,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "uP" = (
 /turf/closed/wall/mineral/rogue/stone/blue_moss,
 /area/rogue/under/dungeon/tricksntraps)
@@ -2426,6 +2468,10 @@
 /obj/structure/mineral_door/wood,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"wv" = (
+/obj/structure/flora/ausbushes/ywflowers,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "ww" = (
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/cobble/mossy,
@@ -2899,6 +2945,10 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"Aw" = (
+/obj/structure/flora/hotspring_rocks/small,
+/turf/open/floor/rogue/grassgrey,
+/area/rogue/outdoors/woods)
 "Ay" = (
 /obj/structure/chair/wood/rogue{
 	dir = 1
@@ -2919,6 +2969,10 @@
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/sunkenchurch)
+"AG" = (
+/obj/structure/flora/hotspring_rocks/small/four,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
 "AJ" = (
 /turf/open/transparent/openspace,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -3041,6 +3095,10 @@
 "BI" = (
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/tricksntraps)
+"BJ" = (
+/obj/structure/flora/ausbushes/fernybush,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/outdoors/woods)
 "BN" = (
 /obj/machinery/light/rogue/candle/red,
 /turf/open/floor/rogue/cobble,
@@ -3615,6 +3673,10 @@
 /obj/machinery/light/rogue/firebowl/standing/green,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"GW" = (
+/obj/structure/flora/ausbushes/reedbush,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/outdoors/woods)
 "GX" = (
 /obj/effect/decal/remains/human,
 /turf/open/floor/rogue/naturalstone,
@@ -4358,6 +4420,10 @@
 	icon_state = "horzw"
 	},
 /area/rogue/indoors/shelter/woods)
+"Mw" = (
+/obj/machinery/light/rogue/lanternpost,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/outdoors/woods)
 "MB" = (
 /obj/effect/decal/carpet/kover_purple{
 	pixel_x = 16;
@@ -5076,6 +5142,10 @@
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"Sf" = (
+/obj/structure/chair/smallbench,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/woods)
 "Sg" = (
 /obj/structure/fluff/signage{
 	desc = "Three arrows point east. The top one bears a mountain, the middle a wheel, the bottom a cave.";
@@ -35176,17 +35246,17 @@ ek
 FA
 ek
 Jc
-Jc
-Jc
-Jc
-Jc
+Rr
+oI
+og
+SZ
 Jc
 ub
 ub
 ab
+iW
 ab
-ab
-ab
+uq
 ab
 sN
 Lg
@@ -35306,20 +35376,20 @@ ek
 Uh
 sN
 ub
+SZ
+eq
+jH
+Jc
 ub
-Jc
-Jc
-Jc
+ab
 ub
-ab
-Jc
-Jc
-Jc
-Jc
-Jc
+uM
+Rr
+SZ
 ab
 ab
-ab
+SZ
+vi
 sN
 Jc
 Jc
@@ -35442,13 +35512,13 @@ ub
 ub
 ub
 ub
-ub
+iW
 ub
 ab
-ab
-Jc
-Jc
-Jc
+iW
+ub
+ub
+ub
 ub
 ab
 ab
@@ -35564,23 +35634,23 @@ ek
 ab
 ab
 ub
-Jc
-Jc
+ub
+ub
 ab
 ab
-ab
+iW
 ab
 MW
 ab
 ab
-Jc
-Jc
-Jc
-ab
-ab
-Jc
-Jc
-Jc
+ub
+SZ
+Aw
+iW
+jH
+ub
+ub
+iW
 ab
 ab
 Jc
@@ -35690,19 +35760,19 @@ ek
 ek
 ab
 ab
+ab
+iW
+ab
 ub
 ub
+ab
+wv
+SZ
 ub
 ub
-ek
 sN
 sN
-sN
-sN
-sN
-sN
-sN
-sN
+vi
 Jc
 Bm
 Jc
@@ -35710,7 +35780,7 @@ Jc
 sN
 ab
 ab
-Jc
+ub
 vR
 MW
 ab
@@ -35815,22 +35885,22 @@ ab
 ab
 ab
 ab
+iW
 ab
+ub
+iW
+ub
+ub
+ub
+ub
 ab
+iW
 ub
 ub
-ub
-ub
-ub
-ub
-ab
-sN
-sN
-Jc
-Jc
-sN
-sN
-sN
+Sf
+xO
+xO
+al
 Lg
 Jc
 Jc
@@ -35956,12 +36026,12 @@ ek
 ek
 sN
 Bm
-Jc
-Jc
-Bm
-sN
-sN
-sN
+xx
+nv
+xO
+xO
+oD
+al
 Jc
 Jc
 Bm
@@ -36084,14 +36154,14 @@ FA
 ek
 ek
 Lg
-ek
-Jc
-Jc
-Jc
-Jc
-Jc
-Jc
-Jc
+oD
+iB
+Te
+Mw
+Lu
+xO
+Te
+Te
 Lg
 ZA
 ZA
@@ -36215,13 +36285,13 @@ sN
 ek
 ek
 sN
-sN
-Jc
-Jc
-Jc
-Jc
-Jc
-Lg
+Te
+GW
+Lu
+Lu
+Lu
+Nb
+AG
 ZL
 KN
 jN
@@ -36346,11 +36416,11 @@ sN
 sN
 Jc
 Lg
-Jc
-sN
-Bm
-Jc
-Jc
+Lu
+Lu
+Lu
+Lu
+oD
 Bm
 Jc
 sN
@@ -36473,14 +36543,14 @@ Sy
 jN
 Jc
 Jc
-sN
-Jc
-sN
-sN
-Jc
-Jc
-Jc
-sN
+iW
+cL
+MN
+Lu
+Lu
+vW
+BJ
+Te
 Jc
 Jc
 sN
@@ -36597,21 +36667,21 @@ Te
 al
 iB
 xb
-sN
+Te
 Bm
 KN
 Bm
 aA
-Jc
+GW
 aA
 aA
-sN
-Jc
-sN
-Jc
-Jc
-Jc
-Jc
+Lu
+vW
+Te
+oa
+iW
+Bm
+Bm
 Jc
 Bm
 Jc
@@ -36727,16 +36797,16 @@ al
 Lu
 vW
 TP
-sN
+oD
 Lg
-sN
-sN
-Jc
-Jc
-Jc
-Jc
-Jc
-Jc
+Lu
+Lu
+Lu
+Nb
+Lu
+Lu
+Lu
+al
 Bm
 sN
 Jc
@@ -36857,15 +36927,15 @@ NU
 Lu
 Lu
 vW
-sN
-sN
-sN
+Lu
+vW
+Lu
 Lg
-sN
+iB
 Bm
-sN
+oD
 Lg
-sN
+al
 Jc
 Jc
 Jc
@@ -36991,8 +37061,8 @@ Lg
 Lg
 sN
 sN
-Jc
-Jc
+Bm
+al
 Jc
 Jc
 Jc

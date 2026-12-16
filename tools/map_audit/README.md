@@ -139,6 +139,12 @@ four shelters. The route starts on the west walkway beside the drain.
 garrison key, both sides of the work area and the two steps between
 the stool rows in the forest den in each direction.
 
+Expect `PASSAGE shelf aisles=4`. For the wine cellar, bathhouse,
+warden's kitchen and washroom, check the shelf and item offsets against
+the supporting wall. Walk in, take an item and walk out. The village key
+test also checks the south wall mount. A shelf without density can pass
+a movement test even when the sprite covers the aisle.
+
 Run `audit_fixtures.py` on the same city survey. It matches terminals
 on solid tiles and one-tile wall offsets against other terminals,
 wall lights and wall decorations mounted from either side. Use the

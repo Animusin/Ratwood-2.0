@@ -1636,6 +1636,23 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/town/garrison)
+"aYm" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/whitewine{
+	pixel_x = 25;
+	pixel_y = 3
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/whitewine{
+	pixel_x = 39;
+	pixel_y = 3
+	},
+/turf/open/floor/rogue/cobble/mossy{
+	smooth = 0
+	},
+/area/rogue/under/town/basement)
 "aYq" = (
 /obj/structure/mineral_door/wood/red{
 	lockid = "servant";
@@ -16770,24 +16787,6 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors)
-"kzQ" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/storage/roguebag{
-	pixel_x = 0;
-	pixel_y = 10
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = -8;
-	pixel_y = -8
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_x = 7;
-	pixel_y = -8
-	},
-/turf/open/floor/rogue/cobble{
-	smooth = 0
-	},
-/area/rogue/indoors/town/warden)
 "kzY" = (
 /obj/structure/bars,
 /turf/open/water/sewer,
@@ -18982,17 +18981,6 @@
 /obj/structure/roguemachine/scomm,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/basement)
-"lYj" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/rogue/instrument/harp{
-	pixel_x = -1;
-	pixel_y = 2
-	},
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/ruinedwood/spiral{
-	color = "#d9c9b0"
-	},
-/area/rogue/indoors/town/bath)
 "lYo" = (
 /turf/closed/mineral/rogue,
 /area/rogue/indoors/town/entrance)
@@ -20057,16 +20045,6 @@
 	},
 /turf/open/floor/rogue/churchmarble,
 /area/rogue/indoors)
-"mMe" = (
-/obj/item/roguekey/custom{
-	desc = "A rusted key found among the ruins. It fits the abandoned village doors.";
-	icon_state = "rustkey";
-	lockid = "spooky_village";
-	name = "abandoned village key"
-	},
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/shelter/rtfield)
 "mMf" = (
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood/turned,
@@ -24115,6 +24093,20 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church/chapel)
+"poO" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = 0;
+	pixel_y = -32
+	},
+/obj/item/rogue/instrument/harp{
+	pixel_x = -1;
+	pixel_y = -30
+	},
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/ruinedwood/spiral{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors/town/bath)
 "poP" = (
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors)
@@ -27453,20 +27445,6 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/manorgarri)
-"rHa" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/glass/bottle/rogue/whitewine{
-	pixel_x = -7;
-	pixel_y = 3
-	},
-/obj/item/reagent_containers/glass/bottle/rogue/whitewine{
-	pixel_x = 7;
-	pixel_y = 3
-	},
-/turf/open/floor/rogue/cobble/mossy{
-	smooth = 0
-	},
-/area/rogue/under/town/basement)
 "rHe" = (
 /obj/structure/fermentation_keg/random/beer,
 /obj/structure/fluff/walldeco/customflag{
@@ -28764,6 +28742,17 @@
 /obj/item/roguebin/water,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
+"svK" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = -32;
+	pixel_y = 0
+	},
+/obj/item/natural/cloth{
+	pixel_x = -32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors)
 "svO" = (
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/physician)
@@ -30733,6 +30722,21 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
+"tPK" = (
+/obj/item/roguekey/custom{
+	desc = "A rusted key found among the ruins. It fits the abandoned village doors.";
+	icon_state = "rustkey";
+	lockid = "spooky_village";
+	name = "abandoned village key";
+	pixel_x = 0;
+	pixel_y = -32
+	},
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = 0;
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors/shelter/rtfield)
 "tQg" = (
 /obj/effect/decal/shadow_floor{
 	dir = 4
@@ -32578,6 +32582,10 @@
 	dir = 1
 	},
 /area/rogue/outdoors/town/roofs)
+"uXf" = (
+/obj/structure/flora/ausbushes/fernybush,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors)
 "uXg" = (
 /turf/closed/wall/mineral/rogue/wooddark/end{
 	icon_state = "endwooddark";
@@ -34215,11 +34223,6 @@
 	color = "#efd2b4"
 	},
 /area/rogue/indoors/town/warden)
-"wbW" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/natural/cloth,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors)
 "wbY" = (
 /obj/structure/bookcase,
 /obj/item/book/rogue/cardgame,
@@ -36221,6 +36224,27 @@
 	color = "#d9c9b0"
 	},
 /area/rogue/outdoors)
+"xyd" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = -32;
+	pixel_y = 0
+	},
+/obj/item/storage/roguebag{
+	pixel_x = -32;
+	pixel_y = 10
+	},
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -40;
+	pixel_y = -8
+	},
+/obj/item/reagent_containers/glass/cup/wooden{
+	pixel_x = -25;
+	pixel_y = -8
+	},
+/turf/open/floor/rogue/cobble{
+	smooth = 0
+	},
+/area/rogue/indoors/town/warden)
 "xyD" = (
 /obj/structure/bars/pipe{
 	icon_state = "pipe";
@@ -50347,7 +50371,7 @@ cZM
 sgV
 oQs
 oVS
-rHa
+aYm
 sJT
 xYV
 vgd
@@ -52521,7 +52545,7 @@ ueX
 cZM
 nio
 wbd
-lYj
+poO
 nio
 hFf
 vui
@@ -78546,7 +78570,7 @@ eHr
 esN
 jEO
 sKK
-kzQ
+xyd
 gcU
 jZL
 agY
@@ -83328,17 +83352,17 @@ bPl
 bPl
 aAr
 aAr
-agY
 bPl
-agY
+bPl
+bPl
 agY
 tkn
 tdl
 myE
 ktA
 tdl
-bPl
-bPl
+keN
+uXf
 bPl
 aAr
 dBf
@@ -83529,7 +83553,7 @@ bPl
 tkn
 uJf
 ekp
-mMe
+tPK
 tdl
 kwj
 aAr
@@ -98281,7 +98305,7 @@ dZz
 dZz
 sIp
 qfG
-wbW
+svK
 gcU
 pVQ
 bPX

@@ -528,7 +528,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	var/turf/ledge = locate(111,131,z)
 	var/obj/item/roguekey/custom/key = locate() in ledge
 	var/obj/structure/mineral_door/door = locate() in locate(100,94,z)
-	if(!key || key.lockid != "spooky_village" || !(locate(/obj/structure/rack/rogue/shelf) in ledge) || !door?.locked)
+	var/obj/structure/rack/rogue/shelf/R = locate() in ledge
+	if(!key || key.lockid != "spooky_village" || !R || !door?.locked)
+		return FALSE
+	if(R.pixel_y != -32 || key.pixel_y != R.pixel_y || !istype(get_step(ledge,SOUTH),/turf/closed/wall))
 		return FALSE
 	begin(north)
 	if(!pass_door(SOUTH) || !actor.Adjacent(key))
@@ -864,6 +867,34 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("door count changed")
 	log_world("PASSAGE doors=[doors] shutters=[shutters]")
 
+// These shelves are walkable even when a missing pixel offset puts the sprite
+// in the aisle. Check the visible wall face as well as movement and pickup.
+/datum/controller/subsystem/hamlet_passage_test/proc/shelf_aisles()
+	for(var/list/site as anything in list(\
+		list(68,138,base_z,EAST,EAST,/obj/item/reagent_containers/glass/bottle/rogue/whitewine),\
+		list(79,98,base_z,EAST,SOUTH,/obj/item/rogue/instrument/harp),\
+		list(85,70,base_z+1,WEST,WEST,/obj/item/reagent_containers/glass/cup/wooden),\
+		list(59,124,base_z+2,WEST,WEST,/obj/item/natural/cloth)))
+		var/turf/aisle = locate(site[1],site[2],site[3])
+		var/turf/start = get_step(aisle,REVERSE_DIR(site[4]))
+		var/turf/wall = get_step(aisle,site[5])
+		var/obj/structure/rack/rogue/shelf/R = locate() in aisle
+		var/kind = site[6]
+		var/obj/item/I = locate(kind) in aisle
+		if(!R || !I || !istype(wall,/turf/closed/wall))
+			return FALSE
+		if(R.pixel_x != 32*(wall.x-aisle.x) || R.pixel_y != 32*(wall.y-aisle.y))
+			return FALSE
+		if(abs(I.pixel_x-R.pixel_x) > 15 || abs(I.pixel_y-R.pixel_y) > 15)
+			return FALSE
+		begin(start)
+		if(!try_passage(aisle,site[4]) || !actor.Adjacent(I))
+			return FALSE
+		I.attack_hand(actor)
+		if(I.loc != actor || !try_passage(start,REVERSE_DIR(site[4])))
+			return FALSE
+	return TRUE
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
 		if(!sluices())
@@ -911,6 +942,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			fail("square platform")
 		else
 			log_world("PASSAGE square steps=24")
+		if(!shelf_aisles())
+			fail("shelf aisles [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE shelf aisles=4")
 		counters()
 		check_levels("town",base_z,base_z+4,1,128,94,52,51)
 		check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)

@@ -55,7 +55,7 @@ def audit(capture, output):
                 # Devices on opposite sides may draw at exactly the same
                 # position even when both operator tiles are reachable.
                 view = atom.get('view')
-                if view and 'container' not in atom and kind.startswith((TERMINAL, LAMP, SIGN + 'walldeco/')):
+                if view and 'container' not in atom and kind.startswith((TERMINAL, LAMP, SHELF, SIGN + 'walldeco/')):
                     px, py = view[3:5]
                     mounted = (px, py) in ((0, 32), (0, -32), (32, 0), (-32, 0))
                     if mounted or (px == py == 0 and kind.startswith(TERMINAL)):
@@ -147,6 +147,11 @@ def audit(capture, output):
                 check = d in (1,2)
             elif kind.startswith(SHELF):
                 counts['shelves'] += 1
+                # A non-dense rack can still hide a door or the square
+                # where a player needs to stand to operate a terminal.
+                face = x + round(px / 32), y + round(py / 32), z
+                if has(face, (S+'stairs', S+'ladder', S+'mineral_door', TERMINAL)):
+                    errors.append((face, kind, 'shelf covers passage or terminal'))
                 # Largest racks stand on their own. The three sales counters
                 # are fixed to the merchant's shutter frame.
                 support = x,y+1,z

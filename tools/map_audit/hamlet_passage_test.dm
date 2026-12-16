@@ -1141,8 +1141,66 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		return FALSE
 	return follow_steps(list(SOUTH,SOUTH,SOUTH)) && study_door(ring,SOUTH,SOUTH) && actor.loc == start
 
+/datum/controller/subsystem/hamlet_passage_test/proc/shop_stock()
+	var/turf/start = locate(61,99,base_z+1)
+	begin(start)
+	var/obj/item/storage/keyring/merchant/ring = new(actor)
+	if(!study_door(ring,SOUTH,SOUTH) || !follow_steps(list(SOUTH,EAST,EAST)))
+		return FALSE
+	var/obj/structure/rack/rogue/shelf/rack = locate() in actor.loc
+	var/obj/item/clothing/shoes/roguetown/shortboots/boots = locate() in actor.loc
+	var/obj/item/clothing/suit/roguetown/shirt/dress/dress = locate() in get_step(actor,NORTH)
+	if(!rack || rack.pixel_x != 32 || !boots || boots.pixel_x < 17 || !dress || !actor.Adjacent(dress))
+		return FALSE
+	dress.attack_hand(actor)
+	actor.swap_hand()
+	boots.attack_hand(actor)
+	if(!actor.is_holding(boots) || !actor.is_holding(dress) || !follow_steps(list(WEST,WEST,NORTH)))
+		return FALSE
+	return study_door(ring,NORTH,NORTH) && actor.loc == start
+
+/datum/controller/subsystem/hamlet_passage_test/proc/attic_stock()
+	var/obj/structure/ladder/bottom = locate() in locate(51,136,base_z+2)
+	var/obj/structure/ladder/top = locate() in locate(51,136,base_z+3)
+	if(!bottom || !top || bottom.up != top)
+		return FALSE
+	begin(bottom.loc)
+	bottom.travel(TRUE,actor,FALSE,top)
+	if(actor.loc != top.loc || !follow_steps(list(NORTH,NORTH)))
+		return FALSE
+	var/obj/item/paper/tally = locate() in get_step(actor,NORTH)
+	if(!tally || !actor.Adjacent(tally))
+		return FALSE
+	tally.attack_hand(actor)
+	for(var/x in 52 to 55)
+		if(!follow_steps(list(EAST)))
+			return FALSE
+		for(var/side in list(NORTH,SOUTH))
+			if(x == 54 && side == SOUTH)
+				continue
+			var/turf/site = get_step(actor,side)
+			var/obj/structure/closet/crate/chest/crate/box = locate() in site
+			if(!box || !actor.Adjacent(box) || (locate(/obj/structure/rack/rogue/shelf) in site))
+				return FALSE
+			if(x == 55 && side == NORTH)
+				var/obj/item/ingot/silver/bar = locate() in box
+				if(!bar || !box.open(actor) || bar.loc != site || !box.close(actor) || bar.loc != box)
+					return FALSE
+	if(!follow_steps(list(EAST,WEST,WEST,WEST,WEST,WEST,SOUTH,SOUTH)) || actor.loc != top.loc)
+		return FALSE
+	top.travel(FALSE,actor,FALSE,bottom)
+	return actor.loc == bottom.loc && actor.is_holding(tally)
+
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!shop_stock())
+			fail("shop stock [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE shop dress=1 boots=1 returned=1")
+		if(!attic_stock())
+			fail("attic stock [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE attic crates=7 silver=1 returned=1")
 		if(!guest_wing())
 			fail("guest wing [actor?.x],[actor?.y],[actor?.z]")
 		else

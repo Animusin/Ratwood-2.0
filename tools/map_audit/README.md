@@ -160,6 +160,15 @@ it via the stable ladder and grille. For `PASSAGE watch terrace bunks=2 circuit=
 the watch visits both bunks and walks around the deck, locking the
 doors behind them.
 
+Expect `PASSAGE shop dress=1 boots=1 returned=1`. The merchant walks
+through the locked shop door, takes boots and a dress from the same
+spot and returns with both items. For `PASSAGE attic crates=7 silver=1 returned=1`
+the actor climbs up from the Steward's office, collects the inventory,
+visits all seven crates, verifies the silver is still inside after closing
+the crate and climbs back down. The city fixture audit also checks
+each freestanding shelf for overlap with solid objects and a clear
+approach from at least one cardinal direction.
+
 Expect `PASSAGE shelf aisles=4`. For the wine cellar, bathhouse,
 warden's kitchen and washroom, check the shelf and item offsets against
 the supporting wall. Walk in, take an item and walk out. The village key

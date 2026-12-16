@@ -34,6 +34,7 @@ def targets(x, y, z, offset):
 def audit(capture, output):
     walls, objects, fixtures = set(), {}, {}
     blocked, warded = set(), set()
+    floor = set()
     machines = {TERMINAL+kind: p for kind, p in BANK_SITES.items()}
     seen = []
     wall_faces = {}
@@ -41,6 +42,8 @@ def audit(capture, output):
         for line in stream:
             x,y,z,area,atoms = json.loads(line)
             p = x,y,z
+            if atoms[0]['type'].startswith('/turf/open/floor/'):
+                floor.add(p)
             if atoms[0].get('noteleport'):
                 warded.add(p)
             if any(a['density'] and 'container' not in a and not a['type'].startswith('/mob/') for a in atoms):
@@ -124,6 +127,20 @@ def audit(capture, output):
     if (66,110,2) in warded:
         errors.append(((66,110,2),'teleport','public street should stay open'))
     counts['warded_area_checks'] = len(required)
+    shelf_faces = {
+        (x + round(view[3] / 32), y + round(view[4] / 32), z)
+        for (x,y,z),items in fixtures.items() for kind,view in items
+        if kind.startswith(SHELF) and view
+    }
+    # Keep one direct approach to each freestanding rack. Players can
+    # walk through these, so density alone misses a blocked corner.
+    for face in sorted(shelf_faces - walls):
+        if face in blocked:
+            errors.append((face, SHELF, 'shelf overlaps a solid object'))
+        approaches = {targets(*face, offset) for offset in MOUNT.values()}
+        if not any(not has(q, (S+'stairs', S+'ladder', S+'mineral_door', TERMINAL))
+                   for q in (approaches & floor) - blocked - shelf_faces):
+            errors.append((face, SHELF, 'no clear cardinal approach'))
     for (x,y,z),items in sorted(fixtures.items()):
         p = x,y,z
         for kind,view in items:

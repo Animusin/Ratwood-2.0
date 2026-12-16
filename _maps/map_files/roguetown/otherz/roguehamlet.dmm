@@ -3259,6 +3259,16 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/roguehamlet)
+"bVo" = (
+/obj/structure/closet/crate/chest/crate,
+/obj/item/ingot/silver{
+	pixel_y = 10;
+	pixel_x = -3
+	},
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
 "bVq" = (
 /obj/structure/closet/crate/roguecloset,
 /turf/open/floor/rogue/wood/nosmooth,
@@ -4743,6 +4753,9 @@
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors)
+"cUq" = (
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/shop)
 "cUF" = (
 /obj/effect/decal/cleanable/blood/tracks{
 	icon_state = "tracks";
@@ -6964,6 +6977,22 @@
 /obj/structure/bars/grille,
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/town/roofs)
+"enF" = (
+/obj/structure/rack/rogue/shelf/big{
+	pixel_x = 0;
+	pixel_y = 32
+	},
+/obj/item/paper{
+	name = "last inventory";
+	info = "Seven crates. Six empty. The last bar was counted twice. If the steward asks, I have gone to check the scales at the market.";
+	keep_mapped_offset = 1;
+	pixel_x = 0;
+	pixel_y = 28
+	},
+/turf/open/floor/rogue/ruinedwood/turned{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
 "enQ" = (
 /obj/machinery/light/rogue/firebowl/standing,
 /turf/open/floor/rogue/dirt/road,
@@ -7590,12 +7619,6 @@
 /turf/open/floor/rogue/ruinedwood{
 	icon_state = "wooden_floor2";
 	color = "#f3d9bd"
-	},
-/area/rogue/indoors)
-"eHn" = (
-/obj/effect/decal/cleanable/dirt/cobweb,
-/turf/open/floor/rogue/ruinedwood/turned{
-	color = "#d9c9b0"
 	},
 /area/rogue/indoors)
 "eHo" = (
@@ -11790,17 +11813,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/dwarfin)
-"huB" = (
-/obj/structure/closet/crate/chest/crate,
-/obj/structure/rack/rogue/shelf/big,
-/obj/item/ingot/silver{
-	pixel_y = 10;
-	pixel_x = -3
-	},
-/turf/open/floor/rogue/ruinedwood{
-	color = "#d9c9b0"
-	},
-/area/rogue/indoors)
 "huH" = (
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/indoors/town/church/chapel)
@@ -15533,17 +15545,6 @@
 /obj/structure/flora/ausbushes/lavendergrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/manorgarri)
-"jII" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/structure/fluff/walldeco/artificerflag{
-	pixel_y = 32
-	},
-/obj/item/clothing/head/roguetown/roguehood/bogman/brown{
-	pixel_x = -1;
-	pixel_y = 4
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/shop)
 "jIS" = (
 /obj/structure/bookcase/random/fiction,
 /obj/item/book/rogue/arcyne,
@@ -16776,19 +16777,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
-"ktF" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/clothing/cloak/raincloak/brown{
-	pixel_x = -7;
-	pixel_y = 4
-	},
-/obj/item/clothing/shoes/roguetown/shortboots{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/obj/machinery/light/rogue/candle/weak/r,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/shop)
 "ktU" = (
 /obj/structure/fermentation_keg/water,
 /obj/structure/fluff/railing/border{
@@ -19817,6 +19805,15 @@
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
+"mAP" = (
+/obj/item/clothing/suit/roguetown/shirt/dress/gen/random{
+	pixel_x = 2;
+	pixel_y = 3
+	},
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/machinery/light/rogue/candle/weak/r,
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/shop)
 "mAQ" = (
 /obj/machinery/light/rogue/candle/r,
 /obj/effect/decal/shadow_floor/corner,
@@ -24747,6 +24744,17 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
+"pDo" = (
+/obj/structure/rack/rogue/shelf/biggest,
+/obj/structure/fluff/walldeco/artificerflag{
+	pixel_y = 32
+	},
+/obj/item/clothing/head/roguetown/roguehood/bogman/brown{
+	pixel_x = -1;
+	pixel_y = 4
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/shop)
 "pDv" = (
 /obj/structure/chair/bench/church/mid{
 	icon_state = "church_benchmid";
@@ -25227,6 +25235,12 @@
 	color = "#efd2b4"
 	},
 /area/rogue/indoors/town/warden)
+"pSz" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors)
 "pSN" = (
 /obj/structure/closet/crate/roguecloset,
 /turf/open/floor/rogue/ruinedwood/turned,
@@ -28384,6 +28398,21 @@
 	color = "#f3d9bd"
 	},
 /area/rogue/indoors)
+"sfE" = (
+/obj/structure/rack/rogue/shelf/biggest{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/obj/item/clothing/cloak/raincloak/brown{
+	pixel_x = 25;
+	pixel_y = 4
+	},
+/obj/item/clothing/shoes/roguetown/shortboots{
+	pixel_x = 39;
+	pixel_y = -5
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors/town/shop)
 "sfH" = (
 /turf/closed/wall/mineral/rogue/stonebrick,
 /area/rogue/under)
@@ -33019,6 +33048,10 @@
 /obj/item/flint,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
+"veM" = (
+/obj/machinery/light/rogue/candle/weak/r,
+/turf/open/floor/rogue/ruinedwood/chevron,
+/area/rogue/indoors)
 "vfc" = (
 /turf/closed/wall/mineral/rogue/stone/window/moss,
 /area/rogue/under/town/basement)
@@ -34048,14 +34081,6 @@
 	},
 /turf/open/water/sewer,
 /area/rogue/under/town/sewer)
-"vRI" = (
-/obj/item/clothing/suit/roguetown/shirt/dress/gen/random{
-	pixel_x = 2;
-	pixel_y = 3
-	},
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/shop)
 "vSj" = (
 /obj/machinery/light/rogue/candle/weak,
 /obj/item/roguebin/water,
@@ -74132,8 +74157,8 @@ awD
 awD
 xim
 izY
-bMT
-bMT
+cUq
+cUq
 bUI
 gtR
 bUI
@@ -74326,8 +74351,8 @@ pug
 hMV
 cjU
 fgz
-jII
-bMT
+pDo
+cUq
 omT
 qja
 diW
@@ -74520,8 +74545,8 @@ cji
 cji
 oAs
 fgz
-vRI
-ktF
+mAP
+sfE
 kBP
 jAt
 mPn
@@ -121816,7 +121841,7 @@ mWA
 weG
 ruJ
 twf
-eHn
+enF
 eou
 eou
 jct
@@ -122011,7 +122036,7 @@ nST
 ruJ
 twf
 ruA
-eou
+nem
 ruA
 jmV
 caT
@@ -122205,7 +122230,7 @@ nST
 ruJ
 twf
 hlL
-eou
+nem
 ruA
 bfv
 hxl
@@ -122399,7 +122424,7 @@ nST
 ruJ
 twf
 ruA
-eou
+nem
 bPX
 bfv
 xti
@@ -122592,8 +122617,8 @@ lzv
 nST
 ruJ
 twf
-huB
-eou
+bVo
+nem
 ruA
 bfv
 ruJ
@@ -122787,8 +122812,8 @@ rDk
 ruJ
 twf
 omN
-eou
-bPX
+veM
+pSz
 bfv
 ruJ
 ruJ

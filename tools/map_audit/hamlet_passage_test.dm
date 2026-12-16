@@ -259,6 +259,60 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("terminal count changed")
 	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
+// The Heart Beast occupies six solid turfs above its operating row.
+// Test this separately from single-tile terminals after the delayed rack link.
+/datum/controller/subsystem/hamlet_passage_test/proc/sanctum()
+	var/z = base_z+2
+	var/turf/start = locate(85,115,z)
+	begin(start)
+	var/obj/structure/mineral_door/door = locate() in locate(86,115,z)
+	var/obj/item/roguekey/keeper/outer = new(actor)
+	var/obj/item/roguekey/keeper_inner/inner = new(actor)
+	if(!door?.locked || !actor.Adjacent(door))
+		return FALSE
+	door.trykeylock(outer,actor)
+	if(!door.locked)
+		return FALSE
+	door.trykeylock(inner,actor)
+	if(!pass_door(EAST) || !follow_steps(list(EAST,SOUTH)))
+		return FALSE
+	var/obj/structure/stone_rack/output = locate() in locate(89,114,z)
+	var/obj/structure/roguemachine/chimeric_heart_beast/beast = locate() in locate(88,118,z)
+	if(!beast || !output || !actor.Adjacent(output) || output.heart_component?.heart_beast != beast || output.heart_component.linked_rack != output)
+		return FALSE
+	if(length(beast.dense_turfs) != 6)
+		return FALSE
+	for(var/turf/T in beast.dense_turfs)
+		if(!T.density || (locate(/obj/structure/rack) in T) || (locate(/obj/item) in T))
+			return FALSE
+	var/obj/structure/lever/L = locate() in locate(88,116,z)
+	if(!L || !follow_steps(list(NORTH,NORTH)) || !actor.Adjacent(L))
+		return FALSE
+	var/list/gates = list()
+	for(var/x in 87 to 89)
+		var/obj/structure/bars/passage/shutter/G = locate() in locate(x,117,z)
+		if(!G?.density || !(G in L.redstone_attached))
+			return FALSE
+		gates += G
+	L.attack_hand(actor)
+	sleep(6)
+	for(var/obj/structure/bars/passage/shutter/G in gates)
+		if(G.density)
+			return FALSE
+	if(!follow_steps(list(NORTH)) || !actor.Adjacent(beast))
+		return FALSE
+	if(!follow_steps(list(WEST,NORTH,EAST,EAST,SOUTH,WEST,SOUTH)) || !actor.Adjacent(L))
+		return FALSE
+	L.attack_hand(actor)
+	sleep(6)
+	for(var/obj/structure/bars/passage/shutter/G in gates)
+		if(!G.density)
+			return FALSE
+	if(!follow_steps(list(SOUTH,WEST)) || !pass_door(WEST))
+		return FALSE
+	door.trykeylock(inner,actor)
+	return door.locked && actor.loc == start
+
 // The two gates on the stairs turn a corner. Relock each door after
 // crossing it, including on the way back. Use the role's own ring type.
 /datum/controller/subsystem/hamlet_passage_test/proc/study_door(obj/item/storage/keyring/ring, enter, leave)
@@ -654,6 +708,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			fail("archive press [actor?.x],[actor?.y],[actor?.z]")
 		else
 			log_world("PASSAGE archive printed=1 returned=1")
+		if(!sanctum())
+			fail("sanctum [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE sanctum shutters=3 rack=1 returned=1")
 		if(!east_camp())
 			fail("east camp [actor?.x],[actor?.y],[actor?.z]")
 		if(!village())

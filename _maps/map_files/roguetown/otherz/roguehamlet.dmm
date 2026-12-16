@@ -3815,14 +3815,6 @@
 /obj/effect/landmark/start/lunatic,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roguehamlet)
-"crE" = (
-/obj/structure/bars/passage/shutter{
-	redstone_id = "hamlet_pestra"
-	},
-/turf/open/floor/rogue/blocks/newstone{
-	color = "#e5dfdf"
-	},
-/area/rogue/indoors/town/church)
 "crW" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
@@ -5912,12 +5904,6 @@
 "dIu" = (
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/entrance/hamlet_ward)
-"dIy" = (
-/obj/structure/roguemachine/chimeric_heart_beast,
-/turf/open/floor/rogue/church{
-	color = "#ffefd1"
-	},
-/area/rogue/indoors/town/church)
 "dIH" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
@@ -11120,6 +11106,15 @@
 "gXv" = (
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/manor/roguehamlet)
+"gXQ" = (
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/town/church)
+"gYc" = (
+/obj/structure/bars/passage/shutter{
+	redstone_id = "hamlet_pestra"
+	},
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/town/church)
 "gYe" = (
 /turf/open/water/bath/pool,
 /area/rogue/indoors/town/bath)
@@ -17303,6 +17298,10 @@
 	color = "#d9c9b0"
 	},
 /area/rogue/indoors/town/manor/roguehamlet)
+"kTJ" = (
+/obj/structure/roguemachine/chimeric_heart_beast,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/town/church)
 "kTL" = (
 /obj/effect/decal/shadow_floor{
 	dir = 9
@@ -21300,14 +21299,6 @@
 /obj/structure/roguemachine/camera/left,
 /turf/open/floor/rogue/tile/masonic/spiral,
 /area/rogue/indoors/town/manor/roguehamlet)
-"nAv" = (
-/obj/structure/bars/passage/shutter{
-	redstone_id = "hamlet_pestra"
-	},
-/turf/open/floor/rogue/church{
-	color = "#ffefd1"
-	},
-/area/rogue/indoors/town/church)
 "nAM" = (
 /obj/structure/mineral_door/wood/towner/generic{
 	locked = 1;
@@ -21680,12 +21671,6 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
-"nQS" = (
-/obj/structure/rack/rogue,
-/turf/open/floor/rogue/blocks/newstone{
-	color = "#e5dfdf"
-	},
-/area/rogue/indoors/town/church)
 "nRn" = (
 /obj/structure/bars/passage{
 	redstone_id = "bum"
@@ -103595,10 +103580,10 @@ sSi
 sSi
 gsZ
 fnq
-nQS
-npc
-npc
-crE
+gsZ
+gsZ
+gXQ
+gYc
 iWO
 npc
 rQa
@@ -103791,8 +103776,8 @@ gsZ
 fnq
 gsZ
 gsZ
-dIy
-nAv
+kTJ
+gYc
 rTr
 gsZ
 gsZ
@@ -103985,8 +103970,8 @@ gsZ
 fnq
 gsZ
 aWy
-gsZ
-nAv
+gXQ
+gYc
 bSh
 fbm
 hdL

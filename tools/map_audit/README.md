@@ -126,6 +126,13 @@ paper chest, loads the press and collects the law book after the timer.
 An early pickup must fail. Both recipes use game procs directly. Check
 the selection menus in a client.
 
+Check the Heart Beast separately with
+`PASSAGE sanctum shutters=3 rack=1 returned=1`. From the landing the
+walker tries both Keeper keys, reaches the linked stone rack, opens all
+three shutters, walks across the entire front row and returns to relock
+the room. The six solid tiles must contain no storage racks or items.
+This tests the link and access without feeding the beast.
+
 The mountain shelter check opens the flap, walks to each of three beds from the aisle,
 returns and closes the flap. It checks access to the full barrel outside.
 Expect `PASSAGE bunkhouse beds=3 water=900 returned=1` and

@@ -103,9 +103,10 @@ def read(path):
 # Minimum number of distinct occupied cells on each local Z. Stacked duplicate
 # windows in OpenKeep must not count twice. A window and bars DO count separately.
 MINIMUM = {
-    "closed": (17446, 8849, 7096, 5976, 4907),
+    # Three rock cells form the hive exit. One crypt wall now holds a door.
+    "closed": (17442, 8849, 7096, 5976, 4907),
     "roguewindow": (7, 55, 83, 17, 2),
-    "mineral_door": (111, 147, 59, 20, 6),
+    "mineral_door": (112, 147, 59, 20, 6),
     "roguetent": (24, 19, 7, 3, 3),
     "bars": (74, 99, 11, 2, 0),
     "passage": (4, 14, 3, 3, 0),
@@ -119,6 +120,8 @@ MINIMUM = {
 
 
 def audit_layout(actual):
+    require(not actual["closed"].intersection({(117, 136, 1), (117, 137, 1), (116, 137, 1)})
+            and (104, 105, 1) in actual["mineral_door"], "Check hive tunnel and crypt door")
     for kind, counts in MINIMUM.items():
         for z, minimum in enumerate(counts, 1):
             count = sum(p[2] == z for p in actual[kind])
@@ -173,7 +176,11 @@ def check_reference(actual, source):
     # City entrance to the two-branch dungeon and its approach in former rock.
     expected["closed"] -= {(x, y, 1) for x in range(61, 69) for y in range(74, 78)}
     expected["closed"] -= {(68, 78, 1), (69, 76, 1), (69, 77, 1), (69, 78, 1)}
-    for p in ((89, 126, 2), (90, 119, 1)):
+    # The spider burrow has a bent return tunnel and the sealed crypt has a keyed door.
+    expected["closed"] -= {(117, 136, 1), (117, 137, 1), (116, 137, 1)}
+    expected["chair"].remove((118, 115, 1))
+    expected["chair"].add((119, 115, 1))
+    for p in ((89, 126, 2), (90, 119, 1), (104, 105, 1)):
         expected["closed"].remove(p)
         expected["masonry"] = {entry for entry in expected["masonry"] if entry[:3] != p}
         expected["mineral_door"].add(p)

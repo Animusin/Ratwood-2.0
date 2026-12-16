@@ -25,13 +25,6 @@
 	dir = 4
 	},
 /area/rogue/indoors/shelter/woods)
-"aj" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "larder basket"
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/dungeon/oldgoblincamp)
 "ak" = (
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/cobblerock,
@@ -99,6 +92,14 @@
 	dir = 8
 	},
 /area/rogue/indoors/shelter/woods)
+"aN" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "larder basket"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/oldgoblincamp)
 "aO" = (
 /turf/closed/mineral/random/rogue,
 /area/rogue/outdoors/woods)
@@ -180,13 +181,6 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/sunkenchurch)
-"by" = (
-/obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
-/obj/structure/closet/crate/chest/wicker{
-	name = "dusty robes"
-	},
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/dungeon/wizarddungeon)
 "bA" = (
 /obj/structure/rack/rogue,
 /obj/machinery/light/rogue/candle/blue/l,
@@ -581,14 +575,15 @@
 "eA" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/hamlet_camp)
-"eQ" = (
+"eG" = (
 /obj/structure/closet/crate/chest/wicker{
-	name = "bridge tolls"
+	name = "votive offerings"
 	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/obj/item/roguegem/green,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
-/obj/item/roguegem/yellow,
 /turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/oldgoblincamp)
+/area/rogue/under/dungeon/tricksntraps)
 "eS" = (
 /obj/structure/roguewindow,
 /turf/open/floor/rogue/ruinedwood{
@@ -665,21 +660,6 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/outdoors/woods)
-"fs" = (
-/obj/structure/closet/crate/chest{
-	locked = 1;
-	lockid = "zizochurchtreasure";
-	pixel_x = 5;
-	pixel_y = 9
-	},
-/obj/effect/spawner/lootdrop/zizo,
-/obj/effect/spawner/lootdrop/roguetown/dungeon/weapons,
-/obj/item/paper/scroll{
-	name = "the last fare";
-	info = "To the bellringer in town. I took the last three across before the water rose. They paid with a promise. Leave the west cot empty, and when your bell answers mine, tell my daughter I kept the boat for her. The fourth stroke is for the way home. Signed with the mark of a little oar."
-	},
-/turf/open/floor/rogue/churchmarble,
-/area/rogue/under/dungeon/sunkenchurch)
 "fw" = (
 /obj/machinery/light/rogue/campfire/fireplace,
 /turf/open/floor/rogue/cobble,
@@ -704,6 +684,10 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/woods)
+"fJ" = (
+/mob/living/simple_animal/hostile/rogue/haunt,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/sunkenchurch)
 "fN" = (
 /obj/effect/decal/cobbleedge{
 	dir = 8;
@@ -794,6 +778,10 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"gD" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/rock,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "gF" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/closed/wall/mineral/rogue/stone/moss,
@@ -946,6 +934,15 @@
 "hK" = (
 /mob/living/carbon/human/species/skeleton/npc/cultist,
 /turf/open/floor/rogue/naturalstone,
+/area/rogue/under/dungeon/wizarddungeon)
+"hL" = (
+/obj/structure/closet/crate/chest/neu{
+	name = "astronomer's case"
+	},
+/obj/item/clothing/neck/roguetown/psicross/noc/bronze,
+/obj/item/roguegem/blue,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/misc,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/wizarddungeon)
 "hN" = (
 /obj/structure/table/wood/poor,
@@ -1122,6 +1119,15 @@
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/outdoors/woods)
+"iZ" = (
+/obj/structure/closet/crate/chest/old_crate{
+	name = "old toll box"
+	},
+/obj/item/roguecoin/gilbranze,
+/obj/item/roguecoin/silver,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/tools,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/oldgoblincamp)
 "jb" = (
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/wizarddungeon)
@@ -1401,14 +1407,6 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/under/dungeon/drowfort)
-"lE" = (
-/obj/structure/fluff/walldeco/church/line{
-	dir = 1
-	},
-/obj/structure/closet/crate/chest/neu_iron,
-/obj/structure/fluff/walldeco/church/line,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/dungeon/sunkenchurch)
 "lI" = (
 /obj/effect/landmark/quest_spawner/generic,
 /turf/open/floor/rogue/dirt/road,
@@ -1428,6 +1426,10 @@
 /obj/structure/bookcase/random/religion,
 /turf/open/floor/rogue/woodturned,
 /area/rogue/under/dungeon/sunkenchurch)
+"lX" = (
+/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/oldgoblincamp)
 "lZ" = (
 /obj/structure/fluff/signage{
 	name = "high water mark";
@@ -1435,14 +1437,6 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
-"mc" = (
-/obj/structure/closet/crate/chest/old_crate{
-	name = "blank ledgers"
-	},
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/under/dungeon/drowfort)
 "md" = (
 /obj/structure/fluff/walldeco/vinez/blue{
 	pixel_x = 0;
@@ -1496,6 +1490,10 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"ms" = (
+/mob/living/carbon/human/species/skeleton/npc/pirate,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cavewet)
 "mw" = (
 /mob/living/carbon/human/species/goblin/npc/large/cave,
 /turf/open/floor/rogue/cobble,
@@ -1560,10 +1558,6 @@
 /obj/structure/flora/roguetree/stump,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods)
-"nm" = (
-/obj/structure/closet/crate/chest/old_crate,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/cave/spider)
 "no" = (
 /obj/structure/pillory,
 /obj/effect/decal/cleanable/blood,
@@ -1724,13 +1718,6 @@
 /obj/structure/flora/ausbushes/reedbush,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/woods)
-"ot" = (
-/obj/structure/closet/crate/chest/neu{
-	name = "astronomer's case"
-	},
-/obj/item/clothing/neck/roguetown/psicross/noc/bronze,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/dungeon/wizarddungeon)
 "oy" = (
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/cobble/mossy,
@@ -1743,10 +1730,6 @@
 /obj/structure/flora/ausbushes/ppflowers,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/outdoors/woods)
-"oE" = (
-/obj/structure/closet/crate/chest/wicker,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/cave)
 "oF" = (
 /obj/machinery/light/rogue/candle/blue/l,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -1793,6 +1776,10 @@
 	},
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/under/dungeon/sunkenchurch)
+"oW" = (
+/mob/living/carbon/human/species/skeleton/npc/bogguard/master,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/tricksntraps)
 "pa" = (
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/sunkenchurch)
@@ -1825,6 +1812,16 @@
 "pp" = (
 /mob/living/carbon/human/species/skeleton/npc/cultist,
 /turf/open/floor/rogue/naturalstone,
+/area/rogue/under/dungeon/sunkenchurch)
+"pq" = (
+/obj/structure/fluff/walldeco/church/line{
+	dir = 1
+	},
+/obj/structure/closet/crate/chest/neu_iron,
+/obj/structure/fluff/walldeco/church/line,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/obj/item/rogueore/silver,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/sunkenchurch)
 "pu" = (
 /turf/open/water/cleanshallow,
@@ -1976,13 +1973,6 @@
 /obj/machinery/light/rogue/candle/blue,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
-"qZ" = (
-/obj/structure/closet/crate/chest/old_crate{
-	name = "old toll box"
-	},
-/obj/item/roguecoin/gilbranze,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/oldgoblincamp)
 "rc" = (
 /obj/structure/table/wood/poor,
 /obj/item/paper{
@@ -2180,6 +2170,12 @@
 "sT" = (
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/oldgoblincamp)
+"sU" = (
+/obj/structure/closet/crate/drawer,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
+/obj/item/roguecoin/silver,
+/turf/open/floor/rogue/woodturned,
+/area/rogue/under/dungeon/sunkenchurch)
 "sV" = (
 /obj/machinery/light/rogue/candle/red{
 	pixel_y = -32
@@ -2414,6 +2410,10 @@
 "uP" = (
 /turf/closed/wall/mineral/rogue/stone/blue_moss,
 /area/rogue/under/dungeon/tricksntraps)
+"uQ" = (
+/mob/living/carbon/human/species/skeleton/npc/rockhill,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/sunkenchurch)
 "uT" = (
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/woodturned,
@@ -2776,6 +2776,10 @@
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods)
+"xr" = (
+/mob/living/carbon/human/species/skeleton/npc/bogguard,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/tricksntraps)
 "xu" = (
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/dungeon/oldgoblincamp)
@@ -2805,6 +2809,17 @@
 "xO" = (
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods)
+"xP" = (
+/obj/structure/closet/crate/chest/old_crate,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/obj/item/rogueore/silver,
+/obj/item/roguecoin/silver,
+/obj/item/paper{
+	name = "a silk-stained tally";
+	info = "Three skeins lost. Two hands missing. The last of the bridal silver went south with the Widow. Follow the bare stone down from the mine, past the webs."
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "xQ" = (
 /obj/structure/flora/roguegrass/water,
 /turf/open/floor/rogue/dirt,
@@ -2903,6 +2918,10 @@
 /obj/machinery/light/rogue/candle/floorcandle,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/sunkenchurch)
+"yq" = (
+/obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "ys" = (
 /obj/structure/table/wood/poor,
 /obj/item/natural/feather{
@@ -2934,10 +2953,27 @@
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods/hamlet_camp)
+"yC" = (
+/mob/living/simple_animal/hostile/rogue/mirespider_lurker{
+	name = "The Silk Widow";
+	desc = "A great mire spider crowned with scraps of a drowned wedding veil. Smaller spiders cling to her shadow.";
+	maxHealth = 390;
+	health = 390
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
+"yD" = (
+/mob/living/carbon/human/species/elf/dark/drowraider/ambush,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/drowfort)
 "yH" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/oldgoblincamp)
+"yL" = (
+/mob/living/carbon/human/species/skeleton/npc/miner,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/cave/spider)
 "yO" = (
 /obj/structure/stairs{
 	icon_state = "stairs";
@@ -2980,6 +3016,20 @@
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/woods)
+"zd" = (
+/obj/structure/closet/crate/chest/old_crate{
+	name = "blank ledgers"
+	},
+/obj/item/paper/scroll,
+/obj/item/paper/scroll,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/obj/item/roguegem/onyxa,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/drowfort)
+"ze" = (
+/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "zf" = (
 /obj/structure/table/wood/poor,
 /obj/item/reagent_containers/glass/cup/wooden{
@@ -3033,6 +3083,10 @@
 /obj/structure/deadbodyrandom/med,
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"zE" = (
+/obj/structure/glowshroom,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "zF" = (
 /turf/closed/wall/mineral/rogue/wooddark/end,
 /area/rogue/outdoors/woods)
@@ -3387,6 +3441,12 @@
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/wizarddungeon)
+"CL" = (
+/obj/structure/closet/crate/chest,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/obj/item/roguecoin/silver,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/sunkenchurch)
 "CN" = (
 /obj/structure/fluff/walldeco/mageguild{
 	pixel_x = 32;
@@ -3413,14 +3473,6 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/water/swamp,
 /area/rogue/under/dungeon/sunkenchurch)
-"CS" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "votive offerings"
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
-/obj/item/roguegem/green,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/tricksntraps)
 "CW" = (
 /obj/structure/fluff/psycross/zizocross/stone,
 /turf/open/floor/rogue/ruinedwood{
@@ -3805,6 +3857,16 @@
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/under/dungeon/tricksntraps)
+"Gk" = (
+/obj/structure/closet/crate/chest/neu{
+	name = "silk-wrapped dowry"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/obj/item/roguegem/violet,
+/obj/item/natural/bundle/silk,
+/obj/item/roguecoin/gold,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "Gm" = (
 /obj/structure/fluff/railing/fence{
 	dir = 8
@@ -3822,6 +3884,16 @@
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods)
+"Gs" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "bridge tolls"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/obj/item/roguegem/yellow,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
+/obj/item/roguecoin/silver,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/oldgoblincamp)
 "Gu" = (
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobble/mossy,
@@ -3871,6 +3943,10 @@
 	dir = 8
 	},
 /turf/open/floor/rogue/blocks/green,
+/area/rogue/under/dungeon/oldgoblincamp)
+"GQ" = (
+/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/oldgoblincamp)
 "GR" = (
 /obj/effect/decal/carpet/kover_purple{
@@ -3927,10 +4003,6 @@
 /obj/machinery/light/rogue/candle/red/l,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/oldgoblincamp)
-"Hj" = (
-/obj/structure/closet/crate/drawer,
-/turf/open/floor/rogue/woodturned,
-/area/rogue/under/dungeon/sunkenchurch)
 "Hl" = (
 /obj/machinery/light/rogue/candle/weak{
 	pixel_x = 0;
@@ -3982,6 +4054,10 @@
 /obj/effect/decal/cleanable/debris/woody,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
+"HC" = (
+/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/sunkenchurch)
 "HF" = (
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
@@ -4102,6 +4178,18 @@
 /mob/living/carbon/human/species/elf/dark/drowraider,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/dungeon/drowfort)
+"Ir" = (
+/obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
+/obj/structure/closet/crate/chest/wicker{
+	name = "dusty robes"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/obj/item/paper{
+	name = "the last apprentice";
+	info = "My master still walks by the pool, watching for a star that fell long ago. The whisper at my bench returns whenever I turn my back. The bones must go."
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/dungeon/wizarddungeon)
 "Is" = (
 /obj/structure/chair/stool/rogue{
 	dir = 1
@@ -4237,6 +4325,12 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"Jk" = (
+/obj/structure/closet/crate/chest/wicker,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
+/obj/item/roguegem/yellow,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
 "Jl" = (
 /obj/structure/table/wood/poor,
 /obj/item/candle/yellow/lit,
@@ -4349,6 +4443,10 @@
 /obj/item/reagent_containers/glass/bucket/pot/decrepit,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/dungeon/oldgoblincamp)
+"JX" = (
+/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/tricksntraps)
 "JZ" = (
 /obj/effect/landmark/start/adventurer{
 	dir = 4
@@ -4395,10 +4493,33 @@
 "Kq" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/dungeon/tricksntraps)
+"Kr" = (
+/obj/structure/closet/crate/chest{
+	locked = 1;
+	lockid = "zizochurchtreasure";
+	pixel_x = 5;
+	pixel_y = 9
+	},
+/obj/effect/spawner/lootdrop/zizo,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/weapons,
+/obj/item/paper/scroll{
+	name = "the last fare";
+	info = "To the bellringer in town. I took the last three across before the water rose. They paid with a promise. Leave the west cot empty, and when your bell answers mine, tell my daughter I kept the boat for her. The fourth stroke is for the way home. Signed with the mark of a little oar."
+	},
+/obj/item/roguegem/green,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/under/dungeon/sunkenchurch)
 "Ks" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/tricksntraps)
+"Kt" = (
+/obj/structure/closet/crate/chest,
+/obj/machinery/light/rogue/candle/blue/r,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/dungeon/drowfort)
 "Kx" = (
 /obj/structure/fluff/psycross/zizocross/stone,
 /obj/machinery/light/rogue/candle/red,
@@ -4417,6 +4538,10 @@
 	},
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/under/dungeon/oldgoblincamp)
+"KE" = (
+/mob/living/carbon/human/species/elf/dark/drowraider/scourge,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/drowfort)
 "KF" = (
 /obj/effect/wisp/infernal,
 /turf/open/floor/rogue/cobble/mossy,
@@ -4444,6 +4569,10 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods)
+"KQ" = (
+/mob/living/simple_animal/hostile/rogue/haunt,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/tricksntraps)
 "KS" = (
 /obj/structure/closet/crate/chest/wicker{
 	name = "a prisoner's effects"
@@ -4491,13 +4620,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/dungeon/oldgoblincamp)
-"Le" = (
-/obj/structure/closet/crate/chest/neu{
-	name = "distillates"
-	},
-/obj/effect/spawner/lootdrop/potion_stats,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/under/dungeon/wizarddungeon)
 "Lf" = (
 /obj/structure/fluff/walldeco/vinez{
 	pixel_x = 0;
@@ -4575,6 +4697,17 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods)
+"LQ" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "pilgrim's bequest"
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/misc,
+/obj/item/roguecoin/silver,
+/obj/structure/fluff/walldeco/vinez/offset,
+/obj/item/reagent_containers/glass/bottle/alchemical/healthpot,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/clothing,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/tricksntraps)
 "LR" = (
 /obj/machinery/light/rogue/lanternpost,
 /turf/open/floor/rogue/cobble/mossy,
@@ -4614,6 +4747,10 @@
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/woods)
+"Ml" = (
+/mob/living/carbon/human/species/skeleton/npc/cultist,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "Mn" = (
 /obj/effect/decal/cleanable/dirt/cobweb/cobweb2,
 /turf/open/floor/rogue/hexstone,
@@ -4657,22 +4794,6 @@
 "MD" = (
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/tricksntraps)
-"MF" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "pilgrim's bequest"
-	},
-/obj/effect/spawner/lootdrop/roguetown/dungeon/misc,
-/obj/item/roguecoin/silver,
-/obj/structure/fluff/walldeco/vinez/offset,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/dungeon/tricksntraps)
-"MH" = (
-/obj/structure/closet/crate/chest/wicker{
-	name = "last skein"
-	},
-/obj/item/natural/silk,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/under/dungeon/drowfort)
 "MN" = (
 /obj/structure/flora/hotspring_rocks/grassy,
 /turf/open/floor/rogue/naturalstone,
@@ -4807,10 +4928,6 @@
 	icon_state = "horzw"
 	},
 /area/rogue/indoors/shelter/woods)
-"NI" = (
-/obj/structure/closet/crate/chest,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/under/dungeon/sunkenchurch)
 "NL" = (
 /obj/effect/decal/cleanable/debris/stony,
 /turf/open/floor/rogue/hexstone,
@@ -4963,6 +5080,10 @@
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/under/dungeon/drowfort)
+"OQ" = (
+/mob/living/carbon/human/species/skeleton/npc/bogguard,
+/turf/open/floor/rogue/wood,
+/area/rogue/under/dungeon/tricksntraps)
 "OT" = (
 /obj/structure/fluff/railing/border{
 	dir = 4
@@ -5018,15 +5139,6 @@
 	pixel_y = 0
 	},
 /turf/open/floor/rogue/cobble,
-/area/rogue/under/dungeon/sunkenchurch)
-"Pt" = (
-/obj/structure/closet/crate/chest/neu_fancy,
-/obj/machinery/light/rogue/candle/l,
-/obj/structure/fluff/walldeco/vinez{
-	pixel_x = 0;
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/sunkenchurch)
 "Pu" = (
 /obj/structure/fluff/statue/gargoyle/moss/candles,
@@ -5280,11 +5392,24 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon/sunkenchurch)
+"Rf" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/mirespider,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "Rg" = (
 /obj/structure/table/finestone,
 /obj/item/candle/yellow/lit,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"Ri" = (
+/obj/structure/closet/crate/chest/neu{
+	name = "distillates"
+	},
+/obj/effect/spawner/lootdrop/potion_stats,
+/obj/item/reagent_containers/glass/bottle/alchemical/manapot,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/under/dungeon/wizarddungeon)
 "Rj" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /obj/machinery/light/rogue/candle/r,
@@ -5318,6 +5443,14 @@
 /obj/machinery/light/rogue/candle/green/r,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/tricksntraps)
+"RD" = (
+/obj/structure/closet/crate/chest/wicker{
+	name = "last skein"
+	},
+/obj/item/natural/silk,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/materials,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/drowfort)
 "RH" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/dungeon/wizarddungeon)
@@ -5412,6 +5545,10 @@
 /obj/structure/bed/rogue/inn/hay,
 /turf/open/floor/rogue/blocks,
 /area/rogue/under/dungeon/oldgoblincamp)
+"Sq" = (
+/mob/living/simple_animal/hostile/rogue/mirespider_paralytic,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "Ss" = (
 /obj/structure/table/wood/poor,
 /obj/item/reagent_containers/glass/cup/wooden/crafted,
@@ -5465,6 +5602,12 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/sunkenchurch)
+"SO" = (
+/obj/structure/closet/crate/coffin,
+/obj/effect/spawner/lootdrop/roguetown/dungeon/misc,
+/obj/item/roguecoin/silver,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/tricksntraps)
 "SU" = (
 /obj/structure/table/wood/poor,
 /obj/effect/spawner/lootdrop/roguetown/dungeon/money{
@@ -5492,6 +5635,10 @@
 "Te" = (
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/outdoors/woods)
+"Tf" = (
+/mob/living/simple_animal/hostile/rogue/haunt,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
 "Th" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/dungeon/oldgoblincamp)
@@ -5523,6 +5670,10 @@
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
+"Tu" = (
+/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/under/dungeon/sunkenchurch)
 "Tv" = (
 /obj/structure/table/wood/poor,
 /obj/item/paper/scroll{
@@ -5850,6 +6001,10 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/under/dungeon/drowfort)
+"VZ" = (
+/mob/living/carbon/human/species/orc/npc/footsoldier,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/oldgoblincamp)
 "Wa" = (
 /obj/structure/chair/stool/rogue{
 	dir = 1
@@ -5872,11 +6027,19 @@
 /obj/structure/ritualcircle/zizo,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/drowfort)
+"Wl" = (
+/mob/living/carbon/human/species/skeleton/npc/hard,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/cave/spider)
 "Wm" = (
 /turf/closed/wall/mineral/rogue/tent{
 	dir = 4
 	},
 /area/rogue/indoors/shelter/woods)
+"Wo" = (
+/obj/effect/decal/cleanable/dirt/cobweb,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave/spider)
 "Wp" = (
 /obj/structure/fluff/railing/wood{
 	dir = 1
@@ -5915,6 +6078,13 @@
 /area/rogue/under/dungeon/drowfort)
 "WE" = (
 /turf/open/floor/rogue/greenstone,
+/area/rogue/under/dungeon/wizarddungeon)
+"WF" = (
+/mob/living/simple_animal/hostile/rogue/haunt/omen{
+	name = "The Last Astronomer";
+	desc = "An empty robe turns to follow the stars reflected in the pool."
+	},
+/turf/open/floor/rogue/blocks/green,
 /area/rogue/under/dungeon/wizarddungeon)
 "WI" = (
 /obj/structure/closet/dirthole/grave,
@@ -5971,6 +6141,10 @@
 	},
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/woods)
+"WY" = (
+/obj/structure/bonepile,
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/dungeon/sunkenchurch)
 "Xd" = (
 /obj/structure/flora/rogueshroom/unhappy/metal,
 /turf/open/floor/rogue/grasscold,
@@ -6077,12 +6251,6 @@
 /obj/structure/flora/rogueshroom/unhappy/white,
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
-"XX" = (
-/obj/structure/closet/crate/chest,
-/obj/machinery/light/rogue/candle/blue/r,
-/obj/effect/spawner/lootdrop/roguetown/dungeon/food,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/dungeon/drowfort)
 "XZ" = (
 /obj/structure/flora/ausbushes/brflowers,
 /turf/open/floor/rogue/cobble/mossy,
@@ -6106,6 +6274,10 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/tricksntraps)
+"Yk" = (
+/mob/living/carbon/human/species/skeleton/npc/rockhill,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/under/dungeon/sunkenchurch)
 "Ym" = (
 /obj/effect/decal/cleanable/blood/old{
 	icon_state = "floor3"
@@ -6160,6 +6332,10 @@
 /obj/item/fishingcage,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"YE" = (
+/mob/living/carbon/human/species/skeleton/npc/pirate,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
 "YF" = (
 /obj/structure/lever/wall{
 	pixel_y = 4;
@@ -6185,6 +6361,16 @@
 /obj/effect/wisp,
 /turf/open/water/cleanshallow,
 /area/rogue/under/dungeon/drowfort)
+"YL" = (
+/obj/structure/closet/crate/chest/neu_fancy,
+/obj/machinery/light/rogue/candle/l,
+/obj/structure/fluff/walldeco/vinez{
+	pixel_x = 0;
+	pixel_y = 32
+	},
+/obj/effect/spawner/lootdrop/roguetown/dungeon/medical,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/under/dungeon/sunkenchurch)
 "YN" = (
 /obj/structure/table/wood/poor,
 /obj/item/reagent_containers/glass/bowl,
@@ -6337,6 +6523,10 @@
 /obj/effect/decal/cleanable/dirt/cobweb,
 /turf/open/floor/rogue/woodturned,
 /area/rogue/under/dungeon/drowfort)
+"ZT" = (
+/obj/structure/bonepile,
+/turf/open/floor/rogue/blocks/bluestone,
+/area/rogue/under/dungeon/wizarddungeon)
 "ZU" = (
 /obj/structure/mineral_door/wood/deadbolt{
 	dir = 1
@@ -6906,7 +7096,7 @@ zM
 zM
 Ke
 Iz
-Pt
+YL
 kq
 rj
 iF
@@ -7579,7 +7769,7 @@ bX
 pn
 Th
 wD
-qZ
+iZ
 it
 pn
 pn
@@ -7728,7 +7918,7 @@ wd
 wd
 wd
 GX
-wd
+Tf
 bX
 Su
 Su
@@ -7853,10 +8043,10 @@ bX
 bX
 bX
 bX
-wd
+YE
 wd
 Hf
-oE
+Jk
 wa
 Yu
 Su
@@ -8377,7 +8567,7 @@ wd
 wd
 wd
 AN
-Yu
+ms
 Yu
 Su
 Yu
@@ -8611,7 +8801,7 @@ bX
 Th
 Sp
 sT
-aj
+aN
 Th
 sC
 LW
@@ -8727,7 +8917,7 @@ sM
 Iz
 rj
 Cz
-lE
+pq
 XB
 eT
 SI
@@ -8740,7 +8930,7 @@ Ur
 bX
 Th
 GH
-yc
+lX
 yc
 JK
 JK
@@ -9117,7 +9307,7 @@ ok
 rN
 sM
 hg
-NW
+Tu
 hv
 Jf
 NW
@@ -9359,7 +9549,7 @@ AE
 SF
 NW
 hv
-zO
+uQ
 SF
 Bz
 JG
@@ -9615,7 +9805,7 @@ zm
 zm
 SF
 sW
-pa
+fJ
 SF
 zO
 mW
@@ -9793,7 +9983,7 @@ sv
 bu
 bu
 sT
-sT
+GQ
 pn
 bX
 bX
@@ -9828,7 +10018,7 @@ ts
 OE
 qz
 OE
-OE
+yL
 OE
 OE
 ts
@@ -9922,7 +10112,7 @@ pn
 Ii
 mw
 sT
-eQ
+Gs
 Hl
 Th
 bX
@@ -9960,7 +10150,7 @@ rS
 OE
 OE
 Xy
-OE
+Wl
 ts
 ts
 ts
@@ -10004,7 +10194,7 @@ zm
 zm
 zm
 hg
-Hj
+sU
 ml
 gj
 mW
@@ -10040,7 +10230,7 @@ Ur
 bX
 Th
 AW
-yc
+lX
 yc
 yc
 uA
@@ -10219,7 +10409,7 @@ OE
 OE
 OE
 GI
-nm
+xP
 Lr
 ts
 ts
@@ -10311,7 +10501,7 @@ JK
 JK
 Oo
 sT
-sT
+VZ
 GP
 sT
 pn
@@ -10362,7 +10552,7 @@ ts
 ts
 ts
 ts
-ts
+gD
 ts
 ts
 bX
@@ -10478,9 +10668,9 @@ ts
 OE
 OE
 OE
+yL
 OE
 OE
-OE
 ts
 ts
 YS
@@ -10491,9 +10681,9 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
+zE
+YS
+YS
 ts
 bX
 bX
@@ -10551,7 +10741,7 @@ xV
 ee
 ee
 ee
-fs
+Kr
 Iz
 TD
 TD
@@ -10621,10 +10811,10 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
-ts
+Rf
+YS
+yq
+Sq
 bX
 bX
 bX
@@ -10751,10 +10941,10 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
-ts
+Wo
+YS
+YS
+Wo
 ts
 bX
 bX
@@ -10876,15 +11066,15 @@ YS
 YS
 YS
 YS
-ts
-ts
-ts
-ts
-ts
-ts
-ts
-ts
-ts
+YS
+YS
+yq
+YS
+YS
+YS
+yC
+YS
+Gk
 ts
 bX
 bX
@@ -10918,7 +11108,7 @@ lR
 cT
 pa
 Ht
-pa
+Yk
 wF
 hg
 ZX
@@ -10933,7 +11123,7 @@ zO
 ud
 Iz
 fN
-zO
+HC
 dG
 Iz
 GU
@@ -11011,10 +11201,10 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
-ts
+Wo
+YS
+YS
+Rf
 ts
 bX
 bX
@@ -11053,7 +11243,7 @@ wF
 Iz
 pH
 NW
-zO
+WY
 zO
 zO
 Iz
@@ -11141,9 +11331,9 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
+Rf
+yq
+YS
 ts
 ts
 bX
@@ -11185,7 +11375,7 @@ pH
 NW
 zO
 zO
-NI
+CL
 SF
 NW
 zO
@@ -11271,9 +11461,9 @@ ts
 ts
 ts
 ts
-ts
-ts
-ts
+YS
+YS
+zE
 ts
 ts
 bX
@@ -11402,7 +11592,7 @@ ts
 ts
 ts
 ts
-ts
+gD
 ts
 ts
 bX
@@ -15316,7 +15506,7 @@ ZG
 GN
 hK
 Sn
-Le
+Ri
 KV
 DQ
 nS
@@ -15574,7 +15764,7 @@ Yy
 XW
 po
 jb
-Sw
+ZT
 RH
 RH
 bX
@@ -15702,7 +15892,7 @@ Sn
 hK
 zj
 ZG
-by
+Ir
 Sn
 Sn
 RH
@@ -16095,7 +16285,7 @@ nS
 nS
 Sw
 Me
-Yy
+WF
 Em
 nS
 nS
@@ -16221,7 +16411,7 @@ nS
 nH
 DU
 zj
-Sw
+ze
 XJ
 Sw
 YU
@@ -16349,7 +16539,7 @@ bX
 bX
 nS
 dy
-Sw
+Ml
 zj
 Sw
 zj
@@ -16480,7 +16670,7 @@ bX
 nS
 nS
 Uc
-ot
+hL
 TE
 nS
 rE
@@ -19553,7 +19743,7 @@ bh
 zt
 MD
 zt
-MD
+KQ
 uP
 Kq
 ns
@@ -20072,7 +20262,7 @@ uP
 bh
 zr
 zr
-CS
+eG
 Kq
 RB
 Dg
@@ -20431,12 +20621,12 @@ bX
 bX
 Sl
 Uk
-MH
+RD
 Rj
 nc
 RT
 bq
-XX
+Kt
 IN
 qc
 IN
@@ -20466,7 +20656,7 @@ uP
 Kq
 bX
 Kq
-MF
+LQ
 Dg
 Kq
 uP
@@ -20590,7 +20780,7 @@ bX
 bX
 uP
 Kq
-ns
+xr
 ns
 ns
 uP
@@ -20731,7 +20921,7 @@ zr
 uP
 Kq
 MD
-MD
+JX
 Qu
 uP
 bX
@@ -21089,7 +21279,7 @@ zY
 zY
 wQ
 wg
-IN
+yD
 IN
 bq
 fg
@@ -21381,7 +21571,7 @@ uP
 Kq
 MD
 jd
-zt
+SO
 MD
 Kq
 bX
@@ -21474,7 +21664,7 @@ bf
 bf
 bf
 Sl
-mc
+zd
 cB
 IN
 gC
@@ -21605,7 +21795,7 @@ bf
 bf
 Sl
 Jl
-cB
+KE
 IN
 IN
 bq
@@ -21748,7 +21938,7 @@ rR
 bq
 bq
 me
-IN
+yD
 cB
 Jn
 tQ
@@ -21770,7 +21960,7 @@ ns
 hh
 Kq
 Kq
-zr
+oW
 Rq
 uP
 bX
@@ -21895,7 +22085,7 @@ MD
 MD
 Lc
 rB
-rB
+OQ
 rB
 MD
 Ks
@@ -22138,7 +22328,7 @@ UA
 cn
 bq
 FD
-IN
+yD
 Il
 Vq
 qb

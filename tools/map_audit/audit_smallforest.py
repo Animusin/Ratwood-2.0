@@ -33,11 +33,11 @@ ROUTE_LINES = [
     [(62, 15), (55, 18), (48, 24), (42, 28), (36, 32)],
 ]
 MODULES = {
-    "Bridge Den": ((9, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 5, 2, 0),
-    "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 4, 2, 0),
-    "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 13, 7, 1),
-    "Drow Outpost": ((100, 73, 123, 96), "/area/rogue/under/dungeon/drowfort", 8, 6, 1),
-    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 3, 2, 0),
+    "Bridge Den": ((9, 69, 34, 87), "/area/rogue/under/dungeon/oldgoblincamp", 9, 5, 0),
+    "Green Cloister": ((98, 49, 125, 68), "/area/rogue/under/dungeon/tricksntraps", 9, 5, 0),
+    "Sunken Church": ((4, 89, 44, 126), "/area/rogue/under/dungeon/sunkenchurch", 18, 11, 1),
+    "Drow Outpost": ((100, 73, 123, 96), "/area/rogue/under/dungeon/drowfort", 12, 9, 1),
+    "Wizard Tower": ((62, 6, 79, 21), "/area/rogue/under/dungeon/wizarddungeon", 6, 5, 0),
 }
 
 
@@ -170,6 +170,13 @@ def audit_rewards(tiles):
         require(lock_atom.variables.get("lockid", "").strip('"') == lock_id and
                 lock_atom.variables.get("locked") == "1", f"Unsecured {lock_id} at {lock}")
 
+    # The dowry is off the protected road. Cave generation must leave its approach intact.
+    at((35, 21), "/obj/structure/closet/crate/chest/neu")
+    at((35, 21), "/obj/item/roguegem/violet")
+    at((35, 23), "/mob/living/simple_animal/hostile/rogue/mirespider_lurker")
+    require(all((35, y) in walkable and tiles[35, y, 1].atoms[-2].path == NATURALSTONE
+                for y in range(22, 31)), "Blocked nest or unstable turf under the Widow")
+    require((35, 22) in reach((94, 44)), "Cannot reach the Widow from the eastern descent")
     behind_bars = (108, 76)
     require(behind_bars not in reach((101, 85)), "Free entrance to the drow cell")
     require(not beside((107, 76), reach((101, 85))), "Drow potion reachable around the cell bars")

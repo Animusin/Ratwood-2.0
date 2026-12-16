@@ -57,7 +57,7 @@ def category(path: str) -> str | None:
                         "/obj/structure/dungeon_exit", "/obj/structure/vampire/portalmaker")):
         return "portal"
     if path.startswith(("/mob/", "/obj/effect/mob_spawn", "/obj/structure/closet/crate/coffin/vampire",
-                        "/obj/structure/spawner/", "/obj/effect/spawner/mob")):
+                        "/obj/structure/spawner/", "/obj/structure/bonepile", "/obj/effect/spawner/mob")):
         return "npc"
     if path.startswith(("/obj/item/roguekey", "/obj/item/storage/keyring")):
         return "key"
@@ -285,6 +285,85 @@ def compare(pre, post, out):
         ("roguehamlet.dmm", x, y, 2, "npc", "/mob/living/carbon/human/species/orc/npc/footsoldier", "{}")
         for x, y in ((105, 136), (111, 116), (113, 103))
     )
+    # Reinforcements and replenishing ghost sources. Keep boss overrides explicit.
+    human = "/mob/living/carbon/human/species/"
+    animal = "/mob/living/simple_animal/hostile/"
+    for source, z, roster in (
+        ("roguehamlet.dmm", 2, (
+            # Village
+            (human + "orc/npc/marauder", [(100, 112), (106, 99)]),
+            (human + "orc/npc/berserker", [(115, 111)]),
+            (human + "orc/npc/warlord", [(106, 104)]),
+            (human + "goblin/npc/ambush/cave", [(98, 120), (116, 101)]),
+        )),
+        ("roguehamlet.dmm", 1, (
+            # West
+            (human + "goblin/npc/ambush/cave", [(15, 102), (21, 109), (11, 118), (16, 127)]),
+            (human + "orc/npc/marauder", [(20, 124)]),
+            # Sea
+            (human + "goblin/npc/ambush/sea", [(87, 39), (92, 44), (98, 33), (95, 39), (88, 30)]),
+            # Crypt
+            (human + "skeleton/npc/rockhill", [(104, 107), (111, 118)]),
+            (human + "skeleton/npc/bogguard/master", [(115, 108)]),
+            (animal + "rogue/skeleton/bow", [(117, 114), (103, 116)]),
+            (animal + "rogue/haunt", [(110, 112)]),
+            ("/obj/structure/bonepile", [(117, 103)]),
+            # Hive
+            (animal + "rogue/mirespider_lurker", [(117, 178)]),
+            (animal + "rogue/mirespider_paralytic", [(121, 170), (104, 155)]),
+            (animal + "retaliate/rogue/mirespider", [(119, 182), (116, 171)]),
+        )),
+        ("smallforest.dmm", 1, (
+            # Bridge
+            (human + "goblin/npc/ambush/cave", [(19, 85), (29, 85), (27, 72)]),
+            (human + "orc/npc/footsoldier", [(31, 74)]),
+            # Green
+            (human + "skeleton/npc/bogguard", [(110, 65), (120, 60)]),
+            (human + "skeleton/npc/bogguard/master", [(119, 55)]),
+            (animal + "rogue/skeleton/bow", [(111, 54)]),
+            (animal + "rogue/haunt", [(102, 62)]),
+            # Church
+            (human + "skeleton/npc/rockhill", [(24, 116), (36, 117)]),
+            (animal + "rogue/skeleton/bow", [(36, 102), (22, 98)]),
+            (animal + "rogue/haunt", [(26, 120)]),
+            ("/obj/structure/bonepile", [(37, 112)]),
+            # Drow
+            (human + "elf/dark/drowraider/scourge", [(118, 90)]),
+            (human + "elf/dark/drowraider/ambush", [(119, 77), (114, 86), (122, 77)]),
+            # Tower
+            (animal + "rogue/haunt/omen", [(75, 10)]),
+            (animal + "rogue/skeleton/bow", [(76, 14)]),
+            (human + "skeleton/npc/cultist", [(77, 16)]),
+            ("/obj/structure/bonepile", [(71, 11)]),
+            # Mine
+            (human + "skeleton/npc/miner", [(27, 37), (32, 37)]),
+            (human + "skeleton/npc/hard", [(28, 35)]),
+            # Web
+            (animal + "rogue/mirespider_lurker", [(35, 23)]),
+            (animal + "rogue/mirespider_paralytic", [(33, 21)]),
+            (animal + "retaliate/rogue/mirespider", [(37, 24), (36, 21), (33, 24)]),
+            (animal + "retaliate/rogue/spider/rock", [(39, 23), (31, 23)]),
+            # Wet
+            (animal + "rogue/haunt", [(11, 57)]),
+            (human + "skeleton/npc/pirate", [(16, 58), (12, 62)]),
+        )),
+    ):
+        for kind, positions in roster:
+            for x, y in positions:
+                variables = {}
+                if source == "smallforest.dmm" and (x, y) == (35, 23):
+                    variables = {
+                        "name": '"The Silk Widow"',
+                        "desc": '"A great mire spider crowned with scraps of a drowned wedding veil. Smaller spiders cling to her shadow."',
+                        "maxHealth": '390',
+                        "health": '390',
+                    }
+                if source == "smallforest.dmm" and (x, y) == (75, 10):
+                    variables = {
+                        "name": '"The Last Astronomer"',
+                        "desc": '"An empty robe turns to follow the stars reflected in the pool."',
+                    }
+                encounters[source, x, y, z, "npc", kind, json.dumps(variables, sort_keys=True)] += 1
     if encounters - after:
         failures.append(f"Missing encounters: {encounters - after}")
     deltas = []

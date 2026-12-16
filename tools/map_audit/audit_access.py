@@ -44,6 +44,7 @@ def locks(city):
             city.key_hashes[kind].add(value)
     for p, key in {
         (89, 77, 2): "warden", (90, 77, 2): "warden", (86, 73, 3): "warden",
+        (104, 105, 1): "spooky_village",
         (17, 124, 1): "hamlet_burrow", (112, 117, 2): "spooky_village", (104, 119, 2): "spooky_village",
         (55, 56, 2): "butcher", (58, 53, 2): "butcher",
         (50, 67, 2): "farm", (57, 62, 2): "farm", (75, 92, 1): "nightmaiden",
@@ -335,6 +336,16 @@ def cave_stores(city):
         require(city.approach(prize, after), "No return path through the forge store")
         coast = city.search((112, 34, 1), reverse=reverse, **{**walk, "water": 3})
         require(city.approach((88, 41, 1), coast), "Coastal cache unreachable")
+        ladder = (121, 135, 1)
+        hive = city.search(ladder, reverse=reverse, **walk)
+        require(city.approach((120, 175, 1), hive), "No dry path between spider cache and ladder")
+        # Follow the flooded route through the eastern ruins. No climbing or digging.
+        wet = {**walk, "water": 3, "reverse": reverse}
+        ruins = city.search(ladder, **wet)
+        require(city.approach((117, 120, 1), ruins), "Chair obstructs the crypt store")
+        require(not city.approach((103, 107, 1), ruins), "Crypt store bypass")
+        unlocked = city.search(ladder, {"spooky_village"}, **wet)
+        require(city.approach((103, 107, 1), unlocked), "Village key does not give access to crypt store")
 
 
 def village_stores(city):

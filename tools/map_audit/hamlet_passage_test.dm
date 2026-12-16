@@ -259,6 +259,171 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("terminal count changed")
 	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
+// The two gates on the stairs turn a corner. Relock each door after
+// crossing it, including on the way back. Use the role's own ring type.
+/datum/controller/subsystem/hamlet_passage_test/proc/study_door(obj/item/storage/keyring/ring, enter, leave)
+	var/obj/structure/mineral_door/door = locate() in get_step(actor,enter)
+	if(!door?.locked || !actor.Adjacent(door))
+		return FALSE
+	door.trykeylock(ring,actor)
+	if(!pass_door(enter,leave))
+		return FALSE
+	door.trykeylock(ring,actor)
+	return door.locked
+
+/datum/controller/subsystem/hamlet_passage_test/proc/press()
+	var/turf/start = locate(74,154,base_z)
+	if(!(locate(/obj/effect/landmark/start/archivist) in start))
+		return FALSE
+	begin(start)
+	var/obj/item/storage/keyring/archivist/keys = new(actor)
+	if(!follow_steps(list(SOUTH,SOUTH,SOUTH,EAST,EAST,NORTH,NORTH)) || !study_door(keys,NORTH,NORTH))
+		return FALSE
+	if(!follow_steps(list(NORTH,NORTH)))
+		return FALSE
+	var/obj/structure/closet/crate/chest/stock = locate() in locate(76,158,base_z)
+	if(!stock || stock.locked || !actor.Adjacent(stock))
+		return FALSE
+	stock.open(actor)
+	var/obj/item/paper/blank
+	for(var/obj/item/paper/P in stock.loc)
+		if(P.type == /obj/item/paper && !P.info)
+			blank = P
+			break
+	if(!blank || !actor.Adjacent(blank))
+		return FALSE
+	blank.attack_hand(actor)
+	if(!actor.is_holding(blank) || !stock.close(actor) || !follow_steps(list(SOUTH,WEST,WEST,WEST,WEST)))
+		return FALSE
+	var/obj/machinery/printingpress/printer = locate() in locate(72,157,base_z)
+	if(!printer || !actor.Adjacent(printer))
+		return FALSE
+	printer.attackby(blank,actor)
+	if(printer.loaded_medium != blank || !printer.start_printing(actor,/obj/item/book/rogue/law))
+		return FALSE
+	var/obj/item/book/rogue/law/book = printer.output_item
+	printer.attack_hand(actor)
+	if(!book || book.loc != printer || !printer.printing)
+		return FALSE
+	for(var/i in 1 to 30)
+		if(!printer.printing)
+			break
+		sleep(1 SECONDS)
+	printer.attack_hand(actor)
+	if(printer.printing || printer.output_item || !QDELETED(blank) || !actor.is_holding(book))
+		return FALSE
+	if(!follow_steps(list(EAST,EAST,EAST,EAST,SOUTH)) || !study_door(keys,SOUTH,SOUTH))
+		return FALSE
+	return follow_steps(list(SOUTH,SOUTH,WEST,WEST,NORTH,NORTH,NORTH)) && actor.loc == start && actor.is_holding(book)
+
+// Use test ingredients only in this offline world. Invoke the actual
+// recipe in place of client recipe selection, with all four items in range.
+/datum/controller/subsystem/hamlet_passage_test/proc/imbue()
+	var/obj/effect/decal/cleanable/roguerune/arcyne/enchantment/circle = locate() in actor.loc
+	if(!circle || circle.tier != 2 || circle.runesize != 1)
+		return FALSE
+	for(var/turf/T in range(1,circle))
+		if(!dry(T))
+			return FALSE
+	var/obj/item/rogueore/cinnabar/ore = new(get_step(actor,WEST))
+	var/obj/item/paper/scroll/paper = new(get_step(actor,SOUTH))
+	var/obj/item/magic/elemental/mote/a = new(get_step(actor,NORTH))
+	var/obj/item/magic/elemental/mote/b = new(get_step(actor,EAST))
+	circle.invoke(list(actor),/datum/runeritual/enchanting/light)
+	var/obj/item/enchantmentscroll/basic/light/result = locate() in actor.loc
+	if(!result || !QDELETED(ore) || !QDELETED(paper) || !QDELETED(a) || !QDELETED(b))
+		return FALSE
+	result.attack_hand(actor)
+	return actor.is_holding(result)
+
+/datum/controller/subsystem/hamlet_passage_test/proc/tower_vault(obj/item/storage/keyring/mage/keys, obj/item/storage/keyring/mageapprentice/student)
+	var/turf/start = actor.loc
+	if(!follow_steps(list(SOUTH,WEST,WEST,WEST,NORTH,NORTH,NORTH)) || !study_door(keys,WEST,SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,EAST)))
+		return FALSE
+	var/obj/structure/mineral_door/bars/gate = locate() in get_step(actor,NORTH)
+	if(!gate?.locked || !actor.Adjacent(gate))
+		return FALSE
+	gate.trykeylock(student,actor)
+	if(!gate.locked || !study_door(keys,NORTH,NORTH) || !follow_steps(list(EAST,EAST,EAST)))
+		return FALSE
+	var/obj/structure/rack/supply = locate() in locate(83,160,base_z)
+	if(!supply || !actor.Adjacent(supply) || !follow_steps(list(WEST,WEST,WEST)))
+		return FALSE
+	if(!study_door(keys,SOUTH,SOUTH) || !follow_steps(list(WEST,NORTH)) || !study_door(keys,NORTH,EAST))
+		return FALSE
+	return follow_steps(list(SOUTH,SOUTH,SOUTH,EAST,EAST,EAST,NORTH)) && actor.loc == start
+
+/datum/controller/subsystem/hamlet_passage_test/proc/study(obj/item/storage/keyring/mageapprentice/keys)
+	var/turf/start = actor.loc
+	if(!follow_steps(list(WEST,WEST,WEST,NORTH,NORTH,EAST,EAST,EAST,SOUTH)))
+		return FALSE
+	if(!follow_steps(list(WEST,WEST,SOUTH,SOUTH)) || !imbue() || !follow_steps(list(NORTH,NORTH,EAST,EAST)))
+		return FALSE
+	if(!study_door(keys,EAST,SOUTH) || !follow_steps(list(SOUTH,SOUTH,WEST,NORTH,NORTH,NORTH)))
+		return FALSE
+	var/z = base_z+3
+	var/obj/structure/closet/crate/chest/food = locate() in locate(83,160,z)
+	if(!food || !actor.Adjacent(food) || !follow_steps(list(WEST)))
+		return FALSE
+	var/obj/item/reagent_containers/glass/mortar/bowl = locate() in locate(81,159,z)
+	var/obj/machinery/light/rogue/cauldron/pot = locate() in locate(81,161,z)
+	if(!pot || !bowl || !actor.Adjacent(pot) || !actor.Adjacent(bowl))
+		return FALSE
+	if(!follow_steps(list(WEST,SOUTH,WEST)))
+		return FALSE
+	var/obj/structure/closet/crate/chest/wood = locate() in locate(78,159,z)
+	if(!wood || !actor.Adjacent(wood) || !(locate(/obj/item/grown/log/tree/small) in wood))
+		return FALSE
+	if(!follow_steps(list(EAST,NORTH,NORTH)) || !study_door(keys,NORTH,NORTH) || !follow_steps(list(EAST)))
+		return FALSE
+	var/obj/structure/telescope/glass = locate() in locate(82,163,z)
+	if(!glass || !actor.Adjacent(glass) || !follow_steps(list(WEST)) || !study_door(keys,SOUTH,SOUTH))
+		return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH)))
+		return FALSE
+	var/obj/structure/ladder/bottom = locate() in actor.loc
+	var/obj/structure/ladder/top = locate() in locate(80,159,z+1)
+	if(!top || !bottom || top.down != bottom)
+		return FALSE
+	bottom.travel(TRUE,actor,FALSE,top)
+	if(actor.loc != top.loc || !follow_steps(list(SOUTH)))
+		return FALSE
+	var/obj/item/scrying/orb = locate() in locate(81,158,z+1)
+	var/obj/item/roguekey/mage/spare = locate() in locate(81,158,z+1)
+	if(!orb || !spare || !actor.Adjacent(orb) || !actor.Adjacent(spare) || !follow_steps(list(NORTH)))
+		return FALSE
+	top.travel(FALSE,actor,FALSE,bottom)
+	if(actor.loc != bottom.loc || !follow_steps(list(NORTH,EAST,EAST,SOUTH,SOUTH,SOUTH,EAST,NORTH,NORTH)))
+		return FALSE
+	if(!study_door(keys,NORTH,WEST))
+		return FALSE
+	return follow_steps(list(NORTH,WEST,WEST,WEST,SOUTH,SOUTH,EAST,EAST,EAST)) && actor.loc == start
+
+// Leave the colleague on their own landmark while the other walks.
+/datum/controller/subsystem/hamlet_passage_test/proc/tower()
+	var/turf/start = locate(82,158,base_z+1)
+	var/turf/desk = locate(82,159,base_z+1)
+	if(!(locate(/obj/effect/landmark/start/magician) in start) || !(locate(/obj/effect/landmark/start/wapprentice) in desk))
+		fail("missing tower starts")
+		return
+	begin(start)
+	var/mob/living/carbon/human/consistent/teacher = actor
+	var/mob/living/carbon/human/consistent/student = new(desk)
+	student.cmode = FALSE
+	student.physiology.do_after_speed = 0.1
+	var/obj/item/storage/keyring/mage/keys = new(teacher)
+	var/obj/item/storage/keyring/mageapprentice/ring = new(student)
+	if(!tower_vault(keys,ring) || student.loc != desk)
+		fail("tower cellar [actor.x],[actor.y],[actor.z]")
+	actor = student
+	if(!study(ring) || teacher.loc != start)
+		fail("tower study [actor.x],[actor.y],[actor.z]")
+	qdel(teacher)
+	QDEL_NULL(actor)
+	log_world("PASSAGE tower errors=[errors]")
+
 // The southern flap opens directly onto a bed. Reach the other one
 // from the same road, going around the fire on the east.
 /datum/controller/subsystem/hamlet_passage_test/proc/east_camp()
@@ -288,7 +453,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 			return FALSE
 	return follow_steps(list(EAST,SOUTH,SOUTH,SOUTH,SOUTH,SOUTH,WEST,WEST,WEST)) && actor.loc == locate(93,99,z)
 
-/datum/controller/subsystem/hamlet_passage_test/proc/pass_door(direction)
+/datum/controller/subsystem/hamlet_passage_test/proc/pass_door(direction, exit_direction = null)
 	var/obj/structure/mineral_door/door = locate() in get_step(actor,direction)
 	if(!door || door.locked || !actor.Adjacent(door))
 		return FALSE
@@ -296,7 +461,7 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		actor.myPath = list(door.loc)
 		door.attack_hand(actor)
 		sleep(5)
-	if(!door.door_opened || !follow_steps(list(direction,direction)))
+	if(!door.door_opened || !follow_steps(list(direction,exit_direction ? exit_direction : direction)))
 		return FALSE
 	if(door.door_opened)
 		door.Close(TRUE)
@@ -484,6 +649,11 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		tower()
+		if(!press())
+			fail("archive press [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE archive printed=1 returned=1")
 		if(!east_camp())
 			fail("east camp [actor?.x],[actor?.y],[actor?.z]")
 		if(!village())

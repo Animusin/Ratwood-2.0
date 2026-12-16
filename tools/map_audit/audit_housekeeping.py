@@ -55,7 +55,7 @@ SUPPLIES = {
     (77, 58, 3): {"natural/saddle": 1},
     (91, 130, 2): {"seeds/treesap": 1},
     (78, 160, 4): {"clothing/shoes/roguetown/shortboots": 1},
-    (81, 160, 4): {"grown/log/tree/small": 2, "grown/log/tree/stick": 1,
+    (78, 159, 4): {"grown/log/tree/small": 2, "grown/log/tree/stick": 1,
                    "natural/bundle/stick": 1, "flint": 1},
 }
 

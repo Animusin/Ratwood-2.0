@@ -116,6 +116,16 @@ street door and both cellar grilles, then returns upstairs. Expect
 `PASSAGE east errors=0` and `PASSAGE cloister aisle steps=16`. The latter
 walks around the altar in both directions in the empty test world.
 
+Expect `PASSAGE tower errors=0` and `PASSAGE archive printed=1 returned=1`.
+One actor stays on their start while the other walks the tower. The vault
+rejects the apprentice ring and accepts the magician ring. The apprentice
+can still reach the spare key in the loft. The walk checks the circle,
+mortar, cauldron, wood chest, telescope and return. The light ritual uses
+four test ingredients. The archivist walks from the start to the mapped
+paper chest, loads the press and collects the law book after the timer.
+An early pickup must fail. Both recipes use game procs directly. Check
+the selection menus in a client.
+
 The mountain shelter check opens the flap, walks to each of three beds from the aisle,
 returns and closes the flap. It checks access to the full barrel outside.
 Expect `PASSAGE bunkhouse beds=3 water=900 returned=1` and

@@ -187,7 +187,14 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   takes the manor keyring from their normal outfit through the east door
   to the bureau. Start with a test guild charter already agreed, check
   the resulting appointment, signet, addressed writ and guild key, then
-  walk back. The final checks operate the audience hatch and entrance
+  walk back. Check that a visitor beside the Steward takes the signed
+  letter, gains citizenship and that the machine rejects an immediate reprint.
+  The Goldface test uses a docked test ship with one unit of grain.
+  The merchant pays while standing on the delivery tile. A shophand
+  collects from the next seat and retries the sold-out order. A chest
+  then blocks the counter and is removed to check the fallback tile.
+  Require lines starting with `CASH letter signed=1` and `CASH bulk cost=`.
+  The court checks operate the audience hatch and entrance
   winch twice. Require `CASH ministry active=1`, `CASH audience hatch=restored
   entrance=restored` and `CASH complete errors=0`.
   Use `audit_access.py` on the same map to check outbound and return

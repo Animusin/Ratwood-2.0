@@ -108,6 +108,9 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 		return FALSE
 	if(desk.locked)
 		desk.attackby(keys,actor)
+	stage = "letter"
+	if(!print_letter(desk))
+		return FALSE
 	stage = "chest"
 	if(!walk_route("S1 E2 S2",tile(54,136,3)))
 		return FALSE
@@ -157,6 +160,96 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 	log_world("CASH deposited=10 key_returned=1 chest_locked=[C.locked] balanced=[before == crown.balance]")
 	stage = "home"
 	return desk.locked == was_locked && walk_route("S1 E2 N4 E2 N9 E13 S3 E1 N6 W1",start)
+
+// The recipient stands beside the occupied chair. Exercise both the
+// signature and the cooldown via the same action as the print link.
+/datum/controller/subsystem/hamlet_treasury_test/proc/print_letter(obj/structure/roguemachine/steward/desk)
+	var/turf/counter = tile(52,139,3)
+	if(actor.loc != counter || desk.delivery_turf() != counter || (locate(/obj/item/citizenry_letter) in counter))
+		return FALSE
+	var/mob/living/carbon/human/consistent/visitor = new(tile(53,139,3))
+	visitor.cmode = FALSE
+	usr = actor
+	desk.Topic(null,list("printresidency"=1))
+	var/obj/item/citizenry_letter/letter = locate() in counter
+	if(!letter || !letter.issuer_name || letter.issuer_name != actor.real_name || letter.issuer_year != CALENDAR_EPOCH_YEAR)
+		return FALSE
+	if(!visitor.Adjacent(letter) || HAS_TRAIT(visitor,TRAIT_RESIDENT))
+		return FALSE
+	letter.attack_hand(visitor)
+	if(letter.loc != visitor)
+		return FALSE
+	letter.attack_self(visitor)
+	desk.Topic(null,list("printresidency"=1))
+	if(!QDELETED(letter) || !HAS_TRAIT(visitor,TRAIT_RESIDENT) || (locate(/obj/item/citizenry_letter) in counter))
+		return FALSE
+	log_world("CASH letter signed=1 collected=1 resident=1 duplicate=0")
+	qdel(visitor)
+	return TRUE
+
+// A fixed offer avoids waiting for random ships. Two users share the
+// counter. The second order for the same last unit must not charge again.
+/datum/controller/subsystem/hamlet_treasury_test/proc/bulk_delivery()
+	var/turf/counter = tile(60,103,3)
+	var/obj/structure/roguemachine/goldface/shop = locate() in tile(60,102,3)
+	var/obj/structure/roguemachine/vaultbank/bank = SStreasury.find_jawbank_for_fund_id("merchant")
+	stage = "bulk counter"
+	if(!shop || !bank || shop.delivery_turf() != counter || shop.locked || shop.budget || get_step(bank,bank.dir) != counter)
+		return FALSE
+	var/mob/living/carbon/human/consistent/merchant = new(counter)
+	var/mob/living/carbon/human/consistent/aide = new(tile(58,103,3))
+	merchant.job = "Merchant"
+	aide.job = "Shophand"
+	aide.cmode = FALSE
+	aide.Move(tile(59,103,3),EAST)
+	if(aide.loc != tile(59,103,3) || !aide.Adjacent(shop) || !merchant.Adjacent(bank) || !merchant.Adjacent(shop))
+		return FALSE
+	stage = "bulk offer"
+	var/datum/trade_ship/ship = new
+	ship.ship_id = "hamlet-test"
+	ship.ship_name = "Grain barge"
+	ship.dock_state = TRADE_SHIP_STATE_DOCKED
+	var/list/offer = list("good"=TRADE_GOOD_GRAIN,"qty_target"=1,"qty_fulfilled"=0,"offered_price"=5)
+	ship.bulk_supplies += list(offer)
+	SSmerchant_trade.all_ships += ship
+	var/list/order = list("ship_id"=ship.ship_id,"good"=TRADE_GOOD_GRAIN,"qty"="1")
+	var/obj/item/roguecoin/gold/coin = new(counter,1)
+	merchant.put_in_hands(coin)
+	shop.attackby(coin,merchant)
+	if(!QDELETED(coin) || shop.budget != 10)
+		return FALSE
+	var/datum/tgui/buyer = new(merchant,shop,"Goldface")
+	var/datum/tgui/helper = new(aide,shop,"Goldface")
+	usr = merchant
+	shop.ui_act("bulk_buy",order,buyer,buyer.state)
+	stage = "bulk pickup"
+	var/obj/item/reagent_containers/food/snacks/grown/wheat/grain = locate() in counter
+	var/paid = 10-shop.budget
+	if(!grain || !grain.atc_sealed || !aide.Adjacent(grain) || paid != 5+round(SStreasury.get_tax_rate(TAX_CATEGORY_IMPORT_TARIFF)*5))
+		return FALSE
+	grain.attack_hand(aide)
+	usr = aide
+	shop.ui_act("bulk_buy",order,helper,helper.state)
+	if(grain.loc != aide || offer["qty_fulfilled"] != 1 || shop.budget != 10-paid || (locate(/obj/item/reagent_containers/food/snacks/grown/wheat) in counter))
+		return FALSE
+	SSmerchant_trade.all_ships -= ship
+	qdel(ship)
+	qdel(buyer)
+	qdel(helper)
+	qdel(merchant)
+	stage = "bulk obstruction"
+	var/obj/structure/closet/crate/chest/obstacle = new(counter)
+	if(!obstacle.density || shop.delivery_turf() != get_turf(shop))
+		return FALSE
+	qdel(obstacle)
+	if(shop.delivery_turf() != counter)
+		return FALSE
+	aide.Move(tile(58,103,3),WEST)
+	if(aide.loc != tile(58,103,3) || grain.loc != aide)
+		return FALSE
+	log_world("CASH bulk cost=[paid] collected=1 shared=1 duplicate=0 fallback=1 restored=1")
+	qdel(aide)
+	return TRUE
 
 // Deposit a test coin. Check that refusing an unrelated job does not
 // spend it, then draw the same amount as the service head.
@@ -293,5 +386,8 @@ SUBSYSTEM_DEF(hamlet_treasury_test)
 		errors++
 	if(!audience())
 		log_world("CASH failed audience")
+		errors++
+	if(!bulk_delivery())
+		log_world("CASH failed [stage]")
 		errors++
 	log_world("CASH complete errors=[errors]")

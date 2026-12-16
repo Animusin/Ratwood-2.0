@@ -392,8 +392,11 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
   test farmer with Soilson skills. In a fresh world the farmer walks from
-  the kitchen to the mill, climbs to the tally and the top landing, then
-  returns to the kitchen. The test selects the ladder direction directly.
+  the kitchen to the mill, takes the wheat from the east aisle, puts it back
+  on the table and opens the crate at the ladder. Check for
+  `FARM east aisle grain=1 crate=1`. The farmer climbs to the tally and the
+  top landing, then returns to the kitchen. The test selects the ladder
+  direction directly.
   The farmer plants, waters, harvests, mills, bakes and serves a loaf using
   map supplies. Extra crop and oven ticks accelerate the process. Check
   `FARM mill returned=1`, `FARM complete success=1 stage=serve` and the

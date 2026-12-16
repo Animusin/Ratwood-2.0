@@ -4265,6 +4265,11 @@
 /obj/effect/decal/cobbleedge{
 	dir = 10
 	},
+/obj/structure/table/wood/poor/alt,
+/obj/item/reagent_containers/food/snacks/grown/wheat{
+	pixel_x = 2;
+	pixel_y = 2
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
 "cDB" = (
@@ -4317,11 +4322,6 @@
 	},
 /obj/effect/decal/cobbleedge{
 	dir = 10
-	},
-/obj/structure/table/wood/poor/alt,
-/obj/item/reagent_containers/food/snacks/grown/wheat{
-	pixel_x = 2;
-	pixel_y = 2
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)

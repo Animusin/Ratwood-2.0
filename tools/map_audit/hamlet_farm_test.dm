@@ -11,6 +11,8 @@ SUBSYSTEM_DEF(hamlet_farm_test)
 /datum/controller/subsystem/hamlet_farm_test/Initialize()
 	if(SSmapping.current_map.map_name != "Rogue Hamlet" || length(GLOB.clients))
 		CRASH("Expected an empty Hamlet server")
+	if(fexists("tmp/production/photos.json"))
+		return SS_INIT_SUCCESS
 	Master.sleep_offline_after_initializations = FALSE
 	addtimer(CALLBACK(src, PROC_REF(run_farm)), 4 SECONDS)
 	return SS_INIT_SUCCESS
@@ -42,8 +44,21 @@ SUBSYSTEM_DEF(hamlet_farm_test)
 
 /datum/controller/subsystem/hamlet_farm_test/proc/visit_mill()
 	stage = "mill lane"
-	if(!walk_line(50,72) || !walk_line(47,72) || !walk_line(47,78) || !walk_line(46,78) || !walk_line(46,79))
+	if(!walk_line(50,72) || !walk_line(47,72) || !walk_line(47,78))
 		return FALSE
+	stage = "mill east aisle"
+	var/turf/counter = farm_tile(47,80)
+	var/obj/structure/table/T = locate() in counter
+	var/obj/item/reagent_containers/food/snacks/grown/wheat/W = locate() in counter
+	if(!walk_line(48,78) || !walk_line(48,80) || !T || !pick_up(W))
+		return FALSE
+	T.attackby(W,farmer,"icon-x=16;icon-y=16")
+	if(W.loc != counter || !walk_line(48,78) || !walk_line(46,78) || !walk_line(46,79))
+		return FALSE
+	var/obj/structure/closet/crate/C = locate() in farm_tile(46,80)
+	if(!C || C.locked || !farmer.Adjacent(C) || !C.open(farmer) || !C.close(farmer))
+		return FALSE
+	log_world("FARM east aisle grain=1 crate=1")
 	var/obj/structure/ladder/base = locate() in farmer.loc
 	var/obj/structure/ladder/loft = base?.up
 	var/obj/structure/ladder/top = loft?.up

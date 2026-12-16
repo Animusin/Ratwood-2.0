@@ -648,6 +648,42 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 	sleep(16)
 	return !wall.is_open && follow_steps(list(EAST,SOUTH,SOUTH,EAST)) && actor.loc == start
 
+// The reader stays at the west window while a second person walks the
+// north turn both ways. Test the exposed edge before leaving them there.
+/datum/controller/subsystem/hamlet_passage_test/proc/choir()
+	var/z = base_z+2
+	var/turf/seat = locate(71,121,z)
+	var/turf/start = locate(73,117,z)
+	var/turf/landing = locate(76,125,z)
+	var/obj/item/book/rogue/bibble/book = locate() in locate(71,120,z)
+	var/obj/structure/chair/wood/rogue/chair = locate() in seat
+	if(!book || !chair || chair.dir != SOUTH || !(locate(/obj/structure/table) in book.loc))
+		return FALSE
+	if(!(locate(/obj/structure/ladder) in start) || !(locate(/obj/structure/ladder) in landing))
+		return FALSE
+	begin(locate(70,121,z))
+	if(!follow_steps(list(EAST)) || actor.loc != seat || !actor.Adjacent(book))
+		return FALSE
+	actor.Move(get_step(actor,EAST),EAST)
+	if(actor.loc != seat)
+		return FALSE
+	book.attack_hand(actor)
+	if(!actor.is_holding(book))
+		return FALSE
+	var/mob/living/carbon/human/consistent/reader = actor
+	actor = null
+	begin(start)
+	var/list/route = list(WEST,WEST,WEST,NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,NORTH,EAST,NORTH,EAST,EAST,EAST,EAST,SOUTH,EAST)
+	var/passed = follow_steps(route) && actor.loc == landing
+	if(passed)
+		for(var/i = length(route), i > 0, i--)
+			if(!follow_steps(list(REVERSE_DIR(route[i]))))
+				passed = FALSE
+				break
+	passed = passed && actor.loc == start && reader.loc == seat && reader.is_holding(book)
+	qdel(reader)
+	return passed
+
 // Reach the candle niches behind the cloister altar without moving
 // cups, crossing the statue or climbing on the offering table.
 /datum/controller/subsystem/hamlet_passage_test/proc/cloister_aisle()
@@ -739,6 +775,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!choir())
+			fail("choir [actor?.x],[actor?.y],[actor?.z]")
+		else
+			log_world("PASSAGE choir reader=1 steps=38 rail=1")
 		tower()
 		if(!press())
 			fail("archive press [actor?.x],[actor?.y],[actor?.z]")

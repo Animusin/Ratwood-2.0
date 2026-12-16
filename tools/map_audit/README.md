@@ -126,6 +126,11 @@ paper chest, loads the press and collects the law book after the timer.
 An early pickup must fail. Both recipes use game procs directly. Check
 the selection menus in a client.
 
+Expect `PASSAGE choir reader=1 steps=38 rail=1`. A reader moves
+onto the west gallery chair tile, tries a step east over the railing
+and picks up the book. With that tile still occupied, a second actor
+walks from the south ladder to the east ladder and back via the north turn.
+
 Check the Heart Beast separately with
 `PASSAGE sanctum shutters=3 rack=1 returned=1`. From the landing the
 walker tries both Keeper keys, reaches the linked stone rack, opens all

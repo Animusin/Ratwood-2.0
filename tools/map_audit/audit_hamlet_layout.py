@@ -189,6 +189,16 @@ def check_reference(actual, source):
     expected["oriented railing"] = {entry for entry in expected["oriented railing"]
                                     if entry[:3] in expected["railing"]}
     expected["oriented railing"].update((88, y, 2, 8) for y in (118, 119, 120))
+    # The two-tile reading bay projects east from the west gallery.
+    # Require both relocated edges, both returns and all original corner rails.
+    for y in (120, 121):
+        expected["railing"].remove((71, y, 3))
+        expected["oriented railing"].remove((71, y, 3, 8))
+        expected["railing"].add((72, y, 3))
+        expected["oriented railing"].add((72, y, 3, 8))
+    expected["oriented railing"].update({(71, 119, 3, 1), (71, 122, 3, 2)})
+    expected["table"].add((71, 120, 3))
+    expected["chair"].add((71, 121, 3))
     # The bedside drawer used to be the only way around the chair back in room II.
     expected["bed"].remove((80, 102, 3))
     expected["bed"].add((78, 102, 3))

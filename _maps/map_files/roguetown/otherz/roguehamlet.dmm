@@ -687,6 +687,10 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/roguehamlet)
+"axk" = (
+/obj/structure/ladder,
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/town/church/chapel)
 "axm" = (
 /obj/structure/table/wood/long_table/mid{
 	dir = 1
@@ -6128,6 +6132,13 @@
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
 /area/rogue/indoors)
+"dNZ" = (
+/obj/structure/fluff/walldeco/stone/bronze{
+	pixel_x = -32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/town/church/chapel)
 "dOo" = (
 /obj/structure/chair/wood/rogue/chair4{
 	dir = 8
@@ -12689,6 +12700,13 @@
 	icon_state = "chess"
 	},
 /area/rogue/indoors/town/vault)
+"hXe" = (
+/obj/structure/fluff/walldeco/stone/bronze{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/town/church/chapel)
 "hXh" = (
 /obj/structure/fluff/walldeco/customflag{
 	pixel_y = 32
@@ -17695,6 +17713,18 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
+"lgv" = (
+/obj/structure/table/wood,
+/obj/item/book/rogue/bibble{
+	pixel_x = -5;
+	pixel_y = 4
+	},
+/obj/item/candle/yellow/lit{
+	pixel_x = 9;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/chapel)
 "lgw" = (
 /obj/structure/fluff/walldeco/customflag{
 	pixel_x = 32;
@@ -20254,6 +20284,10 @@
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
+"mSD" = (
+/obj/structure/chair/wood/rogue,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/church/chapel)
 "mSF" = (
 /obj/machinery/light/rogue/torchholder/l,
 /obj/structure/flora/newleaf/corner{
@@ -23927,6 +23961,12 @@
 /obj/item/manuscript,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/magician)
+"plz" = (
+/obj/machinery/light/rogue/candle/blue{
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/church/chapel)
 "plQ" = (
 /obj/structure/table/wood/fancy/green,
 /obj/machinery/light/rogue/candle/weak,
@@ -24028,10 +24068,6 @@
 "ppl" = (
 /turf/open/water/cleanshallow,
 /area/rogue/under/cavewet)
-"ppu" = (
-/obj/structure/ladder,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/church/chapel)
 "ppv" = (
 /obj/structure/fluff/traveltile{
 	name = "To the grove crossroads";
@@ -33056,18 +33092,6 @@
 /obj/structure/spider/stickyweb/solo,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
-"vvj" = (
-/obj/structure/table/wood,
-/obj/item/book/rogue/bibble{
-	pixel_x = -5;
-	pixel_y = 4
-	},
-/obj/item/candle/yellow/lit{
-	pixel_x = 9;
-	pixel_y = 0
-	},
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/church/chapel)
 "vvp" = (
 /turf/closed/wall/mineral/rogue/stonebrick,
 /area/rogue/outdoors/exposed/manorgarri)
@@ -35678,13 +35702,6 @@
 /obj/item/natural/stone,
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
-"xjl" = (
-/obj/structure/fluff/walldeco/psybanner{
-	pixel_y = 32
-	},
-/obj/structure/chair/wood/rogue,
-/turf/open/floor/rogue/ruinedwood/spiral,
-/area/rogue/indoors/town/church/chapel)
 "xjq" = (
 /obj/machinery/light/rogue/candle/blue/r,
 /obj/structure/fluff/walldeco/maidensigil{
@@ -100282,9 +100299,9 @@ fVE
 srg
 srg
 dCa
-srg
-srg
-srg
+huH
+huH
+dNZ
 mut
 srg
 rbU
@@ -100471,16 +100488,16 @@ dZz
 dZz
 dZz
 rbU
-xjl
-vvj
+poG
+srg
 hSd
 kPx
-kPx
-kPx
-kPx
-kPx
 wcH
-srg
+mSD
+lgv
+hSd
+wcH
+plz
 rbU
 alu
 dZz
@@ -100670,11 +100687,11 @@ oXm
 feK
 dhF
 dhF
-dhF
-dhF
+kPx
+kPx
 dhF
 pqm
-srg
+huH
 ozY
 alu
 dZz
@@ -100868,7 +100885,7 @@ snv
 dhF
 dhF
 pqm
-ppu
+axk
 rbU
 alu
 dZz
@@ -101062,7 +101079,7 @@ dhF
 dhF
 dhF
 pqm
-srg
+huH
 ozY
 alu
 dZz
@@ -101256,7 +101273,7 @@ hQC
 hQC
 hQC
 rcM
-srg
+plz
 rbU
 alu
 dZz
@@ -101446,9 +101463,9 @@ iVZ
 srg
 srg
 jmF
-srg
-srg
-srg
+huH
+huH
+hXe
 tvq
 srg
 rbU

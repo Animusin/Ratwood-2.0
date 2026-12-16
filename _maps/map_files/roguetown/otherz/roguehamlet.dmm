@@ -6924,6 +6924,10 @@
 "erS" = (
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/under/town/basement)
+"erW" = (
+/obj/item/natural/bundle/stick,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/mountains)
 "esl" = (
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains)
@@ -12685,10 +12689,6 @@
 "ieU" = (
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors)
-"ifd" = (
-/obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/shelter/mountains)
 "ifj" = (
 /obj/effect/spawner/roguemap/treeorbush,
 /turf/open/floor/rogue/dirt,
@@ -19260,10 +19260,6 @@
 "mxB" = (
 /turf/closed/wall/mineral/rogue/decostone/fluffstone,
 /area/rogue/outdoors)
-"mxE" = (
-/obj/structure/fermentation_keg/water,
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/shelter/mountains)
 "myb" = (
 /obj/structure/fluff/railing/border{
 	icon_state = "border";
@@ -20778,6 +20774,24 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/tavern)
+"nwo" = (
+/obj/structure/table/wood/poor/alt,
+/obj/item/natural/cloth{
+	pixel_x = -7;
+	pixel_y = 5
+	},
+/obj/item/natural/cloth{
+	pixel_x = 7;
+	pixel_y = -5
+	},
+/obj/item/candle/yellow/lit{
+	pixel_x = 9;
+	pixel_y = 8
+	},
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors/shelter/mountains)
 "nwP" = (
 /obj/structure/closet/crate/chest/old_crate{
 	keylock = 0;
@@ -21603,10 +21617,6 @@
 /obj/structure/table/wood,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/entrance/hamlet_ward)
-"ocJ" = (
-/obj/item/natural/bundle/stick,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/mountains)
 "ocQ" = (
 /obj/structure/fluff/railing/stonehedge{
 	dir = 4
@@ -29640,22 +29650,6 @@
 /obj/item/reagent_containers/glass/cup/skull,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
-"tsM" = (
-/obj/structure/table/wood/poor/alt,
-/obj/item/natural/cloth{
-	pixel_x = -7;
-	pixel_y = 5
-	},
-/obj/item/natural/cloth{
-	pixel_x = 7;
-	pixel_y = -5
-	},
-/obj/item/candle/yellow{
-	pixel_x = -11;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/shelter/mountains)
 "tsO" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/rogue/dirt,
@@ -34222,6 +34216,10 @@
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
+"wwT" = (
+/obj/structure/fermentation_keg/water,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/mountains)
 "wxd" = (
 /obj/item/reagent_containers/food/snacks/rogue/meat/salami,
 /obj/item/reagent_containers/food/snacks/rogue/cheddarwedge/aged,
@@ -34343,6 +34341,12 @@
 /obj/item/grown/log/tree/stake,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"wzP" = (
+/obj/structure/bed/rogue/shit,
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors/shelter/mountains)
 "wzV" = (
 /obj/structure/chair/stool/rogue{
 	dir = 8
@@ -139082,10 +139086,10 @@ koX
 kGL
 rJv
 nFY
-ifd
-ifd
-tsM
-ifd
+wzP
+wzP
+nwo
+wzP
 lnu
 lnu
 lnu
@@ -139279,7 +139283,7 @@ dIj
 tSd
 tSd
 sLN
-mxE
+tSd
 lnu
 lnu
 lnu
@@ -139667,7 +139671,7 @@ koX
 koX
 koX
 npJ
-ocJ
+wwT
 lnu
 lnu
 lnu
@@ -139859,7 +139863,7 @@ wAr
 npJ
 koX
 kwY
-npJ
+erW
 koX
 vIt
 lnu

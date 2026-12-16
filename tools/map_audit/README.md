@@ -107,7 +107,10 @@ Both cabin doors must reject a visitor without a key, admit the keyholder,
 then relock. Opening the foredeck hatch must leave the other grille shut.
 
 For a city and forest run only, create an empty `tmp/production/town-forest`
-in that disposable world. Require `PASSAGE complete errors=0` and
+in that disposable world. Require `PASSAGE complete errors=0`. The mountain
+shelter check opens the flap, walks to each of three beds from the aisle,
+returns and closes the flap. It checks access to the full barrel outside.
+Expect `PASSAGE bunkhouse beds=3 water=900 returned=1` and
 `PASSAGE square steps=24`. The latter walks from between the seats to the
 raised town platform and back through its unmarked west entrance. This mode checks
 the actual walking step onto and off the operating tile of 87 wall devices,

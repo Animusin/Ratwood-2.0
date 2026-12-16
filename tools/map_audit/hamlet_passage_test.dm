@@ -259,6 +259,33 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("terminal count changed")
 	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
+// Walk in from the campfire side through the actual tent flap. Check the
+// aisle beside each bed without stepping on either other bed.
+/datum/controller/subsystem/hamlet_passage_test/proc/bunkhouse()
+	var/z = base_z+4
+	var/turf/outside = locate(19,10,z)
+	var/obj/structure/roguetent/flap = locate() in locate(18,10,z)
+	var/obj/structure/fermentation_keg/water/barrel = locate() in locate(19,9,z)
+	if(!flap?.density || !barrel?.reagents?.has_reagent(/datum/reagent/water,900))
+		return FALSE
+	begin(locate(20,10,z))
+	if(!try_passage(outside,WEST) || !actor.Adjacent(barrel) || !actor.Adjacent(flap))
+		return FALSE
+	flap.attack_hand(actor)
+	if(flap.density || !follow_steps(list(WEST,WEST)))
+		return FALSE
+	for(var/y in list(9,11,12))
+		var/obj/structure/bed/rogue/bed = locate() in locate(16,y,z)
+		var/list/path = y == 9 ? list(SOUTH) : (y == 11 ? list(NORTH,NORTH) : list(NORTH))
+		if(!bed || !follow_steps(path))
+			return FALSE
+		if(!actor.Adjacent(bed) || !follow_steps(list(WEST,EAST)))
+			return FALSE
+	if(!follow_steps(list(SOUTH,SOUTH,EAST,EAST)) || actor.loc != outside)
+		return FALSE
+	flap.attack_hand(actor)
+	return flap.density && follow_steps(list(EAST))
+
 // Railings form an entrance without a door. The square must remain
 // walkable from the aisle between the seats, including the return trip.
 /datum/controller/subsystem/hamlet_passage_test/proc/square()
@@ -308,6 +335,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!bunkhouse())
+			fail("bunkhouse")
+		else
+			log_world("PASSAGE bunkhouse beds=3 water=900 returned=1")
 		if(!square())
 			fail("square platform")
 		else

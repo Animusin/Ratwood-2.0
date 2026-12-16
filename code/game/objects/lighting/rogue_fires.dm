@@ -1051,6 +1051,15 @@
 	heat_level = 5
 
 
+/obj/machinery/light/rogue/campfire/pyre/Initialize(mapload)
+	// The old pyre sprites are missing. Reuse the campfire's three
+	// lighting states without changing the mapped object's properties.
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet))
+		icon = 'icons/roguetown/misc/lighting.dmi'
+		base_state = "badfire"
+		icon_state = "badfire1"
+	return ..()
+
 /obj/machinery/light/rogue/campfire/pyre/post_buckle_mob(mob/living/M)
 	..()
 	M.set_mob_offsets("bed_buckle", _x = 0, _y = 10)

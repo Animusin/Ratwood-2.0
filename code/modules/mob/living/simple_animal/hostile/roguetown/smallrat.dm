@@ -78,7 +78,8 @@
 	. = ..()
 	START_PROCESSING(SSobj, src)
 	if(dead)
-		icon_state = "sratl"
+		// Match the existing death sprite in rat.dmi on Hamlet.
+		icon_state = istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill/roguehamlet) ? "srat1" : "sratl"
 		rotprocess = SHELFLIFE_SHORT
 
 /obj/item/reagent_containers/food/snacks/smallrat/attack_hand(mob/user)

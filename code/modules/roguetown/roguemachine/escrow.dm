@@ -573,7 +573,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 	var/payout = O.deposited
 	O.deposited = 0
 	budget -= payout
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/obj/item/I in O.delivered_items)
 		I.forceMove(T)
 	O.delivered_items.Cut()
@@ -593,7 +593,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 	update_icon()
 
 /obj/structure/roguemachine/escrow/proc/prune_expired_orders()
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/datum/escrow_order/O in orders.Copy())
 		if(O.status == "open" && GLOB.dayspassed - O.day_posted >= ESCROW_OPEN_EXPIRY_DAYS)
 			orders -= O
@@ -982,7 +982,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 		return
 	if(!forced && escrow_key(user) != O.smith_name)
 		return
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/obj/item/I in O.delivered_items)
 		I.forceMove(T)
 	O.delivered_items.Cut()
@@ -1013,7 +1013,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 	var/progress_ratio = done_count / needed_count
 	var/smith_payout = round(O.deposited * progress_ratio * (100 - ESCROW_PARTIAL_HAIRCUT_PERCENT) / 100)
 	var/commissioner_refund = O.deposited - smith_payout
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/obj/item/I in O.delivered_items)
 		I.forceMove(T)
 	O.delivered_items.Cut()
@@ -1047,7 +1047,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 /obj/structure/roguemachine/escrow/proc/collect_order(datum/escrow_order/O, mob/user)
 	if(!O || O.status != "complete" || escrow_key(user) != O.commissioner_name)
 		return
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/obj/item/I in O.delivered_items)
 		I.forceMove(T)
 	O.delivered_items.Cut()
@@ -1064,7 +1064,7 @@ GLOBAL_LIST_EMPTY(escrow_machines)
 
 /obj/structure/roguemachine/escrow/obj_break(damage_flag)
 	..()
-	var/turf/T = get_turf(src)
+	var/turf/T = delivery_turf()
 	for(var/datum/escrow_order/O in orders)
 		for(var/obj/item/I in O.delivered_items)
 			I.forceMove(T)

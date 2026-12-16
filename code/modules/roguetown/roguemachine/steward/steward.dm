@@ -18,6 +18,8 @@
 	layer = BELOW_OBJ_LAYER
 	locked = FALSE
 	var/keycontrol = "steward"
+	/// Optional adjacent writing table for morning reports. Zero keeps output at the terminal.
+	var/report_table_dir = 0
 	var/current_tab = TAB_MAIN
 	var/compact = TRUE
 	var/total_deposit = 0
@@ -57,7 +59,7 @@
 		daily_payments["Man at Arms"] = 30
 		daily_payments["Warden"] = 20
 		daily_payments["Dungeoneer"] = 25
-	if(SSmapping.current_map.map_name == "Rockhill")
+	if(SSmapping.current_map.map_name == "Rockhill" || SSmapping.current_map.map_name == "Rogue Hamlet")
 		daily_payments["Watch Captain"] = 35 //Don't get to live in a fancy keep with servants. More expenses.
 		daily_payments["Master Warden"] = 35 //Garrison
 		daily_payments["Sergeant"] = 40 //Garrison
@@ -308,7 +310,7 @@
 			playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 			return
 		var/mob/living/carbon/human/H = usr
-		var/obj/item/citizenry_letter/letter = new(get_turf(src))
+		var/obj/item/citizenry_letter/letter = new(delivery_turf())
 		letter.issuer_name = H.real_name
 		letter.issuer_year = CALENDAR_EPOCH_YEAR
 		residency_print_cooldown = world.time + 1 MINUTES

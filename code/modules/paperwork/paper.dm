@@ -64,6 +64,8 @@
 
 	var/extra_headers //For additional styling or other js features.
 
+	/// Preserve hand-placed paper on desks with several small objects.
+	var/keep_mapped_offset = FALSE
 	var/info		//What's actually written on the paper.
 	/// Ckeys of everyone who wrote on the paper, so a book bound from it can be checked against the archive upload bans.
 	var/list/writer_ckeys
@@ -334,8 +336,9 @@
 
 /obj/item/paper/Initialize(mapload)
 	. = ..()
-	pixel_y = rand(-8, 8)
-	pixel_x = rand(-9, 9)
+	if(!mapload || !keep_mapped_offset)
+		pixel_y = rand(-8, 8)
+		pixel_x = rand(-9, 9)
 	update_icon_state()
 	updateinfolinks()
 	var/static/list/slapcraft_recipe_list = list(

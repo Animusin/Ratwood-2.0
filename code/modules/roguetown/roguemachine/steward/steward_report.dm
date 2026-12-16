@@ -11,7 +11,7 @@
 	info = ""
 	resistance_flags = FIRE_PROOF
 
-/// Called at the end of SSeconomy.daily_tick. Prints a report onto the Nerve Master's tile.
+/// Called at the end of SSeconomy.daily_tick. Use the mapped desk while it exists.
 /proc/print_steward_report(list/diff)
 	if(!diff)
 		return
@@ -21,7 +21,14 @@
 	var/turf/drop = get_turf(nm)
 	if(!drop)
 		return
+	if(nm.report_table_dir)
+		var/turf/desk = get_step(nm, nm.report_table_dir)
+		if(desk && (locate(/obj/structure/table) in desk))
+			drop = desk
 	var/obj/item/paper/steward_report/R = new(drop)
+	if(drop != get_turf(nm))
+		R.pixel_x = -6
+		R.pixel_y = 5
 	R.info = build_steward_report_body(diff)
 	R.update_icon()
 	playsound(drop, 'sound/misc/coindispense.ogg', 40, FALSE, -1)

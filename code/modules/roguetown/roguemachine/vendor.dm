@@ -345,6 +345,24 @@
 
 	update_icon()
 
+/obj/structure/roguemachine/vendor/innhamlet
+	keycontrol = "tavern"
+	will_hawk = FALSE
+
+/obj/structure/roguemachine/vendor/innhamlet/Initialize(mapload)
+	. = ..()
+	// Hamlet has four rooms on the first guest floor, two above and a single royal suite.
+	stock_new(list(
+		/obj/item/roguekey/roomi,
+		/obj/item/roguekey/roomii,
+		/obj/item/roguekey/roomiii,
+		/obj/item/roguekey/roomiv,
+		/obj/item/roguekey/roomv,
+		/obj/item/roguekey/roomvi,
+	), 20)
+	stock_new(list(/obj/item/storage/keyring/innfancyi), 100)
+	update_icon()
+
 /obj/structure/roguemachine/vendor/innrockhill
 	keycontrol = "tavern"
 	will_hawk = FALSE

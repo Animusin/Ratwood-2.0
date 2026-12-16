@@ -29,7 +29,7 @@ SUBSYSTEM_DEF(hamlet_grain_test)
 /datum/controller/subsystem/hamlet_grain_test/proc/tile(x,y,z = 2)
 	return locate(x,y,SSmapping.station_start+z-1)
 
-/datum/controller/subsystem/hamlet_grain_test/proc/follow_route(route)
+/datum/controller/subsystem/hamlet_grain_test/proc/follow_route(route, mob/living/carbon/human/walker = actor)
 	var/static/list/headings = list("E"=EAST,"W"=WEST,"N"=NORTH,"S"=SOUTH)
 	for(var/part in splittext(route," "))
 		var/direction = headings[copytext(part,1,2)]
@@ -37,27 +37,28 @@ SUBSYSTEM_DEF(hamlet_grain_test)
 		if(!direction || !count)
 			return FALSE
 		for(var/i in 1 to count)
-			var/turf/next = get_step(actor,direction)
+			var/turf/next = get_step(walker,direction)
 			var/turf/expected = next
-			var/obj/structure/stairs/stair = locate() in actor.loc
+			var/obj/structure/stairs/stair = locate() in walker.loc
 			if(stair)
 				expected = stair.get_transit_destination(direction) || next
 			var/obj/structure/mineral_door/door = locate() in next
 			if(door && !door.door_opened)
-				if(door.locked && actor.Adjacent(door))
-					door.trykeylock(keys,actor)
+				if(door.locked && walker == actor && walker.Adjacent(door))
+					door.trykeylock(keys,walker)
 				if(door.locked)
 					log_world("GRAIN locked [next.x],[next.y],[next.z] [door.lockid]")
 					return FALSE
-				actor.myPath = list(next)
-				door.attack_hand(actor)
+				walker.myPath = list(next)
+				door.attack_hand(walker)
 				sleep(5)
-			actor.Move(next,direction)
+			walker.Move(next,direction)
 			sleep(stair ? 3 : 1)
-			if(get_turf(actor) != expected)
+			if(get_turf(walker) != expected)
 				log_world("GRAIN blocked toward [next.x],[next.y],[next.z] going [direction]")
 				return FALSE
-			steps++
+			if(walker == actor)
+				steps++
 	return TRUE
 
 /datum/controller/subsystem/hamlet_grain_test/proc/grab(obj/item/product)
@@ -288,10 +289,18 @@ SUBSYSTEM_DEF(hamlet_grain_test)
 	var/obj/structure/roguemachine/vendor/mobile/cart = locate() in tile(57,68)
 	if(!cart || !cart.locked || !cart.anchored || !follow_route("E9") || !actor.Adjacent(cart))
 		return FALSE
-	var/mob/living/carbon/human/consistent/customer = new(tile(58,69))
+	// A shopper must be able to enter from the market without a farm key.
+	stage = "market gate"
+	var/turf/road = tile(65,72)
+	var/mob/living/carbon/human/consistent/customer = new(road)
 	customer.mind_initialize()
 	customer.cmode = FALSE
-	var/ok = customer.Adjacent(cart) && transact(cart,customer)
+	var/ok = follow_route("W7 S3",customer) && customer.Adjacent(cart) && transact(cart,customer)
+	if(ok)
+		stage = "return to market"
+		var/obj/item/seeds/wheat/purchase = locate() in customer
+		ok = purchase && follow_route("N3 E7",customer) && customer.loc == road && purchase.loc == customer
+	log_world("GRAIN market customer returned=[!!ok] at [customer.x],[customer.y]")
 	qdel(customer)
 	return ok
 

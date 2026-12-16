@@ -19,7 +19,7 @@ SUBSYSTEM_DEF(hamlet_farm_test)
 	return locate(x,y,SSmapping.station_start+1)
 
 /datum/controller/subsystem/hamlet_farm_test/proc/walk_line(x,y)
-	var/turf/dest = farm_tile(x,y)
+	var/turf/dest = locate(x,y,farmer.z)
 	if(!dest || (farmer.x != x && farmer.y != y))
 		return FALSE
 	while(get_turf(farmer) != dest)
@@ -38,6 +38,35 @@ SUBSYSTEM_DEF(hamlet_farm_test)
 			return FALSE
 		steps++
 		sleep(1)
+	return TRUE
+
+/datum/controller/subsystem/hamlet_farm_test/proc/visit_mill()
+	stage = "mill lane"
+	if(!walk_line(50,72) || !walk_line(47,72) || !walk_line(47,78) || !walk_line(46,78) || !walk_line(46,79))
+		return FALSE
+	var/obj/structure/ladder/base = locate() in farmer.loc
+	var/obj/structure/ladder/loft = base?.up
+	var/obj/structure/ladder/top = loft?.up
+	if(!top || top.down != loft || loft.down != base)
+		return FALSE
+	stage = "mill loft"
+	base.travel(TRUE,farmer,FALSE,loft)
+	var/obj/item/paper/scroll/tally = locate() in locate(48,80,loft.z)
+	if(farmer.loc != loft.loc || !tally || !walk_line(46,80) || !walk_line(47,80) || !farmer.Adjacent(tally))
+		return FALSE
+	if(!walk_line(46,80) || !walk_line(46,79))
+		return FALSE
+	// Choose the direction at the middle landing in place of the client prompt.
+	loft.travel(TRUE,farmer,FALSE,top)
+	if(farmer.loc != top.loc)
+		return FALSE
+	top.travel(FALSE,farmer,FALSE,loft)
+	if(farmer.loc != loft.loc)
+		return FALSE
+	loft.travel(FALSE,farmer,FALSE,base)
+	if(farmer.loc != base.loc || !walk_line(46,78) || !walk_line(47,78) || !walk_line(47,72) || !walk_line(50,72) || !walk_line(50,65))
+		return FALSE
+	log_world("FARM mill returned=1 steps=[steps]")
 	return TRUE
 
 /datum/controller/subsystem/hamlet_farm_test/proc/to_field()
@@ -236,7 +265,9 @@ SUBSYSTEM_DEF(hamlet_farm_test)
 	for(var/skill in list(/datum/skill/labor/farming,/datum/skill/craft/cooking))
 		farmer.adjust_skillrank(skill,job.subclass_skills[skill]-farmer.get_skill_level(skill),TRUE)
 	qdel(job)
-	var/obj/structure/soil/S = plant_wheat()
+	var/obj/structure/soil/S
+	if(visit_mill())
+		S = plant_wheat()
 	var/obj/structure/table/T = locate() in farm_tile(56,63)
 	var/obj/item/millstone/M
 	if(S)

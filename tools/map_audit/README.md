@@ -292,12 +292,13 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   Require twenty-one success lines, seven distinct rentals,
   `WORKSHOP complete errors=0` and an empty runtime error log.
 * `#include "tools\map_audit\hamlet_farm_test.dm"` starts an empty-handed
-  test farmer with Soilson skills. Use a fresh world. The farmer walks
-  from the start to the plot and back, plants, waters, harvests, mills,
-  bakes and serves a loaf using supplies from the map. Crop growth and
-  baking advance through extra processing ticks. This checks the recipe
-  and access, not elapsed round time or full outfit generation. Require
-  `FARM complete success=1 stage=serve` and an empty runtime error log.
+  test farmer with Soilson skills. In a fresh world the farmer walks from
+  the kitchen to the mill, climbs to the tally and the top landing, then
+  returns to the kitchen. The test selects the ladder direction directly.
+  The farmer plants, waters, harvests, mills, bakes and serves a loaf using
+  map supplies. Extra crop and oven ticks accelerate the process. Check
+  `FARM mill returned=1`, `FARM complete success=1 stage=serve` and the
+  runtime error log. Time a full harvest separately during playtesting.
 * `#include "tools\map_audit\hamlet_market_test.dm"` runs a queue of
   50 sequential buyers in a fresh offline world. Use it alone, once on
   Rogue Hamlet and once on Rockhill. Each buyer walks up to the public
@@ -314,8 +315,10 @@ copy, select Hamlet for that temporary world, and wait for initialization.
   The farmer starts with the Soilson farming rank and keyring, no money
   and no supplies. The test advances crop processing, walks to the public
   stockpile, checks the credited sale price, withdraws coins, buys seed
-  and sows a second plot. In Hamlet a separate customer brings two coins
-  to buy the spare seed from the cart. A Cook then walks to the bank
+  and sows a second plot. In Hamlet a separate customer walks through the
+  farm gate without a farm key, buys the spare seed for two coins and
+  walks back to the market carrying it. Require the log entry
+  `GRAIN market customer returned=1` at (65,72). A Cook walks to the bank
   and stockpile with a tavern key, buys two units from the pool with
   the Cook's starting funds and bakes a loaf in the inn. The test checks
   both units for the withdrawal flag before milling. It allows up to five

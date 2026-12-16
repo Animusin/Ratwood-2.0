@@ -29,10 +29,6 @@ map rockhill
 	votable
 endmap
 
-map roguehamlet
-	votable
-endmap
-
 map byos
 	maxplayers 100
 endmap

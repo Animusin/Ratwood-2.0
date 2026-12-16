@@ -115,12 +115,17 @@
 		var/datum/triumph_buy/thing = SStriumphs.post_equip_calls[list_key]
 		thing.on_activate(H)
 	if(has_loadout && H.mind)
-		addtimer(CALLBACK(src, PROC_REF(choose_loadout), H), 50)
+		addtimer(CALLBACK(src, PROC_REF(choose_loadout_if_present), H), 50)
 	return
+
+// Dispatch only while the original character still exists, including on retries.
+/datum/outfit/job/roguetown/proc/choose_loadout_if_present(mob/living/carbon/human/H)
+	if(!QDELETED(H))
+		return choose_loadout(H)
 
 /datum/outfit/job/roguetown/proc/choose_loadout(mob/living/carbon/human/H)
 	if(!has_loadout)
 		return
 	if(!H.client)
-		addtimer(CALLBACK(src, PROC_REF(choose_loadout), H), 50)
+		addtimer(CALLBACK(src, PROC_REF(choose_loadout_if_present), H), 50)
 		return

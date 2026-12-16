@@ -59,7 +59,8 @@
 	change_job_position(/datum/job/roguetown/templar, 2)
 	change_job_position(/datum/job/roguetown/villager, 5)
 	change_job_position(/datum/job/roguetown/orphan, 4)
-	configure_town_slots()
+	if(!CONFIG_GET(flag/hamlet_static_slots))
+		configure_town_slots()
 	return .
 
 // Each row is an independent cap through 30 and 60 players respectively.

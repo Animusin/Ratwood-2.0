@@ -85,6 +85,7 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "adjustable_clothing.dm"
 #include "admin_antags.dm"
 #include "admin_html_safety.dm"
 #include "admin_job_slots.dm"

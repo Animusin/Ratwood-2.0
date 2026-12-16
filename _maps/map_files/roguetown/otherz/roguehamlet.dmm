@@ -1850,6 +1850,21 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/roguehamlet)
+"bgA" = (
+/obj/structure/table/wood/poor,
+/obj/item/reagent_containers/glass/bucket{
+	pixel_x = -5;
+	pixel_y = 0
+	},
+/obj/item/candle/yellow/lit{
+	pixel_x = 9;
+	pixel_y = 8
+	},
+/turf/open/floor/rogue/ruinedwood/turned{
+	icon_state = "wooden_floor2t";
+	color = "#dfc2a3"
+	},
+/area/rogue/outdoors/town/roguehamlet)
 "bgR" = (
 /turf/open/floor/rogue/cobble,
 /area/rogue/under)
@@ -16625,6 +16640,12 @@
 /obj/effect/spawner/roguemap/beartrap,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/rtfield)
+"kEN" = (
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/outdoors/town/roguehamlet)
 "kFu" = (
 /obj/machinery/light/rogue/oven/south,
 /obj/machinery/light/rogue/hearth,
@@ -23606,17 +23627,6 @@
 "pms" = (
 /turf/open/transparent/openspace,
 /area/rogue/indoors/town/garrison)
-"pmR" = (
-/obj/structure/table/wood/poor,
-/obj/item/reagent_containers/glass/bucket{
-	pixel_x = 0;
-	pixel_y = 2
-	},
-/turf/open/floor/rogue/ruinedwood/turned{
-	icon_state = "wooden_floor2t";
-	color = "#dfc2a3"
-	},
-/area/rogue/outdoors/town/roguehamlet)
 "pmW" = (
 /obj/effect/landmark/start/vagrant{
 	icon_state = "arrow";
@@ -28485,6 +28495,11 @@
 /obj/structure/fluff/statue/knight,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/graveyard)
+"sHl" = (
+/turf/open/floor/rogue/ruinedwood{
+	color = "#d9c9b0"
+	},
+/area/rogue/outdoors/town/roguehamlet)
 "sHo" = (
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
@@ -28509,10 +28524,6 @@
 "sIp" = (
 /turf/closed/wall/mineral/rogue/wooddark/horizontal,
 /area/rogue/indoors)
-"sIu" = (
-/obj/effect/landmark/events/haunts,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/town/roguehamlet)
 "sIH" = (
 /turf/closed/wall/mineral/rogue/wooddark/horizontal,
 /area/rogue/indoors/town/cell)
@@ -34167,6 +34178,10 @@
 /mob/living/carbon/human/species/skeleton/npc,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under)
+"wut" = (
+/obj/effect/landmark/events/haunts,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/town/roguehamlet)
 "wvv" = (
 /obj/structure/fluff/railing/wood{
 	dir = 1
@@ -73005,8 +73020,8 @@ mBb
 oCx
 uBv
 lrt
-xBI
-qOe
+kEN
+sHl
 vAs
 tKY
 oCx
@@ -73196,11 +73211,11 @@ uXg
 krW
 sIp
 nzO
-pmR
+rVc
 rVc
 nVT
-xBI
-xBI
+kEN
+kEN
 qOe
 qOe
 oCx
@@ -73393,9 +73408,9 @@ gPD
 tdz
 sTQ
 nVT
-vAs
-sIu
-qOe
+oCx
+wut
+oCx
 oCx
 vyb
 weU
@@ -73587,8 +73602,8 @@ nzO
 rVc
 rVc
 nVT
-xBI
-xBI
+kEN
+kEN
 bte
 qOe
 weU
@@ -73779,10 +73794,10 @@ kOM
 nrN
 oRc
 imJ
-rVc
+bgA
 nVT
-xBI
-xBI
+kEN
+kEN
 qOe
 vyb
 weU

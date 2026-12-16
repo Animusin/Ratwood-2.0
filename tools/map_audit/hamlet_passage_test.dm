@@ -259,6 +259,16 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 		fail("terminal count changed")
 	log_world("PASSAGE mounted=[mounts] other=[kiosks] workstations=[workstations] deliveries=[deliveries]")
 
+// Railings form an entrance without a door. The square must remain
+// walkable from the aisle between the seats, including the return trip.
+/datum/controller/subsystem/hamlet_passage_test/proc/square()
+	var/turf/aisle = locate(62,109,base_z+1)
+	var/turf/platform = locate(63,114,base_z+1)
+	begin(aisle)
+	if(!follow_steps(list(NORTH,NORTH,NORTH,WEST,WEST,NORTH,NORTH,EAST,SOUTH,EAST,EAST,NORTH)) || actor.loc != platform)
+		return FALSE
+	return follow_steps(list(SOUTH,WEST,WEST,NORTH,WEST,SOUTH,SOUTH,EAST,EAST,SOUTH,SOUTH,SOUTH)) && actor.loc == aisle
+
 /datum/controller/subsystem/hamlet_passage_test/proc/doorways()
 	var/doors = 0
 	var/shutters = 0
@@ -298,6 +308,10 @@ SUBSYSTEM_DEF(hamlet_passage_test)
 
 /datum/controller/subsystem/hamlet_passage_test/proc/run_checks()
 	if(fexists("tmp/production/town-forest"))
+		if(!square())
+			fail("square platform")
+		else
+			log_world("PASSAGE square steps=24")
 		counters()
 		check_levels("town",base_z,base_z+4,1,128,94,52,51)
 		check_levels("forest",base_z+7,base_z+9,1,128,16,0,0)

@@ -107,7 +107,9 @@ Both cabin doors must reject a visitor without a key, admit the keyholder,
 then relock. Opening the foredeck hatch must leave the other grille shut.
 
 For a city and forest run only, create an empty `tmp/production/town-forest`
-in that disposable world. Require `PASSAGE complete errors=0`. This mode checks
+in that disposable world. Require `PASSAGE complete errors=0` and
+`PASSAGE square steps=24`. The latter walks from between the seats to the
+raised town platform and back through its unmarked west entrance. This mode checks
 the actual walking step onto and off the operating tile of 87 wall devices,
 a reachable side of 35 other terminals and 38 production stations. Cameras,
 balloon pads and the multi-tile Heart Beast are outside that count. This checks

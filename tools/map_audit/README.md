@@ -139,6 +139,11 @@ four shelters. The route starts on the west walkway beside the drain.
 garrison key, both sides of the work area and the two steps between
 the stool rows in the forest den in each direction.
 
+Run `audit_fixtures.py` on the same city survey. It matches terminals
+on solid tiles and one-tile wall offsets against other terminals,
+wall lights and wall decorations mounted from either side. Use the
+client to check partial overlaps and confirm the visible service side.
+
 Check the Heart Beast separately with
 `PASSAGE sanctum shutters=3 rack=1 returned=1`. From the landing the
 walker tries both Keeper keys, reaches the linked stone rack, opens all

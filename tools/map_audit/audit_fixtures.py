@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 S = '/obj/structure/'
+TERMINAL = S + 'roguemachine/'
 LAMP = '/obj/machinery/light/rogue/'
 TORCH = LAMP + 'torchholder'
 POST = LAMP + 'lanternpost'
@@ -33,8 +34,9 @@ def targets(x, y, z, offset):
 def audit(capture, output):
     walls, objects, fixtures = set(), {}, {}
     blocked, warded = set(), set()
-    machines = {S+'roguemachine/'+kind: p for kind, p in BANK_SITES.items()}
+    machines = {TERMINAL+kind: p for kind, p in BANK_SITES.items()}
     seen = []
+    wall_faces = {}
     with capture.open('rb') as stream:
         for line in stream:
             x,y,z,area,atoms = json.loads(line)
@@ -50,6 +52,15 @@ def audit(capture, output):
                 objects[p] = tuple(kinds)
             for atom in atoms[1:]:
                 kind = atom['type']
+                # Devices on opposite sides may draw at exactly the same
+                # position even when both operator tiles are reachable.
+                view = atom.get('view')
+                if view and 'container' not in atom and kind.startswith((TERMINAL, LAMP, SIGN + 'walldeco/')):
+                    px, py = view[3:5]
+                    mounted = (px, py) in ((0, 32), (0, -32), (32, 0), (-32, 0))
+                    if mounted or (px == py == 0 and kind.startswith(TERMINAL)):
+                        face = x + px // 32, y + py // 32, z
+                        wall_faces.setdefault(face, []).append((p, kind))
                 if kind in machines:
                     seen.append((kind, p, atom['dir']))
                 if kind.startswith((LAMP, TABLE, CHAIR, SHELF, FENCE,
@@ -60,6 +71,11 @@ def audit(capture, output):
     def faces(p, name, direction):
         return any(t == name and v and v[2] == direction for t,v in fixtures.get(p, ()))
     records,errors,counts = [],[],Counter()
+    for face, entries in wall_faces.items():
+        if face in walls and any(kind.startswith(TERMINAL) for _, kind in entries):
+            counts['terminal faces'] += 1
+            if len(entries) > 1:
+                errors.append((face, 'overlapping terminal', entries))
     if sorted(seen) != sorted((kind, p, 2) for kind,p in machines.items()):
         errors.append(('treasury', seen, 'expected one south-facing machine at each site'))
     if not has((53,140,3), TABLE) or has((52,140,3), '/obj/item/paper/steward_report'):

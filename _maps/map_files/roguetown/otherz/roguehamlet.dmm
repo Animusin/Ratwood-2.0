@@ -5789,7 +5789,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors)
 "dCa" = (
-/obj/structure/fluff/walldeco/psybanner/red{
+/obj/structure/fluff/walldeco/psybanner{
 	pixel_x = -32;
 	pixel_y = 0
 	},
@@ -14937,7 +14937,7 @@
 	pixel_x = -1;
 	pixel_y = 6
 	},
-/obj/structure/fluff/walldeco/psybanner/red{
+/obj/structure/fluff/walldeco/psybanner{
 	pixel_y = 32
 	},
 /turf/open/floor/rogue/churchmarble,
@@ -15205,7 +15205,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "jmF" = (
-/obj/structure/fluff/walldeco/psybanner/red{
+/obj/structure/fluff/walldeco/psybanner{
 	pixel_x = 32;
 	pixel_y = 0
 	},
@@ -30808,6 +30808,16 @@
 	dir = 1
 	},
 /area/rogue/outdoors/exposed/manorgarri)
+"bHr" = (
+/obj/structure/table/wood/poor,
+/obj/item/rogueweapon/mace/church,
+/obj/effect/decal/shadow_floor{
+	dir = 1
+	},
+/turf/open/floor/rogue/rooftop/green{
+	dir = 1
+	},
+/area/rogue/outdoors/exposed/manorgarri)
 "sTk" = (
 /obj/structure/rack/rogue/shelf/big,
 /obj/item/rope/chain{
@@ -34459,7 +34469,7 @@
 "vor" = (
 /obj/structure/table/wood/poor,
 /obj/item/storage/bag/tray/psy,
-/obj/structure/fluff/walldeco/psybanner/red{
+/obj/structure/fluff/walldeco/psybanner{
 	pixel_y = 32
 	},
 /obj/structure/roguemachine/camera/left,
@@ -126108,7 +126118,7 @@ eRY
 eRY
 eRY
 eRY
-sTj
+bHr
 mUI
 ruJ
 bnZ

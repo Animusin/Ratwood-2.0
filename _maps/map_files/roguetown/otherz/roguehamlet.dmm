@@ -2557,7 +2557,6 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/town/basement)
 "bAC" = (
-/obj/structure/roguemachine/balloon_pad,
 /obj/item/reagent_containers/food/snacks/crow,
 /turf/open/floor/rogue/tile,
 /area/rogue/outdoors/exposed/shop)
@@ -10079,9 +10078,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/town/roguehamlet)
 "ggh" = (
-/obj/structure/roguemachine/stockpile{
-	pixel_y = 0
-	},
+/obj/structure/roguemachine/stockpile,
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/shop)
 "ggJ" = (
@@ -29867,7 +29864,10 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/tavern)
 "srW" = (
-/obj/structure/roguemachine/balloon_pad,
+/turf/open/floor/rogue/tile,
+/area/rogue/outdoors/exposed/shop)
+"nav" = (
+/obj/item/roguemachine/navigator/private,
 /turf/open/floor/rogue/tile,
 /area/rogue/outdoors/exposed/shop)
 "ssh" = (
@@ -35995,7 +35995,6 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors)
 "woj" = (
-/obj/structure/roguemachine/balloon_pad,
 /obj/item/reagent_containers/food/snacks/crow{
 	icon_state = "crow";
 	dir = 1
@@ -124789,7 +124788,7 @@ fgz
 aBf
 fgz
 bAC
-srW
+nav
 srW
 iIE
 aBf

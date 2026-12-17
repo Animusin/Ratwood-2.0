@@ -71,14 +71,17 @@
 	var/thresh = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH) ? ((STAWIL + 5) * 10) : (STAWIL * 10)
 	if(has_flaw(/datum/charflaw/addiction/masochist))
 		thresh += 10
+	if(has_status_effect(/datum/status_effect/buff/battle_cry))
+		thresh += 10
 	return max(thresh, 10)
 
 /mob/living/carbon/proc/get_effective_pain_percent()
 	var/raw_pain = get_complex_pain()
 	if(REALISTIC_COMBAT_ENABLED)
-		raw_pain += combat_shock
 		if(has_status_effect(/datum/status_effect/buff/combat_adrenaline))
 			raw_pain *= ADRENALINE_PAIN_DAMPEN
+		// Incoming shock was already split between the immediate and delayed pools.
+		raw_pain += combat_shock
 	return (raw_pain / get_pain_threshold()) * 100
 
 /mob/living/carbon/proc/add_combat_shock(amount, bypass_adrenaline = FALSE)

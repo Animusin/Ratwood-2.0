@@ -452,7 +452,7 @@
 			nodmg = TRUE
 			if(!hit_ctx?.feedback_msg)
 				next_attack_msg += VISMSG_ARMOR_BLOCKED
-			if(hit_ctx?.is_plate_hit && hit_ctx.damage_type == "slash" && hit_ctx.converted_blunt_damage > 0)
+			if(hit_ctx?.damage_type == "slash" && hit_ctx.effective_d_type == "blunt" && hit_ctx.converted_blunt_damage > 0)
 				if(apply_damage(hit_ctx.converted_blunt_damage, BRUTE, affecting, 0))
 					affecting.bodypart_attacked_by(BCLASS_BLUNT, hit_ctx.converted_blunt_damage, M, resolved_zone, crit_message = TRUE)
 		else

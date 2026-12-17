@@ -135,7 +135,7 @@ GLOBAL_LIST_EMPTY(recipe_cost_visiting)
 #endif
 	if(dump_audits)
 		audit_lines = list()
-		audit_lines += csv_row(list("kind", "name", "output", "category", "category_missing", "material_cost", "derived_price", "missing_reqs"))
+		audit_lines += csv_row(list("kind", "name", "output", "category", "category_missing", "material_cost", "markup", "yield", "derived_price", "breakdown", "missing_reqs"))
 	derived_pass(audit_lines, missing_materials, sticky_trade_goods)
 	apply_manual_item_categories()
 	for(var/typepath in trade_good_lookup)

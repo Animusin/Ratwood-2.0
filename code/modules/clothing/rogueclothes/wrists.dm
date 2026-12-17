@@ -575,6 +575,7 @@
 	item_state = "ichainsleevesalt"
 	blocksound = CHAINHIT
 	armor = ARMOR_MAILLE
+	armor_rigidity = ARMOR_RIGIDITY_MAILLE
 	material_category = ARMOR_MAT_CHAINMAIL
 	drop_sound = 'sound/foley/dropsound/chain_drop.ogg'
 	pickup_sound = 'sound/foley/equip/equip_armor_chain.ogg'

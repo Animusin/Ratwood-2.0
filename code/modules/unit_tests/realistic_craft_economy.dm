@@ -128,6 +128,21 @@
 	TEST_ASSERT(forging_comp, "Expert smith MUST be able to start Expert-gated steel cuirass.")
 	TEST_ASSERT_EQUAL(forging_comp.current_recipe.type, /datum/anvil_recipe/armor/steel/cuirass, "Forging component must track steel cuirass recipe.")
 
+	// Subtypes of the half-plate include the cheaper cuirass and non-steel armor.
+	var/obj/item/ingot/steel/full_bar = allocate(/obj/item/ingot/steel)
+	var/datum/component/forging/full_comp = full_bar.AddComponent(/datum/component/forging, fullplate_recipe.type)
+	full_comp.needed_item = /obj/item/clothing/suit/roguetown/armor/plate
+	var/obj/item/cheap_cuirass = allocate(/obj/item/clothing/suit/roguetown/armor/plate/half)
+	var/obj/item/iron_plate = allocate(/obj/item/clothing/suit/roguetown/armor/plate/iron)
+	var/obj/item/steel_plate = allocate(/obj/item/clothing/suit/roguetown/armor/plate)
+	TEST_ASSERT(!full_comp.accepts_material(cheap_cuirass), "Cuirass must not skip the half-plate stage.")
+	TEST_ASSERT(!full_comp.accepts_material(iron_plate), "Iron armor must not pay for a steel upgrade.")
+	SEND_SIGNAL(full_bar, COMSIG_ITEM_ADDED_TO_FORGING, cheap_cuirass, smith)
+	TEST_ASSERT(!QDELETED(cheap_cuirass) && full_comp.needed_item, "Rejected materials must remain intact and leave the requirement pending.")
+	TEST_ASSERT(full_comp.accepts_material(steel_plate), "Steel half-plate must be accepted.")
+	SEND_SIGNAL(full_bar, COMSIG_ITEM_ADDED_TO_FORGING, steel_plate, smith)
+	TEST_ASSERT(!full_comp.needed_item && QDELETED(steel_plate), "The matching intermediate must be consumed.")
+
 	// Case 4: Non-expert cannot hammer an already-started hard_skill_gate plate workpiece via attackby/forging_loop/component.
 	var/obj/item/rogueweapon/hammer/hammer = allocate(/obj/item/rogueweapon/hammer)
 	var/health_before = forging_comp.bar_health
@@ -265,6 +280,10 @@
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/chainmail_iron::cost) >= 35, "Iron chainmail merchant pack must cost >= 35.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/hauberk_iron::cost) >= 55, "Iron hauberk merchant pack must cost >= 55.")
 
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/armor_iron/chaincoif_iron], "The original iron coif must remain in the catalog.")
+	TEST_ASSERT(SSmerchant.supply_packs[/datum/supply_pack/rogue/armor_iron/chaincoif_iron_full], "The full iron coif must have its own entry.")
+	TEST_ASSERT_EQUAL(initial(/obj/item/clothing/neck/roguetown/gorget/aventail/iron::smeltresult), /obj/item/ingot/iron, "Iron aventail must not recycle into steel.")
+
 	// No crossbow -> steel ingot / steel statue arbitrage across merchant, cultural, or blackmarket packs.
 	var/steel_ingot_sell = initial(/obj/item/ingot/steel::sellprice)
 	var/steel_statue_sell = initial(/obj/item/roguestatue/steel::sellprice)
@@ -289,6 +308,8 @@
 	var/mob/living/carbon/human/buyer = allocate(/mob/living/carbon/human/consistent)
 	var/obj/structure/roguemachine/blackmarket/copperface = allocate(/obj/structure/roguemachine/blackmarket)
 	copperface.budget = 500
+	TEST_ASSERT(!copperface.buy_pack(buyer, /datum/supply_pack/rogue/armor_steel/cuirass_steel), "Copperface must only sell its listed groups.")
+	TEST_ASSERT_EQUAL(copperface.budget, 500, "Rejecting an unlisted pack must not charge the buyer.")
 	var/bought_ok = copperface.buy_pack(buyer, /datum/supply_pack/rogue/blackmarket_tools/prlegl)
 	TEST_ASSERT_EQUAL(bought_ok, TRUE, "Copperface buy_pack must succeed with sufficient budget.")
 	var/obj/item/bodypart/l_leg/prosthetic/spawned_leg = locate(/obj/item/bodypart/l_leg/prosthetic) in get_turf(buyer)

@@ -199,6 +199,10 @@
 	dna.initialize_dna()
 
 /mob/living/carbon/human/Destroy()
+	// An indicator may still have a client-time timer holding its container.
+	for(var/atom/movable/flick_visual/visual in vis_contents)
+		if(visual.container == src)
+			qdel(visual)
 	set_tracking_mark(null)
 	QDEL_NULL(skin_armor)
 	QDEL_NULL(unarmed_special)

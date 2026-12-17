@@ -28,7 +28,7 @@
 		if(current_workpiece)
 			// Handle adding items to forging with tongs
 			var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
-			if(forging_comp?.needed_item && T.hingot && istype(T.hingot, forging_comp.needed_item))
+			if(T.hingot && forging_comp?.accepts_material(T.hingot))
 				var/obj/item/consumed = T.hingot
 				forging_comp.current_recipe?.track_input_quality(consumed)
 				SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, consumed, user)
@@ -115,7 +115,7 @@
 	// Handle adding materials to current forging
 	if(current_workpiece)
 		var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
-		if(forging_comp?.needed_item && istype(W, forging_comp.needed_item))
+		if(forging_comp?.accepts_material(W))
 			forging_comp.current_recipe?.track_input_quality(W)
 			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, W, user)
 			if(istype(W, /obj/item/ingot))

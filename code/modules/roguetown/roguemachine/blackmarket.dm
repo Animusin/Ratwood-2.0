@@ -73,7 +73,7 @@
 		if(budget > 0)
 			budget2change(budget, usr)
 			budget = 0
-	if(href_list["changecat"])
+	if(href_list["changecat"] == "1" || (href_list["changecat"] in categories) || (href_list["changecat"] in categories_gamer))
 		current_cat = href_list["changecat"]
 	return attack_hand(usr)
 
@@ -81,7 +81,7 @@
 	if(!M || !ispath(path, /datum/supply_pack))
 		return FALSE
 	var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
-	if(!PA)
+	if(!PA || (!(PA.group in categories) && !(PA.group in categories_gamer)))
 		return FALSE
 	var/cost = PA.cost
 	if(budget >= cost)

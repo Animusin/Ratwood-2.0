@@ -344,6 +344,11 @@
 	pain_mob.STACON = 10
 	pain_mob.STAWIL = 10
 
+	var/base_threshold = pain_mob.get_pain_threshold()
+	pain_mob.apply_status_effect(/datum/status_effect/buff/battle_cry)
+	TEST_ASSERT_EQUAL(pain_mob.get_pain_threshold(), base_threshold + 10, "Battle Cry must keep its pain threshold bonus.")
+	pain_mob.remove_status_effect(/datum/status_effect/buff/battle_cry)
+
 	// 4a. Civilian non-stunlock balance: 3-dmg scratch & 10-dmg punch
 	pain_mob.apply_damage(3, BRUTE, BODY_ZONE_CHEST, 0)
 	TEST_ASSERT_NULL(pain_mob.has_status_effect(/datum/status_effect/buff/combat_adrenaline), "3-dmg scratch must not trigger adrenaline.")
@@ -355,6 +360,9 @@
 	TEST_ASSERT_NOTNULL(adr, "10-dmg hit must trigger combat_adrenaline.")
 	TEST_ASSERT(!HAS_TRAIT(pain_mob, TRAIT_ADRENALINE_RUSH), "combat_adrenaline must NEVER grant TRAIT_ADRENALINE_RUSH.")
 	TEST_ASSERT_EQUAL(pain_mob.pain_stage, PAIN_STAGE_NONE, "Single 10-dmg hit on STACON=10/STAWIL=10 civilian must stay in PAIN_STAGE_NONE.")
+
+	var/expected_pain = pain_mob.get_complex_pain() * ADRENALINE_PAIN_DAMPEN + pain_mob.combat_shock
+	TEST_ASSERT(abs(pain_mob.get_effective_pain_percent() - expected_pain * 100 / pain_mob.get_pain_threshold()) < 0.01, "Adrenaline must not halve the immediate shock pool twice.")
 
 	// Anti-refresh: second hit banks delayed_shock without extending duration
 	var/initial_dur = adr.duration

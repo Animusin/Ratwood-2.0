@@ -90,9 +90,18 @@
 		if(progress >= current_recipe.max_progress && !needed_item)
 			complete_forging(user, anvil)
 
+/// Plain steel plate and cuirass are also base paths for other metals
+/// and different armor stages. Those variants cannot pay for a steel upgrade.
+/datum/component/forging/proc/accepts_material(obj/item/material)
+	if(!needed_item || !istype(material, needed_item))
+		return FALSE
+	if(istype(current_recipe, /datum/anvil_recipe/armor/steel) && (needed_item == /obj/item/clothing/suit/roguetown/armor/plate || needed_item == /obj/item/clothing/suit/roguetown/armor/plate/half))
+		return material.type == needed_item
+	return TRUE
+
 /datum/component/forging/proc/on_item_added_to_forging(datum/source, obj/item/added_item, mob/user)
 	SIGNAL_HANDLER
-	if(!needed_item || !istype(added_item, needed_item))
+	if(!accepts_material(added_item))
 		return FALSE
 
 	needed_item = null

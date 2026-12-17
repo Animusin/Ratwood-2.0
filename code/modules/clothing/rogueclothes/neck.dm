@@ -267,6 +267,7 @@
 	desc = "A thick garment of iron maille and padding, traditionally attached to bascinets. It's burdensome on the shoulders of those who aren't properly \
 	trained to wear knightly garments."
 	icon_state = "iaventailbase"
+	smeltresult = /obj/item/ingot/iron
 	body_parts_covered = NECK|MOUTH
 	slot_flags = ITEM_SLOT_NECK
 	max_integrity = ARMOR_INT_SIDE_IRON + ARMOR_INT_SIDE_COVERAGE_BONUS

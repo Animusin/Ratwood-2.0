@@ -14880,6 +14880,12 @@
 "jbK" = (
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors/town/tavern)
+"htV" = (
+/obj/structure/roguemachine/mail/l{
+	mailtag = "Tavern"
+	},
+/turf/open/floor/rogue/blocks/stonered/tiny,
+/area/rogue/indoors/town/tavern)
 "jbY" = (
 /obj/structure/closet/crate/chest/wicker,
 /turf/open/floor/rogue/dirt/road,
@@ -23527,6 +23533,13 @@
 	},
 /area/rogue/under)
 "otX" = (
+/obj/effect/decal/shadow_floor,
+/turf/open/floor/rogue/church,
+/area/rogue/under/town/basement)
+"hiQ" = (
+/obj/structure/roguemachine/mail/r{
+	mailtag = "Inquisition"
+	},
 /obj/effect/decal/shadow_floor,
 /turf/open/floor/rogue/church,
 /area/rogue/under/town/basement)
@@ -56482,7 +56495,7 @@ lie
 hnG
 gbg
 xJC
-otX
+hiQ
 bbD
 qrP
 lLa
@@ -77265,7 +77278,7 @@ ucu
 jbK
 fjM
 uId
-jbK
+htV
 xsA
 eNS
 uEY

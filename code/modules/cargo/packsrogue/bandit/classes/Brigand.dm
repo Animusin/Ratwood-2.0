@@ -425,7 +425,7 @@
 
 /datum/supply_pack/rogue/Brigand/javelinsteel
 	name = "Steel Javelin Bag"
-	cost = 110 
+	cost = 110
 	contains = list(/obj/item/quiver/javelin/steel)
 
 /datum/supply_pack/rogue/Brigand/sjavelin

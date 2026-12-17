@@ -75,7 +75,7 @@
 
 /datum/supply_pack/rogue/naledi/naleditrou
 	name = "Pontifex's Chaqchur"
-	cost = 56 
+	cost = 56
 	contains = list (/obj/item/clothing/under/roguetown/trou/leather/pontifex)
 	ship_qty_min = 1
 	ship_qty_max = 2

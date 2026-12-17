@@ -54,7 +54,7 @@
 
 /datum/supply_pack/rogue/Medicaments/emberwine
 	name = "Emberwine"
-	cost =	170	// It makes a good poison but its moreso to goon with. 
+	cost =	170	// It makes a good poison but its moreso to goon with.
 	contains = list(/obj/item/reagent_containers/glass/bottle/rogue/emberwine)
 
 ///////////

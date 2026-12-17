@@ -129,7 +129,6 @@
 		if(STUBBLE in dna.species.species_traits)
 			if(gender == MALE)
 				has_stubble = TRUE
-				update_hair()
 
 /mob/living/carbon/human/handle_environment()
 

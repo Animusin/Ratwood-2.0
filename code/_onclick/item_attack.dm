@@ -218,7 +218,7 @@
 			if(user.add_swingdelay(cached_intent))
 				sleep(cached_intent.swingdelay)
 
-		// Getting struck w/ /disrupt swingdelay type sets our swing_state to false. 
+		// Getting struck w/ /disrupt swingdelay type sets our swing_state to false.
 		// If we had the effect, but not the bool, we were interrupted. (Or something else went wrong.)
 		if(user.is_swinging() && !user.swing_state)
 			return

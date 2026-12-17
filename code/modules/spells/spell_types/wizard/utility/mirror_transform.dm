@@ -53,7 +53,6 @@
 	if (!H)
 		return
 	var/should_update = FALSE
-	var/force_bodypart_update = FALSE
 	var/list/choices = list("hairstyle", "facial hairstyle", "accessory", "pubes", "pits", "face detail", "crest", "horns", "horn color", "ears", "ear color one", "ear color two", "tail", "tail color one", "tail color two", "tail feature", "tail feature color", "wings", "wing color one", "wing color two", "frills", "frill color", "antennas", "antenna color", "snout", "snout color", "head feature", "head feature color", "neck feature", "neck feature color", "back feature", "back feature color", "descriptors", "hair color", "facial hair color", "eye color", "skin color", "mutant color", "mutant color 2", "mutant color 3", "natural gradient", "natural gradient color", "dye gradient", "dye gradient color", "penis", "penis color", "penis color 2", "testicles", "testicles color", "breasts", "breasts color", "vagina", "vagina color", "breast size", "penis size", "testicle size")
 	if(!isooze(H))
 		choices.Insert(1, "reset appearance")
@@ -84,7 +83,6 @@
 			H.age = original_age
 			to_chat(H, span_notice("Your appearance has been reset to match your character preferences."))
 			should_update = TRUE
-			force_bodypart_update = TRUE
 
 		if("hairstyle")
 			var/datum/customizer_choice/bodypart_feature/hair/head/humanoid/hair_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/hair/head/humanoid)
@@ -121,7 +119,6 @@
 
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
-						H.update_hair()
 						should_update = TRUE
 
 		if("hair color")
@@ -153,9 +150,6 @@
 						head.add_bodypart_feature(new_hair)
 
 						H.dna.species.handle_body(H)
-						H.update_body()
-						H.update_hair()
-						H.update_body_parts()
 						should_update = TRUE
 
 		if("facial hair color")
@@ -198,35 +192,30 @@
 				H.eye_color = new_eye_color
 				H.dna.features["eye_color"] = new_eye_color
 				H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-				H.update_body_parts()
 				should_update = TRUE
 
 		if("skin color")
 			var/new_color = color_pick_sanitized(H, "Choose your skin color", "Skin Color", H.skin_tone)
 			if(new_color)
-				H.skin_tone = new_color
-				H.update_body()
+				H.set_skin_tone(new_color)
 				should_update = TRUE
 
 		if("mutant color")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color", "Mutant Color", H.dna.features["mcolor"] || "#FFFFFF")
 			if(new_color)
-				H.dna.features["mcolor"] = new_color
-				H.update_body()
+				H.set_mutant_color(new_color)
 				should_update = TRUE
 
 		if("mutant color 2")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color 2", "Mutant Color 2", H.dna.features["mcolor2"] || "#FFFFFF")
 			if(new_color)
 				H.dna.features["mcolor2"] = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("mutant color 3")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color 3", "Mutant Color 3", H.dna.features["mcolor3"] || "#FFFFFF")
 			if(new_color)
 				H.dna.features["mcolor3"] = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("natural gradient")
@@ -383,7 +372,6 @@
 
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
-						H.update_hair()
 						should_update = TRUE
 
 		if("accessory")
@@ -455,11 +443,9 @@
 						if(current_pubes)
 							chest.remove_bodypart_feature(current_pubes)
 							should_update = TRUE
-							force_bodypart_update = TRUE
 					else if(current_pubes)
 						current_pubes.set_accessory_type(valid_pubes[new_pubes], current_pubes.accessory_colors, H)
 						should_update = TRUE
-						force_bodypart_update = TRUE
 					else
 						var/default_material = BODY_HAIR_MATERIAL_HAIR
 						var/datum/species/current_species = H.dna.species
@@ -475,7 +461,6 @@
 						pubes_feature.set_accessory_type(valid_pubes[new_pubes], null, H)
 						chest.add_bodypart_feature(pubes_feature)
 						should_update = TRUE
-						force_bodypart_update = TRUE
 
 		if("pits")
 			var/list/valid_pits = list("none")
@@ -500,11 +485,9 @@
 						if(current_pits)
 							chest.remove_bodypart_feature(current_pits)
 							should_update = TRUE
-							force_bodypart_update = TRUE
 					else if(current_pits)
 						current_pits.set_accessory_type(valid_pits[new_pits], current_pits.accessory_colors, H)
 						should_update = TRUE
-						force_bodypart_update = TRUE
 					else
 						var/default_material = BODY_HAIR_MATERIAL_HAIR
 						var/datum/species/current_species = H.dna.species
@@ -520,7 +503,6 @@
 						pits_feature.set_accessory_type(valid_pits[new_pits], null, H)
 						chest.add_bodypart_feature(pits_feature)
 						should_update = TRUE
-						force_bodypart_update = TRUE
 
 		if("penis color")
 			var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
@@ -536,7 +518,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					penis.accessory_colors = color_list_to_string(current_colors)
 					penis.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a penis!"))
@@ -557,7 +538,6 @@
 					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
 					penis.accessory_colors = color_list_to_string(current_colors)
 					penis.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a penis!"))
@@ -605,7 +585,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					testicles.accessory_colors = color_list_to_string(current_colors)
 					testicles.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have testicles!"))
@@ -624,7 +603,6 @@
 					if(breasts)
 						breasts.Remove(H)
 						qdel(breasts)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
@@ -635,7 +613,6 @@
 					breasts.accessory_type = valid_breast_types[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					breasts.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("breasts color")
@@ -652,7 +629,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					breasts.accessory_colors = color_list_to_string(current_colors)
 					breasts.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have breasts!"))
@@ -671,7 +647,6 @@
 					if(vagina)
 						vagina.Remove(H)
 						qdel(vagina)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
@@ -681,7 +656,6 @@
 					vagina.accessory_type = valid_vagina_types[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					vagina.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("vagina color")
@@ -698,7 +672,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					vagina.accessory_colors = color_list_to_string(current_colors)
 					vagina.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a vagina!"))
@@ -733,7 +706,6 @@
 							size_num = 9
 
 					breasts.breast_size = size_num
-					H.update_body()
 					should_update = TRUE
 
 		if("penis size")
@@ -742,9 +714,7 @@
 				var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
 				if(penis)
 					penis.set_penis_size(GLOB.named_penis_sizes[new_size])
-					H.update_body()
 					should_update = TRUE
-					force_bodypart_update = TRUE
 
 		if("testicle size")
 			var/list/testicle_sizes = list("small", "average", "large")
@@ -762,7 +732,6 @@
 							size_num = 3
 
 					testicles.ball_size = size_num
-					H.update_body()
 					should_update = TRUE
 
 		if("tail")
@@ -778,7 +747,6 @@
 					if(tail)
 						tail.Remove(H)
 						qdel(tail)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
@@ -791,7 +759,6 @@
 					tail.accessory_type = new_accessory_type
 					// Use build_colors_for_accessory to properly set colors from character
 					tail.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("tail color one")
@@ -809,7 +776,6 @@
 					tail.accessory_colors = color_list_to_string(current_colors)
 					tail.Insert(H, TRUE, FALSE)
 					H.dna.features["tail_color"] = current_colors[1]  // Update DNA features
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a tail!"))
@@ -829,7 +795,6 @@
 					tail.accessory_colors = color_list_to_string(current_colors)
 					tail.Insert(H, TRUE, FALSE)
 					H.dna.features["tail_color2"] = current_colors[2]  // Update DNA features
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a tail!"))
@@ -846,7 +811,6 @@
 					if(ears)
 						ears.Remove(H)
 						qdel(ears)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
@@ -856,7 +820,6 @@
 					ears.accessory_type = valid_ears[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					ears.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("ear color one")
@@ -874,7 +837,6 @@
 					ears.accessory_colors = color_list_to_string(current_colors)
 					ears.Insert(H, TRUE, FALSE)
 					H.dna.features["ears_color"] = current_colors[1]  // Update DNA features
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have ears!"))
@@ -894,7 +856,6 @@
 					ears.accessory_colors = color_list_to_string(current_colors)
 					ears.Insert(H, TRUE, FALSE)
 					H.dna.features["ears_color2"] = current_colors[2]  // Update DNA features
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have ears!"))
@@ -912,7 +873,6 @@
 					if(wings)
 						wings.Remove(H)
 						qdel(wings)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
@@ -922,7 +882,6 @@
 					wings.accessory_type = valid_wings[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					wings.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("wing color one")
@@ -939,7 +898,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					wings.accessory_colors = color_list_to_string(current_colors)
 					wings.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have wings!"))
@@ -958,7 +916,6 @@
 					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
 					wings.accessory_colors = color_list_to_string(current_colors)
 					wings.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have wings!"))
@@ -976,7 +933,6 @@
 					if(frills)
 						frills.Remove(H)
 						qdel(frills)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/frills/frills = H.getorganslot(ORGAN_SLOT_FRILLS)
@@ -986,7 +942,6 @@
 					frills.accessory_type = valid_frills[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					frills.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("frill color")
@@ -1003,7 +958,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					frills.accessory_colors = color_list_to_string(current_colors)
 					frills.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have frills!"))
@@ -1021,7 +975,6 @@
 					if(antennas)
 						antennas.Remove(H)
 						qdel(antennas)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/antennas/antennas = H.getorganslot(ORGAN_SLOT_ANTENNAS)
@@ -1031,7 +984,6 @@
 					antennas.accessory_type = valid_antennas[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					antennas.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("antenna color")
@@ -1048,7 +1000,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					antennas.accessory_colors = color_list_to_string(current_colors)
 					antennas.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have antennas!"))
@@ -1066,7 +1017,6 @@
 					if(snout)
 						snout.Remove(H)
 						qdel(snout)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/snout/snout = H.getorganslot(ORGAN_SLOT_SNOUT)
@@ -1076,7 +1026,6 @@
 					snout.accessory_type = valid_snouts[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					snout.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("snout color")
@@ -1093,7 +1042,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					snout.accessory_colors = color_list_to_string(current_colors)
 					snout.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a snout!"))
@@ -1111,7 +1059,6 @@
 					if(tail_feature)
 						tail_feature.Remove(H)
 						qdel(tail_feature)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/tail_feature/tail_feature = H.getorganslot(ORGAN_SLOT_TAIL_FEATURE)
@@ -1121,7 +1068,6 @@
 					tail_feature.accessory_type = valid_tail_features[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					tail_feature.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("tail feature color")
@@ -1138,7 +1084,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					tail_feature.accessory_colors = color_list_to_string(current_colors)
 					tail_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a tail feature!"))
@@ -1156,7 +1101,6 @@
 					if(head_feature)
 						head_feature.Remove(H)
 						qdel(head_feature)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/head_feature/head_feature = H.getorganslot(ORGAN_SLOT_HEAD_FEATURE)
@@ -1166,7 +1110,6 @@
 					head_feature.accessory_type = valid_head_features[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					head_feature.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("head feature color")
@@ -1183,7 +1126,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					head_feature.accessory_colors = color_list_to_string(current_colors)
 					head_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a head feature!"))
@@ -1201,7 +1143,6 @@
 					if(neck_feature)
 						neck_feature.Remove(H)
 						qdel(neck_feature)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/neck_feature/neck_feature = H.getorganslot(ORGAN_SLOT_NECK_FEATURE)
@@ -1211,7 +1152,6 @@
 					neck_feature.accessory_type = valid_neck_features[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					neck_feature.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("neck feature color")
@@ -1228,7 +1168,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					neck_feature.accessory_colors = color_list_to_string(current_colors)
 					neck_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a neck feature!"))
@@ -1246,7 +1185,6 @@
 					if(back_feature)
 						back_feature.Remove(H)
 						qdel(back_feature)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/back_feature/back_feature = H.getorganslot(ORGAN_SLOT_BACK_FEATURE)
@@ -1256,7 +1194,6 @@
 					back_feature.accessory_type = valid_back_features[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					back_feature.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("back feature color")
@@ -1273,7 +1210,6 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					back_feature.accessory_colors = color_list_to_string(current_colors)
 					back_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have a back feature!"))
@@ -1356,7 +1292,6 @@
 					if(horns)
 						horns.Remove(H)
 						qdel(horns)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/horns/horns = H.getorganslot(ORGAN_SLOT_HORNS)
@@ -1366,7 +1301,6 @@
 					horns.accessory_type = valid_horns[new_style]
 					// Use build_colors_for_accessory to properly set colors from character
 					horns.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
 
 		if("horn color")
@@ -1383,16 +1317,13 @@
 					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
 					horns.accessory_colors = color_list_to_string(current_colors)
 					horns.Insert(H, TRUE, FALSE)
-					H.update_body()
 					should_update = TRUE
 			else
 				to_chat(H, span_warning("You don't have horns!"))
 
 
 	if(should_update)
-		H.update_hair()
-		H.update_body()
-		H.update_body_parts(force_bodypart_update)
+		H.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 		if(H.sexcon)
 			H.sexcon.update_erect_state()
 

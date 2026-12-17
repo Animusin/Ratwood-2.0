@@ -85,6 +85,7 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "adjustable_clothing.dm"
 #include "admin_antags.dm"
 #include "admin_html_safety.dm"
 #include "admin_job_slots.dm"
@@ -152,6 +153,7 @@
 #include "prayer_healing.dm"
 #include "preferences_held_savefile.dm"
 #include "qdel_report.dm"
+#include "ratwood_zizo_cult.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
 #include "realistic_combat_aiming.dm"

@@ -177,6 +177,8 @@
  * If visualsOnly is true, you can omit any work that doesn't visually appear on the character sprite
  */
 /datum/outfit/proc/equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	if(QDELETED(H))
+		return FALSE
 	if(!skip_pre_equip)
 		pre_equip(H, visualsOnly)
 
@@ -282,7 +284,7 @@
 		apply_fingerprints(H)
 
 	H.class_equip_finished = TRUE
-	H.update_body()
+	H.queue_icon_update(PENDING_UPDATE_BODY)
 	return TRUE
 
 
@@ -299,6 +301,9 @@
 			belt = /obj/item/storage/belt/rogue/leather/black
 
 /datum/outfit/proc/move_storage(obj/item/new_item, turf/T)
+	// The owner or the overflow item can disappear during the three-second delay.
+	if(QDELETED(new_item) || QDELETED(T))
+		return FALSE
 	if(new_item.forceMove(T))
 		return TRUE
 	return FALSE

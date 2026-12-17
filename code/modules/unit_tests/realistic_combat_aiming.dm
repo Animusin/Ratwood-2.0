@@ -880,11 +880,10 @@
 	var/stam_open = wearer.stamina // 60 -> full regen (more fatigue removed -> lower stamina number)
 	TEST_ASSERT(stam_closed > stam_open, "Closed visor must regenerate less stamina than open visor (closed_rem=[stam_closed], open_rem=[stam_open]).")
 
-	// on_drop + head_update fix: dropping an opened visored helmet directly to ground must reset toggled_open = FALSE & restore FOV immediately
-	var/datum/component/adjustable_clothing/knight_adj = knight_helm.GetComponent(/datum/component/adjustable_clothing)
-	TEST_ASSERT_EQUAL(knight_adj.toggled_open, TRUE, "Knight helm visor must be open before drop test.")
+	// on_drop + head_update fix: dropping an opened visored helmet directly to ground must reset the closed state & restore FOV immediately
+	TEST_ASSERT_EQUAL(knight_helm.is_adjusted(), TRUE, "Knight helm visor must be open before drop test.")
 	wearer.dropItemToGround(knight_helm, TRUE)
-	TEST_ASSERT_EQUAL(knight_adj.toggled_open, FALSE, "Dropping open helmet must reset toggled_open = FALSE (on_drop fix).")
+	TEST_ASSERT_EQUAL(knight_helm.is_adjusted(), FALSE, "Dropping open helmet must reset the closed state (on_drop fix).")
 	TEST_ASSERT_EQUAL(wearer.fovangle, base_fov, "Dropping opened visored helmet directly to ground must immediately restore fovangle to base_fov.")
 
 	// 9d. Civilian & open headgear immunity (including nochelm & nochelm/snouted)
@@ -935,7 +934,13 @@
 	wearer.last_fatigued = 0
 	wearer.update_stamina()
 	TEST_ASSERT_EQUAL(wearer.stamina, bare_stam_after, "Peeled sallet/visored must not suffer visor stamina regen penalty.")
+	sallet_v.attack_right(wearer)
+	TEST_ASSERT(sallet_v.is_adjusted(), "Sallet visor must open after damage.")
 	sallet_v.repair_coverage()
+	TEST_ASSERT_EQUAL(sallet_v.body_parts_covered_dynamic & EYES, 0, "Repair must not close the open visor.")
+	TEST_ASSERT(!is_visor_closed(wearer), "Repair must preserve the open visor state.")
+	sallet_v.attack_right(wearer)
+	TEST_ASSERT_EQUAL(sallet_v.body_parts_covered_dynamic & EYES, EYES, "Closing a repaired visor must restore eye coverage.")
 	TEST_ASSERT_EQUAL(is_visor_closed(wearer), TRUE, "repair_coverage() on worn sallet/visored must restore is_visor_closed() == TRUE.")
 	TEST_ASSERT_EQUAL(wearer.fovangle & HELMET_VISOR_CLOSED_FOV, HELMET_VISOR_CLOSED_FOV, "repair_coverage() on worn sallet/visored must immediately restore HELMET_VISOR_CLOSED_FOV.")
 	wearer.dropItemToGround(sallet_v, TRUE)

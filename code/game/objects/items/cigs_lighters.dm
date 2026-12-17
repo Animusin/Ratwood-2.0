@@ -369,8 +369,13 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	muteinmouth = FALSE
 	salvage_result = null
 
+	/// Keep hand-placed shelf displays aligned. Loose rolls still scatter.
+	var/keep_mapped_offset = FALSE
+
 /obj/item/clothing/mask/cigarette/rollie/Initialize(mapload)
 	. = ..()
+	if(mapload && keep_mapped_offset)
+		return
 	pixel_x = rand(-5, 5)
 	pixel_y = rand(-5, 5)
 

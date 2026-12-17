@@ -74,6 +74,10 @@
 			HU.spouse_mob = null
 			HU.marriedto = null
 			to_chat(HU, span_love("My beloved, [departing_mob.real_name], has departed [SSmapping.map_adjustment.realm_name] for good. I am widowed now."))
+	if(SSticker.rulermob == departing_mob)
+		SSticker.rulermob = null
+	if(SSticker.regentmob == departing_mob)
+		SSticker.regentmob = null
 	GLOB.chosen_names -= departing_mob.real_name
 	if(!mob_job)
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], departing_mob.mobid)

@@ -287,6 +287,13 @@
 	icon = 'icons/roguetown/misc/structure.dmi'
 	icon_state = "underworldportal"
 
+// Adventurers arrive here from the dream. The road is one-way.
+/obj/structure/fluff/traveltile/rockhillentrance/arrival
+	aportalgoesto = null
+	invisibility = INVISIBILITY_ABSTRACT
+	watchable = FALSE
+	craftblock = FALSE
+
 /obj/structure/fluff/traveltile/eventarea
 
 /obj/structure/fluff/traveltile/bathhouse_passage// this is IN the bathhouse

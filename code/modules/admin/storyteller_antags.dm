@@ -29,7 +29,7 @@
 		"Gnoll" = /datum/antagonist/gnoll,
 		"Werewolf" = /datum/antagonist/werewolf,
 		"Lesser Werewolf" = /datum/antagonist/werewolf/lesser,
-		"Vampire - Thinblood" = /datum/antagonist/vampire/thinblood,
+		"Vampire - Fledgling" = /datum/antagonist/vampire/fledgling,
 		"Vampire - Neonate" = /datum/antagonist/vampire/licker,
 		"Vampire - Methuselah" = /datum/antagonist/vampire/lord,
 		"Lich" = /datum/antagonist/lich,
@@ -162,7 +162,7 @@
 			return SSjob.GetJobType(/datum/job/roguetown/gnoll)
 		if(/datum/antagonist/lich, /datum/antagonist/vampire/lord)
 			return SSjob.GetJobType(/datum/job/roguetown/admin_antagonist)
-		if(/datum/antagonist/werewolf, /datum/antagonist/werewolf/lesser, /datum/antagonist/vampire/thinblood, /datum/antagonist/vampire/licker)
+		if(/datum/antagonist/werewolf, /datum/antagonist/werewolf/lesser, /datum/antagonist/vampire/fledgling, /datum/antagonist/vampire/licker)
 			return SSjob.GetJobType(/datum/job/roguetown/adventurer)
 
 /// Explicit, consented admission. It does not open public slots or spend another player's exemption.

@@ -33,6 +33,8 @@
 
 	//How many players can spawn in as this job
 	var/spawn_positions = 0
+	/// Optional map limits through 30 and 60 players, including the first seat.
+	var/list/population_limits
 
 	//How many players have this job
 	var/current_positions = 0
@@ -346,7 +348,15 @@
 
 /// Automatic/configured limit before any administrator override.
 /datum/job/proc/get_default_position_limit(latejoin = FALSE)
-	return latejoin ? total_positions : spawn_positions
+	var/cap = latejoin ? total_positions : spawn_positions
+	if(!population_limits || cap <= 0)
+		return cap
+	var/population = get_slot_scaling_population(latejoin)
+	if(population > 60)
+		return cap
+	var/limit = population_limits[population <= 30 ? 1 : 2]
+	// A shrinking population closes vacancies without displacing occupants.
+	return min(cap, max(current_positions, limit))
 
 /// Exact job types only: Court Agent and other descendants do not inherit this perk.
 /datum/job/proc/supports_scientist_slot_bypass()

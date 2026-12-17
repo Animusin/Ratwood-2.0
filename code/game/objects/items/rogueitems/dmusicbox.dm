@@ -32,6 +32,16 @@ GLOBAL_VAR_INIT(custom_music_upload_sequence, 0)
 	if(!fcopy(infile, path))
 		to_chat(user, span_warning("Could not save song. No Triumphs were spent."))
 		return null
+	var/header = file2text(path)
+	if(copytext(header, 1, 5) != "OggS")
+		fdel(path)
+		to_chat(user, span_warning("Song must be an OGG file."))
+		return null
+	var/duration = SSsounds.get_sound_length(path)
+	if(duration <= 0 || duration > 15 MINUTES)
+		fdel(path)
+		to_chat(user, span_warning("Song must be playable and at most 15 minutes long."))
+		return null
 	var/uploaded_file = file(path)
 	if(length(uploaded_file) != file_size || !SStriumphs.try_spend_triumphs(player.ckey, cost))
 		fdel(path)

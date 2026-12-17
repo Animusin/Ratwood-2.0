@@ -263,6 +263,10 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 		return
 
 	if(target_turf.z != user_turf.z)
+		var/route = SSmapping.map_adjustment?.quest_route_hint(user_turf, target_turf)
+		if(route)
+			last_compass_direction = " [route]"
+			return
 		var/z_diff = abs(target_turf.z - user_turf.z)
 		last_z_level_hint = target_turf.z > user_turf.z ? \
 			"[z_diff] level\s above you" : \

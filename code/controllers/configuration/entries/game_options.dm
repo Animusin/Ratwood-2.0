@@ -1,5 +1,8 @@
 /datum/config_entry/number_list/repeated_mode_adjust
 
+/// Use the fixed map maxima instead of population bands for Hamlet's town jobs.
+/datum/config_entry/flag/hamlet_static_slots
+
 /datum/config_entry/keyed_list/probability
 	key_mode = KEY_MODE_TEXT
 	value_mode = VALUE_MODE_NUM
@@ -372,4 +375,3 @@
 
 /// Enables the realistic combat overhaul (layered armor, gaps, aimed strikes, visor penalties, contextual crits, 4-stage paincrit).
 /datum/config_entry/flag/realistic_combat
-

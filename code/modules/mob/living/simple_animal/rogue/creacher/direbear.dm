@@ -8,7 +8,7 @@
 	ambushable = FALSE
 	base_intents = list(/datum/intent/simple/bite/bear)
 	botched_butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/steak/bear = 1,
-									/obj/item/natural/hide/direbear = 1, 
+									/obj/item/natural/hide/direbear = 1,
 									/obj/item/natural/fur/direbear = 1, 
 									/obj/item/natural/bone = 3)
 	butcher_results = list(/obj/item/reagent_containers/food/snacks/rogue/meat/steak/bear = 2,
@@ -88,4 +88,3 @@
 	var/datum/action/cooldown/mob_cooldown/bear_swipe/swipe = new(src)
 	swipe.Grant(src)
 	ai_controller.set_blackboard_key(BB_TARGETED_ACTION, swipe)
-

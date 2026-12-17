@@ -184,7 +184,7 @@
 
 /datum/supply_pack/rogue/Supplies/climbing_gear
 	name = "Climbing Gear"
-	cost = 1120		// Really fucking good, you can drop down z-levels and hang there. 
+	cost = 1120		// Really fucking good, you can drop down z-levels and hang there.
 	contains = list(/obj/item/clothing/climbing_gear)
 
 /datum/supply_pack/rogue/Supplies/pick

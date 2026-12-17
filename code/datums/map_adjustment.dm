@@ -59,6 +59,10 @@
 	/// blockade-defense landmark check filters them out the same way.
 	var/list/blockade_route_map
 
+/// Override the compass only when the target needs travel between separate maps.
+/datum/map_adjustment/proc/quest_route_hint(turf/origin, turf/target)
+	return null
+
 /// called on map config is loaded.
 /// You need to change things manually here.
 /datum/map_adjustment/proc/on_mapping_init()

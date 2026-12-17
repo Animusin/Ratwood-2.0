@@ -969,7 +969,7 @@
 			else
 				record_round_statistic(STATS_TAXES_EVADED, round(tariff_float))
 				tariff_evaded_here += round(tariff_float)
-			var/turf/T = get_turf(src)
+			var/turf/T = delivery_turf()
 			var/spawn_type = TG.item_type || TG.purchase_item_type
 			for(var/i in 1 to qty)
 				var/obj/item/spawned = new spawn_type(T)

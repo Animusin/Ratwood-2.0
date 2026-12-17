@@ -48,7 +48,9 @@
 	var/list/pool = get_major_modifier_pool(mode.chaos_mode_name)
 	var/list/available_modes = list()
 	for(var/datum/round_modifier/ratwood/major/modifier as anything in pool)
-		if(modifier.minimum_cost <= mode.budget && modifier.minimum_players <= mode.roundstart_population_snapshot)
+		if(modifier.minimum_cost > mode.budget || modifier.minimum_players > mode.roundstart_population_snapshot)
+			continue
+		if(modifier.has_roundstart_candidates(mode))
 			available_modes += modifier
 
 	if(length(available_modes))
@@ -79,6 +81,7 @@
 		pool += list(
 			new /datum/round_modifier/ratwood/major/vampire_lord,
 			new /datum/round_modifier/ratwood/major/werewolf,
+			new /datum/round_modifier/ratwood/major/zizo_cult,
 		)
 	return pool
 
@@ -125,6 +128,9 @@
 
 /datum/round_modifier/ratwood/major
 	var/datum/round_event_control/antagonist/solo/prepared_event
+
+/datum/round_modifier/ratwood/major/proc/has_roundstart_candidates(datum/controller/subsystem/gamemode/mode)
+	return TRUE
 
 /datum/round_modifier/ratwood/major/prepare(datum/controller/subsystem/gamemode/mode, remaining_budget)
 	prepared_event = locate(villain_event_type) in mode.control
@@ -199,6 +205,19 @@
 	minimum_cost = 2
 	minimum_players = 25
 	villain_event_type = /datum/round_event_control/antagonist/solo/werewolf/ratwood
+
+/datum/round_modifier/ratwood/major/zizo_cult
+	name = "Zizo Cult"
+	minimum_cost = 2
+	minimum_players = 40
+	villain_event_type = /datum/round_event_control/antagonist/solo/zizo_cult/ratwood
+
+/datum/round_modifier/ratwood/major/zizo_cult/has_roundstart_candidates(datum/controller/subsystem/gamemode/mode)
+	var/datum/round_event_control/antagonist/solo/zizo_cult/ratwood/cult = locate(villain_event_type) in mode.control
+	return cult && length(cult.get_candidates()) >= cult.base_antags
+
+/datum/round_modifier/ratwood/major/zizo_cult/get_planning_limit(online_players)
+	return min(..(), length(prepared_event.get_candidates()))
 
 /datum/round_modifier/ratwood/major/lich
 	name = "Lich"

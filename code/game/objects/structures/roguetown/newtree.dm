@@ -161,6 +161,17 @@
 	M.dir = dir
 	. += M
 
+// The continuous stands of the Grove are viewed from below. A few old
+// trunks break up the repeating cross-sections. Map these only at ground
+// level with other trees behind them. The parent still builds a climbable
+// crown, controls logging and handles fire.
+/obj/structure/flora/newtree/hamlet/update_overlays()
+	if(burnt || base_state)
+		return ..()
+	var/mutable_appearance/trunk = mutable_appearance('icons/roguetown/misc/foliagetall.dmi', "t[tree_type + (dir == NORTH || dir == EAST ? 2 : 0)]")
+	trunk.pixel_x = -16
+	return list(trunk)
+
 /obj/structure/flora/newtree/Initialize(mapload)
 	. = ..()
 	tree_type = rand(1,2)

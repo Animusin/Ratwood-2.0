@@ -244,7 +244,7 @@
 
 /datum/supply_pack/rogue/Knave/silvertossblade
 	name = "Single Silver Tossblade"
-	cost = 70 // Because I can imagine how annoying these would be. 
+	cost = 70 // Because I can imagine how annoying these would be.
 	contains = list(/obj/item/rogueweapon/huntingknife/throwingknife/silver)
 
 /////////////////////////////

@@ -47,7 +47,7 @@
 	desc = "An unyielding statue of resilient steel."
 	icon_state = "ststatue1"
 	smeltresult = /obj/item/ingot/steel
-	sellprice = 120
+	sellprice = 64
 
 /obj/item/roguestatue/steel/Initialize(mapload)
 	. = ..()

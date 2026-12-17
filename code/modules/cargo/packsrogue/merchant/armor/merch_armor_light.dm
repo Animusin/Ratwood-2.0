@@ -8,7 +8,7 @@
 
 /datum/supply_pack/rogue/light_armor/padded_gambeson
 	name = "Padded Gambeson"
-	cost = 52 // Base sellprice of 25
+	cost = 40 // Base sellprice of 25
 	contains = list(/obj/item/clothing/suit/roguetown/armor/gambeson/heavy)
 
 /datum/supply_pack/rogue/light_armor/paddedchausses

@@ -243,38 +243,52 @@
 /datum/unit_test/realistic_economy_pricing
 
 /datum/unit_test/realistic_economy_pricing/Run()
-	// Steel defines, ingots, and material baselines (~3x steel overhaul).
-	TEST_ASSERT_EQUAL(SELLPRICE_STEEL_INGOT, 45, "SELLPRICE_STEEL_INGOT must be raised to 45.")
-	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/steel::sellprice), 60, "/obj/item/ingot/steel::sellprice must be 60.")
-	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/steelholy::sellprice), 65, "/obj/item/ingot/steelholy::sellprice must be 65.")
-	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/blacksteel::sellprice), 250, "/obj/item/ingot/blacksteel::sellprice must be 250.")
+	// Use default payroll, independent of player edits to the live treasury.
+	var/obj/structure/roguemachine/steward/old_steward = SStreasury.steward_machine
+	var/obj/structure/roguemachine/steward/payroll = allocate(/obj/structure/roguemachine/steward)
+	SStreasury.steward_machine = old_steward
+	var/knight_pay = payroll.daily_payments["Knight"] || payroll.daily_payments["Cataphract"]
+	var/guard_pay = payroll.daily_payments["Man at Arms"] || payroll.daily_payments["Janissary"]
+	var/rookie_pay = payroll.daily_payments["Rookie"]
+	TEST_ASSERT(knight_pay && guard_pay && rookie_pay, "Reference wages must exist on this map.")
 
-	TEST_ASSERT_EQUAL(GLOB.material_baseline_prices[/obj/item/ingot/steel], 45, "Steel ingot baseline price must be 45.")
-	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/ingot/steelholy] >= 48, "Holysteel ingot baseline price must scale with steel.")
-	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/ingot/blacksteel] >= 180, "Blacksteel ingot baseline price must scale with steel.")
-	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/roguegear] >= 10, "Roguegear baseline price must scale with steel.")
+	TEST_ASSERT_EQUAL(SELLPRICE_STEEL_INGOT, 24, "Steel recipe baseline must reflect the armor price ladder.")
+	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/steel::sellprice), 32, "Check steel resale against merchant prices.")
+	TEST_ASSERT_EQUAL(initial(/obj/item/roguestatue/steel::sellprice), 2 * initial(/obj/item/ingot/steel::sellprice), "Steel statue must retain its crafting premium.")
+	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/steelholy::sellprice), 35, "Holy steel must retain a small premium.")
+	TEST_ASSERT_EQUAL(initial(/obj/item/ingot/blacksteel::sellprice), 250, "Blacksteel is a luxury metal.")
+	TEST_ASSERT_EQUAL(GLOB.material_baseline_prices[/obj/item/ingot/steel], SELLPRICE_STEEL_INGOT, "Pricing engine must use the current steel baseline.")
+	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/ingot/steelholy] > SELLPRICE_STEEL_INGOT, "Holy steel baseline must scale with steel.")
+	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/ingot/blacksteel] >= 180, "Blacksteel baseline must scale with steel.")
+	TEST_ASSERT(GLOB.material_baseline_prices[/obj/item/roguegear] >= 10, "Roguegear baseline must scale with steel.")
 
-	// Derived plate sellprice & get_real_price().
 	var/fullplate_derived = GLOB.derived_sellprices[/obj/item/clothing/suit/roguetown/armor/plate/full]
-	TEST_ASSERT(fullplate_derived >= 200, "Derived sellprice for steel fullplate ([fullplate_derived]) must reflect 3x steel & extra complexity.")
+	var/fullplate_cost = initial(/datum/supply_pack/rogue/armor_steel/fullplate::cost)
+	var/fluted_cost = initial(/datum/supply_pack/rogue/armor_steel/fullplate_fluted::cost)
+	var/materials = 8 * SELLPRICE_STEEL_INGOT + 6 * SELLPRICE_CURED_LEATHER
+	TEST_ASSERT_EQUAL(fullplate_derived, round(materials * 1.5), "Full plate must price all three stages exactly once.")
+	TEST_ASSERT(fullplate_derived < fullplate_cost - round(fullplate_cost * 0.1), "Local smiths must be competitive even with the cheapest normal import.")
 	var/obj/item/clothing/suit/roguetown/armor/plate/full/fp = allocate(/obj/item/clothing/suit/roguetown/armor/plate/full)
-	TEST_ASSERT(fp.get_real_price() >= 200, "Steel fullplate get_real_price() ([fp.get_real_price()]) must be >= 200.")
+	TEST_ASSERT(fp.get_real_price() > materials, "Finished steel armor must retain a crafting premium.")
 
-	// Steel merchant packs & crown imports.
-	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/armor_steel/fullplate::cost), 1050, "Merchant steel fullplate pack must cost 1050.")
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_steel/cuirass_steel::cost) >= 250, "Merchant steel cuirass pack must cost >= 250.")
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_steel/halfplate::cost) >= 350, "Merchant steel halfplate pack must cost >= 350.")
-	TEST_ASSERT_EQUAL(initial(/datum/crown_import/knight::base_cost), 1500, "Crown import Knight crate must cost 1500.")
-	TEST_ASSERT_EQUAL(initial(/datum/crown_import/manatarms::base_cost), 750, "Crown import Man-at-Arms crate must cost 750.")
+	TEST_ASSERT_EQUAL(fullplate_cost, 10 * knight_pay, "Full plate should cost ten standard knight payments.")
+	TEST_ASSERT_EQUAL(fluted_cost, 12 * knight_pay, "Fluted plate should cost twelve standard knight payments.")
+	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/armor_steel/cuirass_steel::cost), 4 * knight_pay, "Cuirass price must track pay.")
+	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/armor_steel/halfplate::cost), 6 * knight_pay, "Half-plate price must track pay.")
+	TEST_ASSERT_EQUAL(initial(/datum/crown_import/knight::base_cost), 900, "Knight kit must include the cost of the other pieces.")
+	TEST_ASSERT_EQUAL(initial(/datum/crown_import/manatarms::base_cost), 540, "Check garrison equipment budget.")
 
-	// General economy (~1.25x-1.35x civilian/everyday goods, ~1.4x+ luxury/military).
-	TEST_ASSERT(SELLPRICE_IRON_INGOT >= 14, "SELLPRICE_IRON_INGOT must be >= 14.")
-	TEST_ASSERT(SELLPRICE_CLOTH >= 4, "SELLPRICE_CLOTH must be >= 4.")
-	TEST_ASSERT(SELLPRICE_WOOD >= 4, "SELLPRICE_WOOD must be >= 4.")
-	TEST_ASSERT(SELLPRICE_GRAIN >= 4, "SELLPRICE_GRAIN must be >= 4.")
-	TEST_ASSERT(SELLPRICE_CURED_LEATHER >= 4, "SELLPRICE_CURED_LEATHER must be >= 4.")
-	TEST_ASSERT(SELLPRICE_HEALTH_POTION >= 25, "SELLPRICE_HEALTH_POTION must be >= 25.")
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/potions/healthpot::cost) >= 33, "Merchant healthpot pack must cost >= 33.")
+	TEST_ASSERT_EQUAL(SELLPRICE_IRON_INGOT, 14, "Iron must remain below steel.")
+	TEST_ASSERT_EQUAL(SELLPRICE_CLOTH, 3, "Common cloth should retain its main price.")
+	TEST_ASSERT_EQUAL(SELLPRICE_WOOD, 3, "Wood should retain its main price.")
+	TEST_ASSERT(GLOB.derived_sellprices[/obj/machinery/light/rogue/candle/floorcandle] > 0, "Multi-output materials must not erase the finished candle price.")
+	TEST_ASSERT_EQUAL(SELLPRICE_GRAIN, 3, "Grain should retain its main price.")
+	TEST_ASSERT_EQUAL(SELLPRICE_CURED_LEATHER, 3, "Cured leather should retain its main price.")
+	TEST_ASSERT_EQUAL(SELLPRICE_HEALTH_POTION, 20, "Keep common healing affordable.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/food/hardtack::cost) <= 2 * rookie_pay, "Two rookie payments must buy a hardtack pack.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/medicine/bandages::cost) <= guard_pay, "One guard payment must cover bandages.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/potions/healthpot::cost) <= guard_pay, "One guard payment must cover a healing potion.")
+	TEST_ASSERT(initial(/datum/supply_pack/rogue/light_armor/padded_gambeson::cost) <= knight_pay, "Padding should cost at most one knight payment.")
 	TEST_ASSERT(SELLPRICE_COAL >= 6, "SELLPRICE_COAL must be >= 6.")
 	TEST_ASSERT(initial(/obj/item/ingot/iron::sellprice) >= 20, "/obj/item/ingot/iron::sellprice must be >= 20.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/armor_iron/chainmail_iron::cost) >= 35, "Iron chainmail merchant pack must cost >= 35.")
@@ -320,9 +334,9 @@
 	// Brassface (bathvend) pricing & atc_sealed anti-arbitrage enforcement.
 	var/iron_ingot_sell = initial(/obj/item/ingot/iron::sellprice)
 	var/iron_statue_sell = initial(/obj/item/roguestatue/iron::sellprice)
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/chain::cost) >= 150, "Brassface chain corslet must cost >= 150.")
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/platehalf::cost) >= 270, "Brassface half-plate corslet must cost >= 270.")
-	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_clothes/corslet/plate::cost) >= 900, "Brassface full-plate corslet must cost >= 900.")
+	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/bath_clothes/corslet/chain::cost), 80, "Check Brassface chain price relative to the regular armor range.")
+	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/bath_clothes/corslet/platehalf::cost), 160, "Check Brassface platehalf price relative to the regular armor range.")
+	TEST_ASSERT_EQUAL(initial(/datum/supply_pack/rogue/bath_clothes/corslet/plate::cost), 320, "Check Brassface plate price relative to the regular armor range.")
 	TEST_ASSERT(initial(/datum/supply_pack/rogue/bath_rogue/chains::cost) >= 3 * iron_statue_sell, "Brassface chains (3x) must cost >= 3x iron statue sellprice.")
 
 	var/obj/structure/roguemachine/bathvend/brassface = allocate(/obj/structure/roguemachine/bathvend)
@@ -380,6 +394,11 @@
 		var/datum/supply_pack/SP = SSmerchant.supply_packs[pack_path]
 		if(!SP || (SP.group in non_mammon_groups))
 			continue
+		if(istype(SP, /datum/supply_pack/rogue/armor_steel) && length(SP.contains) == 1)
+			var/local_price = GLOB.derived_sellprices[SP.contains[1]]
+			var/lowest_import = initial(SP.cost) - round(initial(SP.cost) * 0.1)
+			if(local_price)
+				TEST_ASSERT(lowest_import > local_price, "Steel armor [SP.type] undercuts the local recipe at the bottom of the import range.")
 		var/steel_items = 0
 		var/iron_items = 0
 		var/silver_items = 0

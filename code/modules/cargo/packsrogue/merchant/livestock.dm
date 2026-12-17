@@ -6,7 +6,7 @@
 
 /datum/supply_pack/rogue/livestock/saiga
 	name = "Saiga"
-	cost = 195
+	cost = 150
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/saiga/saigabuck/tame/saddled,
 				)
@@ -14,63 +14,63 @@
 
 /datum/supply_pack/rogue/livestock/chicken
 	name = "Chicken"
-	cost = 65
+	cost = 50
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/chicken,
 				)
 
 /datum/supply_pack/rogue/livestock/cow
 	name = "Cow"
-	cost = 104
+	cost = 80
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/cow,
 				)
 
 /datum/supply_pack/rogue/livestock/goat
 	name = "Goat"
-	cost = 104
+	cost = 80
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/goat,
 				)
 
 /datum/supply_pack/rogue/livestock/cat
 	name = "Cat"
-	cost = 65
+	cost = 50
 	contains = list(
 					/mob/living/simple_animal/pet/cat,
 				)
 
 /datum/supply_pack/rogue/livestock/pig
 	name = "Pig (Truffle)"
-	cost = 104
+	cost = 80
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/trufflepig,
 				)
 
 /datum/supply_pack/rogue/livestock/swine
 	name = "Swine"
-	cost = 130
+	cost = 100
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/swine,
 				)
 
 /datum/supply_pack/rogue/livestock/hog
 	name = "Hog"
-	cost = 130
+	cost = 100
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/swine/hog,
 				)
 
 /datum/supply_pack/rogue/livestock/hog_rider
 	name = "Hog (Saddled)"
-	cost = 165
+	cost = 125
 	contains = list(
 					/mob/living/simple_animal/hostile/retaliate/rogue/swine/hog/tame/saddled,
 				)
 
 /datum/supply_pack/rogue/livestock/queen_bee
 	name = "Queen Bee"
-	cost = 104
+	cost = 80
 	contains = list(
 					/obj/item/queen_bee,
 				)

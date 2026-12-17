@@ -1,6 +1,6 @@
 /datum/roguestock/stockpile/wood
 	passive_generation = 5 // Ratwood passive import
-	generation_price = 5 // Ratwood passive import
+	generation_price = 4 // Ratwood passive import
 	remote_limit = 20 // Ratwood passive import
 	name = "Wood"
 	desc = "Wooden logs cut short for transport."
@@ -131,7 +131,7 @@
 
 /datum/roguestock/stockpile/cloth
 	passive_generation = 2 // Ratwood passive import
-	generation_price = 4 // Ratwood passive import
+	generation_price = 3 // Ratwood passive import
 	remote_limit = 15 // Ratwood passive import
 	name = "Cloth"
 	desc = "Lengths of cloth for sewing and tailoring."
@@ -143,7 +143,7 @@
 
 /datum/roguestock/stockpile/fibers
 	passive_generation = 4 // Ratwood passive import
-	generation_price = 2 // Ratwood passive import
+	generation_price = 1 // Ratwood passive import
 	remote_limit = 20 // Ratwood passive import
 	name = "Fibers"
 	desc = "Strands used to make cloth and other items."
@@ -166,7 +166,7 @@
 //natural/hide/cured must be defined/populated in sstreasury before natural/hide, for istype stockpile check to work
 /datum/roguestock/stockpile/cured
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 8 // Ratwood passive import
+	generation_price = 6 // Ratwood passive import
 	remote_limit = 12 // Ratwood passive import
 	name = "Cured Leather"
 	desc = "Cured Leather ready to be worked."
@@ -178,7 +178,7 @@
 
 /datum/roguestock/stockpile/hide
 	passive_generation = 1 // Ratwood passive import
-	generation_price = 13 // Ratwood passive import
+	generation_price = 10 // Ratwood passive import
 	name = "Hide"
 	desc = "Stripped hide from animals."
 	item_type = /obj/item/natural/hide
@@ -188,7 +188,7 @@
 	stockpile_limit = 50
 
 /datum/roguestock/stockpile/fur
-	generation_price = 16 // Ratwood passive import
+	generation_price = 12 // Ratwood passive import
 	name = "Fur"
 	desc = "Hide with a long winter coat from animals."
 	item_type = /obj/item/natural/fur

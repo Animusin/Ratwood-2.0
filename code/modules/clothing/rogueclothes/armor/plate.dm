@@ -1,5 +1,7 @@
 // BASE
 /obj/item/clothing/suit/roguetown/armor/plate
+	/// Fraction of impact passed on by this suit relative to generic rigid armor.
+	var/plate_impact_mult = 0.62
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "steel half-plate"
 	desc = "\'Adventurer-fit\' plate armor with pauldrons. The poor fitting leaves many small gaps for daggers and bolts to pierce something vital, so a gambeson is recommended."
@@ -31,6 +33,7 @@
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_MAGEDEXTERITY)
 
 /obj/item/clothing/suit/roguetown/armor/plate/iron
+	plate_impact_mult = 0.8
 	name = "iron half-plate"
 	desc = "A basic half-plate of iron, protective and moderately durable."
 	body_parts_covered = CHEST | VITALS | LEGS // Reflects the sprite, which lacks pauldrons.
@@ -190,6 +193,7 @@
 		desc = "Polished gilbranze layers, magewelded into lightweight plate armor. It radiates raw strength, reinforcing the wearer's physical might."
 
 /obj/item/clothing/suit/roguetown/armor/plate/fluted
+	plate_impact_mult = 0.58
 	name = "fluted half-plate"
 	desc = "An ornate steel cuirass, fitted with tassets and pauldrons for additional coverage. This lightweight deviation of 'plate armor' is favored by cuirassiers all across Psydonia, alongside fledging barons who've - up until now - waged their fiercest battles upon a chamberpot."
 	icon_state = "ornatehalfplate"
@@ -241,6 +245,7 @@
 // Full plate armor
 
 /obj/item/clothing/suit/roguetown/armor/plate/full
+	plate_impact_mult = 0.56
 	name = "plate armor"
 	desc = "Full steel plate armor. Slow to don and doff without the aid of a good squire."
 	icon_state = "plate"
@@ -252,6 +257,7 @@
 	smelt_bar_num = 4
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/iron
+	plate_impact_mult = 0.64
 	name = "iron plate armor"
 	icon_state = "ironplate"
 	desc = "Full iron plate armor. Slow to don and doff without the aid of a good squire."
@@ -310,6 +316,7 @@
 		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/fluted
+	plate_impact_mult = 0.48
 	name = "fluted plate"
 	desc = "A suit of ornate plate armor, noble in both presentation and protection. Such resplendent maille is traditionally reserved for the higher echelons of nobility; seasoned knights, venerated kings, and pot-bellied councilmen that wish to flaunt their opulence towards the unwashed masses."
 	icon_state = "ornateplate"
@@ -500,6 +507,7 @@
 	smelt_bar_num = 2
 
 /obj/item/clothing/suit/roguetown/armor/plate/half
+	plate_impact_mult = 0.68
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "steel cuirass"
 	desc = "A basic cuirass of steel. Lightweight and durable. A crossbow bolt will probably go right through this, but not an arrow."
@@ -555,6 +563,7 @@
 	anvilrepair = null
 
 /obj/item/clothing/suit/roguetown/armor/plate/half/fluted
+	plate_impact_mult = 0.64
 	name = "fluted cuirass"
 	icon_state = "ornatecuirass"
 	desc = "An ornate steel cuirass, fitted with tassets for additional coverage. The intricate fluting not only attracts the maidens, but also strengthens the steel's resistance against repeated impacts."
@@ -600,6 +609,7 @@
 	is_silver = TRUE
 
 /obj/item/clothing/suit/roguetown/armor/plate/half/iron
+	plate_impact_mult = 0.86
 	name = "iron breastplate"
 	desc = "A basic cuirass of iron, protective and moderately durable."
 	icon_state = "ibreastplate"

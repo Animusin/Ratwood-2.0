@@ -220,7 +220,7 @@
 	desc = "This ingot is a stalwart defender of the realm."
 	icon_state = "ingotsteel"
 	smeltresult = /obj/item/ingot/steel
-	sellprice = 60
+	sellprice = 32
 
 /obj/item/ingot/blacksteel
 	name = "blacksteel bar"
@@ -235,7 +235,7 @@
 	desc = "This ingot of steel has been touched by Malum. It radiates heat, even when outside a forge."
 	icon_state = "ingotsteelholy"
 	smeltresult = /obj/item/ingot/steel //Smelting it removes the blessing
-	sellprice = 65
+	sellprice = 35
 
 /obj/item/ingot/silverblessed/
 	name = "blessed silver bar"

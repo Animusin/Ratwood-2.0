@@ -33,17 +33,17 @@
 
 /datum/supply_pack/rogue/armor_iron/breastplate_iron
 	name = "Breastplate"
-	cost = 50
+	cost = 45
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron)
 
 /datum/supply_pack/rogue/armor_iron/halfplate
 	name = "Half-Plate Armor"
-	cost = 105 // Uhhh I don't think I should be selling them for 65 LOL
+	cost = 90 // Uhhh I don't think I should be selling them for 65 LOL
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/half/iron)
 
 /datum/supply_pack/rogue/armor_iron/fullplate
 	name = "Full Plate"
-	cost = 310 // Uhhh I don't think I should be selling them for 80
+	cost = 240 // Uhhh I don't think I should be selling them for 80
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/iron)
 
 /datum/supply_pack/rogue/armor_iron/rearbraces

@@ -1,4 +1,6 @@
 /obj/item/clothing/suit/roguetown/armor/leather
+	/// Percent of incoming magic resisted on covered zones in realistic combat.
+	var/hide_magic_resist = 10
 	name = "leather armor"
 	desc = "Flexible cowhide armor. Lightweight, better than nothing."
 	icon_state = "roguearmor"
@@ -17,6 +19,21 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	chunkcolor = "#7e5d17"
 	material_category = ARMOR_MAT_LEATHER
+
+/obj/item/clothing/suit/roguetown/armor/leather/proc/get_hide_magic_resist()
+	// Some warden variants inherit from leather but use mail or plate.
+	var/rigidity = get_armor_rigidity()
+	if(!REALISTIC_COMBAT_ENABLED || is_magical_ward || (rigidity != ARMOR_RIGIDITY_CLOTH_LEATHER && !ARMOR_IS_THICK_LEATHER(rigidity)))
+		return 0
+	if(max_integrity && obj_integrity <= 0)
+		return 0
+	return hide_magic_resist
+
+/obj/item/clothing/suit/roguetown/armor/leather/get_mechanics_examine(mob/user)
+	. = ..()
+	var/resist = get_hide_magic_resist()
+	if(resist)
+		. += span_notice("Worn as armor, this hide resists [resist]% of magic damage on covered areas. Only the stronger of this effect and your other magical defenses applies.")
 
 /obj/item/clothing/suit/roguetown/armor/leather/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
@@ -173,6 +190,7 @@
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 25
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy
+	hide_magic_resist = 15
 	name = "hardened leather armor"
 	desc = "A heavy steerhide jerkin with enough body to stand on its own. It forms a stiff, protective mantle \
 	for its wearer, shielding from blows and weather alike."
@@ -286,6 +304,7 @@
 	allowed_race = NON_DWARVEN_RACE_TYPES
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear
+	hide_magic_resist = 30
 	name = "direbear hide coat"
 	desc = "A dense, seamless mantle tailored from cured direbear hide. Heavy and warm, it turns aside blades and bludgeons alike."
 	icon_state = "roguearmor_coat"
@@ -303,6 +322,7 @@
 	salvage_result = /obj/item/natural/hide/cured/direbear
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/troll
+	hide_magic_resist = 35
 	name = "trollskin jerkin"
 	desc = "A thick, rubbery jerkin stitched from cured troll hide. Its caustic-resistant hide absorbs savage blows."
 	icon_state = "roguearmor_belt"
@@ -320,6 +340,7 @@
 	salvage_result = /obj/item/natural/hide/cured/troll
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin
+	hide_magic_resist = 25
 	name = "chitin scale coat"
 	desc = "Overlapping chitin plates laced onto cured leather backing, offering fierce cut, thrust, and heat resistance."
 	icon_state = "pangolin"

@@ -1,6 +1,6 @@
 /datum/supply_pack/rogue/tools/soft_tallow
 	name = "Soft Tallow"
-	cost = 26
+	cost = 20
 	contains = list(
 		/obj/item/reagent_containers/food/snacks/tallow/soft,
 	)
@@ -12,12 +12,12 @@
 
 /datum/supply_pack/rogue/tools/scomst
 	name = "Scomstone"
-	cost = 156
+	cost = 120
 	contains = list(/obj/item/scomstone)
 
 /datum/supply_pack/rogue/tools/serfst
 	name = "Serfstone"
-	cost = 52
+	cost = 40
 	contains = list(/obj/item/scomstone/bad)
 
 /datum/supply_pack/rogue/tools/chains
@@ -31,12 +31,12 @@
 
 /datum/supply_pack/rogue/tools/lockpicks
 	name = "Lockpicks"
-	cost = 26
+	cost = 20
 	contains = list(/obj/item/lockpickring/mundane)
 
 /datum/supply_pack/rogue/tools/sacks
 	name = "Sacks"
-	cost = 13
+	cost = 10
 	contains = list(
 					/obj/item/storage/roguebag,
 					/obj/item/storage/roguebag,
@@ -45,7 +45,7 @@
 
 /datum/supply_pack/rogue/tools/paper
 	name = "Paper"
-	cost = 26
+	cost = 20
 	contains = list(
 					/obj/item/paper/scroll,
 					/obj/item/paper/scroll,
@@ -59,7 +59,7 @@
 
 /datum/supply_pack/rogue/tools/flint
 	name = "Flint"
-	cost = 19
+	cost = 15
 	contains = list(
 					/obj/item/flint,
 					/obj/item/flint,
@@ -68,7 +68,7 @@
 
 /datum/supply_pack/rogue/tools/pipes
 	name = "Pipe"
-	cost = 19
+	cost = 15
 	contains = list(
 					/obj/item/clothing/mask/cigarette/pipe,
 					/obj/item/clothing/mask/cigarette/pipe,
@@ -77,7 +77,7 @@
 
 /datum/supply_pack/rogue/tools/bait
 	name = "Premium Fishing Bait"
-	cost = 19
+	cost = 15
 	contains = list(
 					/obj/item/natural/worms/grubs,
 					/obj/item/natural/worms/grubs,
@@ -88,22 +88,22 @@
 
 /datum/supply_pack/rogue/tools/prarml
 	name = "Prosthetic Wood Arm (L)"
-	cost = 52
+	cost = 40
 	contains = list(/obj/item/bodypart/l_arm/prosthetic/woodleft)
 
 /datum/supply_pack/rogue/tools/prarmr
 	name = "Prosthetic Wood Arm (R)"
-	cost = 52
+	cost = 40
 	contains = list(/obj/item/bodypart/r_arm/prosthetic/woodright)
 
 /datum/supply_pack/rogue/tools/prlegl
 	name = "Prosthetic Wood Leg (L)"
-	cost = 19
+	cost = 15
 	contains = list(/obj/item/bodypart/l_leg/prosthetic)
 
 /datum/supply_pack/rogue/tools/prlegr
 	name = "Prosthetic Wood Leg (R)"
-	cost = 19
+	cost = 15
 	contains = list(/obj/item/bodypart/r_leg/prosthetic)
 
 /datum/supply_pack/rogue/tools/hoe
@@ -129,7 +129,7 @@
 
 /datum/supply_pack/rogue/tools/plough
 	name = "Plough"
-	cost = 65
+	cost = 50
 	contains = list(/obj/structure/plough,)
 
 /datum/supply_pack/rogue/tools/ironpick
@@ -139,54 +139,54 @@
 
 /datum/supply_pack/rogue/tools/soapps
 	name = "Soap"
-	cost = 13
+	cost = 10
 	contains = list(/obj/item/soap)
 
 /datum/supply_pack/rogue/tools/herbsoap
 	name = "Herbal Soap"
-	cost = 26
+	cost = 20
 	contains = list(/obj/item/soap/bath)
 
 /datum/supply_pack/rogue/tools/keyrings
 	name = "Keyrings"
-	cost = 26
+	cost = 20
 	contains = list(/obj/item/storage/keyring,
 					/obj/item/storage/keyring,
 					/obj/item/storage/keyring)
 
 /datum/supply_pack/rogue/tools/scythe
 	name = "Scythe"
-	cost = 33
+	cost = 25
 	contains = list(/obj/item/rogueweapon/scythe)
 
 /datum/supply_pack/rogue/tools/handsaw
 	name = "Handsaw"
-	cost = 45
+	cost = 35
 	contains = list(/obj/item/rogueweapon/handsaw)
 
 /datum/supply_pack/rogue/tools/handsaw
 	name = "Chisel"
-	cost = 45
+	cost = 35
 	contains = list(/obj/item/rogueweapon/chisel)
 
 /datum/supply_pack/rogue/tools/hammer
 	name = "Hammer"
-	cost = 45
+	cost = 35
 	contains = list(/obj/item/rogueweapon/hammer/iron)
 
 /datum/supply_pack/rogue/tools/fryingpan
 	name = "Frying Pan"
-	cost = 26
+	cost = 20
 	contains = list(/obj/item/cooking/pan)
 
 /datum/supply_pack/rogue/tools/tallowpot
 	name = "Tallowpot"
-	cost = 26
+	cost = 20
 	contains = list(/obj/item/inqarticles/tallowpot)
 
 /datum/supply_pack/rogue/tools/shopkeyy
 	name = "Spare Shopkey"
-	cost = 13
+	cost = 10
 	not_in_public = TRUE
 	contains = list(/obj/item/roguekey/shop)
 
@@ -197,7 +197,7 @@
 
 /datum/supply_pack/rogue/tools/alch_bottles
 	name = "Bottles (Alchemical Vials, bulk)" //Buy 8 now get 1 free!
-	cost = 10
+	cost = 8
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical,
 	/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical,
 	/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical,/obj/item/reagent_containers/glass/bottle/alchemical)
@@ -205,12 +205,12 @@
 
 /datum/supply_pack/rogue/tools/alch_bottlenormal
 	name = "Bottle"
-	cost = 4
+	cost = 3
 	contains = list(/obj/item/reagent_containers/glass/bottle,)
 
 /datum/supply_pack/rogue/tools/alch_bottlesnormal
 	name = "Bottles (Bulk)" //buy 4 get 1 free
-	cost = 16
+	cost = 12
 	contains = list(/obj/item/reagent_containers/glass/bottle/,/obj/item/reagent_containers/glass/bottle/,/obj/item/reagent_containers/glass/bottle/,
 	/obj/item/reagent_containers/glass/bottle/,/obj/item/reagent_containers/glass/bottle/)
 
@@ -221,17 +221,17 @@
 
 /datum/supply_pack/rogue/tools/bottle_kit
 	name = "Bottle Kit"
-	cost = 65
+	cost = 50
 	contains = list(/obj/item/bottle_kit)
 
 /datum/supply_pack/rogue/tools/surgeonsbag
 	name = "Surgeon's bag, Full"
-	cost = 104
+	cost = 80
 	contains = list(/obj/item/storage/belt/rogue/surgery_bag)
 
 /datum/supply_pack/rogue/tools/spade
 	name = "Wooden Spade"
-	cost = 7
+	cost = 5
 	contains = list(/obj/item/rogueweapon/shovel/small)
 
 /datum/supply_pack/rogue/tools/shovel
@@ -241,10 +241,10 @@
 
 /datum/supply_pack/rogue/tools/golem_upgrades
 	name = "Golem Skill Exhibitor"
-	cost = 45
+	cost = 40
 	contains = list(/obj/item/construct_skill_core)
 
 /datum/supply_pack/rogue/tools/scissors
 	name = "Scissors, Iron"
-	cost = 39
+	cost = 32
 	contains = list(/obj/item/rogueweapon/huntingknife/scissors)

@@ -55,12 +55,45 @@
 	var/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear/off_dbear = allocate(/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear)
 	off_leath_mob.equip_to_slot_or_del(off_dbear, SLOT_ARMOR, TRUE)
 	TEST_ASSERT_EQUAL(off_leath_mob.equipped_speed_mods() || 0, speed_bare_off, "OFF mode must not apply realistic_slowdown on thick/T4 leather.")
+	TEST_ASSERT_EQUAL(off_dbear.get_hide_magic_resist(), 0, "OFF mode must leave rare hide resistance inactive.")
 	TEST_ASSERT_EQUAL(off_leath_mob.get_heavy_armor_load(), 0, "OFF mode must report 0 heavy armor load.")
 
 	// ============================================================
 	// 2. F18: Multi-Tier Thick Leather, Rigidity, Slowdown, Combat & Economy
 	// ============================================================
 	CONFIG_SET(flag/realistic_combat, TRUE)
+
+	// The hide bonus is proportional, local to the worn suit and never added
+	// to lightning insulation or to an existing stronger magic rating.
+	var/list/hide_blocks = list(
+		/obj/item/clothing/suit/roguetown/armor/leather = 4,
+		/obj/item/clothing/suit/roguetown/armor/leather/heavy = 6,
+		/obj/item/clothing/suit/roguetown/armor/leather/heavy/chitin = 10,
+		/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear = 12,
+		/obj/item/clothing/suit/roguetown/armor/leather/heavy/troll = 14,
+		/obj/item/clothing/suit/roguetown/armor/leather/studded/warden/upgraded = 0,
+		/obj/item/clothing/suit/roguetown/armor/plate/full = 0,
+	)
+	for(var/armor_type in hide_blocks)
+		var/mob/living/carbon/human/consistent/wearer = allocate(/mob/living/carbon/human/consistent)
+		wearer.set_species(/datum/species/human/northern)
+		wearer.equip_to_slot_or_del(new armor_type(wearer), SLOT_ARMOR, TRUE)
+		TEST_ASSERT(istype(wearer.wear_armor, armor_type), "Missing [armor_type] on magic test wearer.")
+		var/resisted = wearer.run_armor_check(BODY_ZONE_CHEST, "magic", damage = 40)
+		TEST_ASSERT_EQUAL(resisted, hide_blocks[armor_type], "Wrong magic resistance for [armor_type].")
+		wearer.clear_active_hit_context()
+		TEST_ASSERT_EQUAL(wearer.resolve_realistic_armor_hit(BODY_ZONE_HEAD, "magic", 40), 0, "A suit must not protect the uncovered head.")
+		wearer.clear_active_hit_context()
+
+	var/obj/projectile/magic/lightning/hide_bolt = allocate(/obj/projectile/magic/lightning)
+	TEST_ASSERT_EQUAL(off_leath_mob.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "magic", 40, used_weapon = hide_bolt), 12, "Insulation must not stack with direbear hide.")
+	off_leath_mob.clear_active_hit_context()
+	off_dbear.armor = off_dbear.armor.modifyRating(magic = 20)
+	TEST_ASSERT_EQUAL(off_leath_mob.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "magic", 40), 20, "Keep a stronger magic rating without adding the hide bonus.")
+	off_leath_mob.clear_active_hit_context()
+	off_dbear.obj_integrity = 0
+	TEST_ASSERT_EQUAL(off_leath_mob.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "magic", 40), 0, "Broken armor must lose both forms of protection.")
+	off_leath_mob.clear_active_hit_context()
 
 	// Rigidity tiers & macros
 	TEST_ASSERT_EQUAL(ARMOR_RIGIDITY_THICK_LEATHER, 3, "THICK_LEATHER must be 3.")

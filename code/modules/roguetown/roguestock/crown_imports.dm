@@ -2,7 +2,7 @@
 	name = "Bin of Rations"
 	desc = "Low moisture bread that keeps well."
 	item_type = /obj/item/roguebin/crackers
-	base_cost = 140
+	base_cost = 100
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -28,7 +28,7 @@
 	name = "Crate of Health Potions"
 	desc = "Red that keeps men alive."
 	item_type = /obj/structure/closet/crate/chest/steward/redpotion
-	base_cost = 140
+	base_cost = 100
 	source_region_id = TRADE_REGION_ROCKHILL
 	import_amt = 1
 
@@ -56,7 +56,7 @@
 	name = "Knight Equipment Crate"
 	desc = "Starting kit for a new knight."
 	item_type = /obj/structure/closet/crate/chest/steward/knight
-	base_cost = 1500
+	base_cost = 900
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/knight/Initialize(mapload)
@@ -77,7 +77,7 @@
 	name = "Warden Equipment Crate"
 	desc = "Starting kit for a new warden."
 	item_type = /obj/structure/closet/crate/chest/steward/warden
-	base_cost = 340
+	base_cost = 280
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/warden/Initialize(mapload)
@@ -93,7 +93,7 @@
 	name = "Man at Arms Equipment Crate"
 	desc = "Starting kit for a man at arms."
 	item_type = /obj/structure/closet/crate/chest/steward/manatarms
-	base_cost = 750
+	base_cost = 540
 	import_amt = 1
 
 /obj/structure/closet/crate/chest/steward/manatarms/Initialize(mapload)
@@ -259,7 +259,7 @@
 	name = "Farm Equipment Crate"
 	desc = "A crate with a pitchfork, sickle, hoe and some seeds."
 	item_type = /obj/structure/closet/crate/chest/steward/farmequip
-	base_cost = 140
+	base_cost = 110
 	source_region_id = TRADE_REGION_KINGSFIELD
 	import_amt = 1
 
@@ -317,7 +317,7 @@
 	name = "Craftsman Crate"
 	desc = "Handsaw, chisel, hammer."
 	item_type = /obj/structure/closet/crate/chest/steward/craftsman
-	base_cost = 85
+	base_cost = 65
 	source_region_id = TRADE_REGION_ROSAWOOD
 	import_amt = 1
 

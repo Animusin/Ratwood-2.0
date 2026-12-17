@@ -137,17 +137,17 @@
 
 /datum/supply_pack/rogue/bath_clothes/corslet/chain
 	name = "Corslet (Chain)"
-	cost = 150
+	cost = 80
 	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/bikini)
 
 /datum/supply_pack/rogue/bath_clothes/corslet/platehalf
 	name = "Corslet (Half Plate)"
-	cost = 270
+	cost = 160
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/bikini)
 
 /datum/supply_pack/rogue/bath_clothes/corslet/plate
 	name = "Corslet (Full Plate)"
-	cost = 900
+	cost = 320
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/full/bikini)
 
 /datum/supply_pack/rogue/bath_clothes/horsey

@@ -142,7 +142,7 @@
 
 /datum/supply_pack/rogue/adventure_supplies/rollofbandages
 	name = "Roll of bandages"
-	cost = 33
+	cost = 25
 	contains = list(/obj/item/natural/bundle/cloth/bandage/full)
 
 /datum/supply_pack/rogue/adventure_supplies/small_tent

@@ -226,6 +226,33 @@
 	// 3. Enable REALISTIC_COMBAT = TRUE
 	TEST_ASSERT(CONFIG_SET(flag/realistic_combat, TRUE), "Must enable realistic_combat for realism tests.")
 
+	// Same zone, input, and penetration. Check actual resolved damage, including
+	// the secondary damage channel on blocked slashes, with and without padding.
+	for(var/padded in list(FALSE, TRUE))
+		var/previous_blunt
+		var/previous_slash
+		for(var/suit_type in list(/obj/item/clothing/suit/roguetown/armor/leather/heavy/direbear, /obj/item/clothing/suit/roguetown/armor/plate/full, /obj/item/clothing/suit/roguetown/armor/plate/full/fluted))
+			var/mob/living/carbon/human/consistent/target = allocate(/mob/living/carbon/human/consistent)
+			target.set_species(/datum/species/human/northern)
+			target.equip_to_slot_or_del(new suit_type(target), SLOT_ARMOR, TRUE)
+			TEST_ASSERT(istype(target.wear_armor, suit_type), "Missing test armor [suit_type].")
+			if(padded)
+				target.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/gambeson(target), SLOT_SHIRT, TRUE)
+			var/blunt = 40 - target.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "blunt", 40, 0, BCLASS_BLUNT)
+			target.clear_active_hit_context()
+			target.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "slash", 40, 0, BCLASS_CUT)
+			var/slash = target.active_hit_context.converted_blunt_damage
+			target.clear_active_hit_context()
+			if(!isnull(previous_blunt))
+				TEST_ASSERT(blunt > 0 && blunt < previous_blunt, "Higher grade [suit_type] must reduce transmitted impact with padding=[padded].")
+				TEST_ASSERT(slash > 0 && slash < previous_slash, "Higher grade [suit_type] must reduce converted damage with padding=[padded].")
+				var/gap_block = target.resolve_realistic_armor_hit(BODY_ZONE_CHEST, "stab", 40, 0, BCLASS_STAB, force_gap = TRUE)
+				TEST_ASSERT(target.active_hit_context.is_gap_hit, "Forced gap must bypass the outer suit.")
+				TEST_ASSERT(padded ? (gap_block > 0 && gap_block < 40) : gap_block == 0, "A gap at 40 should partially test padding and bypass unlined plate.")
+				target.clear_active_hit_context()
+			previous_blunt = blunt
+			previous_slash = slash
+
 	// 3a. Visor open/close dynamic coverage sync on EYES
 	var/obj/item/clothing/head/roguetown/helmet/heavy/knight/helm = allocate(/obj/item/clothing/head/roguetown/helmet/heavy/knight)
 	defender.equip_to_slot_or_del(helm, SLOT_HEAD)

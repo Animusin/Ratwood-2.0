@@ -1494,6 +1494,16 @@
 		if(under && under_magic > 0 && outer_magic < 100)
 			apply_realistic_armor_wear(under, max(1, round(damage * 0.20)) * intdamfactor, d_type, used_weapon, FALSE)
 
+		// Compare with the already resolved ward, heat or insulation block.
+		// Mundane hides have no flat magic rating and never displace a ward.
+		if(istype(wear_armor, /obj/item/clothing/suit/roguetown/armor/leather))
+			var/obj/item/clothing/suit/roguetown/armor/leather/hide = wear_armor
+			if(zone2covered(def_zone, hide.body_parts_covered_dynamic))
+				var/hide_block = min(90, round(damage * hide.get_hide_magic_resist() / 100, 0.5))
+				if(hide_block > magic_prot)
+					magic_prot = hide_block
+					ctx.feedback_msg = " <span class='notice'>The hide muffles the arcane impact!</span>"
+
 		if(outer?.is_magical_ward || magic_prot > 0)
 			playsound(loc, 'sound/magic/magic_nulled.ogg', 40, TRUE)
 			if(!ctx.feedback_msg)
@@ -1517,6 +1527,14 @@
 	else if(ctx.under_rigidity == ARMOR_RIGIDITY_MAILLE || ctx.under_rigidity == ARMOR_RIGIDITY_CLOTH_LEATHER)
 		padding_damp = 0.75
 
+	// Only the covering plate suit gets this benefit. Wards, other rigid
+	// gear and non-rigid variants of /plate keep their own profiles.
+	var/impact_mult = 1
+	if(ARMOR_IS_RIGID(ctx.outer_rigidity) && istype(outer, /obj/item/clothing/suit/roguetown/armor/plate) && !outer.is_magical_ward)
+		var/obj/item/clothing/suit/roguetown/armor/plate/suit = outer
+		impact_mult = suit.plate_impact_mult
+	var/fatigue_mult = (1 + impact_mult) * 0.5
+
 	// Case B: Slash against solid plate/brigandine
 	if(d_type == "slash" && ARMOR_IS_RIGID(ctx.outer_rigidity))
 		if(istype(used_weapon, /obj/projectile/energy/airblade))
@@ -1531,8 +1549,8 @@
 		ctx.armor_block = max(100, damage + 100) + physiology_armor
 		ctx.effective_d_type = "blunt"
 		var/raw_kinetic = damage * 0.25 * padding_damp
-		ctx.converted_blunt_damage = (raw_kinetic >= 1.5) ? round(raw_kinetic, 0.5) : 0
-		ctx.stamina_drain = max(1, round(damage * 0.30 * padding_damp, 1))
+		ctx.converted_blunt_damage = (raw_kinetic >= 1.5) ? round(raw_kinetic * impact_mult, 0.5) : 0
+		ctx.stamina_drain = max(1, round(damage * 0.30 * padding_damp * fatigue_mult, 1))
 		stamina_add(ctx.stamina_drain)
 		apply_realistic_armor_wear(outer, max(damage * 0.2, 1) * intdamfactor, d_type, used_weapon, TRUE)
 		ctx.hit_sound_override = "plate_clang"
@@ -1573,6 +1591,9 @@
 			ctx.is_gap_hit = TRUE
 			if(under)
 				var/under_prot = under.armor ? normalize_realistic_armor_rating(under.armor.getRating(d_type), d_type) : 0
+				// A gap still tests the padding, with less coverage than a direct hit.
+				if(ctx.under_rigidity == ARMOR_RIGIDITY_GAMBESON)
+					under_prot = round(under_prot * 0.75)
 				var/under_eff = max(0, under_prot - armor_penetration)
 				var/under_int = damage
 				if((damage + armor_penetration) > under_prot)
@@ -1625,7 +1646,7 @@
 		var/base_trans = 0.75 * padding_damp
 		switch(ctx.outer_rigidity)
 			if(ARMOR_RIGIDITY_PLATE)
-				base_trans = 0.50 * padding_damp
+				base_trans = 0.50 * padding_damp * impact_mult
 			if(ARMOR_RIGIDITY_MAILLE)
 				base_trans = 0.70 * padding_damp
 			if(ARMOR_RIGIDITY_REINFORCED_LEATHER)
@@ -1642,7 +1663,7 @@
 		var/trans_dam = max(1, round(damage * trans_ratio, 0.5))
 		ctx.converted_blunt_damage = trans_dam
 		ctx.armor_block = max(0, round(damage - trans_dam, 0.5)) + physiology_armor
-		ctx.stamina_drain = max(1, round(damage * 0.40 * (ctx.outer_rigidity == ARMOR_RIGIDITY_GAMBESON ? 0.50 : padding_damp), 1))
+		ctx.stamina_drain = max(1, round(damage * 0.40 * fatigue_mult * (ctx.outer_rigidity == ARMOR_RIGIDITY_GAMBESON ? 0.50 : padding_damp), 1))
 		stamina_add(ctx.stamina_drain)
 		if(outer)
 			apply_realistic_armor_wear(outer, damage * intdamfactor, d_type, used_weapon, TRUE)

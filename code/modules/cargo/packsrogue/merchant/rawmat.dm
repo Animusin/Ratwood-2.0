@@ -49,7 +49,7 @@
 
 /datum/supply_pack/rogue/rawmats/cloth
 	name = "Cloth"
-	cost = 78
+	cost = 60
 	contains = list(/obj/item/natural/cloth,
 	/obj/item/natural/cloth,
 	/obj/item/natural/cloth,
@@ -75,7 +75,7 @@
 
 /datum/supply_pack/rogue/rawmats/lumber
 	name = "Lumber"
-	cost = 39
+	cost = 30
 	contains = list(/obj/item/grown/log/tree/small,
 	/obj/item/grown/log/tree/small,
 	/obj/item/grown/log/tree/small,

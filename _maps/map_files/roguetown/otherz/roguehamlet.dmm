@@ -3149,7 +3149,9 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "bTz" = (
-/obj/structure/closet/crate/roguecloset,
+/obj/structure/closet/crate/roguecloset{
+	name = "work clothes and drive parts"
+	},
 /obj/item/clothing/shoes/roguetown/boots/leather,
 /obj/item/clothing/under/roguetown/trou,
 /obj/item/clothing/suit/roguetown/armor/gambeson/light,
@@ -3157,6 +3159,16 @@
 	pixel_x = 0;
 	pixel_y = -32
 	},
+/obj/item/rotation_contraption/shaft,
+/obj/item/rotation_contraption/shaft,
+/obj/item/rotation_contraption/cog,
+/obj/item/rotation_contraption/horizontal,
+/obj/item/rotation_contraption/vertical,
+/obj/item/clothing/suit/roguetown/shirt/shortshirt/random,
+/obj/item/clothing/head/roguetown/brimmed,
+/obj/item/rope,
+/obj/item/rogueore/coal,
+/obj/item/rogueore/coal,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "bTA" = (
@@ -8281,11 +8293,7 @@
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/exposed/manorgarri)
 "eXB" = (
-/obj/structure/chair/wood/rogue,
-/obj/effect/decal/carpet/square/black{
-	pixel_x = 16;
-	pixel_y = 16
-	},
+/obj/machinery/artificer_table,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "eXR" = (
@@ -9158,8 +9166,10 @@
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/town/sewer)
 "fyV" = (
-/obj/structure/mineral_door/wood/deadbolt{
-	icon_state = "wooddir";
+/obj/structure/mineral_door/wood{
+	name = "Guild Engineer's Workshop";
+	lockid = "crafterguild";
+	locked = 1;
 	dir = 4
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -11380,7 +11390,11 @@
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/exposed/manorgarri)
 "gUS" = (
-/obj/machinery/light/rogue/firebowl/standing,
+/obj/machinery/light/rogue/smelter/bronze,
+/obj/machinery/light/roguestreet/orange/walllamp{
+	pixel_x = -14;
+	pixel_y = 16
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "gUX" = (
@@ -14467,42 +14481,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors)
-"iPE" = (
-/obj/item/needle,
-/obj/item/reagent_containers/glass/cup,
-/obj/structure/closet/crate/chest/neu_iron{
-	name = "artificer's supplies"
-	},
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/bronze,
-/obj/item/ingot/copper,
-/obj/item/ingot/copper,
-/obj/item/ingot/copper,
-/obj/item/ingot/copper,
-/obj/item/ingot/tin,
-/obj/item/ingot/tin,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/roguegear/bronze,
-/obj/item/natural/cloth,
-/obj/item/natural/cloth,
-/obj/item/soap,
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/cobble{
-	smooth = 0
-	},
-/area/rogue/indoors/town/dwarfin)
 "iPK" = (
 /obj/effect/decal/cobbleedge{
 	dir = 8;
@@ -21387,7 +21365,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
 "mZy" = (
-/obj/machinery/artificer_table,
+/obj/structure/chair/wood/rogue,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors)
 "mZK" = (
@@ -28052,6 +28030,14 @@
 	pixel_x = -6;
 	pixel_y = -4
 	},
+/obj/item/recipe_book/engineering{
+	pixel_x = 8;
+	pixel_y = -5
+	},
+/obj/item/recipe_book/builder{
+	pixel_x = -7;
+	pixel_y = 5
+	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "rjv" = (
@@ -32098,19 +32084,38 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors)
 "tMw" = (
-/obj/item/clothing/suit/roguetown/shirt/shortshirt/random{
-	pixel_x = -8;
-	pixel_y = 5
+/obj/item/needle,
+/obj/item/reagent_containers/glass/cup,
+/obj/structure/closet/crate/chest/neu_iron{
+	name = "artificer's supplies"
 	},
-/obj/structure/table/wood,
-/obj/item/rope{
-	pixel_x = 6;
-	pixel_y = 4
-	},
-/obj/item/clothing/head/roguetown/brimmed{
-	pixel_x = 1;
-	pixel_y = -7
-	},
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/bronze,
+/obj/item/ingot/copper,
+/obj/item/ingot/copper,
+/obj/item/ingot/copper,
+/obj/item/ingot/copper,
+/obj/item/ingot/tin,
+/obj/item/ingot/tin,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/roguegear/bronze,
+/obj/item/natural/cloth,
+/obj/item/natural/cloth,
+/obj/item/soap,
+/obj/item/reagent_containers/glass/bucket,
+/obj/item/contraption/linker,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "tME" = (
@@ -35531,11 +35536,6 @@
 /area/rogue/under/cave/spider)
 "vXz" = (
 /obj/structure/table/wood/poor/alt,
-/obj/item/roguekey/townie{
-	lockid = "house1";
-	pixel_x = 1;
-	pixel_y = 1
-	},
 /turf/open/floor/rogue/woodturned/nosmooth,
 /area/rogue/indoors)
 "vXS" = (
@@ -36037,7 +36037,8 @@
 /area/rogue/indoors/town/entrance)
 "wmt" = (
 /obj/structure/closet/crate/chest/neu_iron{
-	lockid = "house1"
+	lockid = "house1";
+	locked = 1
 	},
 /obj/structure/fluff/walldeco/rpainting/crown{
 	pixel_x = 0;
@@ -36974,8 +36975,11 @@
 	},
 /area/rogue/indoors/town/dwarfin)
 "wUd" = (
-/obj/structure/mineral_door/wood{
-	lockid = "house1"
+/obj/structure/mineral_door/wood/towner/generic{
+	lockid = "house1";
+	locked = 1;
+	name = "House I";
+	desc = "Residents may claim a key to this house at the door."
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors)
@@ -39008,6 +39012,15 @@
 /obj/structure/roguemachine/contractledger,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/town/manor/roguehamlet)
+"aaa" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Guild Engineer's Workshop";
+	wrotesign = "The guild key opens the workshop. Artificer's bench, bronze melter, timber and drive parts.";
+	pixel_x = -12;
+	pixel_y = 8
+	},
+/turf/closed/wall/mineral/rogue/decowood/vert,
+/area/rogue/indoors)
 
 (1,1,1) = {"
 lnu
@@ -72866,7 +72879,7 @@ brh
 iha
 oFK
 rLz
-iPE
+qiU
 jEO
 mSp
 cqX
@@ -97898,7 +97911,7 @@ eRt
 dFX
 eRt
 fyV
-nLa
+aaa
 nLa
 eRt
 dZz

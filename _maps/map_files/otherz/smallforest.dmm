@@ -1530,15 +1530,6 @@
 	},
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/wizarddungeon)
-"lx" = (
-/obj/structure/fluff/traveltile{
-	name = "To the northern pass";
-	aportalid = "grove_ridge";
-	aportalgoesto = "hamlet_ridge";
-	watchable = 0
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods)
 "lA" = (
 /obj/effect/decal/cleanable/dirt/cobweb,
 /obj/structure/fluff/walldeco/vinez/blue{
@@ -6095,7 +6086,7 @@
 /area/rogue/outdoors/woods)
 "Sg" = (
 /obj/structure/fluff/signage{
-	desc = "Three arrows point east. The top one bears a mountain, the middle a wheel, the bottom a cave.";
+	desc = "The mountain points to the upper trail, the wheel to the paved road, and the cave to the lower trail.";
 	name = "road marker"
 	},
 /turf/open/floor/rogue/grass,
@@ -6889,15 +6880,6 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/dungeon/tricksntraps)
-"XF" = (
-/obj/structure/fluff/traveltile{
-	name = "To the lower cavern";
-	aportalid = "grove_cavern";
-	aportalgoesto = "hamlet_cavern";
-	watchable = 0
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods)
 "XH" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /obj/structure/deadbodyrandom/low,
@@ -7261,6 +7243,61 @@
 /obj/machinery/light/rogue/candle/red,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/dungeon/sunkenchurch)
+"ad" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Northern Pass";
+	wrotesign = "Take the upper trail and turn east at the rocks for Hamlet's northern pass.";
+	pixel_y = 4
+	},
+/obj/effect/decal/cleanable/debris/stony,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"aj" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Lower Cavern";
+	wrotesign = "Take the lower trail and turn east along the rock face for Hamlet's lower cavern.";
+	pixel_y = 4
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"am" = (
+/obj/structure/fluff/traveltile{
+	name = "To the northern pass";
+	aportalid = "grove_ridge";
+	aportalgoesto = "hamlet_ridge";
+	watchable = 0
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"ao" = (
+/obj/structure/fluff/traveltile{
+	name = "To the lower cavern";
+	aportalid = "grove_cavern";
+	aportalgoesto = "hamlet_cavern";
+	watchable = 0
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods)
+"ap" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Western Road";
+	wrotesign = "Follow the paving east to Hamlet's western road.";
+	pixel_y = 4
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
+"as" = (
+/obj/machinery/light/roguestreet/orange{
+	bulb_colour = "#e6bd79"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods)
+"au" = (
+/obj/machinery/light/roguestreet/orange{
+	bulb_colour = "#e6bd79"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods)
 
 (1,1,1) = {"
 bX
@@ -39975,14 +40012,14 @@ aa
 aa
 aa
 aa
-aa
-dI
+Ow
+Ow
+ad
 ab
 ab
-ab
-dI
-dI
-aa
+al
+aj
+al
 aa
 aa
 aa
@@ -40105,14 +40142,14 @@ aa
 aa
 aa
 aa
-aa
+Ow
+as
 dI
+au
+ap
 dI
-ab
-ub
-dI
-dI
-aa
+as
+al
 aa
 aa
 aa
@@ -40235,14 +40272,14 @@ aa
 aa
 aa
 aa
+Ow
 aa
-dI
-dI
-ab
-ab
-ub
-dI
 aa
+aa
+ab
+aa
+aa
+al
 aa
 aa
 aa
@@ -40365,14 +40402,14 @@ aa
 aa
 aa
 aa
+Ow
 aa
 aa
-dI
+aa
 ab
-ab
-ab
-dI
-dI
+aa
+aa
+al
 aa
 aa
 aa
@@ -40495,14 +40532,14 @@ aa
 aa
 aa
 aa
+am
 aa
-dI
-dI
-lx
+aa
+aa
 Ai
-XF
-dI
-dI
+aa
+aa
+ao
 aa
 aa
 aa

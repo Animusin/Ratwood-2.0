@@ -3,6 +3,8 @@
 	var/melee_cooldown = CLICK_CD_MELEE
 	/// Mobs this living mob is actively hostile toward.
 	var/list/enemies
+	/// Optional faction added to a map-placed mob alongside its normal factions.
+	var/map_faction
 	/// Contract-spawned mobs get this set: their heads pay no HEADEATER bounty (the contract reward is the payment)
 	var/no_head_bounty = FALSE
 	/// Marks a mob as belonging to a contract warband; its corpse dusts itself after death.
@@ -23,6 +25,8 @@
 		name = "[name] ([rand(1, 1000)])"
 		real_name = name
 	faction += "[REF(src)]"
+	if(mapload && map_faction)
+		faction |= map_faction
 	GLOB.mob_living_list += src
 	init_faith()
 

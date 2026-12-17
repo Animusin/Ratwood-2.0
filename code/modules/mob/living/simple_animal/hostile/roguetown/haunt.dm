@@ -115,6 +115,8 @@
 	density = FALSE
 	layer = BELOW_OBJ_LAYER
 	var/list/haunts = list()
+	/// Optional faction inherited by each haunt spawned from this pile.
+	var/haunt_faction
 	var/maxhaunts = 1
 	var/spawning = FALSE
 	attacked_sound = 'sound/vo/mobs/ghost/skullpile_hit.ogg'
@@ -141,6 +143,8 @@
 	spawning = FALSE
 	var/mob/living/simple_animal/hostile/rogue/haunt/H = new (get_turf(src))
 	H.slavepile = src
+	if(haunt_faction)
+		H.faction |= haunt_faction
 	haunts += H
 	update_icon()
 

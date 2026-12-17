@@ -341,7 +341,9 @@
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/church)
 "alt" = (
-/mob/living/carbon/human/species/skeleton/npc/rockhill,
+/mob/living/carbon/human/species/skeleton/npc/rockhill{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "alu" = (
@@ -559,7 +561,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/entrance)
 "atb" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/lamia,
+/mob/living/simple_animal/hostile/retaliate/rogue/lamia{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "ate" = (
@@ -637,6 +641,7 @@
 /area/rogue/under/town/basement)
 "avK" = (
 /obj/structure/mineral_door/wood/red{
+	name = "church kitchen door";
 	lockid = "church";
 	locked = 1
 	},
@@ -1148,6 +1153,7 @@
 "aJq" = (
 /obj/item/natural/stone,
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 8
 	},
 /turf/open/floor/rogue/dirt/road,
@@ -1165,7 +1171,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "aKf" = (
-/mob/living/carbon/human/species/goblin/npc/sea,
+/mob/living/carbon/human/species/goblin/npc/sea{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "aKh" = (
@@ -1216,7 +1224,9 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/outdoors)
 "aKQ" = (
-/mob/living/simple_animal/hostile/rogue/mirespider_lurker,
+/mob/living/simple_animal/hostile/rogue/mirespider_lurker{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "aKZ" = (
@@ -1635,7 +1645,9 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/church/chapel)
 "aXh" = (
-/mob/living/carbon/human/species/orc/npc/berserker,
+/mob/living/carbon/human/species/orc/npc/berserker{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "aXE" = (
@@ -2100,7 +2112,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under)
 "blM" = (
-/mob/living/carbon/human/species/orc/npc/footsoldier,
+/mob/living/carbon/human/species/orc/npc/footsoldier{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "blO" = (
@@ -2250,6 +2264,7 @@
 /area/rogue/outdoors/town/roguehamlet)
 "bqN" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 4
 	},
 /turf/open/floor/rogue/dirt/road,
@@ -2682,7 +2697,9 @@
 /turf/open/floor/rogue/rooftop/green,
 /area/rogue/outdoors/town/roofs)
 "bEC" = (
-/mob/living/carbon/human/species/goblin/npc/large/cave,
+/mob/living/carbon/human/species/goblin/npc/large/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "bFz" = (
@@ -3674,7 +3691,9 @@
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors/town/magician)
 "cjh" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/mirespider,
+/mob/living/simple_animal/hostile/retaliate/rogue/mirespider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave/spider)
 "cji" = (
@@ -4667,7 +4686,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/manorgarri)
 "cPG" = (
-/mob/living/carbon/human/species/skeleton/npc/medium,
+/mob/living/carbon/human/species/skeleton/npc/medium{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -4736,7 +4757,9 @@
 	},
 /area/rogue/indoors/town/manor/roguehamlet)
 "cSk" = (
-/mob/living/carbon/human/species/orc/npc/warlord,
+/mob/living/carbon/human/species/orc/npc/warlord{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
 	},
@@ -4829,11 +4852,15 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
 "cVw" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider/rock,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/rock{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "cVW" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "cWm" = (
@@ -5133,7 +5160,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "dgv" = (
-/mob/living/carbon/human/species/skeleton/npc/medium,
+/mob/living/carbon/human/species/skeleton/npc/medium{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under)
 "dgS" = (
@@ -5483,7 +5512,9 @@
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors)
 "drM" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
 	},
@@ -6006,7 +6037,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "dJm" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "dJr" = (
@@ -6622,12 +6655,15 @@
 /area/rogue/outdoors)
 "ebD" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 4
 	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
 "ebM" = (
-/mob/living/simple_animal/hostile/rogue/haunt,
+/mob/living/simple_animal/hostile/rogue/haunt{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under)
 "ecr" = (
@@ -7119,7 +7155,9 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "epX" = (
-/mob/living/carbon/human/species/orc/npc/marauder,
+/mob/living/carbon/human/species/orc/npc/marauder{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/rtfield)
 "eqi" = (
@@ -7362,7 +7400,9 @@
 	},
 /area/rogue/indoors)
 "eyd" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "eyt" = (
@@ -7394,7 +7434,9 @@
 	},
 /area/rogue/indoors/town/manor/roguehamlet)
 "eyL" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/ruinedwood{
 	color = "#d9c9b0"
 	},
@@ -7493,7 +7535,9 @@
 /turf/open/floor/carpet/stellar,
 /area/rogue/indoors)
 "eBo" = (
-/mob/living/carbon/human/species/skeleton/npc/bogguard,
+/mob/living/carbon/human/species/skeleton/npc/bogguard{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "eBG" = (
@@ -7850,6 +7894,7 @@
 /area/rogue/indoors/town/garrison)
 "eKe" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 8
 	},
 /turf/open/floor/rogue/dirt/road,
@@ -8442,7 +8487,9 @@
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/town/sewer)
 "fdc" = (
-/mob/living/carbon/human/species/skeleton/npc/cultist,
+/mob/living/carbon/human/species/skeleton/npc/cultist{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -8594,6 +8641,7 @@
 /area/rogue/outdoors/town/roguehamlet)
 "fim" = (
 /obj/structure/mineral_door/wood/red{
+	name = "church kitchen door";
 	lockid = "church";
 	locked = 1
 	},
@@ -8990,7 +9038,9 @@
 	},
 /area/rogue/outdoors/town/roofs)
 "fvL" = (
-/mob/living/simple_animal/hostile/rogue/haunt,
+/mob/living/simple_animal/hostile/rogue/haunt{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under)
 "fvR" = (
@@ -9023,7 +9073,10 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under)
 "fwE" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat{
+	map_faction = "hamlet_monsters";
+	attack_same = 0
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/sewer)
 "fwP" = (
@@ -9682,6 +9735,7 @@
 /area/rogue/indoors/shelter/rtfield)
 "fVk" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 1
 	},
 /turf/open/floor/rogue/dirt,
@@ -9701,7 +9755,9 @@
 /area/rogue/under)
 "fVN" = (
 /obj/structure/spider/stickyweb,
-/mob/living/simple_animal/hostile/retaliate/rogue/spider,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
 "fVR" = (
@@ -10023,7 +10079,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors/town/roguehamlet)
 "ggh" = (
-/obj/structure/roguemachine/stockpile,
+/obj/structure/roguemachine/stockpile{
+	pixel_y = 0
+	},
 /turf/open/floor/rogue/carpet,
 /area/rogue/indoors/town/shop)
 "ggJ" = (
@@ -10584,7 +10642,9 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/church)
 "gvv" = (
-/mob/living/carbon/human/species/skeleton/npc/bogguard/master,
+/mob/living/carbon/human/species/skeleton/npc/bogguard/master{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "gvH" = (
@@ -10846,7 +10906,9 @@
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/under)
 "gGx" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
 "gGG" = (
@@ -10977,7 +11039,9 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
 "gLd" = (
-/mob/living/carbon/human/species/orc/npc/footsoldier,
+/mob/living/carbon/human/species/orc/npc/footsoldier{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/shelter/rtfield)
 "gLj" = (
@@ -11289,7 +11353,9 @@
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/indoors)
 "gTV" = (
-/mob/living/simple_animal/hostile/rogue/deepone/spit,
+/mob/living/simple_animal/hostile/rogue/deepone/spit{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "gUp" = (
@@ -11888,6 +11954,14 @@
 	keep_mapped_offset = 1;
 	pixel_x = -7;
 	pixel_y = 5
+	},
+/obj/item/inqarticles/tallowpot{
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/food/snacks/tallow/red{
+	pixel_x = 9;
+	pixel_y = -7
 	},
 /obj/machinery/light/rogue/candle/weak/r,
 /turf/open/floor/rogue/churchbrick,
@@ -13156,7 +13230,9 @@
 	},
 /area/rogue/outdoors/town/roofs)
 "ibq" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /obj/structure/bars/pipe,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
@@ -13268,7 +13344,9 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/shelter/rtfield)
 "ifq" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /obj/effect/decal/remains/wolf,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
@@ -13491,7 +13569,9 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
 "inh" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/spear,
+/mob/living/simple_animal/hostile/rogue/skeleton/spear{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "ino" = (
@@ -13514,7 +13594,9 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "inW" = (
-/mob/living/carbon/human/species/orc/npc/berserker,
+/mob/living/carbon/human/species/orc/npc/berserker{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "ioo" = (
@@ -13704,7 +13786,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
 "irv" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
 	},
@@ -14805,6 +14889,7 @@
 /area/rogue/under/town/basement)
 "jbZ" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/colossus{
+	map_faction = "hamlet_monsters";
 	name = "The Kiln Keeper";
 	desc = "A towering kiln of living stone. Its feet have cracked the tiles around the altar.";
 	environment_smash = 0;
@@ -14997,7 +15082,9 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/town/basement)
 "jjx" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/mirespider,
+/mob/living/simple_animal/hostile/retaliate/rogue/mirespider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "jjF" = (
@@ -15166,7 +15253,9 @@
 /turf/closed/wall/mineral/rogue/decostone/fluffstone,
 /area/rogue/outdoors/mountains)
 "jpb" = (
-/mob/living/simple_animal/hostile/rogue/haunt,
+/mob/living/simple_animal/hostile/rogue/haunt{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/under)
 "jpl" = (
@@ -15290,7 +15379,9 @@
 /area/rogue/under/town/basement)
 "jte" = (
 /obj/structure/spider/stickyweb,
-/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "jtj" = (
@@ -15476,7 +15567,9 @@
 	},
 /area/rogue/indoors/town/dwarfin)
 "jyY" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/headless,
+/mob/living/simple_animal/hostile/retaliate/rogue/headless{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/churchbrick,
 /area/rogue/under)
 "jzf" = (
@@ -16044,7 +16137,10 @@
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "jNy" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat{
+	map_faction = "hamlet_monsters";
+	attack_same = 0
+	},
 /turf/open/floor/rogue/blocks/paving/vert,
 /area/rogue/under/town/sewer)
 "jNY" = (
@@ -16166,7 +16262,9 @@
 	},
 /area/rogue/indoors/town/garrison)
 "jRd" = (
-/mob/living/carbon/human/species/orc/npc/footsoldier,
+/mob/living/carbon/human/species/orc/npc/footsoldier{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble/mossy{
 	smooth = 0
 	},
@@ -16509,7 +16607,9 @@
 /turf/closed/mineral/rogue,
 /area/rogue/under/town/sewer)
 "kbl" = (
-/mob/living/carbon/human/species/skeleton/npc/medium,
+/mob/living/carbon/human/species/skeleton/npc/medium{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "kbA" = (
@@ -16774,7 +16874,9 @@
 	},
 /area/rogue/indoors/town/vault)
 "khk" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave/spider)
 "khr" = (
@@ -16859,7 +16961,9 @@
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors)
 "kkj" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "kkJ" = (
@@ -16913,6 +17017,7 @@
 /area/rogue/indoors)
 "kmU" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 8
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -19396,7 +19501,9 @@
 /turf/closed/wall/mineral/rogue/wooddark/window,
 /area/rogue/indoors)
 "lSB" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "lSK" = (
@@ -19466,7 +19573,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "lUz" = (
-/obj/structure/bonepile,
+/obj/structure/bonepile{
+	haunt_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/shelter/rtfield)
 "lUC" = (
@@ -19667,7 +19776,9 @@
 /turf/open/floor/rogue/blocks/stonered,
 /area/rogue/outdoors/exposed/dwarf)
 "mdM" = (
-/mob/living/carbon/human/species/orc/npc/marauder,
+/mob/living/carbon/human/species/orc/npc/marauder{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors)
 "men" = (
@@ -20369,7 +20480,9 @@
 /turf/open/floor/rogue/church,
 /area/rogue/indoors/town/physician)
 "mBW" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/sea,
+/mob/living/carbon/human/species/goblin/npc/ambush/sea{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "mCh" = (
@@ -20534,7 +20647,9 @@
 	},
 /area/rogue/indoors)
 "mIv" = (
-/mob/living/carbon/human/species/skeleton/npc/pirate,
+/mob/living/carbon/human/species/skeleton/npc/pirate{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "mIS" = (
@@ -21063,7 +21178,9 @@
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/indoors/town/magician)
 "mVb" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/town/cell)
@@ -21226,7 +21343,9 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors)
 "mZK" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/headless,
+/mob/living/simple_animal/hostile/retaliate/rogue/headless{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/church,
 /area/rogue/under)
 "mZQ" = (
@@ -22447,7 +22566,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
 "nOY" = (
-/mob/living/carbon/human/species/goblin/npc/large/cave,
+/mob/living/carbon/human/species/goblin/npc/large/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "nPp" = (
@@ -22537,7 +22658,9 @@
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/outdoors/exposed/dwarf)
 "nSl" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/simple_animal/hostile/rogue/skeleton/bow{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under)
 "nSn" = (
@@ -22586,7 +22709,9 @@
 /turf/open/floor/rogue/blocks/paving,
 /area/rogue/indoors/town/dwarfin)
 "nTO" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/mimic,
+/mob/living/simple_animal/hostile/retaliate/rogue/mimic{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -22607,6 +22732,7 @@
 /area/rogue/under/cave)
 "nVF" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 1
 	},
 /turf/open/floor/rogue/dirt/road,
@@ -23748,7 +23874,9 @@
 /turf/open/floor/carpet/inn,
 /area/rogue/indoors)
 "oEQ" = (
-/mob/living/carbon/human/species/skeleton/npc/cultist,
+/mob/living/carbon/human/species/skeleton/npc/cultist{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under)
 "oFk" = (
@@ -23965,8 +24093,12 @@
 "oMI" = (
 /obj/structure/table/wood/poor,
 /obj/item/storage/bag/tray/psy{
-	pixel_x = 0;
-	pixel_y = 4
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/obj/item/cooking/pan{
+	pixel_x = -8;
+	pixel_y = -4
 	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/church)
@@ -24910,7 +25042,9 @@
 	},
 /area/rogue/indoors/shelter/town)
 "pnE" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors)
 "pnK" = (
@@ -25084,6 +25218,7 @@
 /area/rogue/indoors/town/tavern)
 "psO" = (
 /mob/living/simple_animal/hostile/rogue/deepone/wiz/boss{
+	map_faction = "hamlet_monsters";
 	name = "The Salt Cantor";
 	desc = "Brine pours from the gills of this drowned cantor. A cold light builds in its mouth.";
 	environment_smash = 0;
@@ -25241,7 +25376,9 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "pxA" = (
-/mob/living/carbon/human/species/skeleton/npc/hard,
+/mob/living/carbon/human/species/skeleton/npc/hard{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under)
 "pxM" = (
@@ -25356,7 +25493,9 @@
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/shop)
 "pBY" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "pBZ" = (
@@ -25789,7 +25928,9 @@
 /obj/effect/decal/cleanable/blood/footprints{
 	dir = 8
 	},
-/mob/living/carbon/human/species/orc/npc/footsoldier,
+/mob/living/carbon/human/species/orc/npc/footsoldier{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "pPA" = (
@@ -25978,7 +26119,9 @@
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/bath)
 "pTV" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/bow,
+/mob/living/simple_animal/hostile/rogue/skeleton/bow{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under)
 "pUc" = (
@@ -26389,7 +26532,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "qiv" = (
-/mob/living/simple_animal/hostile/rogue/deepone/arm,
+/mob/living/simple_animal/hostile/rogue/deepone/arm{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "qiU" = (
@@ -26647,7 +26792,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "qtk" = (
-/obj/structure/bonepile,
+/obj/structure/bonepile{
+	haunt_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -26681,7 +26828,9 @@
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/garrison)
 "quD" = (
-/mob/living/carbon/human/species/goblin/npc/cave,
+/mob/living/carbon/human/species/goblin/npc/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "qvs" = (
@@ -26718,7 +26867,9 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/cave)
 "qwA" = (
-/mob/living/carbon/human/species/goblin/npc/large/sea,
+/mob/living/carbon/human/species/goblin/npc/large/sea{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "qwN" = (
@@ -27006,7 +27157,9 @@
 /turf/open/water/sewer,
 /area/rogue/under/town/sewer)
 "qHN" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /obj/structure/bars/pipe{
 	icon_state = "pipe";
 	dir = 9
@@ -27251,7 +27404,9 @@
 /turf/closed/wall/mineral/rogue/decostone/fluffstone,
 /area/rogue/indoors/town/church)
 "qOZ" = (
-/mob/living/carbon/human/species/skeleton/npc,
+/mob/living/carbon/human/species/skeleton/npc{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "qPj" = (
@@ -27361,7 +27516,10 @@
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/under/town/basement)
 "qTN" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat{
+	map_faction = "hamlet_monsters";
+	attack_same = 0
+	},
 /turf/open/floor/rogue/blocks/paving,
 /area/rogue/under/town/sewer)
 "qUf" = (
@@ -27720,7 +27878,9 @@
 	},
 /area/rogue/indoors/town/dwarfin)
 "rgi" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/mountains)
 "rgm" = (
@@ -27777,7 +27937,9 @@
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors)
 "rhO" = (
-/mob/living/carbon/human/species/skeleton/npc/rockhill,
+/mob/living/carbon/human/species/skeleton/npc/rockhill{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/cobble{
 	smooth = 0
 	},
@@ -28049,7 +28211,9 @@
 /turf/open/transparent/openspace,
 /area/rogue/indoors)
 "ruv" = (
-/mob/living/simple_animal/hostile/rogue/deepone,
+/mob/living/simple_animal/hostile/rogue/deepone{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "ruw" = (
@@ -28341,7 +28505,9 @@
 	},
 /area/rogue/indoors/town/bath)
 "rCS" = (
-/mob/living/simple_animal/hostile/rogue/mirespider_paralytic,
+/mob/living/simple_animal/hostile/rogue/mirespider_paralytic{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "rDk" = (
@@ -29122,6 +29288,7 @@
 "scM" = (
 /obj/structure/spider/stickyweb,
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 8
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -29354,7 +29521,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "sjk" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "sjl" = (
@@ -29624,7 +29793,9 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/town/garrison)
 "spR" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider/rock,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/rock{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "spY" = (
@@ -30144,7 +30315,18 @@
 	pixel_y = -32
 	},
 /obj/structure/table/wood/poor,
-/obj/item/rogueweapon/huntingknife/chefknife,
+/obj/item/rogueweapon/huntingknife/chefknife{
+	pixel_x = -8;
+	pixel_y = -5
+	},
+/obj/item/reagent_containers/powder/flour{
+	pixel_x = 6;
+	pixel_y = 6
+	},
+/obj/item/reagent_containers/powder/salt{
+	pixel_x = 8;
+	pixel_y = -5
+	},
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/church)
 "sHq" = (
@@ -30660,7 +30842,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
 "sTA" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider/mutated{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave/spider)
 "sTQ" = (
@@ -31422,7 +31606,9 @@
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/indoors)
 "tvW" = (
-/mob/living/simple_animal/hostile/retaliate/bat,
+/mob/living/simple_animal/hostile/retaliate/bat{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "twf" = (
@@ -31890,7 +32076,9 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
 "tOw" = (
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/town/cell)
 "tOD" = (
@@ -32207,7 +32395,9 @@
 	},
 /area/rogue/indoors)
 "tWP" = (
-/mob/living/simple_animal/hostile/rogue/skeleton/spear,
+/mob/living/simple_animal/hostile/rogue/skeleton/spear{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/church{
 	color = "#d4c3b0"
 	},
@@ -32251,7 +32441,9 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors)
 "tYd" = (
-/mob/living/carbon/human/species/skeleton/npc/easy,
+/mob/living/carbon/human/species/skeleton/npc/easy{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under)
 "tYe" = (
@@ -32318,7 +32510,9 @@
 /turf/open/floor/rogue/wood/nosmooth,
 /area/rogue/indoors/town/warden)
 "uad" = (
-/mob/living/simple_animal/hostile/retaliate/bat,
+/mob/living/simple_animal/hostile/retaliate/bat{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cave)
 "uaU" = (
@@ -33413,6 +33607,7 @@
 /area/rogue/indoors/town/entrance)
 "uMr" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 1
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -33675,6 +33870,7 @@
 /area/rogue/indoors)
 "uUA" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 8
 	},
 /turf/open/water/swamp/deep,
@@ -34764,6 +34960,9 @@
 /obj/structure/closet/crate/chest/old_crate{
 	name = "abbey provisions"
 	},
+/obj/item/reagent_containers/food/snacks/butter,
+/obj/item/reagent_containers/food/snacks/egg,
+/obj/item/reagent_containers/food/snacks/egg,
 /obj/item/kitchen/rollingpin,
 /obj/item/reagent_containers/glass/bucket,
 /obj/item/reagent_containers/food/snacks/grown/wheat,
@@ -35547,7 +35746,9 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/cave)
 "wfR" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/sea,
+/mob/living/carbon/human/species/goblin/npc/ambush/sea{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "wfU" = (
@@ -35953,7 +36154,9 @@
 /turf/closed/wall/mineral/rogue/wooddark,
 /area/rogue/indoors)
 "wub" = (
-/mob/living/carbon/human/species/skeleton/npc,
+/mob/living/carbon/human/species/skeleton/npc{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under)
 "wut" = (
@@ -35961,7 +36164,9 @@
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/roguehamlet)
 "wuF" = (
-/mob/living/carbon/human/species/skeleton/npc/medium,
+/mob/living/carbon/human/species/skeleton/npc/medium{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under)
 "wuK" = (
@@ -35983,7 +36188,9 @@
 /area/rogue/under/cave)
 "wwa" = (
 /obj/effect/decal/cleanable/blood/old,
-/mob/living/simple_animal/hostile/retaliate/rogue/wolf,
+/mob/living/simple_animal/hostile/retaliate/rogue/wolf{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "wwt" = (
@@ -36129,6 +36336,7 @@
 "wzF" = (
 /obj/structure/spider/stickyweb,
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 4
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -36336,7 +36544,9 @@
 "wGC" = (
 /obj/structure/spider/cocoon,
 /obj/item/clothing/under/roguetown/webs,
-/mob/living/simple_animal/hostile/retaliate/rogue/spider,
+/mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave/spider)
 "wGH" = (
@@ -36502,7 +36712,9 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "wNw" = (
-/mob/living/carbon/human/species/orc/npc/footsoldier,
+/mob/living/carbon/human/species/orc/npc/footsoldier{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "wOc" = (
@@ -37047,7 +37259,9 @@
 /turf/open/transparent/openspace,
 /area/rogue/outdoors)
 "xhR" = (
-/mob/living/carbon/human/species/goblin/npc/sea,
+/mob/living/carbon/human/species/goblin/npc/sea{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/dirt/ambush,
 /area/rogue/under/cavewet)
 "xie" = (
@@ -37199,6 +37413,7 @@
 /area/rogue/outdoors)
 "xnF" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/spider{
+	map_faction = "hamlet_monsters";
 	dir = 4
 	},
 /turf/open/floor/rogue/naturalstone,
@@ -37313,7 +37528,9 @@
 /turf/open/floor/rogue/carpet/lord/center,
 /area/rogue/under/town/basement)
 "xrH" = (
-/mob/living/carbon/human/species/goblin/npc/ambush/cave,
+/mob/living/carbon/human/species/goblin/npc/ambush/cave{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "xrW" = (
@@ -37330,6 +37547,7 @@
 /area/rogue/outdoors/town/roofs)
 "xsj" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/troll/cave{
+	map_faction = "hamlet_monsters";
 	name = "Tithebreaker";
 	desc = "Scraps of the gate chain still hang from its wrists. The ledges above are littered with broken stone.";
 	environment_smash = 0;
@@ -38661,7 +38879,9 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors)
 "ykM" = (
-/mob/living/carbon/human/species/orc/npc/marauder,
+/mob/living/carbon/human/species/orc/npc/marauder{
+	map_faction = "hamlet_monsters"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
 "ykO" = (

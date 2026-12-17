@@ -3888,16 +3888,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/entrance/hamlet_ward)
-"cqA" = (
-/obj/structure/fluff/walldeco/customflag{
-	pixel_y = -32
-	},
-/obj/structure/fluff/walldeco/vinez/offset{
-	dir = 1;
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/under/town/sewer)
 "cqC" = (
 /obj/structure/stairs{
 	dir = 1
@@ -4128,10 +4118,6 @@
 /obj/structure/glowshroom,
 /turf/open/water/swamp,
 /area/rogue/under/cavewet)
-"cxr" = (
-/obj/structure/roguemachine/scrapper/smith,
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
-/area/rogue/indoors)
 "cxy" = (
 /turf/closed/mineral/random/rogue/high,
 /area/rogue/under/cave)
@@ -8915,10 +8901,6 @@
 	pixel_y = 0
 	},
 /turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors)
-"frf" = (
-/obj/structure/roguemachine/goldface/public/smith,
-/turf/closed/wall/mineral/rogue/wooddark/slitted,
 /area/rogue/indoors)
 "frj" = (
 /obj/structure/roguemachine/contractledger,
@@ -18076,9 +18058,6 @@
 	dir = 8;
 	color = "#d5cdc4"
 	},
-/obj/structure/fluff/walldeco/customflag{
-	pixel_x = -32
-	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/sewer)
 "kWn" = (
@@ -22134,12 +22113,6 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors)
-"nyq" = (
-/obj/structure/roguemachine/escrow{
-	delivery_dir = 1
-	},
-/turf/closed/wall/mineral/rogue/wooddark/horizontal,
-/area/rogue/indoors)
 "nyu" = (
 /turf/open/floor/rogue/blocks/bluestone,
 /area/rogue/outdoors/exposed/magiciantower)
@@ -39021,6 +38994,42 @@
 	},
 /turf/closed/wall/mineral/rogue/decowood/vert,
 /area/rogue/indoors)
+"aab" = (
+/obj/structure/roguemachine/scrapper/smith{
+	dir = 4
+	},
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors)
+"aac" = (
+/obj/structure/roguemachine/goldface/public/smith{
+	dir = 4;
+	delivery_dir = 4
+	},
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors)
+"aad" = (
+/obj/structure/roguemachine/escrow{
+	dir = 1;
+	delivery_dir = 1
+	},
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors)
+"aae" = (
+/obj/structure/fluff/walldeco/customflag,
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors)
+"aaf" = (
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = -32
+	},
+/obj/structure/fluff/walldeco/vinez/offset{
+	dir = 1;
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/under/town/sewer)
 
 (1,1,1) = {"
 lnu
@@ -47457,8 +47466,8 @@ bHS
 bHS
 bHS
 sim
-bHS
-bHS
+aab
+aac
 bHS
 bHS
 bHS
@@ -47655,7 +47664,7 @@ sjb
 kWm
 rqa
 wIr
-bHS
+aae
 cDB
 nTz
 qqX
@@ -48042,8 +48051,8 @@ lPQ
 bHS
 bHS
 iZW
-cqA
-bHS
+kdv
+aad
 asm
 nTz
 qiU
@@ -48818,7 +48827,7 @@ xdl
 qVZ
 lPQ
 nlC
-nVU
+aaf
 bHS
 bHS
 xFk
@@ -74240,7 +74249,7 @@ oAs
 ekR
 iWc
 vmk
-nyq
+sIp
 tvn
 mIS
 sIp
@@ -74434,7 +74443,7 @@ hEY
 jlm
 gfP
 weU
-cxr
+sIp
 aOj
 gmV
 sIp
@@ -74628,7 +74637,7 @@ jWW
 jlm
 neo
 dcG
-frf
+eRt
 wVz
 wVz
 eRt

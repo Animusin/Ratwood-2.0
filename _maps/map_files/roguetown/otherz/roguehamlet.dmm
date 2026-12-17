@@ -7081,6 +7081,11 @@
 	color = "#d9c9b0"
 	},
 /area/rogue/indoors)
+"hIp" = (
+/turf/open/floor/rogue/ruinedwood/turned{
+	color = "#d9c9b0"
+	},
+/area/rogue/indoors/inq/import)
 "eoy" = (
 /obj/structure/bed/rogue/bedroll,
 /turf/open/floor/rogue/greenstone,
@@ -17705,6 +17710,20 @@
 /turf/open/floor/rogue/tile/bfloorz,
 /area/rogue/indoors/town/manor/roguehamlet)
 "kLs" = (
+/turf/closed/indestructible{
+	name = "hull";
+	icon = 'icons/turf/roguewall.dmi';
+	icon_state = "subwindow";
+	color = "#d6d5a8";
+	opacity = 0
+	},
+/area/rogue/indoors)
+"hIs" = (
+/obj/structure/fluff/customsign/wrote{
+	name = "Otavan deliveries";
+	wrotesign = "Otava Marquette cargo. Collect orders beside the hull.";
+	pixel_x = -16
+	},
 /turf/closed/indestructible{
 	name = "hull";
 	icon = 'icons/turf/roguewall.dmi';
@@ -62956,7 +62975,7 @@ xYj
 sBu
 sBu
 sBu
-eou
+hIp
 sBu
 xBC
 xBC
@@ -63150,7 +63169,7 @@ xYj
 xYj
 kLs
 xYj
-kLs
+hIs
 xYj
 kLs
 xYj

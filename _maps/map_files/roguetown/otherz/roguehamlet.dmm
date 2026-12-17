@@ -7082,10 +7082,16 @@
 	},
 /area/rogue/indoors)
 "hIp" = (
+/obj/machinery/light/rogue/candle/weak{
+	pixel_x = 18;
+	pixel_y = 8
+	},
 /turf/open/floor/rogue/ruinedwood/turned{
 	color = "#d9c9b0"
 	},
-/area/rogue/indoors/inq/import)
+/area/rogue/indoors/inq/import{
+	noteleport = 1
+	})
 "eoy" = (
 /obj/structure/bed/rogue/bedroll,
 /turf/open/floor/rogue/greenstone,
@@ -17718,18 +17724,38 @@
 	opacity = 0
 	},
 /area/rogue/indoors)
+"hIr" = (
+/turf/closed/indestructible{
+	name = "bulkhead";
+	icon = 'icons/turf/roguewall.dmi';
+	icon_state = "corner";
+	color = "#d6d5a8"
+	},
+/area/rogue/indoors)
 "hIs" = (
 /obj/structure/fluff/customsign/wrote{
 	name = "Otavan deliveries";
-	wrotesign = "Otava Marquette cargo. Collect orders beside the hull.";
-	pixel_x = -16
+	wrotesign = "Otava Marquette cargo. The hold is secured with an inquisition key.";
+	pixel_x = -8;
+	pixel_y = -8
 	},
 /turf/closed/indestructible{
-	name = "hull";
+	name = "bulkhead";
 	icon = 'icons/turf/roguewall.dmi';
-	icon_state = "subwindow";
-	color = "#d6d5a8";
-	opacity = 0
+	icon_state = "corner";
+	color = "#d6d5a8"
+	},
+/area/rogue/indoors)
+"hIt" = (
+/obj/structure/mineral_door/wood/donjon/stone{
+	dir = 4;
+	locked = 1;
+	lockid = "inquisition";
+	name = "Foreign Import"
+	},
+/turf/open/floor/rogue/ruinedwood/turned{
+	icon_state = "wooden_floor2t";
+	color = "#dfc2a3"
 	},
 /area/rogue/indoors)
 "kLy" = (
@@ -62780,11 +62806,11 @@ eou
 rva
 int
 int
-int
-int
-int
-int
-int
+hIs
+hIt
+hIr
+sBu
+sBu
 rva
 int
 int
@@ -62974,9 +63000,9 @@ xYj
 xYj
 sBu
 sBu
-sBu
+hIr
 hIp
-sBu
+hIr
 xBC
 xBC
 xYj
@@ -63169,7 +63195,7 @@ xYj
 xYj
 kLs
 xYj
-hIs
+xYj
 xYj
 kLs
 xYj

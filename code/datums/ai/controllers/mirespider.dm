@@ -226,8 +226,11 @@
 	action_cooldown = 20 SECONDS
 
 /datum/ai_behavior/find_and_set/cocoon_target/search_tactic(datum/ai_controller/controller, locate_paths, search_range)
+	var/mob/living/pawn = controller.pawn
 	var/list/found = list()
-	for(var/mob/living/carbon/mob in oview(search_range, controller.pawn))
+	for(var/mob/living/carbon/mob in oview(search_range, pawn))
+		if(pawn.map_faction && (pawn.map_faction in mob.faction))
+			continue
 		var/obj/structure/spider/cocoon/cocoon = mob.loc
 		if(istype(cocoon, /obj/structure/spider/cocoon))
 			continue

@@ -132,6 +132,7 @@
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"
 #include "mountable_piloting.dm"
+#include "jump_stairs.dm"
 #include "mousedrop_items.dm"
 #include "npc_processing.dm"
 #include "ooze_forms.dm"

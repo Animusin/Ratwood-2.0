@@ -46,6 +46,7 @@
 	var/throwforce = 0
 	var/datum/component/orbiter/orbiting
 	var/can_be_z_moved = TRUE
+	/// An active jump, including any follow-through before its landing.
 	var/jumping = FALSE
 	var/zfalling = FALSE
 	/**
@@ -76,7 +77,7 @@
 			return FALSE
 	if(HAS_TRAIT(src, TRAIT_PREVENT_Z_FALL))
 		return FALSE
-	return !(movement_type & FLYING) && !throwing
+	return !(movement_type & FLYING) && !throwing && !jumping
 
 /atom/movable/proc/onZImpact(turf/T, levels)
 	var/atom/highest = T

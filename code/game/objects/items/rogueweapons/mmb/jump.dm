@@ -15,6 +15,9 @@
 	return user.jump_action(target)
 
 /mob/living/proc/jump_action(atom/A)
+	if(jumping)
+		return FALSE
+
 	if(istype(get_turf(src), /turf/open/water))
 		to_chat(src, span_warning("I can't jump while floating."))
 		return FALSE
@@ -136,7 +139,10 @@
 		if((dir & SOUTH) || (dir & WEST))
 			flip_direction = FLIP_DIRECTION_ANTICLOCKWISE
 
-	if(was_mounted || stamina_add(min(jadded,100)))
+	var/turf/jump_origin = get_turf(src)
+	var/full_jump = was_mounted || stamina_add(min(jadded, 100))
+	jumping = TRUE
+	if(full_jump)
 		if(do_a_flip)
 			var/flip_angle = flip_direction ? 120 : -120
 			if(was_mounted && animal_mount && !QDELETED(animal_mount))
@@ -198,6 +204,17 @@
 					animal_mount.step_y = step_y
 					animal_mount.zfalling = mount_was_zfalling
 				sleep(1)
+	else
+		animate(src, pixel_z = pixel_z + 6, time = 1)
+		animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
+		animate(transform = prev_transform, time = 0)
+		jump_movable.throw_at(A, 1, 1, jump_movable, spin = FALSE)
+		while(jump_movable.throwing)
+			sleep(1)
+
+	jumping = FALSE
+	resolve_jump_landing(jump_origin)
+	if(full_jump)
 		if(!HAS_TRAIT(src, TRAIT_ZJUMP) && (m_intent == MOVE_INTENT_RUN))	//Jesters and werewolves don't get immobilized at all
 			Immobilize((HAS_TRAIT(src, TRAIT_LEAPER) ? 5 : 10))	//Acrobatics get half the time
 		if(isopenturf(jump_movable.loc))
@@ -205,11 +222,6 @@
 			if(T.landsound)
 				playsound(T, T.landsound, 100, FALSE)
 			T.Entered(jump_movable)
-	else
-		animate(src, pixel_z = pixel_z + 6, time = 1)
-		animate(pixel_z = prev_pixel_z, transform = turn(transform, pick(-12, 0, 12)), time=2)
-		animate(transform = prev_transform, time = 0)
-		jump_movable.throw_at(A, 1, 1, jump_movable, spin = FALSE)
 
 	if(mob_offsets)
 		for(var/o in mob_offsets)
@@ -229,6 +241,20 @@
 			mount_riding_after.driver = src
 			mount_riding_after.handle_vehicle_layer()
 			mount_riding_after.handle_vehicle_offsets()
+
+/// Resolve a stair transition or a fall once the entire jump has landed.
+/mob/living/proc/resolve_jump_landing(turf/jump_origin)
+	if(QDELETED(src) || !isturf(loc) || zfalling)
+		return
+	var/turf/landing = loc
+	if(jump_origin?.z == landing.z && jump_origin != landing)
+		var/landing_direction = get_dir(jump_origin, landing)
+		for(var/obj/structure/stairs/stairs in landing)
+			var/turf/destination = stairs.get_target_loc(landing_direction)
+			if(destination)
+				movable_travel_z_level(src, destination)
+				return
+	landing.zFall(src)
 
 #undef FLIP_DIRECTION_CLOCKWISE
 #undef FLIP_DIRECTION_ANTICLOCKWISE

@@ -23,10 +23,12 @@
 /obj/structure/stairs/proc/on_exit(datum/source, atom/movable/leaving, atom/new_location)
 	SIGNAL_HANDLER
 
-	if(QDELETED(leaving))
+	if(QDELETED(leaving) || leaving.jumping || isobserver(leaving))
 		return
-	if(isobserver(leaving))
-		return
+	if(ismob(leaving))
+		var/mob/passenger = leaving
+		if(passenger.buckled?.jumping)
+			return
 
 	if(user_walk_into_target_loc(leaving, get_dir(src, new_location)))
 		if(!QDELETED(leaving))

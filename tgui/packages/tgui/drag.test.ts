@@ -1,9 +1,17 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+} from 'bun:test';
 
 const windowUpdates: Record<string, string>[] = [];
 let drag: typeof import('./drag');
 let storage: typeof import('common/storage').storage;
 let previousByond: PropertyDescriptor | undefined;
+let previousHubStorage: PropertyDescriptor | undefined;
 
 beforeAll(async () => {
   Object.defineProperty(window, 'devicePixelRatio', {
@@ -32,12 +40,22 @@ beforeAll(async () => {
     },
     configurable: true,
   });
+  previousHubStorage = Object.getOwnPropertyDescriptor(window, 'hubStorage');
+  Object.defineProperty(window, 'hubStorage', {
+    value: window.localStorage,
+    configurable: true,
+  });
   ({ storage } = await import('common/storage'));
   drag = await import('./drag');
   await drag.setupDrag();
 });
 
 afterAll(() => {
+  if (previousHubStorage) {
+    Object.defineProperty(window, 'hubStorage', previousHubStorage);
+  } else {
+    Reflect.deleteProperty(window, 'hubStorage');
+  }
   if (previousByond) {
     Object.defineProperty(globalThis, 'Byond', previousByond);
   } else {

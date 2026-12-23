@@ -46,10 +46,9 @@
 
 /// The handbook must invoke grip methods on instances, including non-gripping results.
 /datum/unit_test/anvil_handbook_grips/Run()
-	var/mob/living/reader = allocate(/mob/living)
 	for(var/recipe_type in list(/datum/anvil_recipe/weapons/steel/katar, /datum/anvil_recipe/weapons/steel/punchdagger))
 		var/datum/anvil_recipe/recipe = allocate(recipe_type)
 		var/runtimes_before = GLOB.total_runtimes
-		var/html = recipe.generate_html(reader)
+		var/html = book_item_stats_html(recipe.created_item)
 		TEST_ASSERT_EQUAL(GLOB.total_runtimes, runtimes_before, "Generating [recipe_type] must not call has_altgrip_modes on a type path.")
-		TEST_ASSERT(findtext(html, "Requirements"), "The weapon handbook must finish rendering the recipe after its grip section.")
+		TEST_ASSERT(findtext(html, "FORCE"), "The encyclopedia must render the weapon properties for [recipe_type].")

@@ -174,7 +174,7 @@
 		/obj/effect/proc_holder/spell/self/dragon_slam = "attack",
 		/obj/effect/proc_holder/spell/self/foxclaws = "buff",
 		/obj/effect/proc_holder/spell/self/graggar_bloodrage = "buff",
-		/obj/effect/proc_holder/spell/self/harpy_flight = "movement",
+		/datum/action/cooldown/spell/harpy_flight = "movement",
 		/obj/effect/proc_holder/spell/self/harpy_sing = "control",
 		/obj/effect/proc_holder/spell/self/howl = "buff",
 		/datum/action/cooldown/spell/light = "summoning",

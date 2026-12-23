@@ -108,6 +108,8 @@
 /mob/dead/new_player/proc/VillainChoices()
 	var/list/dat = list()
 
+	// Greater villains are hidden from players like their round modifiers; queueable (lesser) villains show their slots
+	var/is_admin = !!client?.holder
 	if(!SSgamemode.modifiers_rolled)
 		dat += "Wait."
 	else
@@ -118,21 +120,24 @@
 			dat += "<b>Dynamic cap:</b> [SSgamemode.get_antag_count()] / [SSgamemode.get_antag_cap()]"
 			dat += "<br><br>"
 		dat += "<b>Greater Villains:</b><br>"
-		if(!length(SSgamemode.rolled_villain_events) && !length(SSgamemode.latejoin_antags))
-			dat += "None.<br>"
-		for(var/datum/round_event_control/antagonist/solo/event as anything in SSgamemode.latejoin_antags)
-			dat += "<b>[event.name]</b> ([SSgamemode.latejoin_antags[event]] slots)<br>"
-		for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
-			var/slots = 1
-			if(istype(event, /datum/round_event_control/antagonist/solo))
-				var/datum/round_event_control/antagonist/solo/solo_event = event
-				var/planned_slots = SSgamemode.get_planned_villain_count(solo_event)
-				slots = isnull(planned_slots) ? solo_event.get_antag_amount() : planned_slots
-			var/reserved_weight = SSgamemode.get_planned_villain_weight(event)
-			var/event_label = event.round_modifier_label || event.name
-			dat += "<b>[event_label]</b> ([slots] slots[isnull(reserved_weight) ? "" : ", [reserved_weight] reserved"])<br>"
-		if(length(SSgamemode.rolled_villain_events))
-			dat += "<i>These roll at roundstart from your antag preferences.</i><br>"
+		if(!is_admin && SSgamemode.round_modifier_policy_name != "ratwood")
+			dat += "<i>Greater villains may roll at roundstart from your antag preferences.</i><br>"
+		else
+			if(!length(SSgamemode.rolled_villain_events) && !length(SSgamemode.latejoin_antags))
+				dat += "None.<br>"
+			for(var/datum/round_event_control/antagonist/solo/event as anything in SSgamemode.latejoin_antags)
+				dat += "<b>[event.name]</b> ([SSgamemode.latejoin_antags[event]] slots)<br>"
+			for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
+				var/slots = 1
+				if(istype(event, /datum/round_event_control/antagonist/solo))
+					var/datum/round_event_control/antagonist/solo/solo_event = event
+					var/planned_slots = SSgamemode.get_planned_villain_count(solo_event)
+					slots = isnull(planned_slots) ? solo_event.get_antag_amount() : planned_slots
+				var/reserved_weight = SSgamemode.get_planned_villain_weight(event)
+				var/event_label = event.round_modifier_label || event.name
+				dat += "<b>[event_label]</b> ([slots] slots[isnull(reserved_weight) ? "" : ", [reserved_weight] reserved"])<br>"
+			if(length(SSgamemode.rolled_villain_events))
+				dat += "<i>These roll at roundstart from your antag preferences.</i><br>"
 
 		dat += "<br><b>Lesser Villains:</b><br>"
 		var/found = FALSE

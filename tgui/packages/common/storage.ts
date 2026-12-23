@@ -39,7 +39,12 @@ const testHubStorage = testGeneric(
 );
 
 const STORAGE_CDN_TIMEOUT = 5000;
-const persistedStorageKeys = ['panel-settings', 'chat-state', 'chat-messages'];
+const persistedStorageKeys = [
+  'panel-settings',
+  'chat-state',
+  'chat-messages',
+  'chat-messages-gzip',
+];
 const legacyHubMigrationKeys = ['panel-settings'];
 
 class HubStorageBackend implements StorageBackend {

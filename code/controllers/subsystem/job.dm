@@ -399,6 +399,8 @@ SUBSYSTEM_DEF(job)
 			key = "Sidefolk"
 		if(WANDERERS)
 			key = "Wanderers"
+		if(DREAMERS)
+			key = "Dreamers"
 		if(TRIBAL)
 			key = "Tribe"
 		else

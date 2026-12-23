@@ -4393,7 +4393,9 @@
 	dir = 8;
 	color = "#d5b79b"
 	},
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "South Entrance Road"
+	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/town/roguehamlet)
 "cFJ" = (
@@ -10969,7 +10971,8 @@
 "gIh" = (
 /obj/structure/roguemachine/atm{
 	pixel_y = 0;
-	pixel_x = -32
+	pixel_x = -32;
+	location_tag = "Manor, Ground Floor"
 	},
 /obj/effect/decal/shadow_floor{
 	dir = 8
@@ -14825,7 +14828,9 @@
 	},
 /area/rogue/outdoors/town/roofs)
 "iZW" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "West Sewer"
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/under/town/sewer)
 "jap" = (
@@ -24556,7 +24561,9 @@
 /obj/effect/decal/cobbleedge{
 	dir = 4
 	},
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Farm Quarter"
+	},
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/roguehamlet)
 "oZz" = (
@@ -25469,7 +25476,9 @@
 	},
 /area/rogue/outdoors/mountains)
 "pzX" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Church"
+	},
 /turf/open/floor/rogue/church,
 /area/rogue/outdoors/town/roguehamlet)
 "pzY" = (
@@ -25490,7 +25499,8 @@
 "pAJ" = (
 /obj/structure/roguemachine/atm{
 	pixel_y = 0;
-	pixel_x = 32
+	pixel_x = 32;
+	location_tag = "Bathhouse Basement"
 	},
 /turf/open/floor/rogue/blocks/newstone/alt,
 /area/rogue/indoors/town/bath)
@@ -26744,7 +26754,9 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/under/town/sewer)
 "qqL" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Manor, Upper Floor"
+	},
 /turf/open/floor/rogue/ruinedwood/chevron,
 /area/rogue/indoors)
 "qqM" = (
@@ -34056,7 +34068,9 @@
 /turf/open/floor/rogue/blocks/paving,
 /area/rogue/under/town/basement)
 "uYY" = (
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Garrison Road"
+	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/roguehamlet)
 "uZf" = (
@@ -38750,7 +38764,9 @@
 	dir = 1;
 	color = "#d5cdc4"
 	},
-/obj/structure/roguemachine/atm,
+/obj/structure/roguemachine/atm{
+	location_tag = "Market Street"
+	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/town/roguehamlet)
 "yds" = (

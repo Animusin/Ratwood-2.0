@@ -5,7 +5,6 @@
  */
 
 import { storage } from 'common/storage';
-import DOMPurify from 'dompurify';
 import { store } from 'tgui/events/store';
 
 import {
@@ -26,9 +25,6 @@ import {
 import { chatRenderer } from './renderer';
 import { SequenceTracker } from './sequences';
 import type { Page } from './types';
-
-// List of blacklisted tags
-const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 
 /** Set once the stored chat is restored, unread counts are only trusted after that */
 let loaded = false;
@@ -85,12 +81,10 @@ const flushMessages = (limit = pendingCount()) => {
 
   if (historyPending.length) {
     const batch = historyPending.splice(0, limit);
-    for (const message of batch) {
-      if (message.html) {
-        message.html = DOMPurify.sanitize(message.html, { FORBID_TAGS });
-      }
-    }
-    chatRenderer.processBatch(batch, { notifyListeners: false });
+    chatRenderer.processBatch(
+      batch.map((message) => ({ ...message, restored: true, node: undefined })),
+      { notifyListeners: false },
+    );
     limit -= batch.length;
   }
 

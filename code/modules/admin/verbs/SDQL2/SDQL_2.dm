@@ -198,11 +198,23 @@
 		state = SDQL2_STATE_ERROR;\
 		CRASH("SDQL2 fatal error");};
 
-/client/proc/SDQL2_query(query_text as message)
+// A client command must never supply query text. Only accept fresh input from
+// the same privileged session, with at most one outstanding SDQL dialog.
+/client/var/tmp/sdql_prompt_pending = FALSE
+
+/client/proc/SDQL2_query()
 	set category = "Debug"
-	if(!check_rights(R_DEBUG))  //Shouldn't happen... but just to be safe.
-		message_admins(span_danger("ERROR: Non-admin [key_name(usr)] attempted to execute a SDQL query!"))
-		log_admin("Non-admin [key_name(usr)] attempted to execute a SDQL query!")
+	if(length(args) || usr?.client != src || !check_rights(R_DEBUG, FALSE) || IsAdminAdvancedProcCall())
+		log_admin("Blocked an invalid SDQL invocation from [key_name(src)].")
+		return FALSE
+	if(sdql_prompt_pending)
+		return FALSE
+	var/mob/operator_mob = usr
+	var/datum/admins/operator_holder = holder
+	sdql_prompt_pending = TRUE
+	var/query_text = input(src, "Enter a new query. Cancel any unexpected prompt.", "SDQL") as message|null
+	sdql_prompt_pending = FALSE
+	if(!length(query_text) || !operator_holder || holder != operator_holder || usr != operator_mob || usr?.client != src || !check_rights(R_DEBUG, FALSE) || IsAdminAdvancedProcCall())
 		return FALSE
 	var/list/results = world.SDQL2_query(query_text, key_name_admin(usr), "[key_name(usr)]")
 	if(length(results) == 3)
@@ -212,7 +224,7 @@
 
 /world/proc/SDQL2_query(query_text, log_entry1, log_entry2)
 	var/query_log = "executed SDQL query(s): \"[query_text]\"."
-	message_admins("[log_entry1] [query_log]")
+	message_admins("[log_entry1] [html_encode(query_log)]")
 	query_log = "[log_entry2] [query_log]"
 	log_game(query_log)
 	NOTICE(query_log)
@@ -454,8 +466,21 @@ GLOBAL_DATUM_INIT(sdql2_vv_statobj, /obj/effect/statclick/SDQL2_VV_all, new(null
 	state = SDQL2_STATE_HALTING
 
 /datum/SDQL2_query/proc/admin_run(mob/user = usr)
-	if(SDQL2_IS_RUNNING)
-		return
+	var/client/operator_client = user?.client
+	if(!operator_client || user != usr || !check_rights(R_DEBUG, FALSE) || IsAdminAdvancedProcCall() || operator_client.sdql_prompt_pending)
+		return FALSE
+	if(QDELETED(src) || SDQL2_IS_RUNNING || !allow_admin_interact || superuser)
+		return FALSE
+	var/datum/admins/operator_holder = operator_client.holder
+	operator_client.sdql_prompt_pending = TRUE
+	var/response = alert(operator_client, "Run query #[id] again? Cancel any unexpected prompt.", "SDQL", "Cancel", "Run")
+	if(!operator_client)
+		return FALSE
+	operator_client.sdql_prompt_pending = FALSE
+	if(response != "Run" || !operator_holder || operator_client.holder != operator_holder || user != usr || user?.client != operator_client || !check_rights(R_DEBUG, FALSE) || IsAdminAdvancedProcCall())
+		return FALSE
+	if(QDELETED(src) || SDQL2_IS_RUNNING || !allow_admin_interact || superuser)
+		return FALSE
 	var/msg = "[key_name(user)] has (re)started query #[id]"
 	message_admins(msg)
 	log_admin(msg)

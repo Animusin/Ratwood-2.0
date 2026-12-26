@@ -4,7 +4,6 @@
  * @license MIT
  */
 
-import DOMPurify from 'dompurify';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { TooltipHTML } from 'tgui/components/TooltipHTML';
@@ -29,6 +28,7 @@ import {
   MESSAGE_TYPE_UNKNOWN,
   MESSAGE_TYPES,
 } from './constants';
+import { isChatAsset, renderChatMarkup } from './markup';
 import { canPageAcceptType, createMessage, isSameMessage } from './model';
 import { highlightNode, linkifyNode } from './replaceInTextNode';
 
@@ -39,24 +39,6 @@ const adminMessages = new Set([
   MESSAGE_TYPE_ADMINLOG,
   MESSAGE_TYPE_ADMINPM,
 ]);
-const adminHtmlConfig = {
-  USE_PROFILES: { html: true },
-  FORBID_TAGS: [
-    'base',
-    'embed',
-    'form',
-    'iframe',
-    'link',
-    'meta',
-    'object',
-    'style',
-  ],
-  FORBID_ATTR: ['srcdoc', 'style'],
-  // Ordinary browser URLs, relative resources, and authenticated BYOND Topic links.
-  ALLOWED_URI_REGEXP:
-    /^(?:(?:https?|mailto):|byond:\/\/\?|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
-};
-
 // We consider this as the smallest possible scroll offset
 // that is still trackable.
 const SCROLL_TRACKING_TOLERANCE = 24;
@@ -95,24 +77,30 @@ const createReconnectedNode = () => {
   return node;
 };
 
-const handleImageError = (e) => {
-  setTimeout(() => {
-    /** @type {HTMLImageElement} */
-    const node = e.target;
-    if (!node) {
-      return;
-    }
-    const attempts = parseInt(node.getAttribute('data-reload-n'), 10) || 0;
+function retryChatAsset(node) {
+  const src = node.getAttribute('src');
+  if (!src || !isChatAsset(src)) {
+    return;
+  }
+  let attempts = 0;
+  const onError = () => {
+    node.removeEventListener('error', onError);
     if (attempts >= IMAGE_RETRY_LIMIT) {
-      logger.error(`failed to load an image after ${attempts} attempts`);
+      logger.error('failed to load a chat asset after bounded retries');
       return;
     }
-    const src = node.src;
-    node.src = null;
-    node.src = `${src}#${attempts}`;
-    node.setAttribute('data-reload-n', attempts + 1);
-  }, IMAGE_RETRY_DELAY);
-};
+    const expected = attempts ? `${src}#${attempts}` : src;
+    setTimeout(() => {
+      if (!node.isConnected || node.getAttribute('src') !== expected) {
+        return;
+      }
+      attempts++;
+      node.addEventListener('error', onError);
+      node.setAttribute('src', `${src}#${attempts}`);
+    }, IMAGE_RETRY_DELAY);
+  };
+  node.addEventListener('error', onError);
+}
 
 /**
  * Assigns a "times-repeated" badge to the message.
@@ -425,15 +413,12 @@ class ChatRenderer {
         }
         // Payload is HTML
         else if (message.html) {
-          if (!adminMessages.has(message.type)) {
-            node.innerHTML = message.html;
-          } else if (DOMPurify.isSupported) {
-            message.html = DOMPurify.sanitize(message.html, adminHtmlConfig);
-            node.innerHTML = message.html;
-          } else {
-            // Old webviews without a sanitizer can still show the message as text.
-            node.textContent = message.html;
-          }
+          message.html = renderChatMarkup(
+            node,
+            message.html,
+            adminMessages.has(message.type),
+            !!message.restored,
+          );
         } else {
           logger.error('Error: message is missing text payload', message);
         }
@@ -442,11 +427,27 @@ class ChatRenderer {
         for (let i = 0; i < nodes.length; i++) {
           const childNode = nodes[i];
           const targetName = childNode.getAttribute('data-component');
-          // Let's pull out the attibute info we need
+          if (
+            !Object.prototype.hasOwnProperty.call(
+              TGUI_CHAT_COMPONENTS,
+              targetName,
+            )
+          ) {
+            continue;
+          }
           const outputProps = {};
           for (let j = 0; j < childNode.attributes.length; j++) {
             const attribute = childNode.attributes[j];
 
+            if (
+              !attribute.nodeName.startsWith('data-') ||
+              !Object.prototype.hasOwnProperty.call(
+                TGUI_CHAT_ATTRIBUTES_TO_PROPS,
+                attribute.nodeName.slice(5),
+              )
+            ) {
+              continue;
+            }
             let working_value = attribute.nodeValue;
             // We can't do the "if it has no value it's truthy" trick
             // Because getAttribute returns "", not null. Hate IE
@@ -515,11 +516,14 @@ class ChatRenderer {
           linkifyNode(linkifyNodes[i]);
         }
         // Assign an image error handler
-        if (now < message.createdAt + IMAGE_RETRY_MESSAGE_AGE) {
+        if (
+          !message.restored &&
+          now < message.createdAt + IMAGE_RETRY_MESSAGE_AGE
+        ) {
           const imgNodes = node.querySelectorAll('img');
           for (let i = 0; i < imgNodes.length; i++) {
             const imgNode = imgNodes[i];
-            imgNode.addEventListener('error', handleImageError);
+            retryChatAsset(imgNode);
           }
         }
       }

@@ -11,6 +11,13 @@
 	TEST_ASSERT(findtext(rendered.Join(), "Vars=[REF(paper)]"), "Keep the server-generated VV link.")
 	TEST_ASSERT(findtext(rendered.Join(), "&lt;b&gt;Stored name&lt;/b&gt;"), "A datum's label must be printed as text.")
 
+/datum/unit_test/admin_sdql_replay_requires_session/Run()
+	var/datum/SDQL2_query/query = new(list("select"))
+	allocated += query
+	var/old_state = query.state
+	TEST_ASSERT_EQUAL(query.admin_run(null), FALSE, "A sessionless replay must be refused.")
+	TEST_ASSERT_EQUAL(query.state, old_state, "Refusing a replay must not start a query.")
+
 /datum/unit_test/admin_character_profile_links/Run()
 	var/url = "https://example.invalid/page"
 	var/rendered = parsemarkdown_basic("*[url]*", hyperlink = TRUE)

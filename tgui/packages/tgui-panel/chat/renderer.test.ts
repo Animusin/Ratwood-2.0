@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'bun:test';
+import { loadedMappings } from 'tgui/assets';
 
-import { MESSAGE_TYPE_UNKNOWN } from './constants';
+import { IMAGE_RETRY_DELAY, MESSAGE_TYPE_UNKNOWN } from './constants';
 import { createMainPage, serializeMessage } from './model';
 import { chatRenderer } from './renderer';
 
@@ -80,6 +81,183 @@ describe('chat message types', () => {
         link.getAttribute('href'),
       ),
     ).toEqual(['?admin_token=fixture', 'byond://?admin_token=fixture']);
+  });
+
+  for (const type of ['localchat', 'adminlog', 'ooc', undefined]) {
+    it(`filters active markup in ${type} messages and persisted copies`, () => {
+      chatRenderer.processBatch(
+        [
+          {
+            type,
+            html: '<div><b>hello</b><form><input></form><iframe></iframe><object></object><svg><image /></svg><img alt="portrait" src="?fixture=1" srcset="other.png" onerror="fixture" data-reload-n="-1"><span style="background-image:url(test.png)" onclick="fixture">world</span></div>',
+          },
+        ],
+        { notifyListeners: false },
+      );
+      const root = chatRenderer.rootNode;
+      expect(root.textContent).toContain('hello');
+      expect(root.textContent).toContain('world');
+      expect(
+        root.querySelector(
+          'input, form, iframe, object, svg, [src], [onerror], [onclick], [srcset], [style], [data-reload-n]',
+        )?.outerHTML,
+      ).toBeUndefined();
+      expect(serializeMessage(chatRenderer.messages[0]).html).not.toContain(
+        'fixture',
+      );
+    });
+  }
+
+  for (const src of [
+    'byond://?fixture=1',
+    'BYOND&#58;//?fixture=2',
+    'custom:fixture',
+    '//example.invalid/a.png',
+    'https://example.invalid/profile.png',
+    'https://unknown.invalid/assets/aa/asset.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png',
+    'data:image/svg+xml;base64,QQ==',
+    'data:text/plain;base64,QQ==',
+    'good.png?fixture',
+  ]) {
+    it(`removes a non-asset image source: ${src}`, () => {
+      chatRenderer.processBatch([{ html: `<IMG SRC="${src}" alt="kept">` }], {
+        notifyListeners: false,
+      });
+      expect(
+        chatRenderer.rootNode.querySelector('img')?.getAttribute('alt'),
+      ).toBe('kept');
+      expect(
+        chatRenderer.rootNode.querySelector('[src]')?.outerHTML,
+      ).toBeUndefined();
+    });
+  }
+
+  it('keeps escaped markup as text after serialization and restore', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          html: '&lt;img src=&quot;fixture.png&quot;&gt;',
+        },
+      ],
+      { notifyListeners: false },
+    );
+    const saved = serializeMessage(chatRenderer.messages[0]);
+    chatRenderer.rootNode.textContent = '';
+    chatRenderer.messages = [];
+    chatRenderer.visibleMessages = [];
+    chatRenderer.processBatch([{ ...saved, restored: true }], {
+      notifyListeners: false,
+    });
+    expect(chatRenderer.rootNode.querySelectorAll('img')).toHaveLength(0);
+    expect(chatRenderer.rootNode.textContent).toBe('<img src="fixture.png">');
+  });
+
+  it('handles incomplete nested markup and unknown component labels', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          html: '<div data-component="NotAComponent"><table><tr><td>Report<img src="?fixture=1" onload="fixture">',
+        },
+      ],
+      { notifyListeners: false },
+    );
+    expect(chatRenderer.rootNode.textContent).toContain('Report');
+    expect(
+      chatRenderer.rootNode.querySelectorAll('[src], [onload]'),
+    ).toHaveLength(0);
+  });
+
+  it('keeps normal tooltip text and labels', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          html: '<span data-component="Tooltip" data-content="Item description">Item</span>',
+        },
+      ],
+      { notifyListeners: false },
+    );
+    expect(chatRenderer.rootNode.textContent).toContain('Item');
+    expect(
+      chatRenderer.rootNode
+        .querySelector('[data-content]')
+        ?.getAttribute('data-content'),
+    ).toBe('Item description');
+  });
+
+  it('restores legacy history without action links or active markup', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          restored: true,
+          html: '<a href="?fixture=1">Details</a><img src="?fixture=2"><b>Saved</b>',
+        },
+      ],
+      { notifyListeners: false },
+    );
+    expect(chatRenderer.rootNode.textContent).toBe('DetailsSaved');
+    expect(
+      chatRenderer.rootNode.querySelector('a, [src]')?.outerHTML,
+    ).toBeUndefined();
+  });
+
+  it('keeps chat formatting, local icons, server assets and inline PNGs', () => {
+    const icons = [
+      'item.png',
+      '[0x2000001]',
+      'https://example.invalid/assets/aa/asset.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png',
+      'data:image/png;base64,QQ==',
+    ];
+    loadedMappings['test-font.ttf'] =
+      'https://example.invalid/assets/ab/asset.abcdef.ttf';
+    try {
+      chatRenderer.processBatch(
+        [
+          {
+            html:
+              '<span style="color: #a81324; position:fixed">Item</span>' +
+              icons.map((src) => `<img src="${src}">`).join(''),
+          },
+        ],
+        { notifyListeners: false },
+      );
+    } finally {
+      delete loadedMappings['test-font.ttf'];
+    }
+    const root = chatRenderer.rootNode;
+    expect(root.querySelector('span')?.getAttribute('style')).toContain(
+      'color',
+    );
+    expect(root.querySelector('span')?.getAttribute('style')).not.toContain(
+      'position',
+    );
+    expect(
+      Array.from(root.querySelectorAll('img'), (img) =>
+        img.getAttribute('src'),
+      ),
+    ).toEqual(icons);
+  });
+
+  it('coalesces duplicate errors and never retries a changed source', async () => {
+    const root = chatRenderer.rootNode;
+    document.body.appendChild(root);
+    try {
+      chatRenderer.processBatch(
+        [{ html: '<img src="first.png"><img src="second.png">' }],
+        { notifyListeners: false },
+      );
+      const [first, second] = root.querySelectorAll('img');
+      first.dispatchEvent(new Event('error'));
+      first.dispatchEvent(new Event('error'));
+      second.dispatchEvent(new Event('error'));
+      second.removeAttribute('src');
+      await new Promise((resolve) =>
+        setTimeout(resolve, IMAGE_RETRY_DELAY + 30),
+      );
+      expect(first.getAttribute('src')).toBe('first.png#1');
+      expect(second.hasAttribute('src')).toBe(false);
+    } finally {
+      root.remove();
+    }
   });
 
   it('preserves explicit types and always displays internal messages', () => {

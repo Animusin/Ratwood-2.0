@@ -413,6 +413,8 @@ class ChatRenderer {
         }
         // Payload is HTML
         else if (message.html) {
+          // Filtering rewrites the markup, repeats are matched by the original
+          message.sourceHtml ??= message.html;
           message.html = renderChatMarkup(
             node,
             message.html,

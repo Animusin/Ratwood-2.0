@@ -2,7 +2,7 @@ import DOMPurify from 'dompurify';
 import { loadedMappings } from 'tgui/assets';
 
 const tags =
-  'a b big blockquote br center code dd del div dl dt em font h1 h2 h3 h4 h5 h6 hr i img ins kbd li ol p pre s small span strike strong sub sup table tbody td th thead tfoot tr tt u ul'.split(
+  'a b big blockquote br center code dd del details div dl dt em font h1 h2 h3 h4 h5 h6 hr i img ins kbd li ol p pre s small span strike strong sub summary sup table tbody td th thead tfoot tr tt u ul'.split(
     ' ',
   );
 const historyTags = tags.filter((tag) => tag !== 'a');
@@ -15,6 +15,24 @@ const allowedAttributes = new Set(attributes);
 const chatLink = /^(?:https?:\/\/|mailto:|byond:\/\/\?|\?)/i;
 const presentation =
   /^(?:color|background-color|font-size|font-weight|font-style|text-align|text-decoration|vertical-align|image-rendering|width|height)\s*:\s*[-#a-z0-9.% ]+$/i;
+
+// Spacing and borders used by game messages. Offsets stay small and never
+// negative, so a message cannot be moved over another one.
+const size = '(?:0|\\d{1,2}px|\\d(?:\\.\\d+)?em)';
+const color = '(?:#[\\da-f]{3,8}|[a-z]+)';
+const shadow = `-?${size} -?${size}(?: ${size})? ${color}`;
+const layout = new RegExp(
+  `^(?:${[
+    'border-collapse\\s*:\\s*(?:collapse|separate)',
+    `border(?:-(?:top|right|bottom|left))?\\s*:\\s*${size} (?:solid|dashed|dotted|double) ${color}`,
+    `(?:margin|padding)(?:-(?:top|right|bottom|left))?\\s*:\\s*${size}(?: ${size}){0,3}`,
+    'white-space\\s*:\\s*(?:normal|nowrap|pre|pre-wrap)',
+    'position\\s*:\\s*relative',
+    'bottom\\s*:\\s*\\dpx',
+    `text-shadow\\s*:\\s*${shadow}(?:\\s*,\\s*${shadow}){0,3}`,
+  ].join('|')})$`,
+  'i',
+);
 
 // BYOND icon references, local resources and the webroot asset transport.
 // A Topic link can be valid on an anchor, never as an image resource.
@@ -99,7 +117,7 @@ export function renderChatMarkup(
         : style
             .split(';')
             .map((rule) => rule.trim())
-            .filter((rule) => presentation.test(rule));
+            .filter((rule) => presentation.test(rule) || layout.test(rule));
       if (safe.length) {
         element.setAttribute('style', safe.join('; '));
       } else {

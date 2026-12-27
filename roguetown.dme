@@ -1544,6 +1544,7 @@
 #include "code\modules\admin\create_object.dm"
 #include "code\modules\admin\create_turf.dm"
 #include "code\modules\admin\crowns.dm"
+#include "code\modules\admin\exploit_guard.dm"
 #include "code\modules\admin\fax_panel.dm"
 #include "code\modules\admin\fun_balloon.dm"
 #include "code\modules\admin\holder2.dm"

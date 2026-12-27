@@ -398,10 +398,33 @@
 	if(error_state.len)
 		to_chat(usr, span_danger("Ban not [edit_id ? "edited" : "created"] because the following errors were present:\n[error_state.Join("\n")]"))
 		return
+	// The form arrives as a link, and a page can follow a link without the admin. It cannot answer this dialog.
+	if(alert(usr, ban_confirmation_text(edit_id, player_key, ip_check, player_ip, cid_check, player_cid, use_last_connection, roles_to_ban, duration, interval, reason), "Confirm ban", "Cancel", "Confirm") != "Confirm")
+		to_chat(usr, span_notice("Ban not [edit_id ? "edited" : "created"]."))
+		return
 	if(edit_id)
 		edit_ban(edit_id, player_key, ip_check, player_ip, cid_check, player_cid, use_last_connection, applies_to_admins, duration, interval, reason, mirror_edit, old_key, old_ip, old_cid, old_applies, page, admin_key, changes)
 	else
 		create_ban(player_key, ip_check, player_ip, cid_check, player_cid, use_last_connection, applies_to_admins, duration, interval, severity, reason, roles_to_ban)
+
+/// Describes what is about to be saved, taken from the submitted form rather than from what the page displays.
+/proc/ban_confirmation_text(edit_id, player_key, ip_check, player_ip, cid_check, player_cid, use_last_connection, list/roles_to_ban, duration, interval, reason)
+	var/list/target = list()
+	if(player_key)
+		target += "key [player_key]"
+	if(ip_check)
+		target += use_last_connection ? "last IP" : "IP [player_ip]"
+	if(cid_check)
+		target += use_last_connection ? "last CID" : "CID [player_cid]"
+	var/list/lines = list(
+		edit_id ? "Save changes to ban #[edit_id]?" : "Create this ban?",
+		"Target: [target.Join(", ")]",
+	)
+	if(length(roles_to_ban))
+		lines += "From: [copytext_char(roles_to_ban.Join(", "), 1, 300)]"
+	lines += "Duration: [isnull(duration) ? "permanent" : "[duration] [interval]"]"
+	lines += "Reason: [copytext_char(reason, 1, 300)]"
+	return lines.Join("\n")
 
 /datum/admins/proc/create_ban(player_key, ip_check, player_ip, cid_check, player_cid, use_last_connection, applies_to_admins, duration, interval, severity, reason, list/roles_to_ban)
 	if(!check_rights(R_BAN))

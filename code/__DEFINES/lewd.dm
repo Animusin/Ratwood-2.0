@@ -11,6 +11,8 @@
 #define COLLAR_LOG_CLOTHING "permit_clothing"
 #define COLLAR_LOG_SPEECH "toggle_speech"
 #define COLLAR_LOG_DENIAL "toggle_denial"
+#define COLLAR_LOG_MESSAGE "send_message"
+#define COLLAR_LOG_ILLUSION "impose_will"
 
 #define CHASTITY_LOG_IMPRINT "imprint"
 #define CHASTITY_LOG_LOCK "lock"

@@ -12,6 +12,10 @@ GLOBAL_PROTECT(VVpixelmovement)
 		var/process_vars = alert(usr,"\[] detected in string, process as variables?","Process Variables?","Yes","No")
 		if(process_vars == "Yes")
 			. = string2listofvars(new_var, O)
+			var/datum/source = O
+			for(var/var_name in .)
+				if(istype(source) && !source.can_vv_get(var_name))
+					. -= var_name // Inserting a hidden value into another text would reveal it.
 
 //do they want you to include subtypes?
 //FALSE = no subtypes, strict exact type pathing (or the type doesn't have subtypes)

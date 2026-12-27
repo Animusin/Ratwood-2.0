@@ -3275,7 +3275,7 @@ Slots: [job.get_position_limit()] [job.round_contrib_points ? "RCP: +[job.round_
 	if(!namedata)
 		return
 
-	var/raw_name = input(user, "Choose your character's [namedata["qdesc"]]:","Character Preference") as text|null
+	var/raw_name = screen_player_text(user, input(user, "Choose your character's [namedata["qdesc"]]:","Character Preference") as text|null)
 	if(!raw_name)
 		if(namedata["allow_null"])
 			custom_names[name_id] = get_default_name(name_id)

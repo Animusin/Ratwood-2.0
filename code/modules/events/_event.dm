@@ -139,7 +139,7 @@
 
 	triggering = TRUE
 	if (alert_observers)
-		message_admins("Random Event triggering in 10 seconds: [name] (<a href='?src=[REF(src)];cancel=1'>CANCEL</a>)")
+		message_admins("Random Event triggering in 10 seconds: [name] (<a href='?src=[REF(src)];[HrefToken(TRUE)];cancel=1'>CANCEL</a>)")
 		sleep(100)
 		var/players_amt = get_active_player_count(alive_check = TRUE, afk_check = TRUE, human_check = TRUE)
 		if(!canSpawnEvent(players_amt, null, fake_check = TRUE))
@@ -161,6 +161,8 @@
 
 /datum/round_event_control/Topic(href, href_list)
 	..()
+	if(!check_admin_link(href, href_list))
+		return
 	if(href_list["cancel"])
 		if(!triggering)
 			to_chat(usr, span_admin("I are too late to cancel that event"))
@@ -353,19 +355,19 @@
 		if(roundstart)
 			if(!can_run_post_roundstart)
 				return "<a class='linkOff'>Fire</a> <a class='linkOff'>Schedule</a>"
-			return "<a href='byond://?src=[REF(src)];action=fire'>Fire</a> <a href='byond://?src=[REF(src)];action=schedule'>Schedule</a>"
+			return "<a href='byond://?src=[REF(src)];[HrefToken()];action=fire'>Fire</a> <a href='byond://?src=[REF(src)];[HrefToken()];action=schedule'>Schedule</a>"
 		else
-			return "<a href='byond://?src=[REF(src)];action=fire'>Fire</a> <a href='byond://?src=[REF(src)];action=schedule'>Schedule</a> <a href='byond://?src=[REF(src)];action=force_next'>Force Next</a>"
+			return "<a href='byond://?src=[REF(src)];[HrefToken()];action=fire'>Fire</a> <a href='byond://?src=[REF(src)];[HrefToken()];action=schedule'>Schedule</a> <a href='byond://?src=[REF(src)];[HrefToken()];action=force_next'>Force Next</a>"
 	else
 		if(roundstart)
-			return "<a href='byond://?src=[REF(src)];action=schedule'>Add Roundstart</a> <a href='byond://?src=[REF(src)];action=force_next'>Force Roundstart</a>"
+			return "<a href='byond://?src=[REF(src)];[HrefToken()];action=schedule'>Add Roundstart</a> <a href='byond://?src=[REF(src)];[HrefToken()];action=force_next'>Force Roundstart</a>"
 		else
 			return "<a class='linkOff'>Fire</a> <a class='linkOff'>Schedule</a> <a class='linkOff'>Force Next</a>"
 
 
 /datum/round_event_control/Topic(href, href_list)
 	. = ..()
-	if(QDELETED(src))
+	if(QDELETED(src) || !check_admin_link(href, href_list))
 		return
 	switch(href_list["action"])
 		if("schedule")

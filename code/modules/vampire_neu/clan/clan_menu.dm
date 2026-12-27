@@ -1335,7 +1335,7 @@
 	user << browse(generate_combined_html(research_html, in_preview = TRUE), "window=clan_menu")
 
 /datum/clan_menu_interface/Topic(href, href_list)
-	if(!user)
+	if(!user || usr != user)
 		return
 
 	switch(href_list["action"])
@@ -1372,19 +1372,19 @@
 
 		if("select_coven_one")
 			var/datum/coven/typecasted = text2path(href_list["coven-type"])
-			if(!initial(typecasted.clan_restricted))
+			if(ispath(typecasted, /datum/coven) && !initial(typecasted.clan_restricted))
 				coven_one_preliminary = typecasted
 			generate_interface()
 
 		if("select_coven_two")
 			var/datum/coven/typecasted = text2path(href_list["coven-type"])
-			if(!initial(typecasted.clan_restricted))
+			if(ispath(typecasted, /datum/coven) && !initial(typecasted.clan_restricted))
 				coven_two_preliminary = typecasted
 			generate_interface()
 
 		if("select_coven_three")
 			var/datum/coven/typecasted = text2path(href_list["coven-type"])
-			if(!initial(typecasted.clan_restricted))
+			if(ispath(typecasted, /datum/coven) && !initial(typecasted.clan_restricted))
 				coven_three_preliminary = typecasted
 			generate_interface()
 

@@ -40,14 +40,13 @@
 		return
 	user.changeNext_move(CLICK_CD_MELEE)
 	visible_message(span_notice ("[user] presses their hands against their crown."))
-	var/input_text = input(user, "Enter your ducal message:", "Crown SCOM")
+	var/input_text = screen_player_text(user, input(user, "Enter your ducal message:", "Crown SCOM"))
 	if(input_text)
 		var/usedcolor = user.voice_color
 		if(user.voicecolor_override)
 			usedcolor = user.voicecolor_override
 		user.whisper(input_text)
-		if(length(input_text) > 100)
-			input_text = "<small>[input_text]</small>"
+		input_text = scom_message_html(input_text)
 		if(!garrisonline)
 			for(var/obj/structure/roguemachine/scomm/S in SSroguemachine.scomm_machines)
 				S.repeat_message(input_text, src, usedcolor)

@@ -728,9 +728,9 @@
 				if(compact)
 					if(ishuman(A))
 						var/mob/living/carbon/human/tmp = A
-						contents += "[tmp.real_name] ([job_filter(tmp.advjob, tmp.job, compact)]) - [balance]m[debt_tag]"
+						contents += "[log_normalize_html(tmp.real_name)] ([job_filter(tmp.advjob, tmp.job, compact)]) - [balance]m[debt_tag]"
 					else
-						contents += "[A.real_name] - [balance]m[debt_tag]"
+						contents += "[log_normalize_html(A.real_name)] - [balance]m[debt_tag]"
 					contents += " / <a href='?src=\ref[src];givemoney=\ref[A]'>\[PAY\]</a>"
 					if(show_fiscal_actions)
 						contents += " <a href='?src=\ref[src];fineaccount=\ref[A]'>\[[fine_label]\]</a> <a href='?src=\ref[src];togglewages=\ref[A]'>\[[wage_status_short]\]</a>"
@@ -738,9 +738,9 @@
 				else
 					if(ishuman(A))
 						var/mob/living/carbon/human/tmp = A
-						contents += "[tmp.real_name] ([job_filter(tmp.advjob, tmp.job, compact)]) - [balance]m[debt_tag]<BR>"
+						contents += "[log_normalize_html(tmp.real_name)] ([job_filter(tmp.advjob, tmp.job, compact)]) - [balance]m[debt_tag]<BR>"
 					else
-						contents += "[A.real_name] - [balance]m[debt_tag]<BR>"
+						contents += "[log_normalize_html(A.real_name)] - [balance]m[debt_tag]<BR>"
 					contents += "<a href='?src=\ref[src];givemoney=\ref[A]'>\[Give Money\]</a>"
 					if(show_fiscal_actions)
 						contents += " <a href='?src=\ref[src];fineaccount=\ref[A]'>\[[fine_long_label]\]</a> <a href='?src=\ref[src];togglewages=\ref[A]'>\[[wage_status_long]\]</a>"
@@ -794,9 +794,9 @@
 					var/balance = SStreasury.get_balance(A)
 					if(HAS_TRAIT(A, TRAIT_DEBTOR_CROWN))
 						var/owed_str = poll_owed > 0 ? ", owes [poll_owed]m" : ""
-						contents += "<font color='#d9534f'><b>[A.real_name]</b> \[DEBTOR[owed_str]\]</font> - balance: [balance]m"
+						contents += "<font color='#d9534f'><b>[log_normalize_html(A.real_name)]</b> \[DEBTOR[owed_str]\]</font> - balance: [balance]m"
 					else
-						contents += "<font color='#e07b39'><b>[A.real_name]</b> \[ARREARS: [poll_owed]m, [overdue_days] day[overdue_days == 1 ? "" : "s"]\]</font> - balance: [balance]m"
+						contents += "<font color='#e07b39'><b>[log_normalize_html(A.real_name)]</b> \[ARREARS: [poll_owed]m, [overdue_days] day[overdue_days == 1 ? "" : "s"]\]</font> - balance: [balance]m"
 					contents += "<BR>"
 				contents += "<BR>"
 			else

@@ -17,7 +17,7 @@
 		revert_cast()
 		return FALSE
 
-	var/message = sanitize(input(user, "You make a connection. What are you trying to say?"))
+	var/message = sanitize(screen_player_text(user, input(user, "You make a connection. What are you trying to say?")))
 	if(!message)
 		revert_cast()
 		return FALSE
@@ -404,7 +404,7 @@
 	. = ..()
 	if (!user.saved_trails)
 		user.saved_trails = list()
-	var/spot_name = input(user, "Name this location for future return:", "Mark Trail") as text|null
+	var/spot_name = screen_player_text(user, input(user, "Name this location for future return:", "Mark Trail") as text|null)
 	if (!spot_name)
 		return FALSE
 	// Prevent duplicate names

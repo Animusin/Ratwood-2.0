@@ -78,6 +78,13 @@ SUBSYSTEM_DEF(ahelp_relay)
 	var/max_batch_parts = 1
 	var/pending_parts = 1
 
+/// These hold or return the webhook address, which is enough to post in the channel.
+/datum/controller/subsystem/ahelp_relay/can_vv_get(var_name)
+	return var_name != NAMEOF(src, blocked_webhook) && ..()
+
+/datum/controller/subsystem/ahelp_relay/CanProcCall(procname)
+	return procname != "get_webhook" && ..()
+
 /datum/controller/subsystem/ahelp_relay/proc/get_webhook()
 	return CONFIG_GET(string/webhook_adminhelp)
 

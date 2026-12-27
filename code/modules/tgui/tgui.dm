@@ -369,6 +369,13 @@
 		log_tgui(user, "Action: [act_type] [href_list["payload"]]",
 			window = window,
 			src_object = src_object)
+		// Text prompts screen themselves, since they know which text was prefilled.
+		if(!istype(src_object, /datum/tgui_input_text))
+			var/executable_text = find_executable_markup(payload)
+			// Tickets still go through: players quote attacks there, and the ticket escapes them.
+			var/is_ticket = istype(src_object, /datum/admin_help)
+			if(executable_text && handle_executable_markup(user, executable_text, "tgui [interface]/[act_type]", !is_ticket) && !is_ticket)
+				return FALSE
 		process_status()
 		DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(on_act_message), act_type, payload, state))
 		return FALSE

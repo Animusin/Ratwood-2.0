@@ -355,7 +355,7 @@
 	var/action = href_list["action"]
 	switch(action)
 		if("set_name")
-			var/new_name = input(user, "Enter a custom name for your gnoll:", "Gnoll Name", gnoll_name) as text|null
+			var/new_name = screen_player_text(user, input(user, "Enter a custom name for your gnoll:", "Gnoll Name", gnoll_name) as text|null, gnoll_name)
 			if(new_name)
 				gnoll_name = sanitize_name(new_name)
 				ensure_gnoll_name()

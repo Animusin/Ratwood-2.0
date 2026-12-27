@@ -43,7 +43,7 @@
 		names += target.dna.species.random_name(target.gender, TRUE)
 		var/chosen_name = input(user, "Choose a new name to assign.", "Plastic Surgery") as null|anything in names
 		if(chosen_name == "Custom...")
-			chosen_name = input(user, "What name?", "Plastic surgery")
+			chosen_name = screen_player_text(user, input(user, "What name?", "Plastic surgery"))
 		chosen_name = reject_bad_name(chosen_name)
 		if(!chosen_name)
 			return

@@ -86,7 +86,7 @@
 		if("custom_descriptor_content")
 			var/index = text2num(href_list["index"])
 			var/datum/custom_descriptor_entry/custom_entry = custom_descriptors[index]
-			var/new_content = input(user, "Describe the feature", "Describe myself") as text|null
+			var/new_content = screen_player_text(user, input(user, "Describe the feature", "Describe myself") as text|null)
 			if(!new_content)
 				return
 			new_content = STRIP_HTML_SIMPLE(LOWER_TEXT(new_content), CUSTOM_DESCRIPTOR_TEXT_LENGTH)

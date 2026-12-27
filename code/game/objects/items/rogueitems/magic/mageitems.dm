@@ -413,7 +413,7 @@
 	return ..()
 
 /obj/item/natural/stone/sending/attack_self(mob/user)
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = screen_player_text(user, input(user, "Enter your message:", "Message"))
 	if(input_text)
 		paired_with.say(input_text)
 

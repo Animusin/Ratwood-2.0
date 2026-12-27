@@ -139,7 +139,7 @@
 		if("choose_carving")
 			var/obj/item/flashlight/flare/torch/lantern/pumpkin/P = locate(params["ref"])
 			var/mob/user = ui.user
-			if(!P)
+			if(!(P in typesof(/obj/item/flashlight/flare/torch/lantern/pumpkin))) // the ref comes from the client
 				return TRUE
 
 			user.visible_message(span_notice("[user] begins to carve a [P.name]."), \

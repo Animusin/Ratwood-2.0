@@ -8,7 +8,7 @@
 	if(!I)
 		to_chat(src, span_warning("I need to be holding or grabbing something!"))
 		return
-	var/message = input(usr, "What do you want to ventriloquate?", "Ventriloquism!") as text | null
+	var/message = screen_player_text(usr, input(usr, "What do you want to ventriloquate?", "Ventriloquism!") as text | null)
 	if(!message)
 		return
 	I.say(message)

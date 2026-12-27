@@ -1175,6 +1175,8 @@ var/global/list/NOC_SECRET_MIRACLES = list(
 		return
 
 	var/mob/living/carbon/human/H = usr
+	if(!(src in H.mind?.spell_list) && !(src in H.mob_spell_list)) // someone else's menu
+		return
 	_ensure_relations(H)
 
 	if(href_list["researchtab"])

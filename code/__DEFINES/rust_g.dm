@@ -527,6 +527,8 @@
 #define rustg_raw_read_toml_file(path) json_decode(RUSTG_CALL(RUST_G, "toml_file_to_json")(path) || "null")
 
 /proc/rustg_read_toml_file(path)
+	if(refuse_proccall_file_access())
+		return
 	var/list/output = rustg_raw_read_toml_file(path)
 	if (output["success"])
 		return json_decode(output["content"])

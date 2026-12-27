@@ -1129,6 +1129,10 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	if(handle_spam_prevention(msg,MUTE_ADMINHELP))
 		return
 
+	// Players quote what they saw when they report an attack, so this never bans.
+	if(contains_executable_markup(msg))
+		handle_executable_markup(src, msg, "adminhelp", can_ban = FALSE)
+
 	msg = sanitize(trim(msg))
 
 	if(!msg)

@@ -48,7 +48,7 @@ GLOBAL_PROTECT(herald_sdql_proc_caller)
 
 /proc/herald_sdql_plaintext(value)
 	var/text = ahelp_relay_plaintext(value)
-	for(var/secret in list(CONFIG_GET(string/herald_readonly_key), CONFIG_GET(string/comms_key), CONFIG_GET(string/webhook_adminhelp), CONFIG_GET(string/webhook_custom_emotes), CONFIG_GET(string/webhook_roundstart)))
+	for(var/secret in list(CONFIG_GET(string/herald_readonly_key), CONFIG_GET(string/comms_key), CONFIG_GET(string/webhook_adminhelp), CONFIG_GET(string/webhook_custom_emotes), CONFIG_GET(string/webhook_roundstart), CONFIG_GET(string/feedback_password), CONFIG_GET(string/donation_password), CONFIG_GET(string/medal_hub_password)))
 		if(istext(secret) && length(secret))
 			text = replacetext(text, secret, "<hidden>")
 	return text

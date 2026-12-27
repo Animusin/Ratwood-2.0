@@ -96,7 +96,7 @@ GLOBAL_LIST_EMPTY(mass_direct_intercepts)
 						var/mob/living/carbon/human/species/skeleton/npc/summoned/skel = M
 						if(skel.aggressive == 0)
 							mob_stance = "Passive"
-				dat += "[M.name] - [mob_stance]<br>"
+				dat += "[log_normalize_html(M.name)] - [mob_stance]<br>"
 		else
 			dat += "<b>No [faction] mobs found within radius [radius]</b><br>"
 	else

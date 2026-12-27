@@ -131,7 +131,7 @@
 	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
 	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
 	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
+	var/my_crime = screen_player_text(H, input(H, "What is your crime?", "Crime") as text|null)
 	var/realmname = SSmapping.map_adjustment.realm_name
 	if (!my_crime)
 		my_crime = "crimes against the Crown"
@@ -154,7 +154,7 @@
 	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
 	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
 	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
+	var/my_crime = screen_player_text(H, input(H, "What is your crime?", "Crime") as text|null)
 	var/realmname = SSmapping.map_adjustment.realm_name
 	if (!my_crime)
 		my_crime = "crimes against the Crown"
@@ -176,7 +176,7 @@
 	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
 	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
 	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
+	var/my_crime = screen_player_text(H, input(H, "What is your crime?", "Crime") as text|null)
 	var/realmname = SSmapping.map_adjustment.realm_name
 	if (!my_crime)
 		my_crime = "crimes against the Crown"

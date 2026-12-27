@@ -271,24 +271,26 @@
 			selected_pet_refs.Cut()
 			report_count(user, released, "Released", "No pets were released.")
 		if("send_message")
-			var/message = trim(params["message"])
+			var/message = escape_player_text(params["message"])
 			if(!message)
 				return TRUE
 			var/sent = 0
 			for(var/mob/living/carbon/human/pet in targets)
 				to_chat(pet, span_userdanger("<i>Your collar resonates with your master's voice:</i> [message]"))
+				log_collar_command(pet, COLLAR_LOG_MESSAGE, message)
 				playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 				if(!pet.is_shifted)
 					pet.do_jitter_animation(15)
 				sent++
 			report_count(user, sent, "Sent message to", "No pets received message.")
 		if("impose_will")
-			var/will_text = params["will_text"]
-			if(!length("[will_text]"))
+			var/will_text = escape_player_text(params["will_text"])
+			if(!will_text)
 				return TRUE
 			var/sent = 0
 			for(var/mob/living/carbon/human/pet in targets)
 				to_chat(pet, will_text)
+				log_collar_command(pet, COLLAR_LOG_ILLUSION, will_text)
 				playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 				sent++
 			report_count(user, sent, "Imposed will on", "No pets received imposed will.")

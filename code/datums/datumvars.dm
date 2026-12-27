@@ -1,8 +1,9 @@
 /datum/proc/CanProcCall(procname)
 	return TRUE
 
+/// The raw vars list would hand out every variable that an override hides, so it is never readable.
 /datum/proc/can_vv_get(var_name)
-	return TRUE
+	return var_name != NAMEOF(src, vars)
 
 /datum/proc/vv_edit_var(var_name, var_value) //called whenever a var is edited
 	if(var_name == NAMEOF(src, vars))
@@ -12,9 +13,8 @@
 	return TRUE
 
 /datum/proc/vv_get_var(var_name)
-	switch(var_name)
-		if ("vars")
-			return debug_variable(var_name, list(), 0, src)
+	if(!can_vv_get(var_name)) // Can be called directly, without the variable viewer's own check.
+		return "<li>[var_name] = (HIDDEN)</li>"
 	return debug_variable(var_name, vars[var_name], 0, src)
 
 /datum/proc/can_vv_mark()

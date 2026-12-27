@@ -423,7 +423,7 @@
 	var/add_color = input(user, "Choose a color to add") as color|null
 	if(!add_color)
 		return
-	var/color_name = input(user, "Choose a name for this color")
+	var/color_name = screen_player_text(user, input(user, "Choose a name for this color"))
 	if(!color_name)
 		return
 	if(length(colors) >= 5)

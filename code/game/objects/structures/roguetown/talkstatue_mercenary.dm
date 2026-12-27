@@ -178,7 +178,7 @@ upstream. That cost gate was not reimplemented here - flagged for follow-up if w
 
 	if(href_list["register"])
 		var/mob/living/carbon/human/H = locate(href_list["register"])
-		if(!H)
+		if(!istype(H) || usr != H)
 			return
 		if(!pending_registrations[H.key])
 			to_chat(usr, span_warning("That registration link has expired."))
@@ -208,7 +208,7 @@ upstream. That cost gate was not reimplemented here - flagged for follow-up if w
 
 	if(href_list["set_message_remote"])
 		var/mob/living/carbon/human/H = locate(href_list["set_message_remote"])
-		if(!H)
+		if(!istype(H))
 			return
 		if(usr != H)
 			to_chat(usr, span_warning("That link is not for me."))

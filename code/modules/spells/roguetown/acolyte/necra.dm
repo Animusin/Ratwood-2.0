@@ -196,9 +196,11 @@
 
 /proc/speakwithdead(mob/user, mob/living/target)
 	if(target.stat == DEAD && target.mind)
-		var/message = input(user, "You speak to the spirit of [target.real_name]. What will you say?", "Speak with the Dead") as text|null
+		var/message = screen_player_text(user, input(user, "You speak to the spirit of [target.real_name]. What will you say?", "Speak with the Dead") as text|null)
+		message = escape_player_text(message)
 
 		if(message)
+			user.log_message("spoke to the spirit of [key_name(target)]: \"[message]\"", LOG_SAY)
 			if(target.mind.current)
 				to_chat(target.mind.current, "<span style='color:gold'><b>[user.real_name]</b> says: \"[message]\"</span>")
 
@@ -228,8 +230,10 @@
 				replier = target.mind.current
 
 			if(replier)
-				var/spirit_message = input(replier, "An acolyte of Necra named [user.real_name] seeks your attention. What is your reply?", "Spirit's Response") as text|null
+				var/spirit_message = screen_player_text(replier, input(replier, "An acolyte of Necra named [user.real_name] seeks your attention. What is your reply?", "Spirit's Response") as text|null)
+				spirit_message = escape_player_text(spirit_message)
 				if(spirit_message)
+					replier?.log_message("replied as a spirit to [key_name(user)]: \"[spirit_message]\"", LOG_SAY)
 					to_chat(user, "<span style='color:silver'><i>The spirit whispers:</i> \"[spirit_message]\"</span>")
 				else
 					to_chat(user, "<span style='color:#aaaaaa'><i>The spirit chooses to remain silent...</i></span>")

@@ -220,7 +220,7 @@
 	if(!degree) return
 
 	if(choice == "Desire")
-		var/desire = input(src, "What is the desire?", "Desire") as null|text
+		var/desire = screen_player_text(src, input(src, "What is the desire?", "Desire") as null|text)
 		if(isnull(desire)) return
 		var/message = "You [degree == "mild" ? "slightly" : degree == "moderate" ? "moderately" : "strongly"] want to help [src.real_name] fulfil their wish to [desire]"
 		if(!length_char(message) || copytext_char(message, length_char(message)) != ".")
@@ -232,7 +232,7 @@
 		return
 
 	if(choice == "Dread")
-		var/dread = input(src, "What are you dreading?", "Dread") as null|text
+		var/dread = screen_player_text(src, input(src, "What are you dreading?", "Dread") as null|text)
 		if(isnull(dread)) return
 		var/message = "You feel [degree]ly negatively preoccupied with the prospect of [dread]."
 		if(!length_char(message) || copytext_char(message, length_char(message)) != ".")

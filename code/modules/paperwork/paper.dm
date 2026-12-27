@@ -1008,7 +1008,7 @@
 		if(!user.is_literate())
 			to_chat(user, span_notice("I scribble illegibly on the side of [src]!"))
 			return
-		var/str = copytext(sanitize(input(user,"Label text?","Set label","")),1,MAX_NAME_LEN)
+		var/str = copytext(sanitize(screen_player_text(user, input(user,"Label text?","Set label",""))),1,MAX_NAME_LEN)
 		if(!user.canUseTopic(src, BE_CLOSE))
 			return
 		if(!str || !length(str))

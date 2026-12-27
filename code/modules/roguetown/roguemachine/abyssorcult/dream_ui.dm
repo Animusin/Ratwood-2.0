@@ -29,7 +29,7 @@
 	switch(action)
 		if("confirm_quest")
 			var/quest_id = params["quest_id"]
-			var/reward_path = params["reward_path"]
+			var/reward_path = text2path("[params["reward_path"]]")
 			var/selected_entry = null
 			for(var/entry in selection_data.available_choices)
 				var/datum/vision_quest/quest = entry["quest"]
@@ -43,6 +43,8 @@
 
 			var/datum/vision_quest/quest = selected_entry["quest"]
 			var/mob/target_mob = selected_entry["target"]
+			if(!(reward_path in quest.possible_rewards)) // the client names the reward
+				return TRUE
 			var/bonus_path = selected_entry["bonus"]
 
 			if(selection_data.parchment_used)
@@ -51,7 +53,7 @@
 			var/datum/component/vision_quest_tracker/existing = selection_data.user.GetComponent(/datum/component/vision_quest_tracker)
 			if(existing)
 				qdel(existing)
-			selection_data.user.AddComponent(/datum/component/vision_quest_tracker, quest, target_mob, selection_data.source_rune, text2path(reward_path), bonus_path)
+			selection_data.user.AddComponent(/datum/component/vision_quest_tracker, quest, target_mob, selection_data.source_rune, reward_path, bonus_path)
 			selection_data.user.Sleeping(10 SECONDS)
 
 			to_chat(selection_data.user, span_notice("<b>Your mind floods with a vision:</b> [quest.vision_text]"))

@@ -552,15 +552,22 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	data["rites"] = rite_selection_data
 	return data
 
+/// Whether the open menu lists this rite as one the ruler-to-be may start
+/obj/structure/roguemachine/titan/proc/is_rite_offered(rite_type)
+	for(var/list/rite as anything in rite_selection_data)
+		if(rite["type_path"] == "[rite_type]")
+			return rite["eligible"]
+	return FALSE
+
 /obj/structure/roguemachine/titan/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..())
 		return TRUE
 	switch(action)
 		if("choose_rite")
 			var/type_path = text2path(params["type_path"])
-			if(!type_path)
-				return TRUE
 			var/mob/living/carbon/human/user = ui.user
+			if(user != rite_selector || !is_rite_offered(type_path))
+				return TRUE
 			ui.close()
 			on_rite_chosen(user, type_path)
 			return TRUE

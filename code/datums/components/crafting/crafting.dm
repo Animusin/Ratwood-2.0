@@ -713,14 +713,31 @@
 		return UI_CLOSE
 	return ..()
 
-/datum/component/personal_crafting/ui_act(action, params)
+/// The recipe of exactly this type, if this user's crafting menu offers it.
+/datum/component/personal_crafting/proc/get_offered_recipe(mob/user, recipe_type)
+	for(var/datum/crafting_recipe/recipe as anything in GLOB.crafting_recipes)
+		if(recipe.type != recipe_type)
+			continue
+		if(!recipe.name || recipe.hides_from_crafting_menu)
+			return null
+		if(!recipe.always_availible && !(recipe.type in user?.mind?.learned_recipes))
+			return null
+		if(recipe.required_tech_node && !recipe.tech_unlocked)
+			return null
+		return recipe
+
+/datum/component/personal_crafting/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
+	if(.)
+		return
 	switch(action)
 		if("craft")
-			var/path = text2path(params["item"])
-			var/amount = params["amount"] || 1
+			// The type comes from the client: creating it unchecked would let a player create anything at all
+			var/datum/crafting_recipe/recipe = get_offered_recipe(usr, text2path("[params["item"]]"))
+			if(!recipe)
+				return
+			var/amount = text2num("[params["amount"]]") || 1
 			var/auto = params["auto"]
-			var/recipe = new path
 			construct_item_repeatable(usr, recipe, amount, auto)
 			usr.mind.lastrecipe = recipe
 		if("checkboxonlycraftable")

@@ -42,6 +42,8 @@
 /client/proc/do_subtlelooc(msg as text)
 
 	// Sanitizes here. IDK why it was just randomly all the way down there.
+	if(msg && isnull(screen_player_text(src, msg, channel = "LOOC")))
+		return
 	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
 
 	if(!msg)
@@ -180,6 +182,8 @@
 		do_subtlelooc(slooc_msg)
 		return
 
+	if(msg && isnull(screen_player_text(src, msg, channel = "LOOC")))
+		return
 	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
 	if(!msg)
 		return

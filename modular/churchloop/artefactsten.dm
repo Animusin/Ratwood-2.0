@@ -318,7 +318,7 @@ Malum's tool
 	if(href_list["forgemake"])
 		var/obj/item/ingot/ing = locate(href_list["ing"])
 		var/rec_type = text2path(href_list["forgemake"])
-		if(ing && ispath(rec_type, /datum/anvil_recipe))
+		if(istype(ing) && usr.canUseTopic(ing, BE_CLOSE) && ispath(rec_type, /datum/anvil_recipe))
 			forge_do_craft(usr, ing, rec_type)
 		return
 

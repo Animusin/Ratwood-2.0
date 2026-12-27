@@ -36,7 +36,7 @@
 
 	if (H.mind)
 		H.change_stat(STATKEY_LCK, rand(-2, 2))
-		var/my_crime = input(H, "What is your crime?", "Crime") as text|null
+		var/my_crime = screen_player_text(H, input(H, "What is your crime?", "Crime") as text|null)
 		if (!my_crime)
 			my_crime = "crimes against the Crown"
 		var/list/bounty_cats = list("Meager", "Moderate", "Massive")

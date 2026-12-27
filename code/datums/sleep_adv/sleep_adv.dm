@@ -477,6 +477,8 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 
 /datum/sleep_adv/Topic(href, list/href_list)
 	. = ..()
+	if(!usr || usr != mind?.current)
+		return
 	if(!mind.current)
 		close_ui()
 		return

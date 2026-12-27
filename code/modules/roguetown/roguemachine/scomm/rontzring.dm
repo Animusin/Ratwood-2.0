@@ -92,14 +92,13 @@
 		to_chat(user, span_warning("I cannot use this while restrained or incapacitated!"))
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = screen_player_text(user, input(user, "Enter your message:", "Message"))
 	if(input_text)
 		var/usedcolor = user.voice_color
 		if(user.voicecolor_override)
 			usedcolor = user.voicecolor_override
 		user.whisper(input_text)
-		if(length(input_text) > 100)
-			input_text = "<small>[input_text]</small>"
+		input_text = scom_message_html(input_text)
 		for(var/obj/item/mattcoin/S in SSroguemachine.scomm_machines)
 			S.repeat_message(input_text, src, usedcolor)
 

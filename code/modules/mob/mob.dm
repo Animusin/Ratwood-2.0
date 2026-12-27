@@ -660,6 +660,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/verb/add_memory(msg as message)
 	set name = "AddNote"
 	set category = "IC.Memory"
+	if(msg && isnull(screen_player_text(src, msg, channel = "note")))
+		return
 	if(mind)
 		if (world.time < memory_throttle_time)
 			return

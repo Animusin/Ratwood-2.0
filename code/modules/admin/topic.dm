@@ -5,7 +5,14 @@
 		return
 	var/msg = !auth ? "no" : "a bad"
 	message_admins("[key_name_admin(usr)] clicked an href with [msg] authorization key!")
-	log_admin_private("[key_name(usr)] clicked an href with [msg] authorization key! [href]")
+	log_admin_private("[key_name(usr)] clicked an href with [msg] authorization key! [redact_admin_token(href)]")
+
+/// Gate for admin links whose Topic() is not on /datum/admins. Any client can send any link, and a script in an
+/// admin's window can send one as that admin, so both the rights and the token are needed.
+/proc/check_admin_link(href, list/href_list, rights_required = R_ADMIN)
+	if(!check_rights(rights_required))
+		return FALSE
+	return usr.client.holder.CheckAdminHref(href, href_list)
 
 /datum/admins/Topic(href, href_list)
 	..()

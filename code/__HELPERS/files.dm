@@ -1,30 +1,32 @@
-//Sends resource files to client cache
-/client/proc/getFiles(...)
-	for(var/file in args)
-		src << browse_rsc(file)
+/// Returns TRUE if an admin's proc call is behind this file access. The server can read its config folder, passwords included.
+/proc/refuse_proccall_file_access()
+	if(!IsAdminAdvancedProcCall())
+		return FALSE
+	to_chat(usr, "<span class='boldannounceooc'>File load blocked: Advanced ProcCall detected.</span>")
+	message_admins("[key_name(usr)] attempted to load files via advanced proc-call")
+	log_admin("[key_name(usr)] attempted to load files via advanced proc-call")
+	return TRUE
+
+/// Only the log folder may be browsed, whatever the caller asks for.
+/proc/is_browsable_log_path(path)
+	return istext(path) && findtext(path, "data/logs/") == 1 && !findtext(path, "..")
 
 /proc/wrap_file(filepath)
-	if(IsAdminAdvancedProcCall())
-		// Admins shouldnt fuck with this
-		to_chat(usr, "<span class='boldannounceooc'>File load blocked: Advanced ProcCall detected.</span>")
-		message_admins("[key_name(usr)] attempted to load files via advanced proc-call")
-		log_admin("[key_name(usr)] attempted to load files via advanced proc-call")
+	if(refuse_proccall_file_access())
 		return
 
 	return file(filepath)
 
 /proc/wrap_file2text(filepath)
-	if(IsAdminAdvancedProcCall())
-		// Admins shouldnt fuck with this
-		to_chat(usr, "<span class='boldannounceooc'>File load blocked: Advanced ProcCall detected.</span>")
-		message_admins("[key_name(usr)] attempted to load files via advanced proc-call")
-		log_admin("[key_name(usr)] attempted to load files via advanced proc-call")
+	if(refuse_proccall_file_access())
 		return
 
 	return file2text(filepath)
 
 
 /client/proc/browse_files(root="data/logs/", max_iterations=10, list/valid_extensions=list("txt","log","htm", "html"))
+	if(refuse_proccall_file_access() || !is_browsable_log_path(root))
+		return
 	var/path = root
 
 	for(var/i=0, i<max_iterations, i++)

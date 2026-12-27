@@ -155,7 +155,7 @@
 	if(inqcoins)
 		to_chat(user, span_warning("The machine doesn't respond."))
 		return
-	var/raw_address = input(user, "Where to? (Person or #number)", "ROGUETOWN", null)
+	var/raw_address = screen_player_text(user, input(user, "Where to? (Person or #number)", "ROGUETOWN", null))
 	var/send2place = parse_hermes_address(raw_address)
 	if(!send2place)
 		if(raw_address)
@@ -173,7 +173,7 @@
 				break
 		if(!recipient_found && (alert(user, "Could not find recipient [send2place]. Still send the letter?", "", "YES", "NO") == "NO"))
 			return
-	var/sentfrom = sanitize(input(user, "Who is this letter from?", "ROGUETOWN", null))
+	var/sentfrom = sanitize(screen_player_text(user, input(user, "Who is this letter from?", "ROGUETOWN", null)))
 	if(!sentfrom)
 		sentfrom = "Anonymous"
 	var/sender_ckey = user.ckey
@@ -604,13 +604,13 @@
 			to_chat(user, span_warning("The machine doesn't respond."))
 			return
 		if(alert(user, "Send Mail?",,"YES","NO") == "YES")
-			var/raw_address = input(user, "Where to? (Person or #number)", "ROGUETOWN", null)
+			var/raw_address = screen_player_text(user, input(user, "Where to? (Person or #number)", "ROGUETOWN", null))
 			var/send2place = parse_hermes_address(raw_address)
 			if(!send2place)
 				if(raw_address)
 					to_chat(user, span_warning("The machine can't make sense of that address."))
 				return
-			var/sentfrom = sanitize(input(user, "Who is this from? (Leave blank to send anonymously)", "ROGUETOWN", null))
+			var/sentfrom = sanitize(screen_player_text(user, input(user, "Who is this from? (Leave blank to send anonymously)", "ROGUETOWN", null)))
 			if(!sentfrom)
 				sentfrom = "Anonymous"
 			var/sender_ckey = user.ckey
@@ -934,7 +934,7 @@
 	if(href_list["changecat"])
 		cat_current = href_list["changecat"]
 
-	if(href_list["locktoggle"])
+	if(href_list["locktoggle"] && HAS_TRAIT(usr, TRAIT_PURITAN))
 		playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 		for(var/obj/structure/roguemachine/mail/everyhermes in SSroguemachine.hermailers)
 			everyhermes.inqlock()
@@ -942,6 +942,9 @@
 	if(href_list["buy"])
 		var/path = text2path(href_list["buy"])
 		var/datum/inqports/PA = GLOB.inqsupplies[path]
+		// The same conditions display_marquette() puts on the link, which the client can edit
+		if(!PA || inqcoins < PA.marquescost || (PA.maximum && !PA.remaining) || (inqonly && !HAS_TRAIT(usr, TRAIT_PURITAN)))
+			return
 
 		inqcoins -= PA.marquescost
 		if(PA.maximum)

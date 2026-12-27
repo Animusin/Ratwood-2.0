@@ -250,6 +250,9 @@ SUBSYSTEM_DEF(dbcore)
 	if(IsConnected())
 		return TRUE
 
+	if(IsAdminAdvancedProcCall()) // The hidden credentials are unreadable here, so connecting would only fail.
+		return FALSE
+
 	if(connection)
 		Disconnect() //clear the current connection handle so isconnected() calls stop invoking rustg
 		connection = null //make sure its cleared even if runtimes happened

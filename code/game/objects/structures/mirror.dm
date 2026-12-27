@@ -136,7 +136,7 @@
 
 	switch(choice)
 		if("name")
-			var/newname = copytext(sanitize_name(input(H, "Who are we again?", "Name change", H.name) as null|text),1,MAX_NAME_LEN)
+			var/newname = copytext(sanitize_name(screen_player_text(H, input(H, "Who are we again?", "Name change", H.name) as null|text, H.name)),1,MAX_NAME_LEN)
 
 			if(!newname)
 				return

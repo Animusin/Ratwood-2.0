@@ -72,6 +72,10 @@
 	if (CONFIG_GET(flag/log_game))
 		WRITE_LOG(GLOB.world_game_log, "\[[logtime]] GAME: [text]")
 
+/// Records player text given to an item. Logs what was typed, past the display limit, so an injection attempt stays visible.
+/proc/log_item_text_change(mob/user, obj/item/target, field, raw_text)
+	user.log_message("set the [field] of [target.type] [REF(target)] to \"[escape_player_text(raw_text)]\"", LOG_GAME)
+
 /proc/log_mecha(text)
 	if (CONFIG_GET(flag/log_mecha))
 		WRITE_LOG(GLOB.world_mecha_log, "\[[logtime]] MECHA: [text]")
@@ -174,11 +178,21 @@
 		WRITE_LOG(GLOB.world_game_log, "\[[logtime]] VOTE: [text]")
 
 
+/// Whoever reads the logs must not be able to act as an admin with a token found there
+/proc/redact_admin_token(text)
+	var/static/regex/token = regex(@"(admin_token=)[^&;\s]*", "gi")
+	return replacetext("[text]", token, "$1<hidden>")
+
+/// The query of a server-to-server request, without the shared key
+/proc/redact_topic_key(text)
+	var/static/regex/secret = regex(@"((?:^|[?&;])(?:key|signature)=)[^&;]*", "gi")
+	return replacetext("[text]", secret, "$1<hidden>")
+
 /proc/log_topic(text)
 	WRITE_LOG(GLOB.world_game_log, "\[[logtime]] TOPIC: [text]")
 
 /proc/log_href(text)
-	WRITE_LOG(GLOB.world_href_log, "\[[logtime]] HREF: [text]")
+	WRITE_LOG(GLOB.world_href_log, "\[[logtime]] HREF: [redact_admin_token(text)]")
 
 /proc/log_sql(text)
 	WRITE_LOG(GLOB.sql_error_log, "\[[logtime]] SQL: [text]")

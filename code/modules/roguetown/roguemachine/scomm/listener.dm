@@ -37,7 +37,7 @@
 	return ..()
 
 /obj/item/listeningdevice/attack_self(mob/living/user)
-	var/input = input(user, "SIX LETTERS", "BEND AN EAR")
+	var/input = screen_player_text(user, input(user, "SIX LETTERS", "BEND AN EAR"))
 	if(!input)
 		label = null
 		inqdesc = "An ever-attentive ear... [span_notice("This ear hasn't been bent. It's unlabelled.")]"
@@ -139,7 +139,7 @@
 	return ..()
 
 /obj/item/listeningdevice_hand/attack_self(mob/living/user)
-	var/input = input(user, "SIX LETTERS", "BEND AN EAR")
+	var/input = screen_player_text(user, input(user, "SIX LETTERS", "BEND AN EAR"))
 	if(!input)
 		label = null
 		knowndesc = "An ever lissening pearl... [span_notice("It's unlabelled.")]"

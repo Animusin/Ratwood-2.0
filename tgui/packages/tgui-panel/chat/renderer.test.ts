@@ -326,6 +326,92 @@ describe('chat message types', () => {
     });
   }
 
+  const portraitStyle =
+    'object-fit: cover; object-position: 47.5% 0%; transform: scale(1.25); transform-origin: 47.5% 0%';
+  const renderPortrait = (src: string, type = 'localchat', style = '') => {
+    chatRenderer.processBatch(
+      [
+        {
+          type,
+          html: `<div class='chat_headshot'><div class='chat_headshot_frame'><img src='${src}' style='${style}'/></div></div>`,
+        },
+      ],
+      { notifyListeners: false },
+    );
+    return chatRenderer.rootNode.querySelector('img');
+  };
+
+  for (const src of [
+    'https://i.gyazo.com/0123456789abcdef.png',
+    'https://a.l3n.co/i/abc.jpg',
+    'https://images2.imgbox.com/aa/bb/cc_o.png',
+    'https://thumbs2.imgbox.com/aa/bb/cc_t.jpg',
+    'https://files.catbox.moe/abc123.jpeg',
+    'https://i.ibb.co/abc/My-Knight.png',
+    'https://file.garden/abc/my%20knight.png',
+  ]) {
+    it(`shows a framed portrait: ${src}`, () => {
+      const img = renderPortrait(src, 'localchat', `${portraitStyle};`);
+      expect(img?.getAttribute('src')).toBe(src);
+      expect(img?.getAttribute('style')).toBe(portraitStyle);
+    });
+  }
+
+  for (const src of [
+    'http://i.gyazo.com/a.png',
+    'https://example.invalid/i.gyazo.com/a.png',
+    'https://i.gyazo.com.example.invalid/a.png',
+    'https://i.gyazo.com@example.invalid/a.png',
+    'https://example.invalid\\i.gyazo.com/a.png',
+    'https://notfile.garden/a.png',
+    'https://ixgyazo.com/a.png',
+    'https://i.gyazo.com/a.svg',
+    'https://i.gyazo.com/a.png?viewer=1',
+    'https://i.gyazo.com/a?.png',
+    'https://i.gyazo.com/a#.png',
+  ]) {
+    it(`blocks a portrait link: ${src}`, () => {
+      const img = renderPortrait(src, 'localchat', portraitStyle);
+      expect(img?.hasAttribute('src')).toBe(false);
+      expect(img?.hasAttribute('style')).toBe(false);
+    });
+  }
+
+  it('allows portraits and their zoom only in the portrait box', () => {
+    const src = 'https://i.gyazo.com/a.png';
+    expect(renderPortrait(src, 'adminlog')?.hasAttribute('src')).toBe(false);
+    chatRenderer.rootNode.textContent = '';
+    chatRenderer.processBatch(
+      [
+        {
+          html: `<img src="${src}"><div class="chat_headshot"><img src="${src}" style="${portraitStyle}"></div><b style="transform: scale(8)">Text</b>`,
+        },
+      ],
+      { notifyListeners: false },
+    );
+    const [loose, unframed] = chatRenderer.rootNode.querySelectorAll('img');
+    expect(loose.hasAttribute('src')).toBe(false);
+    expect(unframed.getAttribute('src')).toBe(src);
+    expect(chatRenderer.rootNode.querySelector('[style]')).toBeNull();
+  });
+
+  for (const style of [
+    'transform: scale(80)',
+    'transform: translate(9px)',
+    'object-position: 9999% 0%',
+    'transform: scale(2) rotate(9deg)',
+  ]) {
+    it(`removes portrait framing: ${style}`, () => {
+      const img = renderPortrait(
+        'https://i.gyazo.com/a.png',
+        'localchat',
+        style,
+      );
+      expect(img?.hasAttribute('src')).toBe(true);
+      expect(img?.hasAttribute('style')).toBe(false);
+    });
+  }
+
   it('coalesces duplicate errors and never retries a changed source', async () => {
     const root = chatRenderer.rootNode;
     document.body.appendChild(root);

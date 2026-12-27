@@ -3311,7 +3311,7 @@ Slots: [job.get_position_limit()] [job.round_contrib_points ? "RCP: +[job.round_
 		reset_all_customizer_accessory_colors()
 
 /proc/valid_headshot_link(mob/user, value, silent = FALSE, list/valid_extensions = list("jpg", "png", "jpeg"))
-	// IMAGE_LINK_HOSTS_TEXT must name the same hosts
+	// IMAGE_LINK_HOSTS_TEXT must name the same hosts, and so must portraitImage in tgui-panel/chat/markup.ts
 	var/static/link_regex = regex(@"i\.gyazo\.com/|.\.l3n\.co/|(images2|thumbs2)\.imgbox\.com/|files\.catbox\.moe/|i\.ibb\.co/|file\.garden/") //gyazo, lensdump, imgbox, catbox, imgbb, filegarden
 
 	if(!length(value))

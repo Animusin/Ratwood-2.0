@@ -8,6 +8,13 @@
   src: url('~roguefont/pterra.ttf');
 }
 
+// Pterra has no Cyrillic letters. Take only those from Mookmania.
+@font-face {
+  font-family: 'Pterra';
+  src: url('~roguefont/Mookmania.otf');
+  unicode-range: U+0400-052F;
+}
+
 @font-face {
   font-family: 'Dauphin';
   src: url('~roguefont/languages/elf.ttf') format('truetype');

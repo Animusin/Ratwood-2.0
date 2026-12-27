@@ -237,6 +237,95 @@ describe('chat message types', () => {
     ).toEqual(icons);
   });
 
+  // Styles the game itself sends: skill table, language icon, grips, names, emotes.
+  for (const style of [
+    'border-collapse: collapse; border: 1px solid #555555',
+    'border-bottom: 1px solid #555555',
+    'padding: 1px 4px; border-right: 1px solid #555555; color: #aaaaaa',
+    'padding: 1px 4px; border-right: 1px solid #555555; white-space: nowrap',
+    'position: relative; bottom: 4px',
+    'margin-left: 1.2em',
+    'color:#a81324; text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000',
+    'color: white; font-style: italic; text-shadow: 0 0 6px #fff, 0 0 12px #fff',
+  ]) {
+    it(`keeps game message layout: ${style}`, () => {
+      chatRenderer.processBatch(
+        [{ html: `<table style="${style};"><tr><td>Row</td></tr></table>` }],
+        { notifyListeners: false },
+      );
+      expect(
+        chatRenderer.rootNode.querySelector('table')?.getAttribute('style'),
+      ).toBe(style);
+    });
+  }
+
+  for (const style of [
+    'position: fixed',
+    'position: absolute',
+    'position: sticky',
+    'bottom: 400px',
+    'bottom: -4px',
+    'top: 4px',
+    'margin-top: -40px',
+    'margin: 0 -9px',
+    'padding: 500px',
+    'z-index: 9',
+    'border: 1px solid url(test.png)',
+    'border-image: url(test.png)',
+    'background: url(test.png)',
+    'text-shadow: 0 0 900px #fff',
+    'white-space: var(--x)',
+    'margin: calc(1px)',
+    'padding: 1px /* */',
+    'padding: 1px !important',
+    'padding: 1\\70 x',
+  ]) {
+    it(`removes unsafe layout: ${style}`, () => {
+      chatRenderer.processBatch([{ html: `<b style="${style}">Text</b>` }], {
+        notifyListeners: false,
+      });
+      expect(
+        chatRenderer.rootNode.querySelector('b')?.getAttribute('style'),
+      ).toBeNull();
+    });
+  }
+
+  it('keeps examine dropdowns closed, without event handlers', () => {
+    chatRenderer.processBatch(
+      [
+        {
+          html: "<details ontoggle='fixture'><summary><span class='smallnotice'>Mechanics</span></summary>Repaired with a hammer</details>",
+        },
+      ],
+      { notifyListeners: false },
+    );
+    const details = chatRenderer.rootNode.querySelector('details');
+    expect(details?.querySelector('summary')?.textContent).toBe('Mechanics');
+    expect(details?.textContent).toContain('Repaired with a hammer');
+    expect(details?.attributes).toHaveLength(0);
+  });
+
+  for (const type of ['localchat', 'adminlog']) {
+    it(`combines repeated ${type} messages that filtering rewrites`, () => {
+      const html =
+        "<span class='danger' style='color:red;'>The \"guard\" hits<BR>the wall</span>";
+      for (let i = 0; i < 3; i++) {
+        chatRenderer.processBatch([{ type, html }], { notifyListeners: false });
+      }
+      chatRenderer.processBatch([{ type, html: `${html}!` }], {
+        notifyListeners: false,
+      });
+      expect(chatRenderer.messages[0].html).not.toBe(html);
+      expect(chatRenderer.messages.map((message) => message.times)).toEqual([
+        3,
+        undefined,
+      ]);
+      expect(serializeMessage(chatRenderer.messages[0])).not.toHaveProperty(
+        'sourceHtml',
+      );
+    });
+  }
+
   it('coalesces duplicate errors and never retries a changed source', async () => {
     const root = chatRenderer.rootNode;
     document.body.appendChild(root);

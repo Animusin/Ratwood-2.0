@@ -315,14 +315,14 @@
 		var/mob/living/carbon/human/Hu = H
 		if (istype(H, /mob/living/carbon/human))
 			if (obsfuscated_job) // WANDERER
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] Adventurer<BR>")
+				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[log_normalize_html(H.real_name)] as the [Hu.dna.species.name] Adventurer<BR>")
 			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as the [Hu.dna.species.name] [H.mind.assigned_role]<BR>")
+				GLOB.actors_list[department] += list("[H.mobid]" = "[log_normalize_html(H.real_name)] as the [Hu.dna.species.name] [H.mind.assigned_role]<BR>")
 		else
 			if (obsfuscated_job)
-				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[H.real_name] as Adventurer<BR>")
+				GLOB.actors_list["Wanderers"] += list("[H.mobid]" = "[log_normalize_html(H.real_name)] as Adventurer<BR>")
 			else
-				GLOB.actors_list[department] += list("[H.mobid]" = "[H.real_name] as [H.mind.assigned_role]<BR>")
+				GLOB.actors_list[department] += list("[H.mobid]" = "[log_normalize_html(H.real_name)] as [H.mind.assigned_role]<BR>")
 
 	if(islist(advclass_cat_rolls))
 		hugboxify_for_class_selection(H)

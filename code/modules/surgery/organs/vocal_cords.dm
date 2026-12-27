@@ -86,7 +86,7 @@
 /datum/action/item_action/organ_action/use/adamantine_vocal_cords/Trigger()
 	if(!IsAvailable())
 		return
-	var/message = input(owner, "Resonate a message to all nearby golems.", "Resonate")
+	var/message = screen_player_text(owner, input(owner, "Resonate a message to all nearby golems.", "Resonate"))
 	if(QDELETED(src) || QDELETED(owner) || !message)
 		return
 	owner.say(".x[message]")
@@ -136,7 +136,7 @@
 		if(world.time < cords.next_command)
 			to_chat(owner, "<span class='notice'>I must wait [DisplayTimeText(cords.next_command - world.time)] before Speaking again.</span>")
 		return
-	var/command = input(owner, "Speak with the Voice of God", "Command")
+	var/command = screen_player_text(owner, input(owner, "Speak with the Voice of God", "Command"))
 	if(QDELETED(src) || QDELETED(owner))
 		return
 	if(!command)

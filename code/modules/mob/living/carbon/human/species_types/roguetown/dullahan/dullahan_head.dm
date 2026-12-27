@@ -703,17 +703,17 @@
 	var/list/dat = list()
 
 	dat += "<table>"
-	dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_HEAD]'>[(head_item && !(head_item.item_flags & ABSTRACT)) ? head_item : "<font color=grey>Head</font>"]</A></td></tr>"
+	dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_HEAD]'>[strip_menu_label(head_item, "<font color=grey>Head</font>")]</A></td></tr>"
 
 	if(hidden_slots & HIDEMASK)
 		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
 	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_WEAR_MASK]'>[(wear_mask && !(wear_mask.item_flags & ABSTRACT)) ? wear_mask : "<font color=grey>Mask</font>"]</A></td></tr>"
+		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_WEAR_MASK]'>[strip_menu_label(wear_mask, "<font color=grey>Mask</font>")]</A></td></tr>"
 
 	dat += "<tr><td><hr></td></tr>"
 
 	dat += {"</table>"}
-	var/datum/browser/popup = new(user, "obj[REF(src)]", "[src]", 220, 250)
+	var/datum/browser/popup = new(user, "obj[REF(src)]", log_normalize_html("[src]"), 220, 250)
 	popup.set_content(dat.Join())
 	popup.open()
 

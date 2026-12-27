@@ -285,7 +285,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 	. = list()
 
 /datum/antagonist/Topic(href,href_list)
-	if(!check_rights(R_ADMIN))
+	if(!check_admin_link(href, href_list))
 		return
 	//Antag memory edit
 	if (href_list["memory_edit"])
@@ -305,7 +305,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 			return
 
 /datum/antagonist/proc/edit_memory(mob/user)
-	var/new_memo = copytext(trim(input(user,"Write new memory", "Memory", antag_memory) as null|message),1,MAX_MESSAGE_LEN)
+	var/new_memo = copytext(trim(screen_player_text(user, input(user,"Write new memory", "Memory", antag_memory) as null|message, antag_memory)),1,MAX_MESSAGE_LEN)
 	if (isnull(new_memo))
 		return
 	antag_memory = new_memo

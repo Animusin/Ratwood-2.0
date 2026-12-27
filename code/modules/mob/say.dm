@@ -18,6 +18,8 @@
 /mob/verb/say_verb(message as text)
 	set name = "Say"
 	set hidden = 1
+	if(message && isnull(screen_player_text(src, message, channel = "say")))
+		return
 
 	if(!length(message))
 		return
@@ -34,6 +36,8 @@
 /mob/verb/whisper_verb(message as text)
 	set name = "Whisper"
 	set hidden = 1
+	if(message && isnull(screen_player_text(src, message, channel = "whisper")))
+		return
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
@@ -64,6 +68,8 @@
 #ifndef MATURESERVER
 	return
 #endif
+	if(message && isnull(screen_player_text(src, message, channel = "emote")))
+		return
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -97,6 +103,8 @@
 #ifndef MATURESERVER
 	return
 #endif
+	if(message && isnull(screen_player_text(src, message, channel = "emote")))
+		return
 	// If they don't type anything just drop the message.
 	clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message))
@@ -120,7 +128,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as text|null
+	var/message = screen_player_text(usr, input(usr, "", "subtle") as text|null)
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return
@@ -141,7 +149,7 @@
 #ifndef MATURESERVER
 	return
 #endif
-	var/message = input(usr, "", "subtle") as message|null
+	var/message = screen_player_text(usr, input(usr, "", "subtle") as message|null)
 	// If they don't type anything just drop the message.
 	if(!length(message))
 		return

@@ -365,7 +365,7 @@
 		to_chat(user, span_info("You let the grave slip from your mind..."))
 		return
 	var/holyskill = user.get_skill_level(/datum/skill/magic/holy)
-	var/label = input(user, "Name this grave for your sight:", "Mark Holy Object") as text|null
+	var/label = screen_player_text(user, input(user, "Name this grave for your sight:", "Mark Holy Object") as text|null)
 	if(!label || !length(label))
 		label = "[O.name]"
 

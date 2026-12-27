@@ -793,7 +793,7 @@ GLOBAL_DATUM_INIT(economic_panel, /datum/economic_panel, new)
 			return TRUE
 
 /proc/chronicle_download_for_admin(mob/admin, path)
-	if(!admin || !admin.client)
+	if(!admin || !admin.client || refuse_proccall_file_access())
 		return
 	if(!fexists(path))
 		to_chat(admin, span_warning("No chronicle file at [path] yet."))

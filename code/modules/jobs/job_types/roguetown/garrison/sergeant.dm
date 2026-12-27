@@ -477,23 +477,23 @@
 /mob/living/carbon/human/mind/proc/setorders()
 	set name = "Rehearse Orders"
 	set category = "RoleUnique.Voice of Command"
-	mind.movemovemovetext = input("Send a message.", "Move! Move! Move!") as text|null
+	mind.movemovemovetext = screen_player_text(usr, input("Send a message.", "Move! Move! Move!") as text|null)
 	if(!mind.movemovemovetext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.holdtext = input("Send a message.", "Hold!") as text|null
+	mind.holdtext = screen_player_text(usr, input("Send a message.", "Hold!") as text|null)
 	if(!mind.holdtext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.takeaimtext = input("Send a message.", "Take aim!") as text|null
+	mind.takeaimtext = screen_player_text(usr, input("Send a message.", "Take aim!") as text|null)
 	if(!mind.takeaimtext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.onfeettext = input("Send a message.", "On your feet!") as text|null
+	mind.onfeettext = screen_player_text(usr, input("Send a message.", "On your feet!") as text|null)
 	if(!mind.onfeettext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.focustargettext = input("Send a message.", "Focus Target!") as text|null
+	mind.focustargettext = screen_player_text(usr, input("Send a message.", "Focus Target!") as text|null)
 	if(!mind.focustargettext)
 		to_chat(src, "I must rehearse something for this order...")
 		return

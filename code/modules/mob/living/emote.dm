@@ -28,7 +28,7 @@
 	var/mob/living/carbon/follower = user
 	var/datum/patron/patron = follower.patron
 
-	var/prayer = input("Whisper your prayer:", "Prayer") as text|null
+	var/prayer = screen_player_text(usr, input("Whisper your prayer:", "Prayer") as text|null)
 	if(!prayer)
 		return
 
@@ -1508,7 +1508,7 @@
 		to_chat(user, span_boldwarning("I cannot send IC messages (muted)."))
 		return FALSE
 	else if(!params)
-		var/custom_emote = copytext_char(sanitize(input("What does your character do?") as text|null), 1, MAX_MESSAGE_LEN)
+		var/custom_emote = copytext_char(sanitize(screen_player_text(usr, input("What does your character do?") as text|null)), 1, MAX_MESSAGE_LEN)
 		if(custom_emote && !check_invalid(user, custom_emote))
 /*			var/type = input("Is this a visible or hearable emote?") as null|anything in list("Visible", "Hearable")
 			switch(type)
@@ -2956,7 +2956,7 @@
 	to_chat(L, span_danger("I pray to my patron for my death... and I am heard."))
 	var/lastmsg = params
 	if(!lastmsg)
-		lastmsg = input("Whisper your final words:", "Last Words") as text|null
+		lastmsg = screen_player_text(usr, input("Whisper your final words:", "Last Words") as text|null)
 	if(!lastmsg)
 		return FALSE
 	L.whisper(lastmsg)

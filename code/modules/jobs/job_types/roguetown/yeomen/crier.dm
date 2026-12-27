@@ -95,7 +95,7 @@
 	set category = "RoleUnique.Crier"
 	if(stat)
 		return
-	var/announcementinput = input("Bellow to the Peaks", "Make an Announcement") as text|null
+	var/announcementinput = screen_player_text(usr, input("Bellow to the Peaks", "Make an Announcement") as text|null)
 	if(announcementinput)
 		if(!src.can_speak_vocal())
 			to_chat(src,span_warning("I can't speak!"))

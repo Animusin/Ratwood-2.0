@@ -306,7 +306,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 		to_chat(src, span_warning("I need to do this in the chapel."))
 		return FALSE
 
-	var/announcementinput = input("Bellow to the realm", "Make an Announcement") as text|null
+	var/announcementinput = screen_player_text(usr, input("Bellow to the realm", "Make an Announcement") as text|null)
 	if(announcementinput)
 		if(!src.can_speak_vocal())
 			to_chat(src,span_warning("I can't speak!"))
@@ -414,7 +414,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 		return
 
 	var/found = FALSE
-	var/inputty = input("Mark a member of the clergy as an apostate, removing their ability to use miracles... (apostasy them again to remove it)", "Sinner Name") as text|null
+	var/inputty = screen_player_text(usr, input("Mark a member of the clergy as an apostate, removing their ability to use miracles... (apostasy them again to remove it)", "Sinner Name") as text|null)
 
 	if (!inputty)
 		return
@@ -483,7 +483,7 @@ Wrestling and Fistfighting start at level 2."}, "Bishop Doctrine", "Loyalist", "
 		return
 
 	var/found = FALSE
-	var/inputty = input("Excommunicate someone, away from the Ten...  (excommunicate them again to remove it)", "Sinner Name") as text|null
+	var/inputty = screen_player_text(usr, input("Excommunicate someone, away from the Ten...  (excommunicate them again to remove it)", "Sinner Name") as text|null)
 
 	if (!inputty)
 		return
@@ -552,7 +552,7 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 	if (stat)
 		return
 
-	var/target_name = input("Who shall receive a curse?", "Target Name") as text|null
+	var/target_name = screen_player_text(usr, input("Who shall receive a curse?", "Target Name") as text|null)
 
 	if (!target_name)
 		return

@@ -39,15 +39,14 @@
 		return
 	user.changeNext_move(CLICK_CD_INTENTCAP)
 	visible_message(span_notice ("[user] presses their ring against their mouth."))
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = screen_player_text(user, input(user, "Enter your message:", "Message"))
 	if(!input_text)
 		return
 	var/usedcolor = user.voice_color
 	if(user.voicecolor_override)
 		usedcolor = user.voicecolor_override
 	user.whisper(input_text)
-	if(length(input_text) > 100) //When these people talk too much, put that shit in slow motion, yeah
-		input_text = "<small>[input_text]</small>"
+	input_text = scom_message_html(input_text)
 	for(var/obj/structure/roguemachine/scomm/S in SSroguemachine.scomm_machines)
 		S.repeat_message(input_text, src, usedcolor)
 	for(var/obj/item/scomstone/S in SSroguemachine.scomm_machines)
@@ -164,15 +163,14 @@
 		playsound(loc, 'sound/misc/machineno.ogg', 100, FALSE, -1)
 		return
 	visible_message(span_notice ("[user] presses their ring against their mouth."))
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = screen_player_text(user, input(user, "Enter your message:", "Message"))
 	if(!input_text)
 		return
 	var/usedcolor = user.voice_color
 	if(user.voicecolor_override)
 		usedcolor = user.voicecolor_override
 	user.whisper(input_text)
-	if(length(input_text) > 100) //When these people talk too much, put that shit in slow motion, yeah
-		input_text = "<small>[input_text]</small>"
+	input_text = scom_message_html(input_text)
 	playsound(loc, 'sound/misc/garrisonscom.ogg', 100, FALSE, -1)
 	if(garrisonline)
 		if(GLOB.garrison_jam)

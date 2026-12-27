@@ -38,9 +38,9 @@
 				return stripped_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
 		else
 			if(multiline)
-				return input(user, message, title, default) as message|null
+				return screen_player_text(user, input(user, message, title, default) as message|null, default)
 			else
-				return input(user, message, title, default) as text|null
+				return screen_player_text(user, input(user, message, title, default) as text|null, default)
 
 	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin)
 	text_input.ui_interact(user)
@@ -154,6 +154,10 @@
 		return
 	switch(action)
 		if("submit")
+			if(params["entry"] && isnull(screen_player_text(ui.user, params["entry"], default)))
+				closed = TRUE
+				SStgui.close_uis(src)
+				return TRUE
 			if(max_length)
 				if(length_char(params["entry"]) > max_length)
 					CRASH("[ui.user] typed a text string longer than the max length")

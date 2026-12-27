@@ -797,7 +797,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			attack_hand(U)
 			return
 
-		var/guess = input(U, "Enter 4 digits (0-9).", "Reliquary") as null|text
+		var/guess = screen_player_text(U, input(U, "Enter 4 digits (0-9).", "Reliquary") as null|text)
 		if(isnull(guess))
 			attack_hand(U)
 			return

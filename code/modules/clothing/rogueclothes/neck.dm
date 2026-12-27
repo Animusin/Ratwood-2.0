@@ -891,15 +891,21 @@
 /obj/item/clothing/neck/roguetown/ornateamulet/noble/attack_right(mob/user)
 	if(choicename)
 		return
-	var/current_time = world.time
-	var/namechoice = input(user, "Input a new name", "Rename Object")
-	if(namechoice)
-		name = namechoice
-		choicename = TRUE
-	else
+	var/namechoice = screen_player_text(user, input(user, "Input a new name", "Rename Object") as text|null)
+	if(QDELETED(src) || QDELETED(user))
 		return
-	if(world.time > (current_time + 30 SECONDS))
+	engrave(user, namechoice)
+
+/// Applies raw player text as the one-time name. Names are printed as HTML, so it must be stored escaped.
+/obj/item/clothing/neck/roguetown/ornateamulet/noble/proc/engrave(mob/user, new_name)
+	if(choicename)
 		return
+	var/safe_name = escape_player_text(new_name, MAX_NAME_LEN)
+	if(!safe_name)
+		return
+	log_item_text_change(user, src, "name", new_name)
+	name = safe_name
+	choicename = TRUE
 
 /obj/item/clothing/neck/roguetown/skullamulet
 	name = "skull amulet"

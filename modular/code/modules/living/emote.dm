@@ -20,7 +20,7 @@
 		to_chat(user, "<span class='boldwarning'>I cannot send IC messages (muted).</span>")
 		return FALSE
 	else if(!params)
-		var/custom_emote = copytext(sanitize(input("What does your character subtly do?") as text|null), 1, MAX_MESSAGE_LEN)
+		var/custom_emote = copytext(sanitize(screen_player_text(usr, input("What does your character subtly do?") as text|null)), 1, MAX_MESSAGE_LEN)
 		if(!length(custom_emote))
 			return FALSE // A cancelled dialog must not reuse the shared datum's last message.
 		if(custom_emote)

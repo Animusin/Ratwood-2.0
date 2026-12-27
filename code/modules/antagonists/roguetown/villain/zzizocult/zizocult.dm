@@ -253,7 +253,7 @@
 	if(stat >= UNCONSCIOUS || !can_speak_vocal())
 		return
 
-	var/speak = input("What do you speak of?", "ZIZO") as text|null
+	var/speak = screen_player_text(usr, input("What do you speak of?", "ZIZO") as text|null)
 	if(!speak)
 		return
 	whisper("O schlet'a ty'schkotot ty'skvoro...")

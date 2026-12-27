@@ -239,7 +239,7 @@
 	return round((parent_coven.experience / parent_coven.experience_needed) * 100, 1)
 
 /datum/coven_research_interface/Topic(href, href_list)
-	if(!user || !parent_coven)
+	if(!user || usr != user || !parent_coven)
 		return
 
 	if(href_list["action"] == "research_node")

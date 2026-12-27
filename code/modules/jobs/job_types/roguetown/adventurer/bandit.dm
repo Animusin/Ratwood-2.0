@@ -94,7 +94,7 @@
 	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
 	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
 	var/bounty_total = rand(200, 600)
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
+	var/my_crime = screen_player_text(H, input(H, "What is your crime?", "Crime") as text|null)
 	if (!my_crime)
 		my_crime = "Brigandry"
 	switch(bounty_severity)

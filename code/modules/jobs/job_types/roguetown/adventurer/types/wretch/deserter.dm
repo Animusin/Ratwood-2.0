@@ -589,19 +589,19 @@
 /mob/living/carbon/human/mind/proc/setorderswretch()
 	set name = "Rehearse Orders"
 	set category = "RoleUnique.Voice of Command"
-	mind.retreattext = input("Send a message.", "Tactical Retreat!!") as text|null
+	mind.retreattext = screen_player_text(usr, input("Send a message.", "Tactical Retreat!!") as text|null)
 	if(!mind.retreattext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.chargetext = input("Send a message.", "Chaaaaarge!!") as text|null
+	mind.chargetext = screen_player_text(usr, input("Send a message.", "Chaaaaarge!!") as text|null)
 	if(!mind.chargetext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.bolstertext = input("Send a message.", "Hold the line!!") as text|null
+	mind.bolstertext = screen_player_text(usr, input("Send a message.", "Hold the line!!") as text|null)
 	if(!mind.bolstertext)
 		to_chat(src, "I must rehearse something for this order...")
 		return
-	mind.brotherhoodtext = input("Send a message.", "Stand proud, for the brotherhood!!") as text|null
+	mind.brotherhoodtext = screen_player_text(usr, input("Send a message.", "Stand proud, for the brotherhood!!") as text|null)
 	if(!mind.brotherhoodtext)
 		to_chat(src, "I must rehearse something for this order...")
 		return

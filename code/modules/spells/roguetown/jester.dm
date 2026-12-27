@@ -8,7 +8,7 @@
 
 /obj/effect/proc_holder/spell/self/telljoke/cast(list/targets,mob/user = usr)
 	. = ..()
-	var/joker = input(user, "Say something funny!", "Comedia")
+	var/joker = screen_player_text(user, input(user, "Say something funny!", "Comedia"))
 	if(!joker)
 		return FALSE
 	user.say(joker, forced = "spell")
@@ -43,7 +43,7 @@
 
 /obj/effect/proc_holder/spell/self/telltragedy/cast(list/targets,mob/user = usr)
 	. = ..()
-	var/joker = input(user, "Say something sad!", "Tragedia")
+	var/joker = screen_player_text(user, input(user, "Say something sad!", "Tragedia"))
 	if(!joker)
 		return FALSE
 	user.say(joker, forced = "spell")

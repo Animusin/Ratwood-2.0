@@ -167,6 +167,8 @@
 // TRIUMPH BUY MENU SIDED PROC
 /datum/triumph_buy_menu/Topic(href, list/href_list)
 	. = ..()
+	if(!linked_client || usr?.client != linked_client)
+		return
 
 	if(href_list["select_a_category"])
 		var/sent_category = href_list["select_a_category"]
@@ -185,7 +187,7 @@
 	//This sends a reference to a datum, 
 	if(href_list["handle_buy_button"])
 		var/datum/triumph_buy/target_datum = locate(href_list["handle_buy_button"])
-		if(target_datum)
+		if(istype(target_datum))
 			var/conflicting = FALSE
 
 			for(var/datum/triumph_buy/current_actives in SStriumphs.active_triumph_buy_queue)

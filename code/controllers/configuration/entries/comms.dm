@@ -23,6 +23,7 @@
 /datum/config_entry/string/cross_comms_name
 
 /datum/config_entry/string/medal_hub_address
+	protection = CONFIG_ENTRY_LOCKED // The hub password is sent there.
 
 /datum/config_entry/string/medal_hub_password
 	protection = CONFIG_ENTRY_HIDDEN

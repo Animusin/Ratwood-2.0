@@ -327,7 +327,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 
 /obj/effect/proc_holder/spell/self/grant_title/cast(list/targets, mob/user = usr)
 	. = ..()
-	var/granted_title = input(user, "What title do you wish to grant?", "[name]") as null|text
+	var/granted_title = screen_player_text(user, input(user, "What title do you wish to grant?", "[name]") as null|text)
 	granted_title = reject_bad_text(granted_title, title_length)
 	if(!granted_title)
 		return

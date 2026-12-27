@@ -49,7 +49,7 @@
 	. = ..()
 	if(!user.mind)
 		return
-	var/input = html_decode(input(user, "Who are you looking for?", "Scrying Orb"))
+	var/input = html_decode(screen_player_text(user, input(user, "Who are you looking for?", "Scrying Orb")))
 	if(!input)
 		return
 	if(!user.key)

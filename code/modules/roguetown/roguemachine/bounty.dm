@@ -161,7 +161,7 @@
 		say("Insufficient balance funds.")
 		return
 
-	var/reason = input(user, "For what sins do you summon the hounds of hell?", src) as null|text
+	var/reason = screen_player_text(user, input(user, "For what sins do you summon the hounds of hell?", src) as null|text)
 	if(isnull(reason) || reason == "")
 		say("No reason given.")
 		return

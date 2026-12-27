@@ -23,7 +23,7 @@
 
 /datum/coven_power/siren/the_missing_voice/activate(atom/movable/target)
 	. = ..()
-	var/new_say = input(owner, "What will [target] say?") as null|text
+	var/new_say = screen_player_text(owner, input(owner, "What will [target] say?") as null|text)
 	if(!new_say)
 		return
 
@@ -85,7 +85,7 @@
 	if(!target)
 		return
 
-	var/input_message = input(owner, "What message will you project to them?") as null|text
+	var/input_message = screen_player_text(owner, input(owner, "What message will you project to them?") as null|text)
 	if (!input_message)
 		return
 

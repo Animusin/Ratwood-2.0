@@ -29,6 +29,8 @@
 ///pass in a valid dmi file path string e.g. "icons/path/to/dmi_file.dmi" to make generating the hash less expensive
 /datum/asset_cache_item/New(name, file, file_hash, dmi_file_path)
 	if (!isfile(file))
+		if (istext(file) && refuse_proccall_file_access())
+			CRASH("file path sent to asset cache by an admin proc call")
 		file = fcopy_rsc(file)
 
 	hash = file_hash

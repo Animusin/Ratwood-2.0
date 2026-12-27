@@ -520,7 +520,7 @@ GLOBAL_LIST_INIT(ministry_charters, list(
 		return
 	H.changeNext_move(CLICK_CD_INTENTCAP)
 	visible_message(span_notice("[H] murmurs over the writ."))
-	var/msg = input(H, "Send word to my minister.", "Ministerial Murmurs...") as null|text
+	var/msg = screen_player_text(H, input(H, "Send word to my minister.", "Ministerial Murmurs...") as null|text)
 	if(!msg)
 		return
 	if(!can_speak_ministry(H))
@@ -598,7 +598,7 @@ GLOBAL_LIST_INIT(ministry_charters, list(
 		return
 	H.changeNext_move(CLICK_CD_INTENTCAP)
 	visible_message(span_notice("[H] presses their ring against their mouth."))
-	var/msg = input(H, "Speak into the ring.", "Ministerial Murmurs...") as null|text
+	var/msg = screen_player_text(H, input(H, "Speak into the ring.", "Ministerial Murmurs...") as null|text)
 	if(!msg)
 		return
 	if(!can_speak_ministry(H))

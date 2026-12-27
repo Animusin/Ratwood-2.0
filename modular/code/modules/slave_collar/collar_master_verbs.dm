@@ -69,7 +69,8 @@
 		to_chat(src, span_warning("The collar's neural link is still recharging!"))
 		return
 
-	var/message = input(src, "What message should echo in your pet's mind?", "Mental Command") as text|null
+	var/message = screen_player_text(src, input(src, "What message should echo in your pet's mind?", "Mental Command") as text|null)
+	message = escape_player_text(message)
 	if(!message)
 		return
 
@@ -81,6 +82,7 @@
 			continue
 
 		to_chat(pet, span_userdanger("<i>Your collar resonates with your master's voice:</i> [message]"))
+		log_collar_command(pet, COLLAR_LOG_MESSAGE, message)
 		playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 		if(!pet.is_shifted)
 			pet.do_jitter_animation(15)
@@ -203,7 +205,7 @@
 	if(!CM || !length(CM.temp_selected_pets))
 		return
 
-	var/message = input(src, "What action should your pets perform?", "Command Performance") as text|null
+	var/message = screen_player_text(src, input(src, "What action should your pets perform?", "Command Performance") as text|null)
 	if(!message || !CM || !length(CM.temp_selected_pets))
 		return
 
@@ -437,7 +439,8 @@
 	if(!CM || !length(CM.temp_selected_pets))
 		return
 
-	var/message = input(src, "What should your pet, see, or feel?", "Impose will") as message|null
+	var/message = screen_player_text(src, input(src, "What should your pet, see, or feel?", "Impose will") as message|null)
+	message = escape_player_text(message)
 	if(!message || !CM || !length(CM.temp_selected_pets))
 		return
 
@@ -453,6 +456,7 @@
 
 		// Send message directly to pet's chat
 		to_chat(pet, message)
+		log_collar_command(pet, COLLAR_LOG_ILLUSION, message)
 		playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 
 	to_chat(src, span_notice("You create an illusion for [length(CM.temp_selected_pets)] pets."))

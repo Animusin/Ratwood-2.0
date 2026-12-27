@@ -404,3 +404,9 @@
 	for(var/obj/structure/roguemachine/scomm/S in SSroguemachine.scomm_machines)
 		if(S.speaking)
 			S.say(message, spans = list("info"))
+
+/// Turns typed text into what the SCOM devices and the ROUS master's broadcast log print as HTML.
+/proc/scom_message_html(text)
+	var/long = length(text) > 100 // When these people talk too much, put that shit in slow motion, yeah
+	text = escape_player_text(text)
+	return long ? "<small>[text]</small>" : text

@@ -319,6 +319,13 @@
 	sortTim(result, GLOBAL_PROC_REF(cmp_list_name_asc))
 	return result
 
+/// Whether the aspect really offers this spell. Both paths come from the client and the spell gets created later.
+/datum/aspect_picker/proc/aspect_offers_spell(aspect_path, spell_path, pointbuy)
+	var/datum/magic_aspect/aspect = GLOB.magic_aspect_singletons[text2path("[aspect_path]")]
+	if(!aspect)
+		return FALSE
+	return text2path("[spell_path]") in (pointbuy ? aspect.pointbuy_spells : aspect.choice_spells)
+
 /datum/aspect_picker/ui_act(action, list/params)
 	if(..())
 		return
@@ -338,6 +345,8 @@
 				return
 			// Determine if major or minor
 			var/datum/magic_aspect/temp = GLOB.magic_aspect_singletons[path]
+			if(!temp)
+				return
 			var/aspect_type = temp.aspect_type
 			if(aspect_type == ASPECT_MAJOR && length(allowed_majors) && !(path in allowed_majors))
 				to_chat(owner, span_warning("My discipline does not permit that aspect."))
@@ -472,7 +481,7 @@
 		if("choice_toggle")
 			var/aspect_path = params["aspect_path"]
 			var/spell_path = params["spell_path"]
-			if(!aspect_path || !spell_path)
+			if(!aspect_offers_spell(aspect_path, spell_path))
 				return
 			if(!mastery)
 				var/datum/magic_aspect/probe_type = text2path(aspect_path)
@@ -505,7 +514,7 @@
 		if("pointbuy_toggle")
 			var/aspect_path = params["aspect_path"]
 			var/spell_path = params["spell_path"]
-			if(!aspect_path || !spell_path)
+			if(!aspect_offers_spell(aspect_path, spell_path, pointbuy = TRUE))
 				return
 			if(!pointbuy_selections[aspect_path])
 				pointbuy_selections[aspect_path] = list()
@@ -542,7 +551,7 @@
 
 		if("utility_toggle")
 			var/spell_path = params["spell_path"]
-			if(!spell_path)
+			if(!(text2path("[spell_path]") in GLOB.utility_spells))
 				return
 			if(spell_path in staged_utilities)
 				staged_utilities -= spell_path

@@ -663,7 +663,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(usr.mind != src)
 			to_chat(usr, span_warning("You can only edit your own memories."))
 			return
-		var/new_memory = input(usr, "Edit your memories:", "Memories", memory) as null|message
+		var/new_memory = screen_player_text(usr, input(usr, "Edit your memories:", "Memories", memory) as null|message, memory)
 		if(isnull(new_memory))
 			return
 		if(!usr || usr.mind != src)
@@ -674,7 +674,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		show_memory(usr)
 		return
 
-	if(!check_rights(R_ADMIN))
+	if(!check_admin_link(href, href_list))
 		return
 
 	var/self_antagging = usr == current

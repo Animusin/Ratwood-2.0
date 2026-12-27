@@ -64,6 +64,10 @@
 	allocated += cleric.patron
 	cleric.miracle_points = 100
 	var/obj/effect/proc_holder/spell/self/learnmiracle/menu = allocate(/obj/effect/proc_holder/spell/self/learnmiracle/unit_test)
+	var/genuine_path = /datum/action/cooldown/spell/noc/spellpack
+	world.PushUsr(cleric, CALLBACK(menu, TYPE_PROC_REF(/obj/effect/proc_holder/spell/self/learnmiracle/unit_test, purchase), genuine_path))
+	TEST_ASSERT(!player.has_spell(genuine_path, TRUE), "Someone else's miracle menu must not sell anything.")
+	LAZYADD(cleric.mob_spell_list, menu)
 	for(var/invalid_path in list(/datum/action/cooldown/spell/projectile/fireball, /obj/effect/proc_holder/spell/self/basic_heal))
 		TEST_ASSERT(!length(get_spell_patron_names(invalid_path)), "The forged purchase fixture must not be a patron miracle.")
 		world.PushUsr(cleric, CALLBACK(menu, TYPE_PROC_REF(/obj/effect/proc_holder/spell/self/learnmiracle/unit_test, purchase), invalid_path))

@@ -7,7 +7,7 @@
 		content += "<a href='?_src_=holder;[HrefToken()];team_command=delete_team;team=[REF(T)]'>Delete</a>"
 		content += "<a href='?_src_=holder;[HrefToken()];team_command=communicate;team=[REF(T)]'>Communicate</a>"
 		for(var/command in T.get_admin_commands())
-			content += "<a href='?src=[REF(T)];command=[command]'>[command]</a>"
+			content += "<a href='?src=[REF(T)];[HrefToken()];command=[command]'>[command]</a>"
 		content += "<br>"
 		content += "Objectives:<br><ol>"
 		for(var/datum/objective/O in T.objectives)
@@ -15,7 +15,7 @@
 		content += "</ol><a href='?_src_=holder;[HrefToken()];team_command=add_objective;team=[REF(T)]'>Add Objective</a><br>"
 		content += "Members: <br><ul>"
 		for(var/datum/mind/M in T.members)
-			content += "<li>[M.name] - <a href='?_src_=holder;[HrefToken()];team_command=remove_member;team=[REF(T)];tmember=[REF(M)]'>Remove Member</a></li>"
+			content += "<li>[log_normalize_html(M.name)] - <a href='?_src_=holder;[HrefToken()];team_command=remove_member;team=[REF(T)];tmember=[REF(M)]'>Remove Member</a></li>"
 		content += "</ul><a href='?_src_=holder;[HrefToken()];team_command=add_member;team=[REF(T)]'>Add Member</a>"
 		content += "<hr>"
 	content += "<a href='?_src_=holder;[HrefToken()];team_command=create_team'>Create Team</a><br>"
@@ -133,7 +133,7 @@
 	qdel(src)
 
 /datum/team/Topic(href, href_list)
-	if(!check_rights(R_ADMIN))
+	if(!check_admin_link(href, href_list))
 		return
 
 	var/commands = get_admin_commands()

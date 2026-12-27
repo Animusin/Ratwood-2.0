@@ -60,6 +60,10 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	CONFIG_SET(string/webhook_adminhelp, "")
 	var/mob/living/carbon/human/consistent/herald_probe/A = new(locate(1, 1, 1))
 	var/mob/living/carbon/human/consistent/herald_probe/B = new(locate(1, 1, 1))
+	for(var/mob/living/carbon/human/speaker in list(A, B))
+		if(!speaker.dna?.species)
+			speaker.create_dna()
+			speaker.set_species(/datum/species/human/northern)
 	A.real_name = "Пробный персонаж"
 	B.test_author = "otherauthor"
 	A.log_talk("До кастома", LOG_SAY)
@@ -163,7 +167,7 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	messages = data["messages"]
 	message = messages[1]
 	check("ahelp_unicode_broken_html_preserves_preceding_text", message["message"] == "Рыба 🐟")
-	T._interactions = list("12:34:56: <font color='red'>Игрок 🐟: EMBED_IMAGE:https://example.invalid/рыба🐟.png</font>")
+	T._interactions = list("12:34:56: <font color='blue'>PM from Рыба 🐟: EMBED_IMAGE:https://example.invalid/рыба🐟.png</font>")
 	data = T.ui_data(viewer)
 	messages = data["messages"]
 	message = messages[1]
@@ -176,6 +180,13 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	check("ahelp_typed_observation_limit_is_characters_not_bytes", length_char(observation["text"]) == 200 && observation["text"] == copytext_char(long_unicode, 1, 201))
 	qdel(viewer)
 	qdel(T)
+
+/// One broken section must not hide the results of the ones after it.
+/datum/herald_game_probe/proc/run_section(section)
+	try
+		call(src, section)()
+	catch(var/exception/E)
+		check("exception_in_[section]", FALSE, "[E.name] [E.file]:[E.line] [E.desc]")
 
 /datum/herald_game_probe/proc/run_tests()
 	test_ahelp_unicode()
@@ -211,11 +222,11 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	SSahelp_relay.queue.Cut()
 	SSahelp_relay.persist()
 	CONFIG_SET(string/webhook_adminhelp, "")
-	test_emote_relay()
-	test_admin_actions()
-	test_duty()
-	test_sdql_gateway()
-	test_cases()
+	run_section(PROC_REF(test_emote_relay))
+	run_section(PROC_REF(test_admin_actions))
+	run_section(PROC_REF(test_duty))
+	run_section(PROC_REF(test_sdql_gateway))
+	run_section(PROC_REF(test_cases))
 	var/mob/living/carbon/human/consistent/M = new(locate(1, 1, 1))
 	M.name = "Herald Probe"
 	GLOB.player_list |= M
@@ -465,7 +476,7 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	AddInteraction("PM from [admin_ckey] via Herald Discord [operator]: [herald_ahelp_body(message)]")
 	return "delivered" // Fake recipient; real client delivery requires deployment testing.
 
-/datum/DBQuery/herald_admin_probe/New(sql_text, list/args)
+/datum/db_query/herald_admin_probe/New(connection, sql_text, list/args)
 	sql = sql_text
 	arguments = args
 	rows = list()
@@ -474,7 +485,7 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	if(findtext(sql, "INSERT INTO") && findtext(sql, "(bantime"))
 		last_insert_id = 77
 
-/datum/DBQuery/herald_admin_probe/Execute(async = TRUE, log_error = TRUE)
+/datum/db_query/herald_admin_probe/Execute(async = TRUE, log_error = TRUE)
 	return TRUE
 
 /datum/herald_game_operations/herald_probe
@@ -488,7 +499,7 @@ var/global/datum/herald_game_probe/herald_game_probe = new
 	queries += list(list("sql" = sql, "arguments" = arguments))
 	if(findtext(sql, "INSERT INTO") && findtext(sql, "(bantime"))
 		ban_inserts++
-	return new /datum/DBQuery/herald_admin_probe(sql, arguments)
+	return new /datum/db_query/herald_admin_probe(null, sql, arguments)
 
 /datum/herald_game_probe/proc/admin_sign(list/input)
 	var/payload_hash = rustg_hash_string(RUSTG_HASH_SHA256, input["payload"])

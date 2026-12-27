@@ -237,7 +237,7 @@
 	else if(href_list["import"])
 		var/t = ""
 		do
-			t = html_encode(input(usr, "Please paste the entire song, formatted:", text("[]", name), t)  as message)
+			t = html_encode(screen_player_text(usr, input(usr, "Please paste the entire song, formatted:", text("[]", name), t)  as message, t))
 			if(!usr.canUseTopic(instrumentObj, BE_CLOSE, FALSE, NO_TK))
 				return
 
@@ -273,7 +273,7 @@
 		INVOKE_ASYNC(src, PROC_REF(playsong), usr)
 
 	else if(href_list["newline"])
-		var/newline = html_encode(input("Enter your line: ", instrumentObj.name) as text|null)
+		var/newline = html_encode(screen_player_text(usr, input("Enter your line: ", instrumentObj.name) as text|null))
 		if(!newline || !usr.canUseTopic(instrumentObj, BE_CLOSE, FALSE, NO_TK))
 			return
 		if(lines.len > MUSIC_MAXLINES)
@@ -290,7 +290,7 @@
 
 	else if(href_list["modifyline"])
 		var/num = round(text2num(href_list["modifyline"]),1)
-		var/content = html_encode(input("Enter your line: ", instrumentObj.name, lines[num]) as text|null)
+		var/content = html_encode(screen_player_text(usr, input("Enter your line: ", instrumentObj.name, lines[num]) as text|null, lines[num]))
 		if(!content || !usr.canUseTopic(instrumentObj, BE_CLOSE, FALSE, NO_TK))
 			return
 		if(length(content) > MUSIC_MAXLINECHARS)

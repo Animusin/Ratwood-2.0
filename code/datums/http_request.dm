@@ -16,6 +16,15 @@
 	if(length(args))
 		src.prepare(arglist(args))
 
+/// The address and headers can hold webhooks and access keys.
+/datum/http_request/can_vv_get(var_name)
+	if(var_name in list(NAMEOF(src, url), NAMEOF(src, headers), NAMEOF(src, body), NAMEOF(src, _raw_response)))
+		return FALSE
+	return ..()
+
+/datum/http_request/CanProcCall(procname)
+	return FALSE
+
 /datum/http_request/proc/prepare(method, url, body = "", list/headers, output_file)
 	if (!length(headers))
 		headers = ""

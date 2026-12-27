@@ -485,7 +485,7 @@ GLOBAL_LIST_INIT(ritualslist, build_zizo_rituals())
 	if(!istype(user.patron, /datum/patron/inhumen/zizo))
 		to_chat(user, span_warning("The heart is silent."))
 		return
-	var/new_name = input(user, "WHOSE NAME DO YOU WHISPER TO THE HEART?", "ZIZO") as null|text
+	var/new_name = screen_player_text(user, input(user, "WHOSE NAME DO YOU WHISPER TO THE HEART?", "ZIZO") as null|text)
 	if(!new_name)
 		return
 	var/known = user.mind?.do_i_know(name = new_name)
@@ -761,7 +761,7 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 	research_cost = 2
 
 /datum/ritual/servantry/darksunmark/invoke(mob/living/user, turf/center)
-	var/target_name = input(user, "Who do you wish to die?", "GRAGGAR")
+	var/target_name = screen_player_text(user, input(user, "Who do you wish to die?", "GRAGGAR"))
 	if(!user.mind || !user.mind.do_i_know(name = target_name))
 		to_chat(user, span_warning("I don't know anyone by that name."))
 		return
@@ -956,8 +956,8 @@ GLOBAL_LIST_EMPTY(zizo_proxy)
 	center_requirement = /obj/item/natural/feather
 
 /datum/ritual/transmutation/invademind/invoke(mob/living/user, turf/center)
-	var/info = input(user, "What shall the message be?", "ZIZO")
-	var/target_name = input(user, "To whom do we send this message?", "ZIZO") as null|text
+	var/info = screen_player_text(user, input(user, "What shall the message be?", "ZIZO"))
+	var/target_name = screen_player_text(user, input(user, "To whom do we send this message?", "ZIZO") as null|text)
 	if(!target_name)
 		return
 	for(var/mob/living/carbon/human/HL in GLOB.human_list)

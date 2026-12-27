@@ -73,7 +73,7 @@
 
 /obj/item/war_horn/rmb_self(mob/user)
 	. = ..()
-	var/inputty = input("Make an announcement", "ROGUETOWN") as text|null
+	var/inputty = screen_player_text(usr, input("Make an announcement", "ROGUETOWN") as text|null)
 	if(inputty)
 		sound_horn_announcement(user, user.a_intent, inputty)
 

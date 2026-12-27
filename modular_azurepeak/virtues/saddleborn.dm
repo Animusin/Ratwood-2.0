@@ -82,6 +82,10 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 	/// World time of the last tick the mount this human is riding moved
 	var/last_mount_move_time = 0
 
+/// A typographic apostrophe needs no escaping, so names such as "Ann's" stay readable everywhere.
+/proc/saddleborn_mount_name(text)
+	return escape_player_text(replacetext(text, "'", "’"), MAX_NAME_LEN)
+
 /proc/setup_saddleborn_mount_move_delay(mob/living/carbon/human/user, mob/living/simple_animal/mount)
 	if(!user || !istype(mount, /mob/living/simple_animal/hostile))
 		return
@@ -157,7 +161,7 @@ GLOBAL_LIST_INIT(virtue_mount_choices_noble, (list(
 	user.saddleborn_mount = WEAKREF(the_real_honse)
 
 	if (has_name == "Yes")
-		var/honse_name = input(user, "What is your steed's name?", "Saddleborn")
+		var/honse_name = saddleborn_mount_name(screen_player_text(user, input(user, "What is your steed's name?", "Saddleborn")))
 		if (honse_name)
 			the_real_honse.name = honse_name
 			the_real_honse.real_name = honse_name

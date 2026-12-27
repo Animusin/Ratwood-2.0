@@ -1280,7 +1280,7 @@ Inquisitorial armory down here
 		to_chat(user, span_warning("It looks like it needs blood to work properly."))
 		return
 	if(!active)
-		var/input = input(user, "WHO DO YOU SEEK?", "THE PRICE IS PAID") as text|null
+		var/input = screen_player_text(user, input(user, "WHO DO YOU SEEK?", "THE PRICE IS PAID") as text|null)
 		if(!input)
 			return
 		if(!user.key)

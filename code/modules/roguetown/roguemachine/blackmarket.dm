@@ -70,6 +70,8 @@
 			message_admins("[usr.key] IS TRYING TO BUY A [path] WITH THE COPPERFACE. THIS SHOULDN'T BE POSSIBLE.")
 			return
 		var/datum/supply_pack/PA = SSmerchant.supply_packs[path]
+		if(!PA || !((PA.group in categories) || (PA.group in categories_gamer))) // the link can name any pack
+			return
 		var/cost = PA.cost
 		if(budget >= cost)
 			budget -= cost

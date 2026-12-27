@@ -1709,7 +1709,7 @@
 								break
 						if(!excomm_found)
 							// Prompt priest for surname
-							var/surname = reject_bad_name(input(user, "Enter a surname for the couple:", "Marriage Ceremony") as text|null)
+							var/surname = reject_bad_name(screen_player_text(user, input(user, "Enter a surname for the couple:", "Marriage Ceremony") as text|null))
 							if(!surname || !length(trim(surname)))
 								surname = thegroom.dna.species.random_surname()
 							priority_announce("[thegroom.real_name] has married [thebride.real_name]!", title = "Holy Union!", sound = 'sound/misc/bell.ogg')

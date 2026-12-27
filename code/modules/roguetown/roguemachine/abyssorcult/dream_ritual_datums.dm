@@ -544,7 +544,7 @@
 	if(!target)
 		return FALSE
 
-	var/message = input(leader, "Enter your vision (remember trailing punctuation!)", "REACHING OUT, THROUGH DREAM") as text
+	var/message = screen_player_text(leader, input(leader, "Enter your vision (remember trailing punctuation!)", "REACHING OUT, THROUGH DREAM") as text)
 	if(!message || !length(message))
 		return FALSE
 

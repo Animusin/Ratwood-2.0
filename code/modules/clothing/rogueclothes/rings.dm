@@ -327,23 +327,28 @@
 	var/choicedesc = FALSE
 
 /obj/item/clothing/ring/band/attack_right(mob/user)
-	if(choicename)
+	if(choicename || choicedesc)
 		return
-	if(choicedesc)
+	var/namechoice = screen_player_text(user, input(user, "Input a new name", "Rename Object") as text|null)
+	var/descchoice = screen_player_text(user, input(user, "Input a new description", "Describe Object") as text|null)
+	if(QDELETED(src) || QDELETED(user))
 		return
-	var/current_time = world.time
-	var/namechoice = input(user, "Input a new name", "Rename Object")
-	var/descchoice = input(user, "Input a new description", "Describe Object")
-	if(namechoice)
-		name = namechoice
+	engrave(user, namechoice, descchoice)
+
+/// Applies raw player text as the one-time engraving. Names and descriptions are printed as HTML, so they must be stored escaped.
+/obj/item/clothing/ring/band/proc/engrave(mob/user, new_name, new_desc)
+	if(choicename || choicedesc)
+		return
+	var/safe_name = escape_player_text(new_name, MAX_NAME_LEN)
+	var/safe_desc = escape_player_text(new_desc, 250)
+	if(safe_name)
+		log_item_text_change(user, src, "name", new_name)
+		name = safe_name
 		choicename = TRUE
-	if(descchoice)
-		desc = descchoice
+	if(safe_desc)
+		log_item_text_change(user, src, "description", new_desc)
+		desc = safe_desc
 		choicedesc = TRUE
-	else
-		return
-	if(world.time > (current_time + 30 SECONDS))
-		return
 
 /obj/item/clothing/ring/band/bronze
 	name = "bronze weddingband"

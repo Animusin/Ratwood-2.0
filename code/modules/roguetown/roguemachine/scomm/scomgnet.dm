@@ -34,14 +34,13 @@
 		playsound(src, 'sound/items/indexer_cursed.ogg', 50, FALSE, -1)
 		return
 	
-	var/input_text = input(user, "Enter your message:", "Message")
+	var/input_text = screen_player_text(user, input(user, "Enter your message:", "Message"))
 	if(input_text)
 		var/usedcolor = user.voice_color
 		if(user.voicecolor_override)
 			usedcolor = user.voicecolor_override
 		user.whisper(input_text)
-		if(length(input_text) > 100)
-			input_text = "<small>[input_text]</small>"
+		input_text = scom_message_html(input_text)
 		for(var/obj/item/clothing/ring/signet/silver/inqscomm/S in SSroguemachine.scomm_machines)
 			S.repeat_message(input_text, src, usedcolor)
 

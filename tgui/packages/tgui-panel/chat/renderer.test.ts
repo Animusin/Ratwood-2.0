@@ -184,6 +184,29 @@ describe('chat message types', () => {
     ).toBe('Item description');
   });
 
+  for (const [component, attribute, text] of [
+    ['Tooltip', 'data-content', 'ABSORB: each tier adds 20%'],
+    ['TooltipHTML', 'data-html', 'BLOCK: SLASH | STAB, RESIST: FIRE'],
+  ]) {
+    it(`keeps ${component} text with colons, also after a restore`, () => {
+      const html = `<span data-component="${component}" ${attribute}="${text}">a belt</span>`;
+      chatRenderer.processBatch([{ html }], { notifyListeners: false });
+      const saved = serializeMessage(chatRenderer.messages[0]);
+      const read = () =>
+        chatRenderer.rootNode
+          .querySelector('[data-component]')
+          ?.getAttribute(attribute);
+      expect(read()).toBe(text);
+      chatRenderer.rootNode.textContent = '';
+      chatRenderer.messages = [];
+      chatRenderer.visibleMessages = [];
+      chatRenderer.processBatch([{ ...saved, restored: true }], {
+        notifyListeners: false,
+      });
+      expect(read()).toBe(text);
+    });
+  }
+
   it('restores legacy history without action links or active markup', () => {
     chatRenderer.processBatch(
       [

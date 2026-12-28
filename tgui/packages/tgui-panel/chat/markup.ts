@@ -91,6 +91,9 @@ export function renderChatMarkup(
     ALLOWED_ATTR: attributes,
     ALLOW_DATA_ATTR: false,
     ALLOW_ARIA_ATTR: false,
+    // Tooltip text, not links: a colon in it is normal. TooltipHTML sanitizes
+    // its own markup and Tooltip shows plain text.
+    ADD_URI_SAFE_ATTR: ['data-content', 'data-html'],
     ALLOWED_URI_REGEXP: /^(?:https?:\/\/|mailto:|byond:\/\/\?|\?|[^:]+$)/i,
   });
   // Validate a static snapshot too. Some DOM implementations skip siblings

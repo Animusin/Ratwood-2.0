@@ -957,11 +957,11 @@ GLOBAL_LIST_EMPTY(map_model_default)
 		if(!ispath(members[index], /turf))
 			instance = create_atom(members[index], crds)
 		else if(placeOnTop)
-			instance = crds.LoadOnTop(members[index], CHANGETURF_DEFER_CHANGE | (no_changeturf ? CHANGETURF_SKIP : NONE))
+			instance = crds.LoadOnTop(members[index], CHANGETURF_DEFER_CHANGE | CHANGETURF_FORCE_BREACH | (no_changeturf ? CHANGETURF_SKIP : NONE))
 		else if(no_changeturf)
 			instance = create_atom(members[index], crds)//first preloader pass
 		else
-			instance = crds.ChangeTurf(members[index], null, CHANGETURF_DEFER_CHANGE)
+			instance = crds.ChangeTurf(members[index], null, CHANGETURF_DEFER_CHANGE | CHANGETURF_FORCE_BREACH)
 
 		if(GLOB.use_preloader && instance)//second preloader pass, for those atoms that don't ..() in New()
 			world.preloader_load(instance)

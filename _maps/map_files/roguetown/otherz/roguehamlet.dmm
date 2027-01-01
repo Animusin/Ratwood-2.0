@@ -2517,7 +2517,7 @@
 "byb" = (
 /obj/structure/mineral_door/wood/red{
 	locked = 1;
-	lockid = "garrison";
+	lockid = "veteran";
 	name = "Veterans room"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -39038,6 +39038,18 @@
 /turf/closed/wall/mineral/rogue/decowood/vert,
 /area/rogue/indoors)
 
+"zZZ" = (
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/sword/long/training,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/structure/roguemachine/camera,
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/indoors/town/garrison)
+
 (1,1,1) = {"
 lnu
 lnu
@@ -50345,7 +50357,7 @@ sOZ
 uFZ
 igz
 feV
-nkv
+zZZ
 pOE
 pOE
 mjW

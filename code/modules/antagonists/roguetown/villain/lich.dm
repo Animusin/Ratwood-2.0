@@ -96,31 +96,31 @@
 		for (var/datum/mind/MF in get_minds())
 			owner.become_unknown_to(MF)
 
-	var/mob/living/carbon/human/L = owner.current
-	L.cmode_music = 'sound/music/combat_heretic.ogg'
-	L.faction = list("undead")
+	var/mob/living/carbon/human/lich_body = owner.current
+	lich_body.cmode_music = 'sound/music/combat_heretic.ogg'
+	lich_body.faction = list("undead")
 
-	if (L.charflaw && !preserve_character)
-		L.delete_legacy_charflaw()
+	if(!preserve_character)
+		lich_body.remove_charflaw()
 
-	L.mob_biotypes |= MOB_UNDEAD
-	replace_eyes(L)
+	lich_body.mob_biotypes |= MOB_UNDEAD
+	replace_eyes(lich_body)
 
-	for (var/obj/item/bodypart/B in L.bodyparts)
-		B.skeletonize(FALSE)
+	for (var/obj/item/bodypart/body_part in lich_body.bodyparts)
+		body_part.skeletonize(FALSE)
 
 	if(preserve_character)
 		for(var/trait in traits_lich)
-			ADD_TRAIT(L, trait, "[type]")
-		L.grant_lich_powers(FALSE)
-		var/obj/item/phylactery/new_phylactery = new(get_turf(L))
+			ADD_TRAIT(lich_body, trait, "[type]")
+		lich_body.grant_lich_powers(FALSE)
+		var/obj/item/phylactery/new_phylactery = new(get_turf(lich_body))
 		phylacteries += new_phylactery
 		new_phylactery.possessor = src
-		L.put_in_hands(new_phylactery)
+		lich_body.put_in_hands(new_phylactery)
 	else
 		equip_and_traits()
-		L.equipOutfit(/datum/outfit/job/roguetown/lich)
-	L.set_patron(/datum/patron/inhumen/zizo)
+		lich_body.equipOutfit(/datum/outfit/job/roguetown/lich)
+	lich_body.set_patron(/datum/patron/inhumen/zizo)
 	if(!preserve_character)
 		owner.current.forceMove(pick(GLOB.lich_starts)) // as opposed to spawning at their normal role spot as a skeleton; which is le bad
 
@@ -275,8 +275,7 @@
 
 	old_body.mind.transfer_to(new_body)
 
-	if (new_body.charflaw)
-		new_body.delete_legacy_charflaw()
+	new_body.remove_charflaw()
 
 	new_body.real_name = old_body.name
 	new_body.dna.real_name = old_body.real_name

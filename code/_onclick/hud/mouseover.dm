@@ -26,6 +26,9 @@
 		var/datum/buildmode/buildmode = usr.client.click_intercept
 		buildmode.update_spawn_preview(src)
 	if(!nomouseover && name && ismob(usr) && usr.client)
+		// The hovering mob may be unable to make this out, such as the blind beyond their small circle.
+		if(SEND_SIGNAL(usr, COMSIG_MOB_HOVER_NAME_CHECK, src) & COMPONENT_HIDE_HOVER_NAME)
+			return
 		SSmouse_entered.hovers[usr.client] = list(src, location, control, params)
 
 /atom/MouseExited(params)
@@ -217,6 +220,13 @@
 	)
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer)
+	// The viewer may know us by another name, such as the blind sensing a stranger's build, with no colour or role to give us away.
+	var/perceived_name = name
+	if(viewer && (SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_NAME, src, &perceived_name) & COMPONENT_NAME_PERCEIVED))
+		var/list/stranger_data = ..()
+		stranger_data["text"] = replacetextEx(stranger_data["text"], "[name]", perceived_name)
+		return stranger_data
+
 	var/mousecolor = "#c1aaaa"
 	if(voice_color && !HAS_TRAIT(src, TRAIT_ANONYMOUS))
 		if(name == real_name)

@@ -115,7 +115,7 @@
 	var/datum/charflaw/second = allocate(/datum/charflaw/addiction/smoker)
 	character.charflaw = first
 	character.vices = list(first, second)
-	character.delete_legacy_charflaw()
+	character.remove_charflaw()
 	TEST_ASSERT(QDELETED(first), "Removing the legacy vice must dispose of it.")
 	TEST_ASSERT_NULL(character.charflaw, "The legacy slot must be cleared.")
 	TEST_ASSERT(!(first in character.vices), "The list must release the deleted vice.")

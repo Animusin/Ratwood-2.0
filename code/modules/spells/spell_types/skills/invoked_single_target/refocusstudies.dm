@@ -79,7 +79,7 @@
 	)
 	for(var/i = 1, i <= skill_choices.len, i++)
 		var/datum/skill/learn_item = skill_choices[i]
-		if((L.get_skill_level(learn_item) < SKILL_LEVEL_JOURNEYMAN))
+		if((L.get_skill_level(learn_item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_JOURNEYMAN))
 			continue //skip if they're not high enough level to recycle a skill
 		choices["[learn_item.name]"] = learn_item
 
@@ -109,7 +109,7 @@
 		to_chat(L, span_warning("I've refocused too recently"))
 		to_chat(user, span_warning("My student cannot be refocused so soon"))
 		return
-	if(L.get_skill_level(item) < SKILL_LEVEL_JOURNEYMAN)
+	if(L.get_skill_level(item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_JOURNEYMAN)
 		to_chat(L, span_warning("I don't have enough skill in [item.name] to sacrifice it."))
 		to_chat(user, span_warning("I try teaching [L] [item.name] but my student couldnt grasp the lesson!"))
 		return
@@ -119,7 +119,7 @@
 		to_chat(user, span_warning("[L] got distracted and wandered off!"))
 		to_chat(L, span_warning("I must be more focused on my studies!"))
 		return
-	if(!can_continue_refocus(L, user, student_mind, student_client) || L.has_status_effect(/datum/status_effect/buff/refocus) || L.get_skill_level(item) < SKILL_LEVEL_JOURNEYMAN)
+	if(!can_continue_refocus(L, user, student_mind, student_client) || L.has_status_effect(/datum/status_effect/buff/refocus) || L.get_skill_level(item, ignore_squire_bonus = TRUE) < SKILL_LEVEL_JOURNEYMAN)
 		return
 	user.visible_message("<font color='yellow'>[user] teaches [L] a lesson.</font>")
 	to_chat(user, span_notice("My student has refocused, but lost insight on [item.name]!"))
